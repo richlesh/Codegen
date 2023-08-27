@@ -1,0 +1,816 @@
+BeginComment:
+This program tests basic language features.
+
+Supply a command line argument of "assertion", "invariant", "precondition"
+or "postcondition" to test assertions with messages.  Use "assert" to test
+assertion without message.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: DEBUG
+Pragma: UseCmdArgs
+Pragma: UseUnicode              # only used for C++
+Pragma: UseUtils
+
+# Skip this
+BeginProgram: Example0
+ScalarDecl: const <bool> GLOBAL_BOOL_CONST = true
+ScalarDecl: const <byte> GLOBAL_BYTE_CONST = 0x7f
+ScalarDecl: const <char> GLOBAL_CHAR_CONST = 'a'
+ScalarDecl: const <short> GLOBAL_SHORT_CONST = 32767
+ScalarDecl: const <int16> GLOBAL_INT16_CONST = 0x7fff
+ScalarDecl: const <int> GLOBAL_INT_CONST = 2147483647
+ScalarDecl: const <int32> GLOBAL_INT32_CONST = 0x7fffffff
+ScalarDecl: const <long> GLOBAL_LONG_CONST = 9223372036854775807L
+ScalarDecl: const <int64> GLOBAL_INT64_CONST = 0x7fffffff		# Hex literals can only be 32-bit
+ScalarDecl: const <double> GLOBAL_DOUBLE_CONST = 3.141593
+ScalarDecl: const <char*> GLOBAL_STRING_CONST = "Hello, World!"
+ScalarDecl: const <getbyte_t> GLOBAL_GETBYTE_T_CONST = 65
+ScalarDecl: const <codepoint_t> GLOBAL_CODEPOINT_T_CONST = 65536
+
+BeginFunction: <string> bubbaFunc(<string> a, <string> b, <double> c, <int> d)
+	Return: a &&& b &&& c &&& d
+EndFunction
+
+BeginFunction: void thrower1() throws <number_format_exception>
+	Throw: <number_format_exception> : "Test Throw 1"
+EndFunction
+
+BeginFunction: void thrower2() throws <basic_exception>
+	Throw: <runtime_exception> : "Test Throw 2"
+EndFunction
+
+Comment: One line comment
+BeginMain:
+# Eval Statements
+	PrintLine: "Debug Test"
+	Debug: GLOBAL_BOOL_CONST : "Should see this debug statement."
+	Debug: !GLOBAL_BOOL_CONST : "Should not see this debug statement."
+	Debug: "Should see this debug statement also."
+	Debug: 123, 456, 768, " Concat debug."
+
+	PrintLine: "UseUnicode Test"
+	BeginEval: !UseUnicode
+		PrintLine: "No Unicode"
+		Assertion: false : "Unicode is not available!"
+	ElseEval
+		PrintLine: "Unicode"
+	EndEval
+
+	PrintLine: "Utils Test"
+	BeginEval: UseUtils
+		PrintLine: "Utils"
+	ElseEval
+		PrintLine: "No Utils"
+		Assertion: false : "Utils is not available!"
+	EndEval
+
+	PrintLine: "Language Pragma eq Test"
+	ScalarDecl: const <char*> sourceLang = "Source Language: "
+	BeginEval: language eq "cpp"
+		PrintLine: sourceLang, "cpp"
+	ElseIfEval: language eq "java"
+		PrintLine: sourceLang, "java"
+	ElseIfEval: language eq "js"
+		PrintLine: sourceLang, "js"
+	ElseIfEval: language eq "pl"
+		PrintLine: sourceLang, "pl"
+	ElseIfEval: language eq "py"
+		PrintLine: sourceLang, "py"
+	ElseIfEval: language eq "rs"
+		PrintLine: sourceLang, "rs"
+	ElseEval:
+		PrintLine: sourceLang, "swift"
+	EndEval
+
+	PrintLine: "Language Pragma Regex Test"
+	BeginEval: language =~ m/cpp|java/
+		PrintLine: sourceLang, "cpp or java"
+	ElseIfEval: language =~ m/js|pl/
+		PrintLine: sourceLang, "js or pl"
+	ElseIfEval: language =~ m/py|rs/
+		PrintLine: sourceLang, "py or rs"
+	ElseEval
+		PrintLine: sourceLang, "swift"
+	EndEval
+
+	PrintLine: "UseCmdArgs Integer Test"
+	BeginEval: UseCmdArgs != 1
+		PrintLine: "UseCmdArgs != 1"
+	ElseIfEval: UseCmdArgs == 1
+		PrintLine: "UseCmdArgs == 1"
+	ElseEval:
+		PrintLine: "else UseCmdArgs"
+	EndEval
+
+	PrintLine: "UseCmdArgs Test"
+	PrintLine: "Program: ", PROGRAM_NAME
+	PrintLine: "ARGC: ", ARGC
+
+	BeginIf: program_args_equal_or_more(1)
+		PrintLine: "Command Arg 1: ", program_arg(1)
+		Assertion: program_arg(1) ne "assertion" : "Assertion bummer"
+		Invariant: program_arg(1) ne "invariant" :"Invariant bummer"
+		Precondition: program_arg(1) ne "precondition" : "Precondition bummer"
+		Postcondition: program_arg(1) ne "postcondition" : "Postcondition bummer"
+		Assertion: program_arg(1) ne "assert"
+	EndIf
+
+	BeginIf: program_args_equal_or_more(2)
+		PrintLine: "Command Arg 2: ", program_arg(2)
+	EndIf
+
+	ScalarDecl: <string> a = "C-3PO"
+	ScalarDecl: <int32> b = 32
+	ScalarDecl: <double> c = 3.1415
+	ScalarDecl: <bool> d = true
+	ScalarDecl: <char> e = 'e'
+
+	PrintLine: GLOBAL_BOOL_CONST
+	PrintLine: GLOBAL_BYTE_CONST
+	PrintLine: GLOBAL_CHAR_CONST
+	PrintLine: GLOBAL_SHORT_CONST
+	PrintLine: GLOBAL_INT16_CONST
+	PrintLine: GLOBAL_INT_CONST
+	PrintLine: GLOBAL_INT32_CONST
+	PrintLine: GLOBAL_LONG_CONST
+	PrintLine: GLOBAL_INT64_CONST
+	PrintLine: GLOBAL_DOUBLE_CONST
+	PrintLine: GLOBAL_STRING_CONST
+	PrintLine: GLOBAL_GETBYTE_T_CONST
+	PrintLine: GLOBAL_CODEPOINT_T_CONST
+	
+	PrintLine: a
+	PrintLine: b
+	PrintLine: c
+	PrintLine: d
+	PrintLine: e
+
+	Assign: a = "Goodbye"
+	Assign: b = 128
+	Assign: c = 1.23
+	Assign: d = false
+	Assign: e = 'f'
+
+	PrintLine: a
+	PrintLine: b
+	PrintLine: c
+	PrintLine: d
+	PrintLine: e
+
+	Print: "Hello, world ", a
+	Print: '-'
+	PrintLine: b
+	Assign: b = 326
+	PrintLine: "Hello, world ", a, '-', b
+	PrintLine: "Hello, \u{52}\u{ed}\u{E7}\u{125} \u{263A}😎 \u{1F648}\u{1F649}\u{1F64a}"
+	Print: '"', '\t', '\'', '\n'
+	Print: "'\t\"\t$fred[$x]\t@barney\t$wilma{$x}\t%betty\n"
+
+# Expressions
+	ScalarDecl: const <int32> four = 4
+	Assign: b = Int32(2 + b ** 3 * four)
+	PrintLine: b
+	Assertion: b == 138583906
+	PrintLine: 2L ** 50
+	Assertion: 2L ** 50 == 1125899906842624L
+	Assign: c = (2.0 / 5.0) ** 4.0
+	PrintLine: int(c * 10000.0)
+	Assertion: int(c * 10000.0) == 256
+	Assign: d = a eq "C-3PO" ? false : true	
+	Assertion: d
+	Assign: a = a &&& " R2-D2 " &&& 42
+	PrintLine: a
+	Assertion: a eq "Goodbye R2-D2 42"
+	Assign: d = a eq "R2-D2" ? true : false
+	Assertion: !d
+	Assign: d = !d
+	Assertion: d
+	PrintLine: "b: ", b, " = 0x", tohex(b)
+	Assign: b = ~b
+	PrintLine: "~b: ", b, " = 0x", tohex(b)
+	Assertion: b == -138583907
+	Assign: b = ~b
+	PrintLine: "~~b: ", b, " = 0x", tohex(b)
+	Assertion: b == 138583906
+	Assign: b = -b
+	Assign: c = -c
+	Assertion: int(c * 10000.0) == -256
+	Assertion: !(b > 16)
+	Assertion: b < 16
+	Assertion: !(b >= 16)
+	Assertion: b <= 16
+	Assertion: !(b == 16)
+	Assertion: b != 16
+	Assertion: !(a gt "abc")
+	Assertion: a lt "abc"
+	Assertion: !(a ge "abc")
+	Assertion: a le "abc"
+	Assertion: !(a eq "abc")
+	Assertion: (a ne "abc")
+	Assertion: e lt 'g'
+	Assertion: 'h' gt e
+	Assertion: e eq 'f'
+
+# Test Hex Constant
+	PrintLine: "Test Hex Constants"
+	Assign: b = 0x12345678
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 305419896
+	Assign: b = -(0x12345678)
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == -305419896
+	Assign: b = 0xFEDCBA98
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == -19088744
+	Assign: b = -(0xFEDCBA98)
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 19088744
+	Assign: b = 0xFFFFFFF
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 268435455
+	Assign: b = -(0xFFFFFFF)
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == -268435455
+	Assign: b = 0x80000000
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == -2147483648
+	Assign: b = 0xFFFFFFFF
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == -1
+	Assign: b = -(0xFFFFFFFF)
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 1
+	
+# Bit operations are limited to 32 bits because that is all that is supported in JavaScript.
+# Perl integer values are 52 bits but we use only the low 32 bits but pad to 52 bits for negative values.
+# Test Bitshift operators
+	PrintLine: "Test Bit Shift Operators"
+	ScalarDecl: const <int32> initial = 0x12345678
+	Assign: b = initial
+	PrintLine: "Initial: ", b, " = 0x", tohex(b)
+	Assign: b = b << 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 591751040		# 0x23456780
+	Assign: b = initial
+	Assign: b = b >> 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 19088743		# 0x01234567
+	Assign: b = initial
+	Assign: b = b >>> 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 19088743		# 0x01234567
+
+	Assign: b = -initial
+	PrintLine: "Initial: ", b, " = 0x", tohex(b)
+	Assign: b = b << 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == -591751040	# 0xDCBA9880
+	Assign: b = -initial
+	Assign: b = b >> 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == -19088744		# 0xFEDCBA98
+	Assign: b = -initial
+	Assign: b = b >>> 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 249346712		# 0xEDCBA98
+
+	Assign: b = 0xA123456
+	PrintLine: "Initial: ", b, " = 0x", tohex(b)
+	Assign: b = b << 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == -1591524000	# 0xA1234560
+	Assign: b = 0xA123456
+	Assign: b = b >> 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 10560325		# 0xA12345
+	Assign: b = 0xA123456
+	Assign: b = b >>> 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 10560325		# 0xA12345
+
+# Test Bitshift assignment operators
+	PrintLine: "Test Bit Shift Assignment Operators"
+	Assign: b = initial
+	PrintLine: "Initial: ", b, " = 0x", tohex(b)
+	Assign: b <<= 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 0x23456780
+	Assign: b = initial
+	Assign: b >>= 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 0x01234567
+	Assign: b = initial
+	Assign: b >>>= 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 0x01234567
+
+	Assign: b = -initial
+	PrintLine: "Initial: ", b, " = 0x", tohex(b)
+	Assign: b <<= 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 0xDCBA9880
+	Assign: b = -initial
+	Assign: b >>= 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == -19088744		# 0xFEDCBA98
+	Assign: b = -initial
+	Assign: b >>>= 4
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 0xEDCBA98
+
+# Test bitwise operators
+	PrintLine: "Bitwise AND"
+	Assign: b = initial
+	Assign: b = b & 0xAAAA5555
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 35673168
+	PrintLine: "Bitwise OR"
+	Assign: b = initial
+	Assign: b = b | 0xAAAA5555
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 0xBABE577D
+	PrintLine: "Bitwise XOR"
+	Assign: b = initial
+	Assign: b = b ^ 0xAAAA5555
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 0xB89E032D
+	Assign: b = -1431677611 ^ 0xAAAA5555
+	PrintLine: b, " = 0x", tohex(b)
+	Assertion: b == 0
+
+# Test Arithmetic and Logic
+	PrintLine: "Arithmetic and Logic Test"
+	Assign: b = 16846864
+	PrintLine: "b: ", b
+	PrintLine: "c: ", c
+	PrintLine: "d: ", d
+	Assign: d = c > 3.0 && b > 16
+	PrintLine: d
+	Assertion: !d
+	Assign: d = c > 3.0 || b > 16
+	PrintLine: d
+	Assertion: d
+	PrintLine: 3.0 + Double(7.0 // 5.0)
+	Assertion: 3.0 + Double(7.0 // 5.0) == 4.0
+	PrintLine: 3.0 + Double(b // 5)
+	Assertion: 3.0 + Double(b // 5) == 3369375.0
+	PrintLine: 2 / 5
+	Assertion: 2 / 5 == 0.4
+	PrintLine: b / 32
+	Assertion: b / 32 == 526464.5
+	PrintLine: int(c / 0.0001)
+	Assertion: int(c / 0.0001) == -256
+	PrintLine: int(1.0 / c * 10000.0 - 0.5)
+	Assertion: int(1.0 / c * 10000.0 - 0.5) == -390625
+
+# If Statements
+	PrintLine: "If Statement Test"
+	Assign: b = 42
+	ScalarDecl: <int> result
+	BeginIf: b > 10
+		Assign: result = 1
+	ElseIf: b > 0
+		Assign: result = 2
+	ElseIf: b > -10
+		Assign: result = 3
+	Else:
+		Assign: result = 4
+	EndIf
+	PrintLine: result
+	Assertion: result == 1
+
+	Assign: b = 5
+	BeginIf: b > 10
+		Assign: result = 1
+	ElseIf: b > 0
+		Assign: result = 2
+	ElseIf: b > -10
+		Assign: result = 3
+	Else:
+		Assign: result = 4
+	EndIf
+	PrintLine: result
+	Assertion: result == 2
+
+	Assign: b = -5
+	BeginIf: b > 10
+		Assign: result = 1
+	ElseIf: b > 0
+		Assign: result = 2
+	ElseIf: b > -10
+		Assign: result = 3
+	Else:
+		Assign: result = 4
+	EndIf
+	PrintLine: result
+	Assertion: result == 3
+
+	Assign: b = -15
+	BeginIf: b > 10
+		Assign: result = 1
+	ElseIf: b > 0
+		Assign: result = 2
+	ElseIf: b > -10
+		Assign: result = 3
+	Else:
+		Assign: result = 4
+	EndIf
+	PrintLine: result
+	Assertion: result == 4
+
+	Assign: result = 0
+	Assign: c = 0.0
+	Assign: d = false
+	BeginIf: c >= 0.0
+		Assign: result = 1
+		BeginIf: d
+			Assign: result += 1
+		EndIf
+	Else:
+		Assign: result = -1
+	EndIf
+	PrintLine: result
+	Assertion: result == 1
+
+	Assign: result = 0
+	Assign: c = 0.0
+	Assign: d = true
+	BeginIf: c >= 0.0
+		Assign: result = 1
+		BeginIf: d
+			Assign: result += 1
+		EndIf
+	Else:
+		Assign: result = -1
+	EndIf
+	PrintLine: result
+	Assertion: result == 2
+
+	Assign: result = 0
+	Assign: c = -1.0
+	Assign: d = false
+	BeginIf: c >= 0.0
+		Assign: result = 1
+		BeginIf: d
+			Assign: result += 1
+		EndIf
+	Else:
+		Assign: result = -1
+	EndIf
+	PrintLine: result
+	Assertion: result == -1
+
+# While Loops
+	PrintLine: "While Statement Test"
+	Assign: b = 0
+	BeginWhile: b < 10
+		PrintLine: b
+		BeginIf: b % 2 == 1
+			PrintLine: "odd"
+		EndIf
+		Assign: b += 1
+	EndWhile
+	Assertion: b == 10
+
+	BeginDoWhile:
+		PrintLine: b
+		Assign: b -= 1
+	EndDoWhile: b > 0
+	Assertion: b == 0
+
+# For Loops
+	PrintLine: "For Statement Test"
+	ScalarDecl: <int32> lastValue = 0
+	BeginFor: b in IRANGE(1, 5)
+		PrintLine: b
+		Assign: lastValue = Int32(b)
+	EndFor
+	Assertion: lastValue == 5
+
+	Assign: lastValue = 0
+	BeginFor: b in XRANGE(1, 5)
+		PrintLine: b
+		Assign: lastValue = Int32(b)
+	EndFor
+	Assertion: lastValue == 4
+
+	BeginFor: <int32> i in IRANGE(5, 1, -1)
+		PrintLine: i
+		Assign: lastValue = i
+	EndFor
+	Assertion: lastValue == 1
+
+	BeginFor: <int32> i in XRANGE(5, 1, -1)
+		PrintLine: i
+		Assign: lastValue = i
+	EndFor
+	Assertion: lastValue == 2
+
+	BeginFor: auto i in IRANGE(1, 5, 2)
+		PrintLine: i
+		Assign: lastValue = Int32(i)
+	EndFor
+	Assertion: lastValue == 5
+
+	BeginFor: auto i in XRANGE(1, 9, 2)
+		PrintLine: i
+		Assign: lastValue = Int32(i)
+	EndFor
+	Assertion: lastValue == 7
+
+	ScalarDecl: <double> lastDouble = 0.0
+	BeginFor: c in FRANGE(1.0, 5.0)
+		PrintLine: c
+		Assign: lastDouble = c
+	EndFor
+	Assertion: lastDouble == 4.0
+
+	BeginFor: c in FRANGE(1.0, 7.0, 2.0)
+		PrintLine: c
+		Assign: lastDouble = c
+	EndFor
+	Assertion: lastDouble == 5.0
+
+	BeginFor: <double> x in FRANGE(5.0, 2.0, -1.0)
+		PrintLine: x
+		Assign: lastDouble = x
+	EndFor
+	Assertion: lastDouble == 3.0
+
+	BeginFor: auto x in FRANGE(5.0, 0.0, -2.0)
+		PrintLine: x
+		Assign: lastDouble = x
+	EndFor
+	Assertion: lastDouble == 1.0
+
+BeginEval: language !~ m/py|swift/
+	PrintLine: "Old-Style For Statement Test"
+	BeginFor: <int32> b3 = 0; b3 < 10; b3 += 1
+		BeginIf: b3 % 2 != 1
+			PrintLine: b3
+			Assign: lastValue = b3
+		EndIf
+	EndFor
+	Assertion: lastValue == 8
+
+	BeginFor: auto i = 0; i < 7; i += 2
+		BeginIf: i == 3
+			Break
+		EndIf
+		BeginIf: i == 4
+			Break
+		EndIf
+		PrintLine: i
+		Assign: lastValue = Int32(i)
+	EndFor
+	Assertion: lastValue == 2
+EndEval
+
+# For Each Loops
+	PrintLine: "ForEach Statement Test"
+	ScalarDecl: <string> loopStr = "Hello"
+	ScalarDecl: <char> lastChar = ' '
+	BeginForEach: auto ch in loopStr
+		PrintLine: ch
+		Assign: lastChar = ch
+	EndForEach
+	PrintLine: "lastChar: ", lastChar
+	Assertion: lastChar eq 'o'
+
+	Assign: loopStr = "Hello, world! 🥰🇺🇸"
+	BeginForEach: auto ch in loopStr
+		PrintLine: ch
+	EndForEach
+
+	BeginForEach: auto ch in loopStr
+		PrintLine: ch
+	EndForEach
+
+	PrintLine: "Test Result: Hello, \u{52}\u{ed}\u{E7}\u{125}3.141593326" 
+	Assign: a = "Hello, "
+	PrintLine: bubbaFunc(a, "\u{52}\u{ed}\u{E7}\u{125}", GLOBAL_DOUBLE_CONST, 326)
+
+	PrintLine: "Test Result: Same as above but one letter per row."
+	Assign: loopStr = bubbaFunc(a, "\u{52}\u{ed}\u{E7}\u{125}", GLOBAL_DOUBLE_CONST, 326)
+	BeginForEach: auto ch in loopStr
+		PrintLine: ch
+	EndForEach
+
+	PrintLine: "Test Result: Alphabet one letter per row."
+	BeginForEach: auto ch in "abcdefghijklmnopqrstuvwxyz"
+BeginEval: language =~ m/cpp/
+		BeginIf: isNull(ch)
+			Break:
+		EndIf
+EndEval
+		PrintLine: ch
+	EndForEach
+
+# Switch
+	PrintLine: "Switch Statement Test"
+	ScalarDecl: <int> f
+	Assign: f = 1
+	BeginSwitch: f
+		Case: 1
+			Assign: result = 1
+		Case: 2, 3
+			Assign: result = 2
+		Case: 4, 5, 6
+			Assign: result = 4
+		Default
+			Assign: result = 0
+	EndSwitch
+	PrintLine: result
+	Assertion: result == 1
+
+	Assign: f = 2
+	BeginSwitch: f
+		Case: 1
+			Assign: result = 1
+		Case: 2, 3
+			Assign: result = 2
+		Case: 4, 5, 6
+			Assign: result = 4
+		Default
+			Assign: result = 0
+	EndSwitch
+	PrintLine: result
+	Assertion: result == 2
+
+	Assign: f = 3
+	BeginSwitch: f
+		Case: 1
+			Assign: result = 1
+		Case: 2, 3
+			Assign: result = 2
+		Case: 4, 5, 6
+			Assign: result = 4
+		Default
+			Assign: result = 0
+	EndSwitch
+	PrintLine: result
+	Assertion: result == 2
+
+	Assign: f = 4
+	BeginSwitch: f
+		Case: 1
+			Assign: result = 1
+		Case: 2, 3
+			Assign: result = 2
+		Case: 4, 5, 6
+			Assign: result = 4
+		Default
+			Assign: result = 0
+	EndSwitch
+	PrintLine: result
+	Assertion: result == 4
+
+	Assign: f = 5
+	BeginSwitch: f
+		Case: 1
+			Assign: result = 1
+		Case: 2, 3
+			Assign: result = 2
+		Case: 4, 5, 6
+			Assign: result = 4
+		Default
+			Assign: result = 0
+	EndSwitch
+	PrintLine: result
+	Assertion: result == 4
+
+	Assign: f = 6
+	BeginSwitch: f
+		Case: 1
+			Assign: result = 1
+		Case: 2, 3
+			Assign: result = 2
+		Case: 4, 5, 6
+			Assign: result = 4
+		Default
+			Assign: result = 0
+	EndSwitch
+	PrintLine: result
+	Assertion: result == 4
+
+	Assign: f = 7
+	BeginSwitch: f
+		Case: 1
+			Assign: result = 1
+		Case: 2, 3
+			Assign: result = 2
+		Case: 4, 5, 6
+			Assign: result = 4
+		Default
+			Assign: result = 0
+	EndSwitch
+	PrintLine: result
+	Assertion: result == 0
+
+	ScalarDecl: <char> ch = 'b'
+	BeginSwitch: ch
+		Case: 'a'
+			Assign: result = 1
+		Case: 'b','c'
+			Assign: result = 2
+		Case: 'd','e','f'
+			Assign: result = 4
+		Default
+			Assign: result = 0
+	EndSwitch
+	PrintLine: result
+	Assertion: result == 2
+
+	Assign: ch = 'f'
+	BeginSwitch: ch
+		Case: 'a'
+			Assign: result = 1
+		Case: 'b','c'
+			Assign: result = 2
+		Case: 'd','e','f'
+			Assign: result = 4
+		Default
+			Assign: result = 0
+	EndSwitch
+	PrintLine: result
+	Assertion: result == 4
+
+
+	ScalarDecl: const <string> s = "bubba"
+	BeginSwitch: s
+		Case: "not bubba"
+			Assign: result = 1
+		Case: "mamma","daddy"
+			Assign: result = 2
+		Case: "bro", "sis", "bubba"
+			Assign: result = 3
+		Default
+			Assign: result = 0
+	EndSwitch
+	PrintLine: result
+	Assertion: result == 3
+
+	PrintLine: "Passthrough Statement Test"
+BeginEval: language =~ m/cpp/
+	Statement: @@@ cout << "Passthrough code" << endl @@@
+ElseIfEval: language =~ m/java/
+	Statement: @@@ System.out.println("Passthrough code") @@@
+ElseIfEval: language =~ m/js/
+	Statement: @@@ console.log("Passthrough code") @@@
+ElseIfEval: language =~ m/pl/
+	Statement: @@@ print "Passthrough code\n" @@@
+ElseIfEval: language =~ m/py/
+	Statement: @@@ print("Passthrough code") @@@
+ElseIfEval: language =~ m/rs/
+	Statement: @@@ println!("Passthrough code") @@@
+ElseIfEval: language =~ m/swift/
+	Statement: @@@ print("Passthrough code") @@@
+EndEval
+
+	PrintLine: "Exec Expression Test"
+	ScalarDecl: <string> execValue = `date -u`
+	PrintLine: "Date: ", execValue
+	Assign: execValue = `ls *.*`
+	PrintLine: "Source Files: ", execValue
+
+BeginEval: false
+	Assertion: true : "This eval shouldn't be here!"
+EndEval
+
+	BeginTry:
+		PrintLine: "Try 1"
+		CanThrow: thrower1()
+	Catch: <number_format_exception> ex
+		PrintLine: "Caught ", exception_msg(ex)
+	Catch: <basic_exception> ex
+		PrintLine: "CatchAll", exception_msg(ex)
+	EndTry
+	PrintLine: "End Try 1"
+
+	BeginTry:
+		PrintLine: "Try 2"
+		CanThrow: thrower2()
+	Catch: <number_format_exception> ex
+		PrintLine: "Caught ", exception_msg(ex)
+	Catch: <basic_exception> ex
+		PrintLine: "CatchAll ", exception_msg(ex)
+	EndTry
+	PrintLine: "End Try 2"
+
+	BeginTry:
+		BeginFinally:
+			PrintLine: "This is not universally supported."
+		EndFinally
+		PrintLine: "Try 3"
+		CanThrow: thrower2()
+	Catch: <number_format_exception> ex
+		PrintLine: "Caught ", exception_msg(ex)
+	Catch: ...
+		PrintLine: "Catch..."
+	EndTry
+	PrintLine: "End Try 3"
+
+EndMain
+EndProgram

@@ -1,0 +1,192 @@
+BeginComment:
+This program tests maps.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: Example2
+
+MapDecl: {<string>|<string>} globalStringMap := 
+	"first" => "ABC", 
+	"second" => "DEF", 
+	"third" => "GHI"
+MapDecl: const {<int>|<string>} constGlobalInt32Map := 
+	1 => "first", 
+	2 => "second", 
+	3 => "third"
+MapDecl: {<string>|<bool>} globalBoolMap := 
+	"true" => true, 
+	"false" => false
+MapDecl: const {<string>|<int64>} constGlobalInt64Map :=
+	"small" => 1111L, 
+	"medium" => 22222222L, 
+	"large" => 333333333333
+MapDecl: const {<string>|<double>} constGlobalDoubleMap := 
+	"pi" => 3.1415926535, 
+	"e" => 2.7182818284, 
+	"root2" => 1.4142135623, 
+	"phi" => 1.6180339887,
+	"ln2" => 0.6931471805
+
+BeginFunction: {<int>|<string>} bubbaMapFunc(<int> x)
+    MapDecl: {<int>|<string>} map
+    ScalarDecl: <string> s = "X"
+    BeginFor: <int> i in IRANGE(1, x)
+        Assign: map{i} = s
+        Assign: s &&&= "X"
+    EndFor
+    Return: map
+EndFunction
+
+BeginFunction: <int> bubbaPassMapFunc({<string>|<double>} map)
+	Return: mapsize(map)
+EndFunction
+
+BeginFunction: {<string>|<double>} bubbaPassMapFunc2(inout {<string>|<double>} map)
+	BeginForEach: <string> s in mapkeys(map)
+		Assign: map{s} *= 2
+	EndForEach
+	Return: map
+EndFunction
+
+BeginFunction: {<string>|<double>} bubbaPassMapFunc3({<string>|<double>} map)
+	MapDecl: {<string>|<double>} newMap
+	BeginForEach: <string> s in mapkeys(map)
+		Assign: newMap{s} = map{s} * 3
+	EndForEach
+	Return: newMap
+EndFunction
+
+Comment: This is main
+
+BeginMain:
+	MapDecl: {<int>|<string>} intMap
+	MapDecl: {<string>|<double>} doubleMap := 
+		"threepointone" => 3.1, 
+		"threepointtwo" => 3.2, 
+		"threepointthree" => 3.3
+	MapDecl: const {<string>|<int64>} constInt64Map := 
+		"ten" => 10L,
+		"twenty" => 20L,
+		"thirty" => 30L
+	MapDecl: {<int32>|<string>} int32Map :=
+		10 => "ten",
+		9 => "nine",
+		8 => "eight"
+	MapDecl: {<string>|<int>} int16Map :=
+		"one" => 1,
+		"two" => 2,
+		"three" => 3
+
+	ListDecl: [<string>] keys = mapkeysAsList(globalStringMap)
+	PrintLine: "globalStringMap size: ", listsize(keys)
+	PrintLine: "globalStringMap keys: ", listToString(keys)
+	BeginForEach: auto x in mapkeys(globalStringMap)
+		PrintLine: x, " => ", globalStringMap{x}
+	EndForEach
+	PrintLine:
+
+	ListDecl: [<int>] keys2 = mapkeysAsList(constGlobalInt32Map)
+	PrintLine: "constGlobalInt32Map size: ", mapsize(constGlobalInt32Map)
+	PrintLine: "constGlobalInt32Map key size: ", listsize(keys2)
+	PrintLine: "constGlobalInt32Map keys: ", listToString(keys2)
+	BeginForEach: auto x in mapkeys(constGlobalInt32Map)
+		PrintLine: x, " => ", constGlobalInt32Map{x}
+	EndForEach
+	PrintLine:
+
+	PrintLine: "globalBoolMap size: ", mapsize(globalBoolMap)
+	BeginForEach: auto x in mapkeys(globalBoolMap)
+		PrintLine: x, " => ", globalBoolMap{x}
+	EndForEach
+	PrintLine:
+
+	PrintLine: "constGlobalInt64Map size: ", mapsize(constGlobalInt64Map)
+	BeginForEach: auto x in mapkeys(constGlobalInt64Map)
+		PrintLine: x, " => ", constGlobalInt64Map{x}
+	EndForEach
+	PrintLine:
+
+	PrintLine: "constGlobalDoubleMap size: ", mapsize(constGlobalDoubleMap)
+	BeginForEach: auto x in mapkeys(constGlobalDoubleMap)
+		PrintLine: x, " => ", constGlobalDoubleMap{x}
+	EndForEach
+	PrintLine:
+
+	PrintLine: "intMap size: ", mapsize(intMap)
+	PrintLine: mapToString(intMap)
+
+	PrintLine: "doubleMap size: ", mapsize(doubleMap)
+	PrintLine: mapToString(doubleMap)
+
+	PrintLine: "constInt64Map size: ", mapsize(constInt64Map)
+	PrintLine: mapToString(constInt64Map)
+
+	PrintLine: "int32Map size: ", mapsize(int32Map)
+	PrintLine: mapToString(int32Map)
+
+	PrintLine: "int16Map size: ", mapsize(int16Map)
+	PrintLine: mapToString(int16Map)
+	
+	MapDecl: {<string>|<double>} doubleMap2 = doubleMap
+	PrintLine: "doubleMap2 size: ", mapsize(doubleMap2)
+	PrintLine: mapToString(doubleMap2)
+	
+	Print: "Double everything: "
+	BeginForEach: auto x in mapkeys(doubleMap2)
+		Assign: doubleMap2{x} *= 2
+	EndForEach
+	PrintLine: mapToString(doubleMap2)
+	PrintLine: "Original: ", mapToString(doubleMap)
+	PrintLine:
+
+	PrintLine: "Before isEmpty: ", isEmptyMap(doubleMap2)
+	Statement: clearMap(doubleMap2)
+	PrintLine: "After isEmpty: ", isEmptyMap(doubleMap2)
+
+	PrintLine: "bubbaMapFunc(5)"
+	MapDecl: {<int>|<string>} bubbaMap = bubbaMapFunc(5)
+	PrintLine: mapToString(bubbaMap)
+
+	PrintLine: "bubbaPassMapFunc"
+	Assign: doubleMap = constGlobalDoubleMap
+	PrintLine: bubbaPassMapFunc(doubleMap)
+
+	PrintLine: "bubbaPassMapFunc2"
+	Assign: doubleMap = constGlobalDoubleMap
+	Assign: doubleMap2 = bubbaPassMapFunc2(&doubleMap)
+	ScalarDecl: <int> size = mapsize(doubleMap)
+	PrintLine: mapToString(doubleMap)
+	Assign: size = mapsize(doubleMap2)
+	PrintLine: mapToString(doubleMap2)
+
+	PrintLine: "bubbaPassMapFunc3"
+	Assign: doubleMap = constGlobalDoubleMap
+	Assign: doubleMap2 = bubbaPassMapFunc3(doubleMap)
+	Assign: size = mapsize(doubleMap)
+	PrintLine: "doubleMap size: ", size
+	PrintLine: mapToString(doubleMap)
+	Assign: size = mapsize(doubleMap2)
+	PrintLine: "doubleMap2 size: ", size
+	PrintLine: mapToString(doubleMap2)
+	
+	PrintLine: "Remove pi"
+	Statement: mapRemove(doubleMap2, "pi")
+	PrintLine: mapToString(doubleMap2)
+	PrintLine: "Remove e"
+	Statement: mapRemove(doubleMap2, "e")
+	PrintLine: mapToString(doubleMap2)
+	PrintLine: "Remove bubba"
+	Statement: mapRemove(doubleMap2, "bubba")
+	PrintLine: mapToString(doubleMap2)
+	
+	Assign: keys = mapkeysAsList(doubleMap2)
+	PrintLine: listToString(keys)
+	Assign: keys = sortedKeys(doubleMap2)
+	PrintLine: listToString(keys)
+EndMain
+EndProgram

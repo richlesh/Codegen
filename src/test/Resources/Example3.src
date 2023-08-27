@@ -1,0 +1,74 @@
+BeginComment:
+This program tests tuples.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUnicode # only used for C++
+Pragma: UseUtils
+
+BeginProgram: Example3
+
+TupleDecl: «<string>|<string>» TwoStrings := "Hello", "Goodbye"
+TupleDecl: «<int>|<double>» TwoNumbers := 326, 3.14159267
+
+BeginFunction: «<int>|<int>|<int>» bubbaTupleFunc(<int> x)
+    TupleDecl: final «<int>|<int>|<int>» t := x, x * x, x * x * x
+    Return: t
+EndFunction
+
+BeginFunction: <int> bubbaPassTupleFunc(«<int>|<int>|<int>» t)
+	Return: t«1» * t«2» * t«3»
+EndFunction
+
+BeginFunction: «<double>|<string>» bubbaPassTupleFunc3(«<string>|<double>» t)
+	TupleDecl: final «<double>|<string>» newT := t«2», t«1»
+	Return: newT
+EndFunction
+
+Comment: This is main
+
+BeginMain:
+TupleDecl: «<string>|<bool>|<int64>» Threesome := "Aloha", true, 123456789L
+TupleDecl: «<double>|<string>|<bool>|<int>» Foursome := 3.14, "Goodbye", false, 326
+
+PrintLine: "TwoStrings.first: ", TwoStrings«1»
+PrintLine: "TwoStrings.second: ", TwoStrings«2»
+PrintLine: "TwoNumbers.first: ", TwoNumbers«1»
+PrintLine: "TwoNumbers.second: ", TwoNumbers«2»
+PrintLine: "Threesome.first: ", Threesome«1»
+PrintLine: "Threesome.second: ", Threesome«2»
+PrintLine: "Threesome.third: ", Threesome«3»
+PrintLine: "Foursome.first: ", Foursome«1»
+PrintLine: "Foursome.second: ", Foursome«2»
+PrintLine: "Foursome.third: ", Foursome«3»
+PrintLine: "Foursome.fourth: ", Foursome«4»
+PrintLine: "TwoStrings: ", tupleToString(TwoStrings)
+PrintLine: "TwoNumbers: ", tupleToString(TwoNumbers)
+PrintLine: "Threesome: ", tupleToString(Threesome)
+PrintLine: "Foursome: ", tupleToString(Foursome)
+
+TupleDecl: «<int>|<int>|<int>» bubba1 = bubbaTupleFunc(5)
+PrintLine: "bubbaTupleFunc(5): ", tupleToString(bubba1)
+PrintLine: "bubbaPassTupleFunc(): ", bubbaPassTupleFunc(bubba1)
+TupleDecl: «<string>|<double>» bubba2 := "PI", 3.14159267
+TupleDecl: «<double>|<string>» bubba3 = bubbaPassTupleFunc3(bubba2)
+PrintLine: "bubbaPassTupleFunc3(): ", tupleToString(bubba2)
+
+ScalarDecl: <int> a, b, c
+TupleDecl: «<int>|<int>|<int>» obilisk
+Assign: obilisk = tupleRef(1, 4, 9)
+UnpackTuple: obilisk -> a, b, c
+PrintLine: simple_message_format("{0}, {1}, {2}", a, b, c)
+ScalarDecl: <int> d = 1, e = 2, f = 3
+UnpackTuple: tuple(3, 4, 5) -> d, e, f
+PrintLine: simple_message_format("{0}, {1}, {2}", d, e, f)
+ScalarDecl: <int> g = 1, h, i = 3
+UnpackTuple: tuple(6, 7, 8) -> g, h, i
+PrintLine: simple_message_format("{0}, {1}, {2}", g, h, i)
+ScalarDecl: <int> j, k = 1, l
+UnpackTuple: tuple(9, 10, 11) -> j, k, l
+PrintLine: simple_message_format("{0}, {1}, {2}", j, k, l)
+EndMain
+EndProgram

@@ -1,0 +1,235 @@
+BeginComment:
+This program tests lists.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+#Pragma: UseCmdArgs
+Pragma: UseUnicode # only used for C++
+Pragma: UseUtils
+
+BeginProgram: Example1
+
+ListDecl: const [<string>] globalStringList := "ABC", "DEF", "GHI"
+ListDecl: const [<int16>] constGlobalInt16List := 1, 2, 3
+ListDecl: const [<bool>] globalBoolList := 
+	true, 
+	false
+ListDecl: const [<int64>] constGlobalInt64List :=
+	1, 
+	2, 
+	3
+ListDecl: const [<double>] constGlobalDoubleList := 1.1, 2.2, 3.3, 4.4
+
+BeginFunction: [<int>] bubbaListFunc(<int> x)
+    ListDecl: [<int>] list
+    BeginFor: <int> i in IRANGE(1, x)
+        Statement: push(list, i)
+    EndFor
+    Return: list
+EndFunction
+
+BeginFunction: <uint> bubbaPassListFunc([<double>] list)
+	Return: listsize(list)
+EndFunction
+
+BeginFunction: void bubbaPassListFunc2(inout [<double>] list)
+	ScalarDecl: const <uint> size = listsize(list)
+	BeginFor: <uint> x in XRANGE(0, size)
+		Assign: list[x] *= 2.0
+	EndFor
+EndFunction
+
+BeginFunction: [<double>] bubbaPassListFunc3([<double>] list)
+	ScalarDecl: const <uint> size = listsize(list)
+	ListDecl: [<double>] newList[size]
+	BeginFor: <uint> x in XRANGE(0, size)
+		Assign: newList[x] = list[x] * 3.0
+	EndFor
+	Return: newList
+EndFunction
+
+BeginFunction: void recursiveFunc([<int>] list, <uint> which)
+	ScalarDecl: const <uint> size = listsize(list)
+	BeginIf: which < size
+		PrintLine: list[which]
+		Statement: recursiveFunc(list, which + 1)
+	EndIf
+EndFunction
+
+BeginFunction: void bubbaTestMacros(inout [<double>] doubleList)
+    PrintLine: listToString(doubleList)
+    PrintLine: "Contains 1.1: ", listContains(doubleList, 1.1)
+    PrintLine: "Contains 2.2: ", listContains(doubleList, 2.2)
+
+    PrintLine: "Push/Pop"
+    PrintLine: "Before isEmpty: ", isEmptyList(doubleList)
+    PrintLine: "First: ", front(doubleList)
+    PrintLine: "Last: ", back(doubleList)
+    Statement: clearList(doubleList)
+    PrintLine: "After isEmpty: ", isEmptyList(doubleList)
+
+    BeginFor: <double> x in FRANGE(0.0, 10.0)
+        Statement: push(doubleList, x)
+    EndFor
+    ScalarDecl: <uint> size = listsize(doubleList)
+    PrintLine: listToString(doubleList)
+    BeginFor: <uint> i_ in XRANGE(0, size)
+        Print: " ", pop(doubleList)
+    EndFor
+    PrintLine:
+
+    PrintLine: "Shift/Unshift"
+    Statement: clearList(doubleList)
+    BeginFor: <double> x in FRANGE(0.0, 10.0)
+        Statement: unshift(doubleList, x)
+    EndFor
+    Assign: size = listsize(doubleList)
+    PrintLine: listToString(doubleList)
+    BeginFor: <uint> i_ in XRANGE(0, size)
+        Print: " ", shift(doubleList)
+    EndFor
+    PrintLine:
+
+# This last test, actually assigning a new list to doubleList
+# won't work in some languages and should be avoided.
+#    PrintLine: "Typecast list"
+#    Assign: doubleList = list(4., 5., 6.)
+#    PrintLine: "doubleList size: ", listsize(doubleList)
+#    PrintLine: listToString(doubleList)
+EndFunction
+
+Comment: This is main
+
+BeginMain:
+	ListDecl: [<int>] intList[5]
+	ListDecl: [<double>] doubleList := 3.1, 3.2, 3.3
+	ListDecl: [<int64>] constInt64List := 10, 11, 12
+	ListDecl: [<int32>] int32List :=
+		10,
+		9,
+		8
+	ListDecl: [<int16>] int16List :=
+		1,
+		2,
+		3
+
+	PrintLine: "globalStringList size: ", listsize(globalStringList)
+	BeginForEach: auto x in globalStringList
+		Print: " ", x
+	EndForEach
+	PrintLine:
+
+	PrintLine: "constGlobalInt16List size: ", listsize(constGlobalInt16List)
+	BeginForEach: auto x in constGlobalInt16List
+		Print: " ", x
+	EndForEach
+	PrintLine:
+
+	PrintLine: "globalBoolList size: ", listsize(globalBoolList)
+	BeginForEach: auto x in globalBoolList
+		Print: " ", x
+	EndForEach
+	PrintLine:
+
+	PrintLine: "constGlobalInt64List size: ", listsize(constGlobalInt64List)
+	BeginForEach: auto x in constGlobalInt64List
+		Print: " ", x
+	EndForEach
+	PrintLine:
+
+	PrintLine: "intList size: ", listsize(intList)
+	PrintLine: listToString(intList)
+
+	PrintLine: "doubleList size: ", listsize(doubleList)
+	PrintLine: listToString(doubleList)
+
+	PrintLine: "constInt64List size: ", listsize(constInt64List)
+	PrintLine: listToString(constInt64List)
+
+	PrintLine: "int32List size: ", listsize(int32List)
+	PrintLine: listToString(int32List)
+
+	PrintLine: "int16List size: ", listsize(int16List)
+	PrintLine: listToString(int16List)
+	
+	ListDecl: [<double>] doubleList2 := 1.1, 2.2, 3.3
+	Assign: doubleList = doubleList2
+	PrintLine: "doubleList size: ", listsize(doubleList)
+	PrintLine: listToString(doubleList)
+	PrintLine:
+
+	PrintLine: "Double everything"
+	BeginFor: <uint> x in XRANGE(0, listsize(doubleList))
+		Assign: doubleList[x] *= 2.0
+	EndFor
+	PrintLine: listToString(doubleList)
+	PrintLine:
+
+	PrintLine: "Contains 1.1: ", listContains(doubleList, 1.1)
+	PrintLine: "Contains 2.2: ", listContains(doubleList, 2.2)
+
+	PrintLine: "Push/Pop"
+	PrintLine: "Before isEmpty: ", isEmptyList(doubleList)
+	PrintLine: "First: ", front(doubleList)
+	PrintLine: "Last: ", back(doubleList)
+	Statement: clearList(doubleList)
+	PrintLine: "After isEmpty: ", isEmptyList(doubleList)
+
+	BeginFor: <double> x in FRANGE(0.0, 10.0)
+		Statement: push(doubleList, x)
+	EndFor
+	ScalarDecl: <uint> size = listsize(doubleList)
+	PrintLine: listToString(doubleList)
+	BeginFor: <uint> i_ in XRANGE(0, size)
+		Print: " ", pop(doubleList)
+	EndFor
+	PrintLine:
+
+	PrintLine: "Shift/Unshift"
+	Statement: clearList(doubleList)
+	BeginFor: <double> x in FRANGE(0.0, 10.0)
+		Statement: unshift(doubleList, x)
+	EndFor
+	Assign: size = listsize(doubleList)
+	PrintLine: listToString(doubleList)
+	BeginFor: <uint> i_ in XRANGE(0, size)
+		Print: " ", shift(doubleList)
+	EndFor
+	PrintLine:
+
+	PrintLine: "Typecast list"
+	Assign: int32List = list(1, 4, 9)
+	PrintLine: "int32List size: ", listsize(int32List)
+	PrintLine: listToString(int32List)
+
+	PrintLine: "bubbaListFunc(5)"
+	ListDecl: [<int>] bubbaList = bubbaListFunc(5)
+	PrintLine: listToString(bubbaList)
+
+	Statement: recursiveFunc(bubbaList, 0)
+
+	PrintLine: "bubbaPassListFunc"
+	Assign: doubleList = constGlobalDoubleList
+	PrintLine: bubbaPassListFunc(doubleList)
+
+	PrintLine: "bubbaPassListFunc2"
+	Assign: doubleList = constGlobalDoubleList
+	Statement: bubbaPassListFunc2(&doubleList)
+	Assign: size = listsize(doubleList)
+	PrintLine: listToString(doubleList)
+
+	PrintLine: "bubbaPassListFunc3"
+	Assign: doubleList = constGlobalDoubleList
+	Assign: doubleList2 = bubbaPassListFunc3(doubleList)
+	Assign: size = listsize(doubleList)
+	PrintLine: listToString(doubleList)
+	Assign: size = listsize(doubleList2)
+	PrintLine: listToString(doubleList2)
+	
+	PrintLine: "bubbaTestMacros"
+	ListDecl: [<double>] macroList := 1.0, 1.1, 2.0, 3.0
+	Statement: bubbaTestMacros(&macroList)
+    PrintLine: listToString(macroList)
+EndMain
+EndProgram

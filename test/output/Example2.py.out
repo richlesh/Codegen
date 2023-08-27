@@ -1,0 +1,67 @@
+$ python3 Example2.py       
+globalStringMap size: 3
+globalStringMap keys: ["first", "second", "third"]
+first => ABC
+second => DEF
+third => GHI
+
+constGlobalInt32Map size: 3
+constGlobalInt32Map key size: 3
+constGlobalInt32Map keys: [1, 2, 3]
+1 => first
+2 => second
+3 => third
+
+globalBoolMap size: 2
+true => True
+false => False
+
+constGlobalInt64Map size: 3
+small => 1111
+medium => 22222222
+large => 333333333333
+
+constGlobalDoubleMap size: 5
+pi => 3.1415926535
+e => 2.7182818284
+root2 => 1.4142135623
+phi => 1.6180339887
+ln2 => 0.6931471805
+
+intMap size: 0
+{}
+doubleMap size: 3
+{"threepointone" => 3.1, "threepointtwo" => 3.2, "threepointthree" => 3.3}
+constInt64Map size: 3
+{"ten" => 10, "twenty" => 20, "thirty" => 30}
+int32Map size: 3
+{10 => "ten", 9 => "nine", 8 => "eight"}
+int16Map size: 3
+{"one" => 1, "two" => 2, "three" => 3}
+doubleMap2 size: 3
+{"threepointone" => 3.1, "threepointtwo" => 3.2, "threepointthree" => 3.3}
+Double everything: {"threepointone" => 6.2, "threepointtwo" => 6.4, "threepointthree" => 6.6}
+Original: {"threepointone" => 6.2, "threepointtwo" => 6.4, "threepointthree" => 6.6}
+
+Before isEmpty: False
+After isEmpty: True
+bubbaMapFunc(5)
+{1 => "X", 2 => "XX", 3 => "XXX", 4 => "XXXX", 5 => "XXXXX"}
+bubbaPassMapFunc
+5
+bubbaPassMapFunc2
+{"pi" => 6.283185307, "e" => 5.4365636568, "root2" => 2.8284271246, "phi" => 3.2360679774, "ln2" => 1.386294361}
+{"pi" => 6.283185307, "e" => 5.4365636568, "root2" => 2.8284271246, "phi" => 3.2360679774, "ln2" => 1.386294361}
+bubbaPassMapFunc3
+doubleMap size: 5
+{"pi" => 6.283185307, "e" => 5.4365636568, "root2" => 2.8284271246, "phi" => 3.2360679774, "ln2" => 1.386294361}
+doubleMap2 size: 5
+{"pi" => 18.849555921, "e" => 16.3096909704, "root2" => 8.4852813738, "phi" => 9.7082039322, "ln2" => 4.158883083}
+Remove pi
+{"e" => 16.3096909704, "root2" => 8.4852813738, "phi" => 9.7082039322, "ln2" => 4.158883083}
+Remove e
+{"root2" => 8.4852813738, "phi" => 9.7082039322, "ln2" => 4.158883083}
+Remove bubba
+{"root2" => 8.4852813738, "phi" => 9.7082039322, "ln2" => 4.158883083}
+["root2", "phi", "ln2"]
+["ln2", "phi", "root2"]

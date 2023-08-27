@@ -1,0 +1,267 @@
+BeginComment:
+This program tests classes.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: Example4
+
+BeginClass: Temperature
+Private:
+BeginComment:
+Internal representation for Temperature is in Celsius
+EndComment
+	ScalarDecl: <double> temperatureInCelsius = 0.0
+	ScalarDecl: static final <double> CELSIUS_TO_KELVIN = 273.15
+	ScalarDecl: static final <double> FAHRENHEIT_TO_RANKINE = 459.67
+
+Public:
+	ScalarDecl: static final <double> KELVIN_TO_RANKINE = 1.8
+
+	BeginFunction: static <double> ratioROverK()
+		Return: Temperature_::KELVIN_TO_RANKINE
+	EndFunction
+
+Comment: Constructor
+	BeginFunction: void __INIT(<double> tempInCelsius)
+		Assign: temperatureInCelsius = tempInCelsius
+	EndFunction
+
+Comment: Celsius getter
+	BeginFunction: <double> getCelsius()
+		Return: temperatureInCelsius
+	EndFunction
+
+Comment: Celsius setter
+	BeginFunction: void setCelsius(<double> temperatureInCelsius)
+		Assign: this.temperatureInCelsius = temperatureInCelsius
+	EndFunction
+
+Comment: Kelvin getter
+	BeginFunction: <double> getKelvin()
+		Return: getCelsius() + CELSIUS_TO_KELVIN
+	EndFunction
+
+Comment: Kelvin setter
+	BeginFunction: void setKelvin(<double> k)
+		Statement: setCelsius(k - Temperature::CELSIUS_TO_KELVIN)
+	EndFunction
+
+Comment: Rankine getter
+	BeginFunction: <double> getRankine()
+		Return: this_.getKelvin() * Temperature_::KELVIN_TO_RANKINE
+	EndFunction
+
+Comment: Rankine setter
+	BeginFunction: void setRankine(<double> r)
+		Statement: setKelvin(r / ratioROverK())
+	EndFunction
+
+Comment: Fahrenheit getter
+	BeginFunction: <double> getFahrenheit()
+		Return: this.getRankine() - FAHRENHEIT_TO_RANKINE
+	EndFunction
+
+Comment: Fahrenheit setter
+	BeginFunction: void setFahrenheit(<double> f)
+		Statement: setRankine(f + Temperature_::FAHRENHEIT_TO_RANKINE)
+	EndFunction
+
+Private:
+	ScalarDecl: <int> privateInt = 1
+	ScalarDecl: static <int> privateStaticInt = 2
+#	ScalarDecl: final <int> privateFinalInt = 3
+	ScalarDecl: static final <int> privateStaticFinalInt = 4
+Protected:
+	ScalarDecl: <int> protectedInt = 1
+	ScalarDecl: static <int> protectedStaticInt = 2
+#	ScalarDecl: final <int> protectedFinalInt = 3
+	ScalarDecl: static final <int> protectedStaticFinalInt = 4
+Public:
+	ScalarDecl: <int> publicInt = 1
+	ScalarDecl: static <int> publicStaticInt = 2
+#	ScalarDecl: final <int> publicFinalInt = 3
+	ScalarDecl: static final <int> publicStaticFinalInt = 4
+EndClass
+
+BeginClass: Stack
+Private:
+	ListDecl: [<int>] stack
+	ListDecl: static [<int>] classStack
+
+Public:
+#Comment: Constructor
+	BeginFunction: void __INIT()
+		Assign: stack = list()
+	EndFunction
+
+	BeginFunction: void push(<int> i)
+		Statement: push(stack, i)
+		Statement: push(classStack, i)
+	EndFunction
+
+	BeginFunction: <int> pop()
+		Statement: pop(classStack)
+		Return: pop(stack)
+	EndFunction
+	
+	BeginFunction: <int> size()
+		Return: listsize(stack)
+	EndFunction
+	
+	BeginFunction: static <int> classSize()
+		Return: listsize(classStack)
+	EndFunction
+	
+	BeginFunction: void setStack(<int> i, <int> v)
+		BeginIf: (listsize(stack) > i)
+			Assign: stack[i] = v
+		EndIf
+	EndFunction
+	
+	BeginFunction: <int> getStack(<int> i)
+		BeginIf: (listsize(stack) > i)
+			Return: stack[i]
+		Else:
+			Return: 0
+		EndIf
+	EndFunction
+EndClass
+
+BeginClass: Dictionary
+Private:
+	MapDecl: {<string>|<string>} dictionary
+	MapDecl: static {<string>|<string>} publicDictionary
+
+Public:
+	BeginFunction: void __INIT()
+		Assign: dictionary = map()
+	EndFunction
+
+	BeginFunction: void add(<string> name, <string> phone)
+		Assign: dictionary{name} = phone
+	EndFunction
+	
+	BeginFunction: <string> find(<string> name)
+		Return: dictionary{name}
+	EndFunction
+EndClass
+
+BeginEnum: Rank := Private, Captain, General
+
+BeginClass: NameAndRank
+Private:
+	TupleDecl: «<string>|≤Rank≥»! data
+	TupleDecl: static «<string>|≤Rank≥»! staticData
+	UserTypeDecl: ≤Rank≥ rank
+	UserTypeDecl: ≤Dictionary≥ dict
+
+Public:
+	BeginFunction: void __INIT(<string> name, ≤Rank≥ rank)
+		Assign: data = tupleRef(name, rank)
+		Assign: staticData = data
+		Assign: this.rank = rank
+		Assign: dict = new Dictionary()
+		Statement: dict.add(name, "555-5555")
+	EndFunction
+	
+	BeginFunction: «<string>|≤Rank≥» get()
+		Return: data
+	EndFunction
+	
+	BeginFunction: ≤Rank≥ getRank()
+		Return: rank
+	EndFunction
+
+	BeginFunction: <string> toString()
+		ScalarDecl: <string> result = ""
+		BeginSwitch: data«2»
+			Case: Rank::Private
+				Assign: result = "Private "
+			Case: Rank::Captain
+				Assign: result = "Captain "
+			Case: Rank::General
+				Assign: result = "General "
+		EndSwitch
+		Return: result &&& data«1»
+	EndFunction
+EndClass
+
+BeginEnum: Color := red, green, blue
+
+BeginFunction: <string> passColorFunction(≤Color≥ c)
+	ScalarDecl: <string> result = ""
+	BeginSwitch: c
+		Case: Color::red
+			Assign: result = "red"
+		Case: Color::green
+			Assign: result = "green"
+		Case: Color::blue
+			Assign: result = "blue"
+	EndSwitch
+	Return: result
+EndFunction
+
+BeginFunction: ≤Color≥ returnColorFunction(<int> i)
+	UserTypeDecl: ≤Color≥ result
+	BeginSwitch: i
+		Case: 10
+			Assign: result = Color::green
+		Case: 20
+			Assign: result = Color::blue
+		Default:
+			Assign: result = Color::red
+	EndSwitch
+	Return: result
+EndFunction
+
+BeginMain:
+	UserTypeDecl: ≤Temperature≥ t = new Temperature(0.)
+
+	Statement: t.setFahrenheit(-40.)
+	PrintLine: format("Celcius: {0:.2f}", t.getCelsius())
+	PrintLine: format("Kelvin: {0:.2f}", t.getKelvin())
+	PrintLine: format("Fahrenheit: {0:.2f}", t.getFahrenheit())
+	PrintLine: format("Rankine: {0:.2f}", t.getRankine())
+	PrintLine: format("KELVIN_TO_RANKINE: {0:.2f}", Temperature::KELVIN_TO_RANKINE)
+	PrintLine: format("Rankine/Kelvin: {0:.2f}", Temperature::ratioROverK())
+	PrintLine:
+	
+	UserTypeDecl: ≤Stack≥ stack = new Stack()
+	Statement: stack.push(1)
+	Statement: stack.push(2)
+	Statement: stack.push(3)
+	PrintLine: stack.pop()
+	PrintLine: stack.pop()
+	PrintLine: stack.pop()
+	
+	UserTypeDecl: ≤Dictionary≥ dict = new Dictionary()
+	Statement: dict.add("Rich", "555-5555")
+	PrintLine: dict.find("Rich")
+
+	UserTypeDecl: ≤NameAndRank≥ nar = new NameAndRank("Rich", Rank::General)
+	TupleDecl: «<string>|≤Rank≥» narTuple = nar.get()
+	PrintLine: nar.toString()
+
+	UserTypeDecl: ≤Color≥ c = Color::red
+	BeginIf: c == Color::red
+		PrintLine: "RED"
+	EndIf
+
+	Assign: c = Color::blue
+	BeginIf: c == Color::red
+		PrintLine: "RED"
+	ElseIf: c == Color::green
+		PrintLine: "GREEN"
+	ElseIf: c == Color::blue
+		PrintLine: "BLUE"
+	EndIf
+
+	PrintLine: passColorFunction(c)
+	PrintLine: passColorFunction(Color::green)
+	PrintLine: enumToString(returnColorFunction(10))
+	PrintLine: enumToString(returnColorFunction(5))
+EndMain
+EndProgram

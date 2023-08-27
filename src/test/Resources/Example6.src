@@ -1,0 +1,68 @@
+BeginComment:
+This program demonstrates regular expressions.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: Example6
+
+BeginMain:
+	ScalarDecl: <string> s = "Four score and seven years ago..."
+	ScalarDecl: <regex> reggie = qr/S.*E/i
+	PrintLine: "Match 1: ", match(s, reggie)
+	PrintLine: "Match 2: ", match(s, qr/\bs.*e\b/)
+	PrintLine: "Match 3: ", match(s, qr/S...E/i)
+	PrintLine: "Match 4: ", match(s, qr/b.d/)
+	
+	ListDecl: [<string>] subgroups
+BeginEval: language =~ m/pl/
+# Perl doesn't capture the whole match as the first subgroup unless you add extra ()
+	Assign: reggie = qr/((\w+)\s*(\w+))/
+	Assign: subgroups = findFirst(s, reggie)
+ElseEval
+	Assign: reggie = qr/(\w+)\s*(\w+)/
+	Assign: subgroups = findFirst(s, reggie)
+EndEval
+	PrintLine: "Find First (with subgroups): ", listToString(subgroups)
+BeginEval: language =~ m/pl/
+# Perl doesn't capture the whole match as the first subgroup unless you add extra ()
+	Assign: subgroups = findFirst(s, qr/((\w+)\s*(\w+))/)
+ElseEval
+	Assign: subgroups = findFirst(s, qr/(\w+)\s*(\w+)/)
+EndEval
+	PrintLine: "Find First (with subgroups): ", listToString(subgroups)
+
+# FindAll needs 'g' option on regex for JavaScript and Perl
+	ListDecl: [<string>] matches
+	Assign: reggie = qr/[ABC]/gi
+	Assign: matches = findAll(s, reggie)
+	PrintLine: "Find All: (matches only)", listToString(matches)
+	Assign: matches = findAll(s, qr/\w+/g)
+	PrintLine: "Find All: (matches only)", listToString(matches)
+
+	Assign: reggie = qr/\./
+	PrintLine: "Replace First 1: ", replaceFirst(s, reggie, "!")
+	PrintLine: "Replace First 2: ", replaceFirst(s, qr/\b...\b/, "???")
+	PrintLine: "Replace First 3: ", replaceFirst(s, qr/A.O/i, "???")
+BeginEval: language =~ m/py/
+	PrintLine: "Replace First 4: ", replaceFirst(s, qr/(\w+) (\w+)/, "\\2 \\1")
+ElseEval
+	PrintLine: "Replace First 4: ", replaceFirst(s, qr/(\w+) (\w+)/, "$2 $1")
+EndEval
+
+# ReplaceAll needs 'g' option on regex for JavaScript
+	Assign: reggie = qr/\./g
+	PrintLine: "Replace All 1: ", replaceAll(s, reggie, "?")
+BeginEval: language =~ m/py/
+	PrintLine: "Replace All 2: ", replaceAll(s, qr/(\w+) (\w+)/, "\\2 \\1")
+ElseEval
+	PrintLine: "Replace All 2: ", replaceAll(s, qr/(\w+) (\w+)/g, "$2 $1")
+EndEval
+
+	Assign: reggie = qr/ /
+	PrintLine: "Split 1: ", listToString(split(s, reggie))
+	PrintLine: "Split 2: ", listToString(split(s, qr/[eo]/))
+	PrintLine: "Split 3: ", listToString(split(s, qr/\s/))
+	PrintLine: "Split 4: ", listToString(split(s, qr/\W+/))
+EndMain
+EndProgram

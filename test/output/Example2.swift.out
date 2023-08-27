@@ -1,0 +1,68 @@
+$ swiftc Example2.swift -I . -L . -lUtils
+$ ./Example2       
+globalStringMap size: 3
+globalStringMap keys: ["second", "third", "first"]
+second => DEF
+third => GHI
+first => ABC
+
+constGlobalInt32Map size: 3
+constGlobalInt32Map key size: 3
+constGlobalInt32Map keys: [2, 3, 1]
+2 => second
+3 => third
+1 => first
+
+globalBoolMap size: 2
+false => false
+true => true
+
+constGlobalInt64Map size: 3
+small => 1111
+large => 333333333333
+medium => 22222222
+
+constGlobalDoubleMap size: 5
+ln2 => 0.6931471805
+pi => 3.1415926535
+e => 2.7182818284
+phi => 1.6180339887
+root2 => 1.4142135623
+
+intMap size: 0
+{}
+doubleMap size: 3
+{"threepointtwo" => 3.2, "threepointthree" => 3.3, "threepointone" => 3.1}
+constInt64Map size: 3
+{"twenty" => 20, "ten" => 10, "thirty" => 30}
+int32Map size: 3
+{10 => "ten", 8 => "eight", 9 => "nine"}
+int16Map size: 3
+{"one" => 1, "two" => 2, "three" => 3}
+doubleMap2 size: 3
+{"threepointtwo" => 3.2, "threepointthree" => 3.3, "threepointone" => 3.1}
+Double everything: {"threepointtwo" => 6.4, "threepointthree" => 6.6, "threepointone" => 6.2}
+Original: {"threepointtwo" => 3.2, "threepointthree" => 3.3, "threepointone" => 3.1}
+
+Before isEmpty: false
+After isEmpty: true
+bubbaMapFunc(5)
+{3 => "XXX", 1 => "X", 4 => "XXXX", 2 => "XX", 5 => "XXXXX"}
+bubbaPassMapFunc
+5
+bubbaPassMapFunc2
+{"ln2" => 1.386294361, "pi" => 6.283185307, "phi" => 3.2360679774, "e" => 5.4365636568, "root2" => 2.8284271246}
+{"ln2" => 1.386294361, "pi" => 6.283185307, "phi" => 3.2360679774, "e" => 5.4365636568, "root2" => 2.8284271246}
+bubbaPassMapFunc3
+doubleMap size: 5
+{"ln2" => 0.6931471805, "root2" => 1.4142135623, "phi" => 1.6180339887, "pi" => 3.1415926535, "e" => 2.7182818284}
+doubleMap2 size: 5
+{"ln2" => 2.0794415415, "root2" => 4.2426406869, "phi" => 4.8541019661, "pi" => 9.4247779605, "e" => 8.1548454852}
+Remove pi
+{"ln2" => 2.0794415415, "phi" => 4.8541019661, "e" => 8.1548454852, "root2" => 4.2426406869}
+Remove e
+{"ln2" => 2.0794415415, "root2" => 4.2426406869, "phi" => 4.8541019661}
+Remove bubba
+{"ln2" => 2.0794415415, "root2" => 4.2426406869, "phi" => 4.8541019661}
+["ln2", "phi", "root2"]
+["ln2", "phi", "root2"]

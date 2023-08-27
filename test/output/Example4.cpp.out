@@ -1,0 +1,20 @@
+$ g++ -std=c++20 Example4.cpp -o Example4 -lfmt
+$ ./Example4       
+Celcius: -40.00
+Kelvin: 233.15
+Fahrenheit: -40.00
+Rankine: 419.67
+KELVIN_TO_RANKINE: 1.80
+Rankine/Kelvin: 1.80
+
+3
+2
+1
+555-5555
+General Rich
+RED
+BLUE
+blue
+green
+1
+0

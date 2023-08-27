@@ -1,0 +1,109 @@
+BeginComment:
+This program tests basic type declarations.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUnicode              # only used for C++
+Pragma: UseUtils
+
+# Skip this
+BeginProgram: Example00
+ScalarDecl: <bool> globalBool
+ScalarDecl: <byte> globalByte
+ScalarDecl: <char> globalChar
+ScalarDecl: <short> globalShort
+ScalarDecl: <int16> globalInt16
+ScalarDecl: <int> globalInt
+ScalarDecl: <int32> globalInt32
+ScalarDecl: <long> globalLong
+ScalarDecl: <int64> globalInt64
+ScalarDecl: <double> globalDouble
+ScalarDecl: <string> globalString
+ScalarDecl: <getbyte_t> globalGetByte_T
+ScalarDecl: <codepoint_t> globalCodePoint_T
+ScalarDecl: const <bool> globalBoolConst = FALSE
+ScalarDecl: const <byte> globalByteConst = 0x7f
+ScalarDecl: const <char> globalCharConst = 'a'
+ScalarDecl: const <short> globalShortConst = 32767
+ScalarDecl: const <int16> globalInt16Const = 0x7fff
+ScalarDecl: const <int> globalIntConst = 2147483647
+ScalarDecl: const <int32> globalInt32Const = 0x7fffffff
+ScalarDecl: const <long> globalLongConst = 9,223,372,036,854,775,807
+ScalarDecl: const <int64> globalInt64Const = 0x7fffffff
+ScalarDecl: const <double> globalDoubleConst = 3.141593
+ScalarDecl: const <string> globalStringConst = "Hello, World"
+ScalarDecl: const <getbyte_t> globalGetByte_TConst = 65
+ScalarDecl: const <codepoint_t> globalCodePoint_TConst = 65
+
+BeginEnum: Color := red, green, blue
+BeginEnum: Days := mon = 1, tue = 2, wed = 3
+
+BeginClass: Temperature
+Private:
+	ScalarDecl: <double> temperatureInCelsius = 0.0
+
+Public:
+	BeginFunction: void __INIT(<double> tempInCelsius)
+		Assign: temperatureInCelsius = tempInCelsius
+	EndFunction
+EndClass
+
+BeginMain:
+	ScalarDecl: <bool> localBool = true
+	ScalarDecl: <int32> localInt
+	ScalarDecl: <double> localDouble = 1.23
+	ScalarDecl: <string> localString = "Hello"
+	ScalarDecl: <basic_exception> localException
+	ScalarDecl: final <int32> constInt32 = 326
+	ScalarDecl: final <int64> constInt64 = 3261963L
+	ScalarDecl: final <double> constDouble = 3.1415926
+	ScalarDecl: final <string> constString = "Goodbye"
+	ListDecl: [<bool>] boolList
+	ListDecl: [<int>] intList
+	ListDecl: [<codepoint_t>] codepointList
+	ListDecl: [<basic_exception>] exceptionList
+	MapDecl: {<string>|<int>} intMap
+	MapDecl: {<string>|<basic_exception>} exceptionMap
+	TupleDecl: «<int>|<string>» twoTuple
+	TupleDecl: «<string>|<double>|<basic_exception>» threeTuple
+	ScalarDecl: <regex> reggie = qr/^.*x$/gi
+	UserTypeDecl: ≤Color≥ c = Color::red
+	UserTypeDecl: ≤Temperature≥ t = new Temperature(0.)
+	ListDecl: [[<int>]] int2DList
+	ListDecl: [{<string>|≤Color≥}] mapList
+	ListDecl: [«<string>|<int>|<double>»] tupleList
+	MapDecl: {<string>|[<int>]}  listMap
+	MapDecl: {<string>|{<string>|<double>}} mapMap
+	MapDecl: {<string>|«<string>|<int>»} tupleMap
+	TupleDecl: «[<int>]|{<string>|≤Temperature≥}|«<string>|<int>|<double>»» fancyTuple
+
+	Assign: localInt = 0x7fffffff
+	PrintLine: "localInt: ", localInt
+	Assign: localInt = -0x7fffffff
+	PrintLine: "localInt: ", localInt
+	Assign: localInt = 0x80000000
+	PrintLine: "localInt: ", localInt
+	Assign: localInt = ~(0x80000000)
+	PrintLine: "localInt: ", localInt
+	Assign: localInt = 0xffffffff
+	PrintLine: "localInt: ", localInt
+	Assign: localInt = -0x1
+	PrintLine: "localInt: ", localInt
+
+	PrintLine: "localBool: ", localBool
+	PrintLine: "localDouble: ", localDouble
+	PrintLine: "localString: ", localString
+	PrintLine: "constInt32: ", constInt32
+	PrintLine: "constInt64: ", constInt64
+	PrintLine: "constDouble: ", constDouble
+	PrintLine: "constString: ", constString
+	PrintLine: "boolList: ", listsize(boolList)
+	PrintLine: "intList: ", listsize(intList)
+	PrintLine: "codepointList: ", listsize(codepointList)
+	PrintLine: "exceptionList: ", listsize(exceptionList)
+	PrintLine: "intMap: ", mapsize(intMap)
+	PrintLine: "exceptionMap: ", mapsize(exceptionMap)
+EndMain
+EndProgram

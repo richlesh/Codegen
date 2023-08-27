@@ -1,0 +1,68 @@
+$ g++ -std=c++20 Example2.cpp -o Example2 -lfmt
+$ ./Example2       
+globalStringMap size: 3
+globalStringMap keys: ["first", "second", "third"]
+first => ABC
+second => DEF
+third => GHI
+
+constGlobalInt32Map size: 3
+constGlobalInt32Map key size: 3
+constGlobalInt32Map keys: [1, 2, 3]
+1 => first
+2 => second
+3 => third
+
+globalBoolMap size: 2
+false => 0
+true => 1
+
+constGlobalInt64Map size: 3
+large => 333333333333
+medium => 22222222
+small => 1111
+
+constGlobalDoubleMap size: 5
+e => 2.71828
+ln2 => 0.693147
+phi => 1.61803
+pi => 3.14159
+root2 => 1.41421
+
+intMap size: 0
+{}
+doubleMap size: 3
+{"threepointthree" => 3.3, "threepointtwo" => 3.2, "threepointone" => 3.1}
+constInt64Map size: 3
+{"twenty" => 20, "thirty" => 30, "ten" => 10}
+int32Map size: 3
+{8 => "eight", 9 => "nine", 10 => "ten"}
+int16Map size: 3
+{"three" => 3, "two" => 2, "one" => 1}
+doubleMap2 size: 3
+{"threepointone" => 3.1, "threepointtwo" => 3.2, "threepointthree" => 3.3}
+Double everything: {"threepointone" => 6.2, "threepointtwo" => 6.4, "threepointthree" => 6.6}
+Original: {"threepointthree" => 3.3, "threepointtwo" => 3.2, "threepointone" => 3.1}
+
+Before isEmpty: 0
+After isEmpty: 1
+bubbaMapFunc(5)
+{5 => "XXXXX", 4 => "XXXX", 3 => "XXX", 2 => "XX", 1 => "X"}
+bubbaPassMapFunc
+5
+bubbaPassMapFunc2
+{"phi" => 3.23607, "pi" => 6.28319, "e" => 5.43656, "root2" => 2.82843, "ln2" => 1.38629}
+{"ln2" => 1.38629, "root2" => 2.82843, "e" => 5.43656, "pi" => 6.28319, "phi" => 3.23607}
+bubbaPassMapFunc3
+doubleMap size: 5
+{"phi" => 1.61803, "pi" => 3.14159, "e" => 2.71828, "root2" => 1.41421, "ln2" => 0.693147}
+doubleMap2 size: 5
+{"root2" => 4.24264, "pi" => 9.42478, "phi" => 4.8541, "ln2" => 2.07944, "e" => 8.15485}
+Remove pi
+{"root2" => 4.24264, "phi" => 4.8541, "ln2" => 2.07944, "e" => 8.15485}
+Remove e
+{"root2" => 4.24264, "phi" => 4.8541, "ln2" => 2.07944}
+Remove bubba
+{"root2" => 4.24264, "phi" => 4.8541, "ln2" => 2.07944}
+["ln2", "phi", "root2"]
+["ln2", "phi", "root2"]

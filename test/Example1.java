@@ -1,0 +1,221 @@
+/******************************************************************************
+ * This program tests lists.
+ * 
+ * Copyright © 2020 Richard Lesh.  All rights reserved.
+ *****************************************************************************/
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import org.pureprogrammer.Utils;
+
+public class Example1 {
+
+	static final List<String> globalStringList = Utils.listFromStrings(new String[]{"ABC", "DEF", "GHI"});
+	static final List<Short> constGlobalInt16List = Utils.listFromShorts(new short[]{1, 2, 3});
+	static final List<Boolean> globalBoolList = Utils.listFromBooleans(new boolean[]{true, false});
+	static final List<Long> constGlobalInt64List = Utils.listFromLongs(new long[]{1, 2, 3});
+	static final List<Double> constGlobalDoubleList = Utils.listFromDoubles(new double[]{1.1, 2.2, 3.3, 4.4});
+
+	static List<Integer> bubbaListFunc(int x) {
+		List<Integer> list = new ArrayList<>();
+		for (int i = 1; i <= x; ++i) {
+			list.add(i);
+		}
+		return list;
+	}
+
+	static int bubbaPassListFunc(final List<Double> list) {
+		return list.size();
+	}
+
+	static void bubbaPassListFunc2(List<Double> list) {
+		final int size = list.size();
+		for (int x = 0; x < size; ++x) {
+			list.set(x, list.get(x) * 2.0);
+		}
+	}
+
+	static List<Double> bubbaPassListFunc3(final List<Double> list) {
+		final int size = list.size();
+		List<Double> newList = new ArrayList<>(Collections.nCopies(size, null));
+		for (int x = 0; x < size; ++x) {
+			newList.set(x, list.get(x) * 3.0);
+		}
+		return newList;
+	}
+
+	static void recursiveFunc(final List<Integer> list, int which) {
+		final int size = list.size();
+		if (which < size) {
+			System.out.println(String.valueOf(list.get(which)));
+			recursiveFunc(list, which + 1);
+		}
+	}
+
+	static void bubbaTestMacros(List<Double> doubleList) {
+		System.out.println(Utils.listToString(doubleList));
+		System.out.println("Contains 1.1: " + String.valueOf(doubleList.contains(1.1)));
+		System.out.println("Contains 2.2: " + String.valueOf(doubleList.contains(2.2)));
+
+		System.out.println("Push/Pop");
+		System.out.println("Before isEmpty: " + String.valueOf(doubleList.isEmpty()));
+		System.out.println("First: " + String.valueOf(doubleList.get(0)));
+		System.out.println("Last: " + String.valueOf(doubleList.get(doubleList.size() - 1)));
+		doubleList.clear();
+		System.out.println("After isEmpty: " + String.valueOf(doubleList.isEmpty()));
+
+		for (double x = 0.0; x < 10.0; ++x) {
+			doubleList.add(x);
+		}
+		int size = doubleList.size();
+		System.out.println(Utils.listToString(doubleList));
+		for (int i = 0; i < size; ++i) {
+			System.out.print(" " + String.valueOf(doubleList.remove(doubleList.size() - 1)));
+		}
+		System.out.println();
+
+		System.out.println("Shift/Unshift");
+		doubleList.clear();
+		for (double x = 0.0; x < 10.0; ++x) {
+			doubleList.add(0, x);
+		}
+		size = doubleList.size();
+		System.out.println(Utils.listToString(doubleList));
+		for (int i = 0; i < size; ++i) {
+			System.out.print(" " + String.valueOf(doubleList.remove(0)));
+		}
+		System.out.println();
+
+	}
+
+// This is main
+
+	public static void main(String[] args) {
+		List<Integer> intList = new ArrayList<>(Collections.nCopies(5, null));
+		List<Double> doubleList = Utils.listFromDoubles(new double[]{3.1, 3.2, 3.3});
+		List<Long> constInt64List = Utils.listFromLongs(new long[]{10, 11, 12});
+		List<Integer> int32List = Utils.listFromIntegers(new int[]{10, 9, 8});
+		List<Short> int16List = Utils.listFromShorts(new short[]{1, 2, 3});
+
+		System.out.println("globalStringList size: " + String.valueOf(globalStringList.size()));
+		for (String x : globalStringList) {
+			System.out.print(" " + x);
+		}
+		System.out.println();
+
+		System.out.println("constGlobalInt16List size: " + String.valueOf(constGlobalInt16List.size()));
+		for (short x : constGlobalInt16List) {
+			System.out.print(" " + String.valueOf(x));
+		}
+		System.out.println();
+
+		System.out.println("globalBoolList size: " + String.valueOf(globalBoolList.size()));
+		for (boolean x : globalBoolList) {
+			System.out.print(" " + String.valueOf(x));
+		}
+		System.out.println();
+
+		System.out.println("constGlobalInt64List size: " + String.valueOf(constGlobalInt64List.size()));
+		for (long x : constGlobalInt64List) {
+			System.out.print(" " + String.valueOf(x));
+		}
+		System.out.println();
+
+		System.out.println("intList size: " + String.valueOf(intList.size()));
+		System.out.println(Utils.listToString(intList));
+
+		System.out.println("doubleList size: " + String.valueOf(doubleList.size()));
+		System.out.println(Utils.listToString(doubleList));
+
+		System.out.println("constInt64List size: " + String.valueOf(constInt64List.size()));
+		System.out.println(Utils.listToString(constInt64List));
+
+		System.out.println("int32List size: " + String.valueOf(int32List.size()));
+		System.out.println(Utils.listToString(int32List));
+
+		System.out.println("int16List size: " + String.valueOf(int16List.size()));
+		System.out.println(Utils.listToString(int16List));
+
+		List<Double> doubleList2 = Utils.listFromDoubles(new double[]{1.1, 2.2, 3.3});
+		doubleList = doubleList2;
+		System.out.println("doubleList size: " + String.valueOf(doubleList.size()));
+		System.out.println(Utils.listToString(doubleList));
+		System.out.println();
+
+		System.out.println("Double everything");
+		for (int x = 0; x < doubleList.size(); ++x) {
+			doubleList.set(x, doubleList.get(x) * 2.0);
+		}
+		System.out.println(Utils.listToString(doubleList));
+		System.out.println();
+
+		System.out.println("Contains 1.1: " + String.valueOf(doubleList.contains(1.1)));
+		System.out.println("Contains 2.2: " + String.valueOf(doubleList.contains(2.2)));
+
+		System.out.println("Push/Pop");
+		System.out.println("Before isEmpty: " + String.valueOf(doubleList.isEmpty()));
+		System.out.println("First: " + String.valueOf(doubleList.get(0)));
+		System.out.println("Last: " + String.valueOf(doubleList.get(doubleList.size() - 1)));
+		doubleList.clear();
+		System.out.println("After isEmpty: " + String.valueOf(doubleList.isEmpty()));
+
+		for (double x = 0.0; x < 10.0; ++x) {
+			doubleList.add(x);
+		}
+		int size = doubleList.size();
+		System.out.println(Utils.listToString(doubleList));
+		for (int i = 0; i < size; ++i) {
+			System.out.print(" " + String.valueOf(doubleList.remove(doubleList.size() - 1)));
+		}
+		System.out.println();
+
+		System.out.println("Shift/Unshift");
+		doubleList.clear();
+		for (double x = 0.0; x < 10.0; ++x) {
+			doubleList.add(0, x);
+		}
+		size = doubleList.size();
+		System.out.println(Utils.listToString(doubleList));
+		for (int i = 0; i < size; ++i) {
+			System.out.print(" " + String.valueOf(doubleList.remove(0)));
+		}
+		System.out.println();
+
+		System.out.println("Typecast list");
+		int32List = Arrays.asList(1, 4, 9);
+		System.out.println("int32List size: " + String.valueOf(int32List.size()));
+		System.out.println(Utils.listToString(int32List));
+
+		System.out.println("bubbaListFunc(5)");
+		List<Integer> bubbaList = bubbaListFunc(5);
+		System.out.println(Utils.listToString(bubbaList));
+
+		recursiveFunc(bubbaList, 0);
+
+		System.out.println("bubbaPassListFunc");
+		doubleList = constGlobalDoubleList;
+		System.out.println(String.valueOf(bubbaPassListFunc(doubleList)));
+
+		System.out.println("bubbaPassListFunc2");
+		doubleList = constGlobalDoubleList;
+		bubbaPassListFunc2(doubleList);
+		size = doubleList.size();
+		System.out.println(Utils.listToString(doubleList));
+
+		System.out.println("bubbaPassListFunc3");
+		doubleList = constGlobalDoubleList;
+		doubleList2 = bubbaPassListFunc3(doubleList);
+		size = doubleList.size();
+		System.out.println(Utils.listToString(doubleList));
+		size = doubleList2.size();
+		System.out.println(Utils.listToString(doubleList2));
+
+		System.out.println("bubbaTestMacros");
+		List<Double> macroList = Utils.listFromDoubles(new double[]{1.0, 1.1, 2.0, 3.0});
+		bubbaTestMacros(macroList);
+		System.out.println(Utils.listToString(macroList));
+	}
+}
+

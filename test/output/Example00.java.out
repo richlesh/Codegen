@@ -1,0 +1,21 @@
+$ javac -Xlint Example00.java
+$ java -ea Example00       
+localInt: 2147483647
+localInt: -2147483647
+localInt: -2147483648
+localInt: 2147483647
+localInt: -1
+localInt: -1
+localBool: true
+localDouble: 1.23
+localString: Hello
+constInt32: 326
+constInt64: 3261963
+constDouble: 3.1415926
+constString: Goodbye
+boolList: 0
+intList: 0
+codepointList: 0
+exceptionList: 0
+intMap: 0
+exceptionMap: 0

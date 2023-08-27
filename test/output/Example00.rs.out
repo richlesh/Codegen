@@ -1,0 +1,439 @@
+$ rustc Example00.rs
+error: expected one of `!`, `)`, `,`, `.`, `::`, `?`, `{`, or an operator, found `"^.*x$"`
+  --> Example00.rs:73:32
+   |
+73 |     let mut reggie:regex = regex(L"^.*x$", ECMAScript | icase);
+   |                                   -^^^^^^
+   |                                   |
+   |                                   expected one of 8 possible tokens
+   |                                   help: missing `,`
+
+error: free static item without body
+  --> Example00.rs:12:1
+   |
+12 | static mut globalBool:bool;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                           |
+   |                           help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:13:1
+   |
+13 | static mut globalByte:u8;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                         |
+   |                         help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:14:1
+   |
+14 | static mut globalChar:char;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                           |
+   |                           help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:15:1
+   |
+15 | static mut globalShort:i16;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                           |
+   |                           help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:16:1
+   |
+16 | static mut globalInt16:i16;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                           |
+   |                           help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:17:1
+   |
+17 | static mut globalInt:isize;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                           |
+   |                           help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:18:1
+   |
+18 | static mut globalInt32:i32;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                           |
+   |                           help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:19:1
+   |
+19 | static mut globalLong:i64;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                          |
+   |                          help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:20:1
+   |
+20 | static mut globalInt64:i64;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                           |
+   |                           help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:21:1
+   |
+21 | static mut globalDouble:f64;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                            |
+   |                            help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:22:1
+   |
+22 | static mut globalString:String;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                               |
+   |                               help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:23:1
+   |
+23 | static mut globalGetByte_T:u8;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                              |
+   |                              help: provide a definition for the static: `= <expr>;`
+
+error: free static item without body
+  --> Example00.rs:24:1
+   |
+24 | static mut globalCodePoint_T:i32;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                                 |
+   |                                 help: provide a definition for the static: `= <expr>;`
+
+error[E0412]: cannot find type `HashMap` in this scope
+  --> Example00.rs:69:17
+   |
+69 |     let mut intMap:HashMap<String, isize> = {};
+   |                    ^^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+10 + use std::collections::HashMap;
+   |
+
+error[E0412]: cannot find type `HashMap` in this scope
+  --> Example00.rs:70:23
+   |
+70 |     let mut exceptionMap:HashMap<String, std::error::Error> = {};
+   |                          ^^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+10 + use std::collections::HashMap;
+   |
+
+error[E0412]: cannot find type `tuple` in this scope
+  --> Example00.rs:71:19
+   |
+71 |     let mut twoTuple:tuple<isize, String>;
+   |                      ^^^^^ not found in this scope
+
+error[E0412]: cannot find type `tuple` in this scope
+  --> Example00.rs:72:21
+   |
+72 |     let mut threeTuple:tuple<String, f64, std::error::Error>;
+   |                        ^^^^^ not found in this scope
+
+error[E0412]: cannot find type `regex` in this scope
+  --> Example00.rs:73:17
+   |
+73 |     let mut reggie:regex = regex(L"^.*x$", ECMAScript | icase);
+   |                    ^^^^^ not found in this scope
+
+error[E0425]: cannot find value `L` in this scope
+  --> Example00.rs:73:31
+   |
+73 |     let mut reggie:regex = regex(L"^.*x$", ECMAScript | icase);
+   |                                  ^ not found in this scope
+
+error[E0425]: cannot find value `ECMAScript` in this scope
+  --> Example00.rs:73:41
+   |
+73 |     let mut reggie:regex = regex(L"^.*x$", ECMAScript | icase);
+   |                                            ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `icase` in this scope
+  --> Example00.rs:73:54
+   |
+73 |     let mut reggie:regex = regex(L"^.*x$", ECMAScript | icase);
+   |                                                         ^^^^^ not found in this scope
+
+error[E0412]: cannot find type `HashMap` in this scope
+  --> Example00.rs:77:22
+   |
+77 |     let mut mapList:Vec<HashMap<String, Color>> = Vec::new();
+   |                         ^^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+10 + use std::collections::HashMap;
+   |
+
+error[E0412]: cannot find type `tuple` in this scope
+  --> Example00.rs:78:24
+   |
+78 |     let mut tupleList:Vec<tuple<String, isize, f64>> = Vec::new();
+   |                           ^^^^^ not found in this scope
+
+error[E0412]: cannot find type `HashMap` in this scope
+  --> Example00.rs:79:18
+   |
+79 |     let mut listMap:HashMap<String, Vec<isize>> = {};
+   |                     ^^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+10 + use std::collections::HashMap;
+   |
+
+error[E0412]: cannot find type `HashMap` in this scope
+  --> Example00.rs:80:17
+   |
+80 |     let mut mapMap:HashMap<String, HashMap<String, f64>> = {};
+   |                    ^^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+10 + use std::collections::HashMap;
+   |
+
+error[E0412]: cannot find type `HashMap` in this scope
+  --> Example00.rs:80:33
+   |
+80 |     let mut mapMap:HashMap<String, HashMap<String, f64>> = {};
+   |                                    ^^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+10 + use std::collections::HashMap;
+   |
+
+error[E0412]: cannot find type `HashMap` in this scope
+  --> Example00.rs:81:19
+   |
+81 |     let mut tupleMap:HashMap<String, tuple<String, isize>> = {};
+   |                      ^^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+10 + use std::collections::HashMap;
+   |
+
+error[E0412]: cannot find type `tuple` in this scope
+  --> Example00.rs:81:35
+   |
+81 |     let mut tupleMap:HashMap<String, tuple<String, isize>> = {};
+   |                                      ^^^^^ not found in this scope
+
+error[E0412]: cannot find type `tuple` in this scope
+  --> Example00.rs:82:21
+   |
+82 |     let mut fancyTuple:tuple<Vec<isize>, HashMap<String, Temperature>, tuple<String, isize, f64>>;
+   |                        ^^^^^ not found in this scope
+
+error[E0412]: cannot find type `HashMap` in this scope
+  --> Example00.rs:82:39
+   |
+82 |     let mut fancyTuple:tuple<Vec<isize>, HashMap<String, Temperature>, tuple<String, isize, f64>>;
+   |                                          ^^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+10 + use std::collections::HashMap;
+   |
+
+error[E0412]: cannot find type `tuple` in this scope
+  --> Example00.rs:82:69
+   |
+82 |     let mut fancyTuple:tuple<Vec<isize>, HashMap<String, Temperature>, tuple<String, isize, f64>>;
+   |                                                                        ^^^^^ not found in this scope
+
+warning: variant `red` should have an upper camel case name
+  --> Example00.rs:40:2
+   |
+40 |     red,
+   |     ^^^ help: convert the identifier to upper camel case: `Red`
+   |
+   = note: `#[warn(non_camel_case_types)]` on by default
+
+warning: variant `green` should have an upper camel case name
+  --> Example00.rs:41:2
+   |
+41 |     green,
+   |     ^^^^^ help: convert the identifier to upper camel case: `Green`
+
+warning: variant `blue` should have an upper camel case name
+  --> Example00.rs:42:2
+   |
+42 |     blue
+   |     ^^^^ help: convert the identifier to upper camel case: `Blue`
+
+warning: variant `mon` should have an upper camel case name
+  --> Example00.rs:45:2
+   |
+45 |     mon = 1,
+   |     ^^^ help: convert the identifier to upper camel case: `Mon`
+
+warning: variant `tue` should have an upper camel case name
+  --> Example00.rs:46:2
+   |
+46 |     tue = 2,
+   |     ^^^ help: convert the identifier to upper camel case: `Tue`
+
+warning: variant `wed` should have an upper camel case name
+  --> Example00.rs:47:2
+   |
+47 |     wed = 3
+   |     ^^^ help: convert the identifier to upper camel case (notice the capitalization): `Wed`
+
+error[E0308]: mismatched types
+  --> Example00.rs:35:35
+   |
+35 | static globalStringConst:String = "Hello, World";
+   |                                   ^^^^^^^^^^^^^^- help: try using a conversion method: `.to_string()`
+   |                                   |
+   |                                   expected `String`, found `&str`
+
+warning: trait objects without an explicit `dyn` are deprecated
+  --> Example00.rs:60:25
+   |
+60 |     let mut localException:std::error::Error;
+   |                            ^^^^^^^^^^^^^^^^^
+   |
+   = warning: this is accepted in the current edition (Rust 2015) but is a hard error in Rust 2021!
+   = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2021/warnings-promoted-to-error.html>
+   = note: `#[warn(bare_trait_objects)]` on by default
+help: use `dyn`
+   |
+60 |     let mut localException:dyn std::error::Error;
+   |                            +++
+
+warning: trait objects without an explicit `dyn` are deprecated
+  --> Example00.rs:68:28
+   |
+68 |     let mut exceptionList:Vec<std::error::Error> = Vec::new();
+   |                               ^^^^^^^^^^^^^^^^^
+   |
+   = warning: this is accepted in the current edition (Rust 2015) but is a hard error in Rust 2021!
+   = note: for more information, see <https://doc.rust-lang.org/nightly/edition-guide/rust-2021/warnings-promoted-to-error.html>
+help: use `dyn`
+   |
+68 |     let mut exceptionList:Vec<dyn std::error::Error> = Vec::new();
+   |                               +++
+
+error[E0277]: the size for values of type `dyn std::error::Error` cannot be known at compilation time
+  --> Example00.rs:68:24
+   |
+68 |     let mut exceptionList:Vec<std::error::Error> = Vec::new();
+   |                           ^^^^^^^^^^^^^^^^^^^^^^ doesn't have a size known at compile-time
+   |
+   = help: the trait `Sized` is not implemented for `dyn std::error::Error`
+note: required by a bound in `Vec`
+  --> /opt/local/libexec/rust/src/rustc-1.71.1-src/library/alloc/src/vec/mod.rs:396:1
+
+error[E0308]: mismatched types
+  --> Example00.rs:59:31
+   |
+59 |     let mut localString:String = "Hello";
+   |                         ------   ^^^^^^^- help: try using a conversion method: `.to_string()`
+   |                         |        |
+   |                         |        expected `String`, found `&str`
+   |                         expected due to this
+
+error[E0308]: mismatched types
+  --> Example00.rs:64:27
+   |
+64 |     let constString:String = "Goodbye";
+   |                     ------   ^^^^^^^^^- help: try using a conversion method: `.to_string()`
+   |                     |        |
+   |                     |        expected `String`, found `&str`
+   |                     expected due to this
+
+error[E0277]: the size for values of type `dyn std::error::Error` cannot be known at compilation time
+  --> Example00.rs:60:6
+   |
+60 |     let mut localException:std::error::Error;
+   |         ^^^^^^^^^^^^^^^^^^ doesn't have a size known at compile-time
+   |
+   = help: the trait `Sized` is not implemented for `dyn std::error::Error`
+   = note: all local variables must have a statically known size
+   = help: unsized locals are gated as an unstable feature
+help: consider borrowing here
+   |
+60 |     let mut localException:&std::error::Error;
+   |                            +
+
+error[E0277]: the size for values of type `dyn std::error::Error` cannot be known at compilation time
+  --> Example00.rs:68:49
+   |
+68 |     let mut exceptionList:Vec<std::error::Error> = Vec::new();
+   |                                                    ^^^^^^^^ doesn't have a size known at compile-time
+   |
+   = help: the trait `Sized` is not implemented for `dyn std::error::Error`
+note: required by a bound in `Vec::<T>::new`
+  --> /opt/local/libexec/rust/src/rustc-1.71.1-src/library/alloc/src/vec/mod.rs:420:5
+
+error[E0277]: the size for values of type `dyn std::error::Error` cannot be known at compilation time
+  --> Example00.rs:68:49
+   |
+68 |     let mut exceptionList:Vec<std::error::Error> = Vec::new();
+   |                                                    ^^^ doesn't have a size known at compile-time
+   |
+   = help: the trait `Sized` is not implemented for `dyn std::error::Error`
+note: required by a bound in `Vec`
+  --> /opt/local/libexec/rust/src/rustc-1.71.1-src/library/alloc/src/vec/mod.rs:396:1
+
+error[E0425]: cannot find function `regex` in this scope
+  --> Example00.rs:73:25
+   |
+73 |     let mut reggie:regex = regex(L"^.*x$", ECMAScript | icase);
+   |                            ^^^^^ not found in this scope
+
+error[E0599]: no function or associated item named `new` found for struct `Temperature` in the current scope
+  --> Example00.rs:75:39
+   |
+50 | struct Temperature {
+   | ------------------ function or associated item `new` not found for this struct
+...
+75 |     let mut t:Temperature = Temperature::new(0.f64);
+   |                                          ^^^ function or associated item not found in `Temperature`
+
+error[E0610]: `{integer}` is a primitive type and therefore doesn't have fields
+  --> Example00.rs:75:45
+   |
+75 |     let mut t:Temperature = Temperature::new(0.f64);
+   |                                                ^^^
+   |
+help: if intended to be a floating point literal, consider adding a `0` after the period
+   |
+75 |     let mut t:Temperature = Temperature::new(0.0f64);
+   |                                                +
+
+error[E0599]: the method `len` exists for struct `Vec<dyn Error>`, but its trait bounds were not satisfied
+   --> Example00.rs:107:46
+    |
+107 |     println!("exceptionList: {}", exceptionList.len());
+    |                                                 ^^^ private field, not a method
+   --> /opt/local/libexec/rust/src/rustc-1.71.1-src/library/core/src/error.rs:32:1
+    |
+    = note: doesn't satisfy `dyn std::error::Error: Sized`
+    |
+    = note: the following trait bounds were not satisfied:
+            `dyn std::error::Error: Sized`
+
+error: aborting due to 43 previous errors; 8 warnings emitted
+
+Some errors have detailed explanations: E0277, E0308, E0412, E0425, E0599, E0610.
+For more information about an error, try `rustc --explain E0277`.

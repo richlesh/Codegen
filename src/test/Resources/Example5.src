@@ -1,0 +1,140 @@
+BeginComment:
+This program demonstrates output formatting using format().
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: Example5
+
+BeginMain:
+	ScalarDecl: const <string> first = "First"
+	ScalarDecl: const <string> middle = "Middle"
+	ScalarDecl: const <string> lastname = "Last"
+	ScalarDecl: const <string> left = "Left"
+	ScalarDecl: const <string> center = "Center"
+	ScalarDecl: const <string> right = "Right"
+	ScalarDecl: const <string> favorite = "kerfuffle"
+	ScalarDecl: const <int64> i1 = 3261963
+	ScalarDecl: const <int32> i2 = -42
+	ScalarDecl: const <double> fp1 = 3.1415926
+	ScalarDecl: const <double> fp2 = 2.99792458e9
+	ScalarDecl: const <double> fp3 = -1.234e-4
+	ScalarDecl: <int> x = 500
+	ListDecl: [<int>] testArray := 100, 200, 300
+
+	ScalarDecl: <string> s = format("{2}, {0} {1}", first, middle, lastname)
+	PrintLine: s
+	Assign: s = format("{0} {1} {2}", left, center, right) 
+	PrintLine: s
+	PrintLine: format("Favorite number is {0}", i1)
+	
+	BeginFor: x in IRANGE(0, 1500, 500)
+		BeginIf: x > 1000
+			PrintLine: x, " Greater than 1000"
+		ElseIf: x > 100
+			PrintLine: x," Greater than 100 but less than or equal to 1000"
+		Else:
+			PrintLine: x, " Less than or equal to 100"
+		EndIf
+	EndFor
+
+	PrintLine: format("Favorite FP is {0}", fp1)
+
+	BeginWhile: x < 505
+		PrintLine: x
+		Assign: x += 1
+	EndWhile
+	
+	BeginFor: <int> i in XRANGE(1, 5)
+		PrintLine: i
+	EndFor
+	
+	BeginFor: <int> i in XRANGE(5, 1, -1)
+		PrintLine: i
+	EndFor
+	
+	BeginFor: <int> i in IRANGE(1, 5)
+		PrintLine: i
+	EndFor
+	
+	BeginFor: <int> i in IRANGE(2, 8, 2)
+		PrintLine: i
+	EndFor
+	
+	Assign: x = 10
+	BeginDoWhile:
+		PrintLine: x
+		Assign: x -= 2
+	EndDoWhile: x > 0
+
+	BeginForEach: auto i in testArray
+		PrintLine: i
+	EndForEach
+
+	BeginFor: x in IRANGE(500, 506)
+		BeginSwitch: x
+			Case: 500, 501, 502
+				PrintLine: "500 - 502"
+			Case: 503
+				PrintLine: 503
+			Case: 506
+				PrintLine: 506
+			Default: 
+				PrintLine: "Default"
+		EndSwitch
+	EndFor
+
+	PrintLine: format("Favorite s is {0:s}", favorite)
+	PrintLine: format("Favorite .2s is {0:.2s}", favorite)
+	PrintLine: format("Favorite 11s is     |{0:11s}|", favorite)
+	PrintLine: format("Favorite 11.2s is   |{0:11.2s}|", favorite)
+	PrintLine: format("Favorite 11.2s is  |{0:<11.2s}|", favorite)
+	PrintLine: format("Favorite ^11.2s is  |{0:^11.2s}|", favorite)
+	PrintLine: format("Favorite >11.2s is  |{0:>11.2s}|", favorite)
+	PrintLine: format("Favorite .11.2s is |{0:.<11.2s}|", favorite)
+	PrintLine: format("Favorite *^11.2s is |{0:*^11.2s}|", favorite)
+	PrintLine: format("Favorite ->11.2s is |{0:->11.2s}|", favorite)
+
+	PrintLine: format("Favorite d is {0:d}", i1)
+	PrintLine: format("Another d is {0:d}", i2)
+	PrintLine: format("Favorite b is {0:b}", i1)
+	PrintLine: format("Another B is {0:b}", i2)
+	PrintLine: format("Favorite o is {0:o}", i1)
+	PrintLine: format("Another o is {0:o}", i2)
+	PrintLine: format("Favorite x is {0:x}", i1)
+	PrintLine: format("Another X is {0:X}", i2)
+	PrintLine: format("Favorite #b is {0:#b}", i1)
+	PrintLine: format("Another #B is {0:#b}", i2)
+	PrintLine: format("Favorite #o is {0:#o}", i1)
+	PrintLine: format("Another #o is {0:#o}", i2)
+	PrintLine: format("Favorite #x is {0:#x}", i1)
+	PrintLine: format("Another #X is {0:#X}", i2)
+	PrintLine: format("Favorite 11d is   |{0:11d}|", i1)
+	PrintLine: format("Favorite +11d is  |{0:+11d}|", i1)
+	PrintLine: format("Favorite 011d is  |{0:011d}|", i1)
+	PrintLine: format("Favorite 011x is  |{0:011x}|", i1)
+	PrintLine: format("Favorite #011x is |{0:#011x}|", i1)
+
+	PrintLine: format("Favorite f is {0:f}", fp1)
+	PrintLine: format("Another f is {0:f}", fp2)
+	PrintLine: format("One more f is {0:f}", fp3)
+	PrintLine: format("Favorite e is {0:e}", fp1)
+	PrintLine: format("Another e is {0:e}", fp2)
+	PrintLine: format("One more e is {0:e}", fp3)
+	PrintLine: format("Favorite g is {0:g}", fp1)
+	PrintLine: format("Another g is {0:g}", fp2)
+	PrintLine: format("One more g is {0:g}", fp3)
+	PrintLine: format("Favorite .2f is {0:.2f}", fp1)
+	PrintLine: format("Another .2f is {0:.2f}", fp2)
+	PrintLine: format("One more .2f is {0:.2f}", fp3)
+	PrintLine: format("Favorite .2e is {0:.2e}", fp1)
+	PrintLine: format("Another .2e is {0:.2e}", fp2)
+	PrintLine: format("One more .2e is {0:.2e}", fp3)
+	PrintLine: format("Favorite .2g is {0:.2g}", fp1)
+	PrintLine: format("Another .2g is {0:.2g}", fp2)
+	PrintLine: format("One more .2g is {0:.2g}", fp3)
+	PrintLine: format("Favorite 15.2f is |{0:15.2f}|", fp1)
+	PrintLine: format("Another 15.2e is  |{0:15.2e}|", fp2)
+	PrintLine: format("One more 15.2g is |{0:15.2g}|", fp3)
+EndMain
+EndProgram

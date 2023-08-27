@@ -1,0 +1,306 @@
+$ javac -Xlint Example0.java
+$ java -ea Example0       
+Debug Test
+debug: Example0(43) Should see this debug statement.
+debug: Example0(45) Should see this debug statement also.
+debug: Example0(46) 123456768 Concat debug.
+UseUnicode Test
+Unicode
+Utils Test
+Utils
+Language Pragma eq Test
+Source Language: java
+Language Pragma Regex Test
+Source Language: cpp or java
+UseCmdArgs Integer Test
+UseCmdArgs == 1
+UseCmdArgs Test
+Program: Example0
+ARGC: 0
+true
+127
+a
+32767
+32767
+2147483647
+2147483647
+9223372036854775807
+2147483647
+3.141593
+Hello, World!
+65
+65536
+C-3PO
+32
+3.1415
+true
+e
+Goodbye
+128
+1.23
+false
+f
+Hello, world Goodbye-128
+Hello, world Goodbye-326
+Hello, Ríçĥ ☺😎 🙈🙉🙊
+"	'
+'	"	$fred[$x]	@barney	$wilma{$x}	%betty
+138583906
+1125899906842624
+256
+Goodbye R2-D2 42
+b: 138583906 = 0x08429F62
+~b: -138583907 = 0xF7BD609D
+~~b: 138583906 = 0x08429F62
+Test Hex Constants
+305419896 = 0x12345678
+-305419896 = 0xEDCBA988
+-19088744 = 0xFEDCBA98
+19088744 = 0x01234568
+268435455 = 0x0FFFFFFF
+-268435455 = 0xF0000001
+-2147483648 = 0x80000000
+-1 = 0xFFFFFFFF
+1 = 0x00000001
+Test Bit Shift Operators
+Initial: 305419896 = 0x12345678
+591751040 = 0x23456780
+19088743 = 0x01234567
+19088743 = 0x01234567
+Initial: -305419896 = 0xEDCBA988
+-591751040 = 0xDCBA9880
+-19088744 = 0xFEDCBA98
+249346712 = 0x0EDCBA98
+Initial: 168965206 = 0x0A123456
+-1591524000 = 0xA1234560
+10560325 = 0x00A12345
+10560325 = 0x00A12345
+Test Bit Shift Assignment Operators
+Initial: 305419896 = 0x12345678
+591751040 = 0x23456780
+19088743 = 0x01234567
+19088743 = 0x01234567
+Initial: -305419896 = 0xEDCBA988
+-591751040 = 0xDCBA9880
+-19088744 = 0xFEDCBA98
+249346712 = 0x0EDCBA98
+Bitwise AND
+35673168 = 0x02205450
+Bitwise OR
+-1161930883 = 0xBABE577D
+Bitwise XOR
+-1197604051 = 0xB89E032D
+0 = 0x00000000
+Arithmetic and Logic Test
+b: 16846864
+c: -0.025600000000000005
+d: true
+false
+true
+4.0
+3369375.0
+0.4
+526464.5
+-256
+-390625
+If Statement Test
+1
+2
+3
+4
+1
+2
+-1
+While Statement Test
+0
+1
+odd
+2
+3
+odd
+4
+5
+odd
+6
+7
+odd
+8
+9
+odd
+10
+9
+8
+7
+6
+5
+4
+3
+2
+1
+For Statement Test
+1
+2
+3
+4
+5
+1
+2
+3
+4
+5
+4
+3
+2
+1
+5
+4
+3
+2
+1
+3
+5
+1
+3
+5
+7
+1.0
+2.0
+3.0
+4.0
+1.0
+3.0
+5.0
+5.0
+4.0
+3.0
+5.0
+3.0
+1.0
+Old-Style For Statement Test
+0
+2
+4
+6
+8
+0
+2
+ForEach Statement Test
+H
+e
+l
+l
+o
+lastChar: o
+H
+e
+l
+l
+o
+,
+ 
+w
+o
+r
+l
+d
+!
+ 
+🥰
+🇺
+🇸
+H
+e
+l
+l
+o
+,
+ 
+w
+o
+r
+l
+d
+!
+ 
+🥰
+🇺
+🇸
+Test Result: Hello, Ríçĥ3.141593326
+Hello, Ríçĥ3.141593326
+Test Result: Same as above but one letter per row.
+H
+e
+l
+l
+o
+,
+ 
+R
+í
+ç
+ĥ
+3
+.
+1
+4
+1
+5
+9
+3
+3
+2
+6
+Test Result: Alphabet one letter per row.
+a
+b
+c
+d
+e
+f
+g
+h
+i
+j
+k
+l
+m
+n
+o
+p
+q
+r
+s
+t
+u
+v
+w
+x
+y
+z
+Switch Statement Test
+1
+2
+2
+4
+4
+4
+0
+2
+4
+3
+Passthrough Statement Test
+Passthrough code
+Exec Expression Test
+Date: Sat Aug 26 21:15:56 UTC 2023
+
+Source Files: 
+Try 1
+Caught NumberFormatException: Test Throw 1
+End Try 1
+Try 2
+CatchAll RuntimeException: Test Throw 2
+End Try 2
+Try 3
+Catch...
+This is not universally supported.
+End Try 3
