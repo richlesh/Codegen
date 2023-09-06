@@ -20,19 +20,19 @@
 std::locale utf8loc(std::locale(), new std::codecvt_utf8<wchar_t>);
 using namespace std;
 
-static bool const GLOBAL_BOOL_CONST = true;
-static unsigned char const GLOBAL_BYTE_CONST = 0x7F;
-static wchar_t const GLOBAL_CHAR_CONST = L'a';
-static short const GLOBAL_SHORT_CONST = 32767;
-static short const GLOBAL_INT16_CONST = 0x7FFF;
-static int const GLOBAL_INT_CONST = 2147483647;
-static int const GLOBAL_INT32_CONST = 0x7FFFFFFF;
-static long const GLOBAL_LONG_CONST = 9223372036854775807L;
-static long const GLOBAL_INT64_CONST = 0x7FFFFFFF;
-static double const GLOBAL_DOUBLE_CONST = 3.141593;
-static const wchar_t* const GLOBAL_STRING_CONST = L"Hello, World!";
-static unsigned char const GLOBAL_GETBYTE_T_CONST = 65;
-static int const GLOBAL_CODEPOINT_T_CONST = 65536;
+static bool const global_bool_const_k = true;
+static unsigned char const global_byte_const_k = 0x7F;
+static wchar_t const global_char_const_k = L'a';
+static short const global_short_const_k = 32767;
+static short const global_int16_const_k = 0x7FFF;
+static int const global_int_const_k = 2147483647;
+static int const global_int32_const_k = 0x7FFFFFFF;
+static long const global_long_const_k = 9223372036854775807L;
+static long const global_int64_const_k = 0x7FFFFFFF;
+static double const global_double_const_k = 3.141593;
+static const wchar_t* const global_string_const_k = L"Hello, World!";
+static unsigned char const global_getbyte_t_const_k = 65;
+static int const global_codepoint_t_const_k = 65536;
 
 wstring bubbaFunc(wstring a, wstring b, double c, int d) noexcept {
 	return a + b + to_wstring(c) + to_wstring(d);
@@ -53,8 +53,8 @@ int main(int argc, char **argv) {
 	wcin.imbue(utf8loc);
 
 	wcout << L"Debug Test" << endl;
-	debug(GLOBAL_BOOL_CONST, L"Should see this debug statement.");
-	debug(!GLOBAL_BOOL_CONST, L"Should not see this debug statement.");
+	debug(global_bool_const_k, L"Should see this debug statement.");
+	debug(!global_bool_const_k, L"Should not see this debug statement.");
 	debug(true, L"Should see this debug statement also.");
 	debug(true, to_wstring(123) + to_wstring(456) + to_wstring(768) + L" Concat debug.");
 
@@ -97,19 +97,19 @@ int main(int argc, char **argv) {
 	bool d = true;
 	wchar_t e = L'e';
 
-	wcout << GLOBAL_BOOL_CONST << endl;
-	wcout << GLOBAL_BYTE_CONST << endl;
-	wcout << GLOBAL_CHAR_CONST << endl;
-	wcout << GLOBAL_SHORT_CONST << endl;
-	wcout << GLOBAL_INT16_CONST << endl;
-	wcout << GLOBAL_INT_CONST << endl;
-	wcout << GLOBAL_INT32_CONST << endl;
-	wcout << GLOBAL_LONG_CONST << endl;
-	wcout << GLOBAL_INT64_CONST << endl;
-	wcout << GLOBAL_DOUBLE_CONST << endl;
-	wcout << GLOBAL_STRING_CONST << endl;
-	wcout << GLOBAL_GETBYTE_T_CONST << endl;
-	wcout << GLOBAL_CODEPOINT_T_CONST << endl;
+	wcout << global_bool_const_k << endl;
+	wcout << global_byte_const_k << endl;
+	wcout << global_char_const_k << endl;
+	wcout << global_short_const_k << endl;
+	wcout << global_int16_const_k << endl;
+	wcout << global_int_const_k << endl;
+	wcout << global_int32_const_k << endl;
+	wcout << global_long_const_k << endl;
+	wcout << global_int64_const_k << endl;
+	wcout << global_double_const_k << endl;
+	wcout << global_string_const_k << endl;
+	wcout << global_getbyte_t_const_k << endl;
+	wcout << global_codepoint_t_const_k << endl;
 
 	wcout << a << endl;
 	wcout << b << endl;
@@ -212,31 +212,31 @@ int main(int argc, char **argv) {
 	assertion(b == 1, "b == 1");
 
 	wcout << L"Test Bit Shift Operators" << endl;
-	int const initial = 0x12345678;
-	b = initial;
+	int const INITIAL = 0x12345678;
+	b = INITIAL;
 	wcout << L"Initial: " << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	b = b << 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == 591751040, "b == 591751040");
-	b = initial;
+	b = INITIAL;
 	b = b >> 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == 19088743, "b == 19088743");
-	b = initial;
+	b = INITIAL;
 	b = (unsigned int)(b) >> 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == 19088743, "b == 19088743");
 
-	b = -initial;
+	b = -INITIAL;
 	wcout << L"Initial: " << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	b = b << 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == -591751040, "b == -591751040");
-	b = -initial;
+	b = -INITIAL;
 	b = b >> 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == -19088744, "b == -19088744");
-	b = -initial;
+	b = -INITIAL;
 	b = (unsigned int)(b) >> 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == 249346712, "b == 249346712");
@@ -256,46 +256,46 @@ int main(int argc, char **argv) {
 	assertion(b == 10560325, "b == 10560325");
 
 	wcout << L"Test Bit Shift Assignment Operators" << endl;
-	b = initial;
+	b = INITIAL;
 	wcout << L"Initial: " << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	b <<= 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == 0x23456780, "b == 0x23456780");
-	b = initial;
+	b = INITIAL;
 	b >>= 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == 0x1234567, "b == 0x1234567");
-	b = initial;
+	b = INITIAL;
 	b = (unsigned int)(b) >> 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == 0x1234567, "b == 0x1234567");
 
-	b = -initial;
+	b = -INITIAL;
 	wcout << L"Initial: " << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	b <<= 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == -0x23456780, "b == -0x23456780");
-	b = -initial;
+	b = -INITIAL;
 	b >>= 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == -19088744, "b == -19088744");
-	b = -initial;
+	b = -INITIAL;
 	b = (unsigned int)(b) >> 4;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == 0xEDCBA98, "b == 0xEDCBA98");
 
 	wcout << L"Bitwise AND" << endl;
-	b = initial;
+	b = INITIAL;
 	b = b & -0x5555AAAB;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == 35673168, "b == 35673168");
 	wcout << L"Bitwise OR" << endl;
-	b = initial;
+	b = INITIAL;
 	b = b | -0x5555AAAB;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == -0x4541A883, "b == -0x4541A883");
 	wcout << L"Bitwise XOR" << endl;
-	b = initial;
+	b = INITIAL;
 	b = b ^ -0x5555AAAB;
 	wcout << b << L" = 0x" << Utils::toHex<wchar_t>(b) << endl;
 	assertion(b == -0x4761FCD3, "b == -0x4761FCD3");
@@ -546,10 +546,10 @@ int main(int argc, char **argv) {
 
 	wcout << L"Test Result: Hello, \x52\u00ed\u00E7\u01253.141593326" << endl;
 	a = L"Hello, ";
-	wcout << bubbaFunc(a, L"\x52\u00ed\u00E7\u0125", GLOBAL_DOUBLE_CONST, 326) << endl;
+	wcout << bubbaFunc(a, L"\x52\u00ed\u00E7\u0125", global_double_const_k, 326) << endl;
 
 	wcout << L"Test Result: Same as above but one letter per row." << endl;
-	loopStr = bubbaFunc(a, L"\x52\u00ed\u00E7\u0125", GLOBAL_DOUBLE_CONST, 326);
+	loopStr = bubbaFunc(a, L"\x52\u00ed\u00E7\u0125", global_double_const_k, 326);
 	for (auto ch : loopStr) {
 		wcout << ch << endl;
 	}
@@ -772,7 +772,7 @@ int main(int argc, char **argv) {
 	wcout << L"Exec Expression Test" << endl;
 	wstring execValue = Utils::UTF8_to_wstring(Utils::exec("date -u"));
 	wcout << L"Date: " << execValue << endl;
-	execValue = Utils::UTF8_to_wstring(Utils::exec("ls *.*"));
+	execValue = Utils::UTF8_to_wstring(Utils::exec("bash test.sh"));
 	wcout << L"Source Files: " << execValue << endl;
 
 	try {

@@ -19,21 +19,21 @@ var globalLong:Int64
 var globalInt64:Int64
 var globalDouble:Double
 var globalString:String
-var globalGetByte_T:UInt8
-var globalCodePoint_T:Int
-let globalBoolConst:Bool = false
-let globalByteConst:UInt8 = 0x7F
-let globalCharConst:Character = "a"
-let globalShortConst:Int16 = 32767
-let globalInt16Const:Int16 = 0x7FFF
-let globalIntConst:Int = 2147483647
-let globalInt32Const:Int32 = 0x7FFFFFFF
-let globalLongConst:Int64 = 9223372036854775807
-let globalInt64Const:Int64 = 0x7FFFFFFF
-let globalDoubleConst:Double = 3.141593
-let globalStringConst:String = "Hello, World"
-let globalGetByte_TConst:UInt8 = 65
-let globalCodePoint_TConst:Int = 65
+var globalGetByte:UInt8
+var globalCodepoint:Int
+let GLOBAL_BOOL_CONST:Bool = false
+let GLOBAL_BYTE_CONST:UInt8 = 0x7F
+let GLOBAL_CHAR_CONST:Character = "a"
+let GLOBAL_SHORT_CONST:Int16 = 32767
+let GLOBAL_INT16_CONST:Int16 = 0x7FFF
+let GLOBAL_INT_CONST:Int = 2147483647
+let GLOBAL_INT32_CONST:Int32 = 0x7FFFFFFF
+let GLOBAL_LONG_CONST:Int64 = 9223372036854775807
+let GLOBAL_INT64_CONST:Int64 = 0x7FFFFFFF
+let GLOBAL_DOUBLE_CONST:Double = 3.141593
+let GLOBAL_STRING_CONST:String = "Hello, World"
+let GLOBAL_GET_BYTE_CONST:UInt8 = 65
+let GLOBAL_CODEPOINT_CONST:Int = 65
 
 enum Color : Int {
 	case red
@@ -41,11 +41,33 @@ enum Color : Int {
 	case blue
 }
 
+enum Days : Int {
+	case mon = 1
+	case tue = 2
+	case wed = 3
+}
+
 class Temperature {
-	private var temperatureInCelsius:Double = 0.0
+	private var temperatureInCelsius:Double
 
 	public init(_ tempInCelsius:Double) {
 		temperatureInCelsius = tempInCelsius
+	}
+
+	public func getCelsius() -> Double {
+		return temperatureInCelsius
+	}
+
+	public func getFahrenheit() -> Double {
+		return temperatureInCelsius * 9.0 / 5.0 + 32.0
+	}
+
+	public func setCelsius(_ c:Double) -> Void {
+		temperatureInCelsius = c
+	}
+
+	public func setFahrenheit(_ f:Double) -> Void {
+		temperatureInCelsius = (f - 32.0) * 5.0 / 9.0
 	}
 }
 
@@ -91,8 +113,11 @@ print("localInt: " + String(localInt))
 localInt = -0x1
 print("localInt: " + String(localInt))
 
+localBool = false
 print("localBool: " + String(localBool))
+localDouble = 3.14
 print("localDouble: " + String(localDouble))
+localString = "Aloha"
 print("localString: " + localString)
 print("constInt32: " + String(constInt32))
 print("constInt64: " + String(constInt64))

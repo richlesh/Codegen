@@ -6,9 +6,9 @@ localInt: -2147483648
 localInt: 2147483647
 localInt: -1
 localInt: -1
-localBool: 1
-localDouble: 1.23
-localString: Hello
+localBool: 0
+localDouble: 3.14
+localString: Aloha
 constInt32: 326
 constInt64: 3261963
 constDouble: 3.14159

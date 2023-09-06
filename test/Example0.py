@@ -15,21 +15,21 @@ import numpy
 import subprocess
 import sys
 
-GLOBAL_BOOL_CONST = True
-GLOBAL_BYTE_CONST = 0x7f
-GLOBAL_CHAR_CONST = "a"
-GLOBAL_SHORT_CONST = 32767
-GLOBAL_INT16_CONST = 0x7fff
-GLOBAL_INT_CONST = 2147483647
-GLOBAL_INT32_CONST = 0x7fffffff
-GLOBAL_LONG_CONST = 9223372036854775807
-GLOBAL_INT64_CONST = 0x7fffffff
-GLOBAL_DOUBLE_CONST = 3.141593
-GLOBAL_STRING_CONST = "Hello, World!"
-GLOBAL_GETBYTE_T_CONST = 65
-GLOBAL_CODEPOINT_T_CONST = 65536
+global_bool_const_k = True
+global_byte_const_k = 0x7f
+global_char_const_k = "a"
+global_short_const_k = 32767
+global_int16_const_k = 0x7fff
+global_int_const_k = 2147483647
+global_int32_const_k = 0x7fffffff
+global_long_const_k = 9223372036854775807
+global_int64_const_k = 0x7fffffff
+global_double_const_k = 3.141593
+global_string_const_k = "Hello, World!"
+global_getbyte_t_const_k = 65
+global_codepoint_t_const_k = 65536
 
-def bubbaFunc(a, b, c, d) :
+def bubba_func(a, b, c, d) :
 	return a + b + str(c) + str(d)
 
 def thrower1() :
@@ -42,8 +42,8 @@ def thrower2() :
 
 # Begin Main
 print("Debug Test")
-Utils.debug(GLOBAL_BOOL_CONST, "Should see this debug statement.")
-Utils.debug(not GLOBAL_BOOL_CONST, "Should not see this debug statement.")
+Utils.debug(global_bool_const_k, "Should see this debug statement.")
+Utils.debug(not global_bool_const_k, "Should not see this debug statement.")
 Utils.debug(True, "Should see this debug statement also.")
 Utils.debug(True, str(123) + str(456) + str(768) + " Concat debug.")
 
@@ -84,19 +84,19 @@ c = 3.1415
 d = True
 e = "e"
 
-print(str(GLOBAL_BOOL_CONST))
-print(str(GLOBAL_BYTE_CONST))
-print(str(GLOBAL_CHAR_CONST))
-print(str(GLOBAL_SHORT_CONST))
-print(str(GLOBAL_INT16_CONST))
-print(str(GLOBAL_INT_CONST))
-print(str(GLOBAL_INT32_CONST))
-print(str(GLOBAL_LONG_CONST))
-print(str(GLOBAL_INT64_CONST))
-print(str(GLOBAL_DOUBLE_CONST))
-print(GLOBAL_STRING_CONST)
-print(str(GLOBAL_GETBYTE_T_CONST))
-print(str(GLOBAL_CODEPOINT_T_CONST))
+print(str(global_bool_const_k))
+print(str(global_byte_const_k))
+print(str(global_char_const_k))
+print(str(global_short_const_k))
+print(str(global_int16_const_k))
+print(str(global_int_const_k))
+print(str(global_int32_const_k))
+print(str(global_long_const_k))
+print(str(global_int64_const_k))
+print(str(global_double_const_k))
+print(global_string_const_k)
+print(str(global_getbyte_t_const_k))
+print(str(global_codepoint_t_const_k))
 
 print(a)
 print(str(b))
@@ -199,31 +199,31 @@ print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == 1, "b == 1"
 
 print("Test Bit Shift Operators")
-initial = 0x12345678
-b = initial
+INITIAL = 0x12345678
+b = INITIAL
 print("Initial: " + str(b) + " = 0x" + Utils.toHex(b))
 b = Utils.lshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == 591751040, "b == 591751040"
-b = initial
+b = INITIAL
 b = Utils.arshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == 19088743, "b == 19088743"
-b = initial
+b = INITIAL
 b = Utils.rshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == 19088743, "b == 19088743"
 
-b = -initial
+b = -INITIAL
 print("Initial: " + str(b) + " = 0x" + Utils.toHex(b))
 b = Utils.lshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == -591751040, "b == -591751040"
-b = -initial
+b = -INITIAL
 b = Utils.arshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == -19088744, "b == -19088744"
-b = -initial
+b = -INITIAL
 b = Utils.rshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == 249346712, "b == 249346712"
@@ -243,46 +243,46 @@ print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == 10560325, "b == 10560325"
 
 print("Test Bit Shift Assignment Operators")
-b = initial
+b = INITIAL
 print("Initial: " + str(b) + " = 0x" + Utils.toHex(b))
 b = Utils.lshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == 0x23456780, "b == 0x23456780"
-b = initial
+b = INITIAL
 b = Utils.arshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == 0x01234567, "b == 0x01234567"
-b = initial
+b = INITIAL
 b = Utils.rshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == 0x01234567, "b == 0x01234567"
 
-b = -initial
+b = -INITIAL
 print("Initial: " + str(b) + " = 0x" + Utils.toHex(b))
 b = Utils.lshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == Utils.convertToSigned32(0xDCBA9880), "b == Utils.convertToSigned32(0xDCBA9880)"
-b = -initial
+b = -INITIAL
 b = Utils.arshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == -19088744, "b == -19088744"
-b = -initial
+b = -INITIAL
 b = Utils.rshift32(b, 4)
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == 0xEDCBA98, "b == 0xEDCBA98"
 
 print("Bitwise AND")
-b = initial
+b = INITIAL
 b = Utils.bitwiseAnd32(b, Utils.convertToSigned32(0xAAAA5555))
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == 35673168, "b == 35673168"
 print("Bitwise OR")
-b = initial
+b = INITIAL
 b = Utils.bitwiseOr32(b, Utils.convertToSigned32(0xAAAA5555))
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == Utils.convertToSigned32(0xBABE577D), "b == Utils.convertToSigned32(0xBABE577D)"
 print("Bitwise XOR")
-b = initial
+b = INITIAL
 b = Utils.bitwiseXOr32(b, Utils.convertToSigned32(0xAAAA5555))
 print(str(b) + " = 0x" + Utils.toHex(b))
 assert b == Utils.convertToSigned32(0xB89E032D), "b == Utils.convertToSigned32(0xB89E032D)"
@@ -415,82 +415,82 @@ while True :
 assert b == 0, "b == 0"
 
 print("For Statement Test")
-lastValue = 0
+last_value = 0
 for b in range(1, 5 + 1) :
 	print(str(b))
-	lastValue = b
-assert lastValue == 5, "lastValue == 5"
+	last_value = b
+assert last_value == 5, "last_value == 5"
 
-lastValue = 0
+last_value = 0
 for b in range(1, 5) :
 	print(str(b))
-	lastValue = b
-assert lastValue == 4, "lastValue == 4"
+	last_value = b
+assert last_value == 4, "last_value == 4"
 
 for i in range(5, 1 + -1, -1) :
 	print(str(i))
-	lastValue = i
-assert lastValue == 1, "lastValue == 1"
+	last_value = i
+assert last_value == 1, "last_value == 1"
 
 for i in range(5, 1, -1) :
 	print(str(i))
-	lastValue = i
-assert lastValue == 2, "lastValue == 2"
+	last_value = i
+assert last_value == 2, "last_value == 2"
 
 for i in range(1, 5 + 2, 2) :
 	print(str(i))
-	lastValue = i
-assert lastValue == 5, "lastValue == 5"
+	last_value = i
+assert last_value == 5, "last_value == 5"
 
 for i in range(1, 9, 2) :
 	print(str(i))
-	lastValue = i
-assert lastValue == 7, "lastValue == 7"
+	last_value = i
+assert last_value == 7, "last_value == 7"
 
-lastDouble = 0.0
+last_double = 0.0
 for c in numpy.arange(1.0, 5.0) :
 	print(str(c))
-	lastDouble = c
-assert lastDouble == 4.0, "lastDouble == 4.0"
+	last_double = c
+assert last_double == 4.0, "last_double == 4.0"
 
 for c in numpy.arange(1.0, 7.0, 2.0) :
 	print(str(c))
-	lastDouble = c
-assert lastDouble == 5.0, "lastDouble == 5.0"
+	last_double = c
+assert last_double == 5.0, "last_double == 5.0"
 
 for x in numpy.arange(5.0, 2.0, -1.0) :
 	print(str(x))
-	lastDouble = x
-assert lastDouble == 3.0, "lastDouble == 3.0"
+	last_double = x
+assert last_double == 3.0, "last_double == 3.0"
 
 for x in numpy.arange(5.0, 0.0, -2.0) :
 	print(str(x))
-	lastDouble = x
-assert lastDouble == 1.0, "lastDouble == 1.0"
+	last_double = x
+assert last_double == 1.0, "last_double == 1.0"
 
 print("ForEach Statement Test")
-loopStr = "Hello"
+loop_str = "Hello"
 lastChar = " "
-for ch in loopStr :
+for ch in loop_str :
 	print(str(ch))
 	lastChar = ch
 print("lastChar: " + str(lastChar))
 assert lastChar == "o", "lastChar == \"o\""
 
-loopStr = "Hello, world! 🥰🇺🇸"
-for ch in loopStr :
+loop_str = "Hello, world! 🥰🇺🇸"
+for ch in loop_str :
 	print(str(ch))
 
-for ch in loopStr :
+for ch in loop_str :
 	print(str(ch))
 
 print("Test Result: Hello, \x52\u00ed\u00E7\u01253.141593326")
 a = "Hello, "
-print(bubbaFunc(a, "\x52\u00ed\u00E7\u0125", GLOBAL_DOUBLE_CONST, 326))
+print(bubba_func(a, "\x52\u00ed\u00E7\u0125", global_double_const_k, 326))
 
 print("Test Result: Same as above but one letter per row.")
-loopStr = bubbaFunc(a, "\x52\u00ed\u00E7\u0125", GLOBAL_DOUBLE_CONST, 326)
-for ch in loopStr :
+loop_str = bubba_func(a, "\x52\u00ed\u00E7\u0125", global_double_const_k, 326)
+for ch in loop_str :
 	print(str(ch))
 
 print("Test Result: Alphabet one letter per row.")
@@ -702,10 +702,10 @@ print("Passthrough Statement Test")
 print("Passthrough code")
 
 print("Exec Expression Test")
-execValue = subprocess.run("date -u".split(), stdout=subprocess.PIPE).stdout.decode('utf-8')
-print("Date: " + execValue)
-execValue = subprocess.run("ls *.*".split(), stdout=subprocess.PIPE).stdout.decode('utf-8')
-print("Source Files: " + execValue)
+exec_value = subprocess.run("date -u".split(), stdout=subprocess.PIPE).stdout.decode('utf-8')
+print("Date: " + exec_value)
+exec_value = subprocess.run("bash test.sh".split(), stdout=subprocess.PIPE).stdout.decode('utf-8')
+print("Source Files: " + exec_value)
 
 try :
 	print("Try 1")

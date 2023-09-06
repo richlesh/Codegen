@@ -18,21 +18,21 @@ use Utils;
 use strict;
 use warnings;
 
-our $GLOBAL_BOOL_CONST = 1;
-our $GLOBAL_BYTE_CONST = 0x7f;
-our $GLOBAL_CHAR_CONST = "a";
-our $GLOBAL_SHORT_CONST = 32767;
-our $GLOBAL_INT16_CONST = 0x7fff;
-our $GLOBAL_INT_CONST = 2147483647;
-our $GLOBAL_INT32_CONST = 0x7fffffff;
-our $GLOBAL_LONG_CONST = 9223372036854775807;
-our $GLOBAL_INT64_CONST = 0x7fffffff;
-our $GLOBAL_DOUBLE_CONST = 3.141593;
-our $GLOBAL_STRING_CONST = "Hello, World!";
-our $GLOBAL_GETBYTE_T_CONST = 65;
-our $GLOBAL_CODEPOINT_T_CONST = 65536;
+our $global_bool_const_k = 1;
+our $global_byte_const_k = 0x7f;
+our $global_char_const_k = "a";
+our $global_short_const_k = 32767;
+our $global_int16_const_k = 0x7fff;
+our $global_int_const_k = 2147483647;
+our $global_int32_const_k = 0x7fffffff;
+our $global_long_const_k = 9223372036854775807;
+our $global_int64_const_k = 0x7fffffff;
+our $global_double_const_k = 3.141593;
+our $global_string_const_k = "Hello, World!";
+our $global_getbyte_t_const_k = 65;
+our $global_codepoint_t_const_k = 65536;
 
-sub bubbaFunc {
+sub bubba_func {
 	my ($a, $b, $c, $d) = @_;
 	return $a . $b . $c . $d;
 }
@@ -55,8 +55,8 @@ MAIN:
 		utf8::decode($arg);
 	}
 	print "Debug Test\n";
-	Utils::debug($GLOBAL_BOOL_CONST, "Should see this debug statement.");
-	Utils::debug(!$GLOBAL_BOOL_CONST, "Should not see this debug statement.");
+	Utils::debug($global_bool_const_k, "Should see this debug statement.");
+	Utils::debug(!$global_bool_const_k, "Should not see this debug statement.");
 	Utils::debug(1, "Should see this debug statement also.");
 	Utils::debug(1, 123 . 456 . 768 . " Concat debug.");
 
@@ -99,19 +99,19 @@ MAIN:
 	my $d = 1;
 	my $e = "e";
 
-	print $GLOBAL_BOOL_CONST, "\n";
-	print $GLOBAL_BYTE_CONST, "\n";
-	print $GLOBAL_CHAR_CONST, "\n";
-	print $GLOBAL_SHORT_CONST, "\n";
-	print $GLOBAL_INT16_CONST, "\n";
-	print $GLOBAL_INT_CONST, "\n";
-	print $GLOBAL_INT32_CONST, "\n";
-	print $GLOBAL_LONG_CONST, "\n";
-	print $GLOBAL_INT64_CONST, "\n";
-	print $GLOBAL_DOUBLE_CONST, "\n";
-	print $GLOBAL_STRING_CONST, "\n";
-	print $GLOBAL_GETBYTE_T_CONST, "\n";
-	print $GLOBAL_CODEPOINT_T_CONST, "\n";
+	print $global_bool_const_k, "\n";
+	print $global_byte_const_k, "\n";
+	print $global_char_const_k, "\n";
+	print $global_short_const_k, "\n";
+	print $global_int16_const_k, "\n";
+	print $global_int_const_k, "\n";
+	print $global_int32_const_k, "\n";
+	print $global_long_const_k, "\n";
+	print $global_int64_const_k, "\n";
+	print $global_double_const_k, "\n";
+	print $global_string_const_k, "\n";
+	print $global_getbyte_t_const_k, "\n";
+	print $global_codepoint_t_const_k, "\n";
 
 	print $a, "\n";
 	print $b, "\n";
@@ -214,31 +214,31 @@ MAIN:
 	::assert($b == 1);
 
 	print "Test Bit Shift Operators\n";
-	my $initial = 0x12345678;
-	$b = $initial;
+	my $INITIAL = 0x12345678;
+	$b = $INITIAL;
 	print "Initial: ", $b, " = 0x", Utils::toHex($b), "\n";
 	$b = Utils::lshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == 591751040);
-	$b = $initial;
+	$b = $INITIAL;
 	$b = Utils::arshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == 19088743);
-	$b = $initial;
+	$b = $INITIAL;
 	$b = Utils::rshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == 19088743);
 
-	$b = -$initial;
+	$b = -$INITIAL;
 	print "Initial: ", $b, " = 0x", Utils::toHex($b), "\n";
 	$b = Utils::lshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == -591751040);
-	$b = -$initial;
+	$b = -$INITIAL;
 	$b = Utils::arshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == -19088744);
-	$b = -$initial;
+	$b = -$INITIAL;
 	$b = Utils::rshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == 249346712);
@@ -258,46 +258,46 @@ MAIN:
 	::assert($b == 10560325);
 
 	print "Test Bit Shift Assignment Operators\n";
-	$b = $initial;
+	$b = $INITIAL;
 	print "Initial: ", $b, " = 0x", Utils::toHex($b), "\n";
 	$b = Utils::lshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == 0x23456780);
-	$b = $initial;
+	$b = $INITIAL;
 	$b = Utils::arshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == 0x01234567);
-	$b = $initial;
+	$b = $INITIAL;
 	$b = Utils::rshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == 0x01234567);
 
-	$b = -$initial;
+	$b = -$INITIAL;
 	print "Initial: ", $b, " = 0x", Utils::toHex($b), "\n";
 	$b = Utils::lshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == Utils::convertToSigned32(0xDCBA9880));
-	$b = -$initial;
+	$b = -$INITIAL;
 	$b = Utils::arshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == -19088744);
-	$b = -$initial;
+	$b = -$INITIAL;
 	$b = Utils::rshift32($b, 4);
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == 0xEDCBA98);
 
 	print "Bitwise AND\n";
-	$b = $initial;
+	$b = $INITIAL;
 	$b = Utils::bitwiseAnd32($b, Utils::convertToSigned32(0xAAAA5555));
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == 35673168);
 	print "Bitwise OR\n";
-	$b = $initial;
+	$b = $INITIAL;
 	$b = Utils::bitwiseOr32($b, Utils::convertToSigned32(0xAAAA5555));
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == Utils::convertToSigned32(0xBABE577D));
 	print "Bitwise XOR\n";
-	$b = $initial;
+	$b = $INITIAL;
 	$b = Utils::bitwiseXOr32($b, Utils::convertToSigned32(0xAAAA5555));
 	print $b, " = 0x", Utils::toHex($b), "\n";
 	::assert($b == Utils::convertToSigned32(0xB89E032D));
@@ -443,77 +443,77 @@ MAIN:
 	::assert($b == 0);
 
 	print "For Statement Test\n";
-	my $lastValue = 0;
+	my $last_value = 0;
 	for ($b = 1; $b <= 5; ++$b) {
 		print $b, "\n";
-		$lastValue = $b;
+		$last_value = $b;
 	}
-	::assert($lastValue == 5);
+	::assert($last_value == 5);
 
-	$lastValue = 0;
+	$last_value = 0;
 	for ($b = 1; $b < 5; ++$b) {
 		print $b, "\n";
-		$lastValue = $b;
+		$last_value = $b;
 	}
-	::assert($lastValue == 4);
+	::assert($last_value == 4);
 
 	for (my $i = 5; $i >= 1; --$i) {
 		print $i, "\n";
-		$lastValue = $i;
+		$last_value = $i;
 	}
-	::assert($lastValue == 1);
+	::assert($last_value == 1);
 
 	for (my $i = 5; $i > 1; --$i) {
 		print $i, "\n";
-		$lastValue = $i;
+		$last_value = $i;
 	}
-	::assert($lastValue == 2);
+	::assert($last_value == 2);
 
 	for (my $i = 1; $i <= 5; $i += 2) {
 		print $i, "\n";
-		$lastValue = $i;
+		$last_value = $i;
 	}
-	::assert($lastValue == 5);
+	::assert($last_value == 5);
 
 	for (my $i = 1; $i < 9; $i += 2) {
 		print $i, "\n";
-		$lastValue = $i;
+		$last_value = $i;
 	}
-	::assert($lastValue == 7);
+	::assert($last_value == 7);
 
-	my $lastDouble = 0.0;
+	my $last_double = 0.0;
 	for ($c = 1.0; $c < 5.0; ++$c) {
 		print $c, "\n";
-		$lastDouble = $c;
+		$last_double = $c;
 	}
-	::assert($lastDouble == 4.0);
+	::assert($last_double == 4.0);
 
 	for ($c = 1.0; $c < 7.0; $c += 2.0) {
 		print $c, "\n";
-		$lastDouble = $c;
+		$last_double = $c;
 	}
-	::assert($lastDouble == 5.0);
+	::assert($last_double == 5.0);
 
 	for (my $x = 5.0; $x > 2.0; $x -= 1.0) {
 		print $x, "\n";
-		$lastDouble = $x;
+		$last_double = $x;
 	}
-	::assert($lastDouble == 3.0);
+	::assert($last_double == 3.0);
 
 	for (my $x = 5.0; $x > 0.0; $x -= 2.0) {
 		print $x, "\n";
-		$lastDouble = $x;
+		$last_double = $x;
 	}
-	::assert($lastDouble == 1.0);
+	::assert($last_double == 1.0);
 
 	print "Old-Style For Statement Test\n";
 	for (my $b3 = 0; $b3 < 10; ++$b3) {
 		if ($b3 % 2 != 1) {
 			print $b3, "\n";
-			$lastValue = $b3;
+			$last_value = $b3;
 		}
 	}
-	::assert($lastValue == 8);
+	::assert($last_value == 8);
 
 	for (my $i = 0; $i < 7; $i += 2) {
 		if ($i == 3) {
@@ -523,36 +523,36 @@ MAIN:
 			last;
 		}
 		print $i, "\n";
-		$lastValue = $i;
+		$last_value = $i;
 	}
-	::assert($lastValue == 2);
+	::assert($last_value == 2);
 
 	print "ForEach Statement Test\n";
-	my $loopStr = "Hello";
+	my $loop_str = "Hello";
 	my $lastChar = " ";
-	foreach my $ch (split('', $loopStr)) {
+	foreach my $ch (split('', $loop_str)) {
 		print $ch, "\n";
 		$lastChar = $ch;
 	}
 	print "lastChar: ", $lastChar, "\n";
 	::assert($lastChar eq "o");
 
-	$loopStr = "Hello, world! 🥰🇺🇸";
-	foreach my $ch (split('', $loopStr)) {
+	$loop_str = "Hello, world! 🥰🇺🇸";
+	foreach my $ch (split('', $loop_str)) {
 		print $ch, "\n";
 	}
 
-	foreach my $ch (split('', $loopStr)) {
+	foreach my $ch (split('', $loop_str)) {
 		print $ch, "\n";
 	}
 
 	print "Test Result: Hello, \x52\x{ed}\x{E7}\x{125}3.141593326\n";
 	$a = "Hello, ";
-	print bubbaFunc($a, "\x52\x{ed}\x{E7}\x{125}", $GLOBAL_DOUBLE_CONST, 326), "\n";
+	print bubba_func($a, "\x52\x{ed}\x{E7}\x{125}", $global_double_const_k, 326), "\n";
 
 	print "Test Result: Same as above but one letter per row.\n";
-	$loopStr = bubbaFunc($a, "\x52\x{ed}\x{E7}\x{125}", $GLOBAL_DOUBLE_CONST, 326);
-	foreach my $ch (split('', $loopStr)) {
+	$loop_str = bubba_func($a, "\x52\x{ed}\x{E7}\x{125}", $global_double_const_k, 326);
+	foreach my $ch (split('', $loop_str)) {
 		print $ch, "\n";
 	}
 
@@ -697,10 +697,10 @@ MAIN:
 	print "Passthrough code\n";
 
 	print "Exec Expression Test\n";
-	my $execValue = `date -u`;
-	print "Date: ", $execValue, "\n";
-	$execValue = `ls *.*`;
-	print "Source Files: ", $execValue, "\n";
+	my $exec_value = `date -u`;
+	print "Date: ", $exec_value, "\n";
+	$exec_value = `bash test.sh`;
+	print "Source Files: ", $exec_value, "\n";
 
 	try {
 		print "Try 1\n";

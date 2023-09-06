@@ -128,6 +128,22 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
             {"this_", ""}            // Optional this
         });
 
+        // Can be UpperCamelCase, lowerCamelCase, SCREAMING_SNAKE_CASE, snake_case
+        codeStyles = Utils.map(new Object[][] {
+                {"_P", "lowerCamelCase"},               // Package, Module
+                {"_C", "UpperCamelCase"},               // Types
+                {"_I", "UpperCamelCase"},               // Interfaces
+                {"_E", "SCREAMING_SNAKE_CASE"},         // Enum Constants
+                {"_F", "lowerCamelCase"},               // Functions
+                {"_M", "lowerCamelCase"},               // Methods
+                {"_V", "lowerCamelCase"},               // Function Arguments
+                {"_v", "lowerCamelCase"},               // Local Variables
+                {"_m", "lowerCamelCase"},               // Members
+                {"_K", "SCREAMING_SNAKE_CASE"},         // Constants
+                {"_S", "SCREAMING_SNAKE_CASE"},         // Statics
+                {"_T", "UpperCamelCase"},               // Type Parameters
+        });
+
         backtickStringFormat = new MessageFormat("Utils.exec(\"{0}\")");
     }
 
@@ -220,22 +236,22 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         String init = null;
         if (ctx.exprList() != null) {
             initList = ctx.exprList().accept(this);
-            debug(true, "ListDeclStat: " + ctx.ID().getText() + "{" + initList + "}");
+            debug(true, "ListDeclStat: " + ctx.id().accept(this) + "{" + initList + "}");
         } else {
             init = "new ArrayList<>()";
-            debug(true, "ListDeclStat: " + ctx.ID().getText() + init);
+            debug(true, "ListDeclStat: " + ctx.id().accept(this) + init);
         }
         boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
         ctx.listType().accept(this);
         TypeData type = getNodeType(ctx.listType());
-        result.append(composeVarDecl(ctx.ID().getText(), type, false, false, ctx.isFinal != null, isStatic, false, initList, init));
+        result.append(composeVarDecl(ctx.id().accept(this), type, false, false, ctx.isFinal != null, isStatic, false, initList, init));
         return result.toString();
     }
 
     @Override
     public String visitListDecl3Stat(CodegenParser.ListDecl3StatContext ctx) {
         setCurrentContext(ctx);
-        debug(true, "ListDecl3Stat: " + ctx.listDecl3().ID().getText() + "[" + ctx.listDecl3().expr().getText() + "]");
+        debug(true, "ListDecl3Stat: " + ctx.listDecl3().id().accept(this) + "[" + ctx.listDecl3().expr().getText() + "]");
         requires.add("import java.util.Collections;");
         StringBuilder result = new StringBuilder(indent);
         String defaultValue = getLiteral("NULL");
@@ -243,7 +259,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         String init = "new ArrayList<>(Collections.nCopies(" + ctx.listDecl3().expr().accept(this)+ ", " + defaultValue + "))";
         ctx.listDecl3().listType().accept(this);
         TypeData type = getNodeType(ctx.listDecl3().listType());
-        result.append(composeVarDecl(ctx.listDecl3().ID().getText(), type, false, false, ctx.listDecl3().isFinal != null, isStatic, false, null, init));
+        result.append(composeVarDecl(ctx.listDecl3().id().accept(this), type, false, false, ctx.listDecl3().isFinal != null, isStatic, false, null, init));
         appendStatementEnd(result);
         return result.toString();
     }
@@ -262,7 +278,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
         ctx.mapType().accept(this);
         TypeData type = getNodeType(ctx.mapType());
-        result.append(composeVarDecl(ctx.ID().getText(), type, false, false, ctx.isFinal != null, isStatic, false, initList, init));
+        result.append(composeVarDecl(ctx.id().accept(this), type, false, false, ctx.isFinal != null, isStatic, false, initList, init));
         return result.toString();
     }
 
@@ -312,7 +328,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String visitSharedClassDef(CodegenParser.SharedClassDefContext ctx) {
         setCurrentContext(ctx);
-        String className = ctx.ID().getText();
+        String className = ctx.id().accept(this);
         newScope(CLASS_DEF_SCOPE_TYPE, className);
         addLocalSymbol("≤"+className+"≥", "this", false, "");
         addLocalSymbol("≤"+className+"≥", "this_", false, "");
@@ -320,10 +336,14 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         result.append(indent);
         result.append("static class ");
         result.append(className);
-        result.append(' ');
+        if (ctx.extendsClause() != null) result.append(" " + ctx.extendsClause().accept(this));
+        if (ctx.implementsClause() != null) result.append(" " + ctx.implementsClause().accept(this));
+        result.append(" ");
         appendBlockBegin(result);
         incrIndentLevel();
-        result.append(visitChildren(ctx));
+        for (CodegenParser.ClassMemberContext s : ctx.classMember()) {
+            result.append(s.accept(this));
+        }
         decrIndentLevel();
         appendBlockEnd(result);
         deleteScope();
@@ -351,7 +371,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         requires.add("import java.util.Map;");
         requires.add("import java.util.HashMap;");
-        String enumName = ctx.ID().getText();
+        String enumName = ctx.id().accept(this);
         newScope(ENUM_DEF_SCOPE_TYPE, enumName);
         StringBuilder result = new StringBuilder();
         result.append(indent);
@@ -374,7 +394,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
                 else
                     result.append(indent);
             }
-            String name = ctx.scalarInit(i).ID().getText();
+            String name = ctx.scalarInit(i).id().accept(this);
             result.append(name);
             addLocalSymbol(scalarInitType, name, isEnumDefScope(), null);
             if (ctx.scalarInit(i).expr() != null) {
@@ -427,7 +447,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
     public String visitDoForRange(CodegenParser.DoForRangeContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        String loopVar = tempName(ctx.ID().getText());
+        String loopVar = tempName(ctx.id().accept(this));
         TypeData loopVarType = null;
         TypeData autoVarType = null;
         String range = ctx.range().accept(this);
@@ -502,7 +522,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
     public String visitDoForEach(CodegenParser.DoForEachContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        String loopVar = ctx.ID().getText();
+        String loopVar = ctx.id().accept(this);
         String list = ctx.expr().accept(this);
         TypeData listType = getNodeType(ctx.expr());
         TypeData loopVarType = null;

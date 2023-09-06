@@ -7,44 +7,66 @@
 
 const Utils = require('./Utils');
 
-var globalBool;
-var globalByte;
-var globalChar;
-var globalShort;
-var globalInt16;
-var globalInt;
-var globalInt32;
-var globalLong;
-var globalInt64;
-var globalDouble;
-var globalString;
-var globalGetByte_T;
-var globalCodePoint_T;
-const globalBoolConst = false;
-const globalByteConst = 0x7f;
-const globalCharConst = "a";
-const globalShortConst = 32767;
-const globalInt16Const = 0x7fff;
-const globalIntConst = 2147483647;
-const globalInt32Const = 0x7fffffff;
-const globalLongConst = 9223372036854775807;
-const globalInt64Const = 0x7fffffff;
-const globalDoubleConst = 3.141593;
-const globalStringConst = "Hello, World";
-const globalGetByte_TConst = 65;
-const globalCodePoint_TConst = 65;
+var GLOBAL_BOOL;
+var GLOBAL_BYTE;
+var GLOBAL_CHAR;
+var GLOBAL_SHORT;
+var GLOBAL_INT16;
+var GLOBAL_INT;
+var GLOBAL_INT32;
+var GLOBAL_LONG;
+var GLOBAL_INT64;
+var GLOBAL_DOUBLE;
+var GLOBAL_STRING;
+var GLOBAL_GET_BYTE;
+var GLOBAL_CODEPOINT;
+const GLOBAL_BOOL_CONST = false;
+const GLOBAL_BYTE_CONST = 0x7f;
+const GLOBAL_CHAR_CONST = "a";
+const GLOBAL_SHORT_CONST = 32767;
+const GLOBAL_INT16_CONST = 0x7fff;
+const GLOBAL_INT_CONST = 2147483647;
+const GLOBAL_INT32_CONST = 0x7fffffff;
+const GLOBAL_LONG_CONST = 9223372036854775807;
+const GLOBAL_INT64_CONST = 0x7fffffff;
+const GLOBAL_DOUBLE_CONST = 3.141593;
+const GLOBAL_STRING_CONST = "Hello, World";
+const GLOBAL_GET_BYTE_CONST = 65;
+const GLOBAL_CODEPOINT_CONST = 65;
 
 const Color = Object.freeze({
-	red: 0,
-	green: 1,
-	blue: 2
+	RED: 0,
+	GREEN: 1,
+	BLUE: 2
+});
+
+const Days = Object.freeze({
+	MON: 1,
+	TUE: 2,
+	WED: 3
 });
 
 class Temperature {
-	#temperatureInCelsius = 0.0;
+	#temperatureInCelsius;
 
 	constructor(tempInCelsius) {
 		this.#temperatureInCelsius = tempInCelsius;
+	}
+
+	getCelsius() {
+		return this.#temperatureInCelsius;
+	}
+
+	getFahrenheit() {
+		return this.#temperatureInCelsius * 9.0 / 5.0 + 32.0;
+	}
+
+	setCelsius(c) {
+		this.#temperatureInCelsius = c;
+	}
+
+	setFahrenheit(f) {
+		this.#temperatureInCelsius = (f - 32.0) * 5.0 / 9.0;
 	}
 }
 
@@ -67,8 +89,8 @@ const main = async () => {
 	let twoTuple;
 	let threeTuple;
 	let reggie = /^.*x$/gi;
-	let c = Color.red;
-	let t = new Temperature(0.);
+	let c = Color.RED;
+	let t = new Temperature(0.0);
 	let int2DList = [];
 	let mapList = [];
 	let tupleList = [];
@@ -90,8 +112,11 @@ const main = async () => {
 	localInt = -0x1;
 	console.log("localInt: " + String(localInt));
 
+	localBool = false;
 	console.log("localBool: " + String(localBool));
+	localDouble = 3.14;
 	console.log("localDouble: " + String(localDouble));
+	localString = "Aloha";
 	console.log("localString: " + localString);
 	console.log("constInt32: " + String(constInt32));
 	console.log("constInt64: " + String(constInt64));

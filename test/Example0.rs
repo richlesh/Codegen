@@ -8,30 +8,35 @@
  * Copyright © 2020 Richard Lesh.  All rights reserved.
  *****************************************************************************/
 
+#![allow(dead_code)]
+#![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
 #![allow(unused_assignments)]
+#![allow(unused_mut)]
+#![allow(unused_variables)]
 mod utils;
 use std::env;
 use std::error;
 use std::process::Command;
 use std::sync::Arc;
 
-static GLOBAL_BOOL_CONST:bool = true;
-static GLOBAL_BYTE_CONST:u8 = 0x7F;
-static GLOBAL_CHAR_CONST:char = 'a';
-static GLOBAL_SHORT_CONST:i16 = 32767;
-static GLOBAL_INT16_CONST:i16 = 0x7FFF;
-static GLOBAL_INT_CONST:isize = 2147483647;
-static GLOBAL_INT32_CONST:i32 = 0x7FFFFFFF;
-static GLOBAL_LONG_CONST:i64 = 9223372036854775807_i64;
-static GLOBAL_INT64_CONST:i64 = 0x7FFFFFFF;
-static GLOBAL_DOUBLE_CONST:f64 = 3.141593f64;
-static GLOBAL_STRING_CONST:&str = "Hello, World!";
-static GLOBAL_GETBYTE_T_CONST:u8 = 65;
-static GLOBAL_CODEPOINT_T_CONST:i32 = 65536;
+static global_bool_const_k:bool = true;
+static global_byte_const_k:u8 = 0x7F;
+static global_char_const_k:char = 'a';
+static global_short_const_k:i16 = 32767;
+static global_int16_const_k:i16 = 0x7FFF;
+static global_int_const_k:isize = 2147483647;
+static global_int32_const_k:i32 = 0x7FFFFFFF;
+static global_long_const_k:i64 = 9223372036854775807_i64;
+static global_int64_const_k:i64 = 0x7FFFFFFF;
+static global_double_const_k:f64 = 3.141593f64;
+static global_string_const_k:&str = "Hello, World!";
+static global_getbyte_t_const_k:u8 = 65;
+static global_codepoint_t_const_k:i32 = 65536;
 
-fn bubbaFunc(a:&str, b:&str, c:f64, d:isize) -> String {
-	return a.to_string() + b + &c.to_string() + &d.to_string();
+fn bubba_func(a:&str, b:&str, c:f64, d:isize) -> String {
+	return String::from(a) + b + &c.to_string() + &d.to_string();
 }
 
 fn thrower1() -> Result<(), Arc<dyn error::Error>> {
@@ -46,9 +51,9 @@ fn thrower2() -> Result<(), Arc<dyn error::Error>> {
 fn main() {
 	let args: Vec<String> = env::args().collect();
 	println!("Debug Test");
-	utils::debug(GLOBAL_BOOL_CONST, "Should see this debug statement.".to_string(), file!(), line!());
-	utils::debug(!GLOBAL_BOOL_CONST, "Should not see this debug statement.".to_string(), file!(), line!());
-	utils::debug(true, "Should see this debug statement also.".to_string(), file!(), line!());
+	utils::debug(global_bool_const_k, String::from("Should see this debug statement."), file!(), line!());
+	utils::debug(!global_bool_const_k, String::from("Should not see this debug statement."), file!(), line!());
+	utils::debug(true, String::from("Should see this debug statement also."), file!(), line!());
 	utils::debug(true, 123.to_string() + &456.to_string() + &768.to_string() + " Concat debug.", file!(), line!());
 
 	println!("UseUnicode Test");
@@ -69,7 +74,7 @@ fn main() {
 
 	println!("UseCmdArgs Test");
 	println!("Program: {}", utils::program_name().expect("program name should not be empty!"));
-	println!("ARGC: {}", (args.len() - 2));
+	println!("ARGC: {}", (args.len() - 1));
 
 	if args.len() >= 3 {
 		println!("Command Arg 1: {}", args[2]);
@@ -84,25 +89,25 @@ fn main() {
 		println!("Command Arg 2: {}", args[3]);
 	}
 
-	let mut a:String = "C-3PO".to_string();
+	let mut a:String = ("C-3PO").to_string();
 	let mut b:i32 = 32;
 	let mut c:f64 = 3.1415f64;
 	let mut d:bool = true;
 	let mut e:char = 'e';
 
-	println!("{}", GLOBAL_BOOL_CONST);
-	println!("{}", GLOBAL_BYTE_CONST);
-	println!("{}", GLOBAL_CHAR_CONST);
-	println!("{}", GLOBAL_SHORT_CONST);
-	println!("{}", GLOBAL_INT16_CONST);
-	println!("{}", GLOBAL_INT_CONST);
-	println!("{}", GLOBAL_INT32_CONST);
-	println!("{}", GLOBAL_LONG_CONST);
-	println!("{}", GLOBAL_INT64_CONST);
-	println!("{}", GLOBAL_DOUBLE_CONST);
-	println!("{}", GLOBAL_STRING_CONST);
-	println!("{}", GLOBAL_GETBYTE_T_CONST);
-	println!("{}", GLOBAL_CODEPOINT_T_CONST);
+	println!("{}", global_bool_const_k);
+	println!("{}", global_byte_const_k);
+	println!("{}", global_char_const_k);
+	println!("{}", global_short_const_k);
+	println!("{}", global_int16_const_k);
+	println!("{}", global_int_const_k);
+	println!("{}", global_int32_const_k);
+	println!("{}", global_long_const_k);
+	println!("{}", global_int64_const_k);
+	println!("{}", global_double_const_k);
+	println!("{}", global_string_const_k);
+	println!("{}", global_getbyte_t_const_k);
+	println!("{}", global_codepoint_t_const_k);
 
 	println!("{}", a);
 	println!("{}", b);
@@ -110,7 +115,7 @@ fn main() {
 	println!("{}", d);
 	println!("{}", e);
 
-	a = "Goodbye".to_string();
+	a = String::from("Goodbye");
 	b = 128;
 	c = 1.23f64;
 	d = false;
@@ -205,31 +210,31 @@ fn main() {
 	assert!(b == 1, "b == 1");
 
 	println!("Test Bit Shift Operators");
-	let initial:i32 = 0x12345678;
-	b = initial;
+	let INITIAL:i32 = 0x12345678;
+	b = INITIAL;
 	println!("Initial: {} = 0x{}", b, format!("{:x}", b));
 	b = b << 4;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == 591751040, "b == 591751040");
-	b = initial;
+	b = INITIAL;
 	b = b >> 4;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == 19088743, "b == 19088743");
-	b = initial;
+	b = INITIAL;
 	b = ((b) as u32 >> 4) as i32;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == 19088743, "b == 19088743");
 
-	b = -initial;
+	b = -INITIAL;
 	println!("Initial: {} = 0x{}", b, format!("{:x}", b));
 	b = b << 4;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == -591751040, "b == -591751040");
-	b = -initial;
+	b = -INITIAL;
 	b = b >> 4;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == -19088744, "b == -19088744");
-	b = -initial;
+	b = -INITIAL;
 	b = ((b) as u32 >> 4) as i32;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == 249346712, "b == 249346712");
@@ -249,46 +254,46 @@ fn main() {
 	assert!(b == 10560325, "b == 10560325");
 
 	println!("Test Bit Shift Assignment Operators");
-	b = initial;
+	b = INITIAL;
 	println!("Initial: {} = 0x{}", b, format!("{:x}", b));
 	b <<= 4;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == 0x23456780, "b == 0x23456780");
-	b = initial;
+	b = INITIAL;
 	b >>= 4;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == 0x1234567, "b == 0x1234567");
-	b = initial;
+	b = INITIAL;
 	b = ((b) as u32 >> 4) as i32;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == 0x1234567, "b == 0x1234567");
 
-	b = -initial;
+	b = -INITIAL;
 	println!("Initial: {} = 0x{}", b, format!("{:x}", b));
 	b <<= 4;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == -0x23456780, "b == -0x23456780");
-	b = -initial;
+	b = -INITIAL;
 	b >>= 4;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == -19088744, "b == -19088744");
-	b = -initial;
+	b = -INITIAL;
 	b = ((b) as u32 >> 4) as i32;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == 0xEDCBA98, "b == 0xEDCBA98");
 
 	println!("Bitwise AND");
-	b = initial;
+	b = INITIAL;
 	b = b & -0x5555AAAB;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == 35673168, "b == 35673168");
 	println!("Bitwise OR");
-	b = initial;
+	b = INITIAL;
 	b = b | -0x5555AAAB;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == -0x4541A883, "b == -0x4541A883");
 	println!("Bitwise XOR");
-	b = initial;
+	b = INITIAL;
 	b = b ^ -0x5555AAAB;
 	println!("{} = 0x{}", b, format!("{:x}", b));
 	assert!(b == -0x4761FCD3, "b == -0x4761FCD3");
@@ -435,100 +440,100 @@ fn main() {
 	assert!(b == 0, "b == 0");
 
 	println!("For Statement Test");
-	let mut lastValue:i32 = 0;
+	let mut last_value:i32 = 0;
 	b = 1;
 	while b <= 5 {
 		println!("{}", b);
-		lastValue = (b) as i32;
+		last_value = (b) as i32;
 		b += 1;
 	}
-	assert!(lastValue == 5, "lastValue == 5");
+	assert!(last_value == 5, "last_value == 5");
 
-	lastValue = 0;
+	last_value = 0;
 	b = 1;
 	while b < 5 {
 		println!("{}", b);
-		lastValue = (b) as i32;
+		last_value = (b) as i32;
 		b += 1;
 	}
-	assert!(lastValue == 4, "lastValue == 4");
+	assert!(last_value == 4, "last_value == 4");
 
 	{
 		let mut i:i32 = 5;
 		while i >= 1 {
 			println!("{}", i);
-			lastValue = i;
+			last_value = i;
 			i += -1;
 		}
 	}
-	assert!(lastValue == 1, "lastValue == 1");
+	assert!(last_value == 1, "last_value == 1");
 
 	{
 		let mut i:i32 = 5;
 		while i > 1 {
 			println!("{}", i);
-			lastValue = i;
+			last_value = i;
 			i += -1;
 		}
 	}
-	assert!(lastValue == 2, "lastValue == 2");
+	assert!(last_value == 2, "last_value == 2");
 
 	{
 		let mut i:isize = 1;
 		while i <= 5 {
 			println!("{}", i);
-			lastValue = (i) as i32;
+			last_value = (i) as i32;
 			i += 2;
 		}
 	}
-	assert!(lastValue == 5, "lastValue == 5");
+	assert!(last_value == 5, "last_value == 5");
 
 	{
 		let mut i:isize = 1;
 		while i < 9 {
 			println!("{}", i);
-			lastValue = (i) as i32;
+			last_value = (i) as i32;
 			i += 2;
 		}
 	}
-	assert!(lastValue == 7, "lastValue == 7");
+	assert!(last_value == 7, "last_value == 7");
 
-	let mut lastDouble:f64 = 0.0f64;
+	let mut last_double:f64 = 0.0f64;
 	c = 1.0f64;
 	while c < 5.0f64 {
 		println!("{}", c);
-		lastDouble = c;
+		last_double = c;
 		c += 1.0;
 	}
-	assert!(lastDouble == 4.0f64, "lastDouble == 4.0f64");
+	assert!(last_double == 4.0f64, "last_double == 4.0f64");
 
 	c = 1.0f64;
 	while c < 7.0f64 {
 		println!("{}", c);
-		lastDouble = c;
+		last_double = c;
 		c += 2.0f64;
 	}
-	assert!(lastDouble == 5.0f64, "lastDouble == 5.0f64");
+	assert!(last_double == 5.0f64, "last_double == 5.0f64");
 
 	{
 		let mut x:f64 = 5.0f64;
 		while x > 2.0f64 {
 			println!("{}", x);
-			lastDouble = x;
+			last_double = x;
 			x += -1.0f64;
 		}
 	}
-	assert!(lastDouble == 3.0f64, "lastDouble == 3.0f64");
+	assert!(last_double == 3.0f64, "last_double == 3.0f64");
 
 	{
 		let mut x:f64 = 5.0f64;
 		while x > 0.0f64 {
 			println!("{}", x);
-			lastDouble = x;
+			last_double = x;
 			x += -2.0f64;
 		}
 	}
-	assert!(lastDouble == 1.0f64, "lastDouble == 1.0f64");
+	assert!(last_double == 1.0f64, "last_double == 1.0f64");
 
 	println!("Old-Style For Statement Test");
 	{
@@ -536,12 +541,12 @@ fn main() {
 		while b3 < 10 {
 			if b3 % 2 != 1 {
 				println!("{}", b3);
-				lastValue = b3;
+				last_value = b3;
 			}
 			b3 += 1;
 		}
 	}
-	assert!(lastValue == 8, "lastValue == 8");
+	assert!(last_value == 8, "last_value == 8");
 
 	{
 		let mut i:isize = 0;
@@ -553,38 +558,38 @@ fn main() {
 				break;
 			}
 			println!("{}", i);
-			lastValue = (i) as i32;
+			last_value = (i) as i32;
 			i += 2;
 		}
 	}
-	assert!(lastValue == 2, "lastValue == 2");
+	assert!(last_value == 2, "last_value == 2");
 
 	println!("ForEach Statement Test");
-	let mut loopStr:String = "Hello".to_string();
+	let mut loop_str:String = ("Hello").to_string();
 	let mut lastChar:char = ' ';
-	for ch in loopStr.chars() {
+	for ch in loop_str.chars() {
 		println!("{}", ch);
 		lastChar = ch;
 	}
 	println!("lastChar: {}", lastChar);
 	assert!(lastChar == 'o', "lastChar == 'o'");
 
-	loopStr = "Hello, world! 🥰🇺🇸".to_string();
-	for ch in loopStr.chars() {
+	loop_str = String::from("Hello, world! 🥰🇺🇸");
+	for ch in loop_str.chars() {
 		println!("{}", ch);
 	}
 
-	for ch in loopStr.chars() {
+	for ch in loop_str.chars() {
 		println!("{}", ch);
 	}
 
 	println!("Test Result: Hello, \u{52}\u{ed}\u{E7}\u{125}3.141593326");
-	a = "Hello, ".to_string();
-	println!("{}", bubbaFunc(&a, "\u{52}\u{ed}\u{E7}\u{125}", GLOBAL_DOUBLE_CONST, 326));
+	a = String::from("Hello, ");
+	println!("{}", bubba_func(&a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326));
 
 	println!("Test Result: Same as above but one letter per row.");
-	loopStr = bubbaFunc(&a, "\u{52}\u{ed}\u{E7}\u{125}", GLOBAL_DOUBLE_CONST, 326);
-	for ch in loopStr.chars() {
+	loop_str = bubba_func(&a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326);
+	for ch in loop_str.chars() {
 		println!("{}", ch);
 	}
 
@@ -757,8 +762,8 @@ fn main() {
 	println!("{}", result);
 	assert!(result == 4, "result == 4");
 
-	let s:String = "bubba".to_string();
-	match s.as_str() {
+	let s:&str = "bubba";
+	match s {
 		"not bubba" => {
 			result = 1;
 		}
@@ -779,10 +784,10 @@ fn main() {
 	println!("Passthrough code");
 
 	println!("Exec Expression Test");
-	let mut execValue:String = String::from_utf8(Command::new("sh").arg("-c").arg("date").arg("-u").output().expect("failed to execute process").stdout).unwrap();
-	println!("Date: {}", execValue);
-	execValue = String::from_utf8(Command::new("sh").arg("-c").arg("ls").arg("*.*").output().expect("failed to execute process").stdout).unwrap();
-	println!("Source Files: {}", execValue);
+	let mut exec_value:String = String::from_utf8(Command::new("sh").arg("-c").arg("date").arg("-u").output().expect("failed to execute process").stdout).unwrap();
+	println!("Date: {}", exec_value);
+	exec_value = String::from_utf8(Command::new("sh").arg("-c").arg("bash").arg("test.sh").output().expect("failed to execute process").stdout).unwrap();
+	println!("Source Files: {}", exec_value);
 
 	match (|| -> Result<(), Arc<dyn error::Error>>{
 		println!("Try 1");

@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::error::Error;
 use std::fmt::Display;
 use std::sync::Arc;
@@ -7,9 +9,9 @@ pub fn debug(b:bool, msg:String, file:&str, line:u32) {
 }
 
 // https://fettblog.eu/rust-enums-wrapping-errors/
-#[allow(dead_code)]
 #[derive(Debug)]
 pub enum CustomError { 
+	GenericError(String),
 	RuntimeError(String),
 	NumberFormatError(String),
 	InvalidArgument(String),
@@ -18,6 +20,8 @@ pub enum CustomError {
 impl Display for CustomError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            CustomError::GenericError(msg) => 
+                write!(f, "GenericError {}", msg),
             CustomError::RuntimeError(msg) => 
                 write!(f, "RuntimeError {}", msg),
             CustomError::NumberFormatError(msg) => 
@@ -46,13 +50,10 @@ pub fn isCustomErrorType(ex:Arc<dyn std::error::Error>, which:CustomError) -> Op
 	}
 }
 
-#[allow(dead_code)]
 pub fn log_mod() {
-
     println!("my_module is imported and ready to go");
 }
 
-#[allow(dead_code)]
 pub fn program_name() -> Option<String> {
     std::env::current_exe()
         .ok()?
@@ -62,7 +63,6 @@ pub fn program_name() -> Option<String> {
         .into()
 }
 
-#[allow(dead_code)]
 pub fn list_to_string<I, D>(iterable: I) -> String
 where
     I: IntoIterator<Item = D>,

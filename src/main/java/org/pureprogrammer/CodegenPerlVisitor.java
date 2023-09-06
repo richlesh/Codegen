@@ -142,6 +142,22 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
             {"_9", "9"},                // Group 9
         });
 
+        // Can be UpperCamelCase, lowerCamelCase, SCREAMING_SNAKE_CASE, snake_case
+        codeStyles = Utils.map(new Object[][] {
+                {"_P", "UpperCamelCase"},               // Package, Module
+                {"_C", "UpperCamelCase"},               // Types
+                {"_I", "UpperCamelCase"},               // Interfaces
+                {"_E", "SCREAMING_SNAKE_CASE"},         // Enum Constants
+                {"_F", "snake_case"},                   // Functions
+                {"_M", "snake_case"},                   // Methods
+                {"_V", "snake_case"},                   // Function Arguments
+                {"_v", "snake_case"},                   // Local Variables
+                {"_m", "snake_case"},                   // Members
+                {"_K", "SCREAMING_SNAKE_CASE"},         // Constants
+                {"_S", "SCREAMING_SNAKE_CASE"},         // Statics
+                {"_T", "UpperCamelCase"},               // Type Parameters
+        });
+
         backtickStringFormat = new MessageFormat("`{0}`");
     }        
     
@@ -286,7 +302,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         Vector<String> vars = new Vector<String>();
         Vector<String> values = new Vector<String>();
         for (int i = 0; i < ctx.scalarInit().size(); ++i) {
-            String name = ctx.scalarInit(i).ID().getText();
+            String name = ctx.scalarInit(i).id().accept(this);
             vars.add("$" + name);
             values.add(ctx.scalarInit(i).expr() != null ? ctx.scalarInit(i).expr().accept(this) : "undef");
             addLocalSymbol(scalarInitType, name, ctx.isStatic != null, null);
@@ -318,14 +334,14 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         String init = null;
         if (ctx.exprList() != null) {
             initList = ctx.exprList().accept(this);
-            debug(true, "ListDeclStat: " + ctx.ID().getText() + "{" + init + "}");
+            debug(true, "ListDeclStat: " + ctx.id().accept(this) + "{" + init + "}");
         } else {
             init = "[]";
-            debug(true, "ListDeclStat: " + ctx.ID().getText() + init);
+            debug(true, "ListDeclStat: " + ctx.id().accept(this) + init);
         }
         boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
         ctx.listType().accept(this);
-        result.append(composeVarDecl(ctx.ID().getText(), getNodeType(ctx.listType()), false, false, ctx.isFinal != null, isStatic, false, initList, init));
+        result.append(composeVarDecl(ctx.id().accept(this), getNodeType(ctx.listType()), false, false, ctx.isFinal != null, isStatic, false, initList, init));
         return result.toString();
     }
 
@@ -335,7 +351,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
         String init = "[]";
         ctx.listType().accept(this);
-        result.append(composeVarDecl(ctx.ID().getText(), getNodeType(ctx.listType()), false, false, ctx.isFinal != null, isStatic, false, null, init));
+        result.append(composeVarDecl(ctx.id().accept(this), getNodeType(ctx.listType()), false, false, ctx.isFinal != null, isStatic, false, null, init));
         return result.toString();
     }
 
@@ -351,7 +367,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         }
         boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
         ctx.mapType().accept(this);
-        result.append(composeVarDecl(ctx.ID().getText(), getNodeType(ctx.mapType()), false, false, ctx.isFinal != null, isStatic, false, initList, init));
+        result.append(composeVarDecl(ctx.id().accept(this), getNodeType(ctx.mapType()), false, false, ctx.isFinal != null, isStatic, false, initList, init));
         return result.toString();
     }
 
@@ -429,7 +445,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitArgDeclClause(CodegenParser.ArgDeclClauseContext ctx) {
         ctx.anyType().accept(this);
         TypeData type = getNodeType(ctx.anyType());
-        String name = ctx.name.getText();
+        String name = ctx.id().accept(this);
         setNodeType(ctx, type);
         return name;
     }
@@ -444,7 +460,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         } else {
             returnType = new TypeData(ctx.returnType().getText());
         }
-        String name = ctx.ID().getText();
+        String name = ctx.id().accept(this);
         debug(true, "sharedFunctionDef(" + returnType + ", " + name + ")");
         if (returnType.isListType() || returnType.isMapType() || returnType.isTupleType()) {
             returnType = returnType.makeReference(true);
@@ -469,8 +485,8 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
                 if (argType.isListType() || argType.isMapType() || argType.isTupleType()) {
                    argType = argType.makeReference(true);      // Perl passes references
                 }
-                addLocalSymbol(argType, decl.ID().getText(), false, null);
-                result.append(simpleStatement("my $" + decl.ID().getText() + " = shift @_"));
+                addLocalSymbol(argType, decl.id().accept(this), false, null);
+                result.append(simpleStatement("my $" + decl.id().accept(this) + " = shift @_"));
             }
             if (ctx.argDeclList().vararg != null) {
                 addLocalSymbol("[any]", "varargs", false, null);
@@ -488,8 +504,8 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
                     if (argType.isListType() || argType.isMapType() || argType.isTupleType()) {
                         argType = argType.makeReference(true);      // Perl passes references
                     }
-                    addLocalSymbol(argType, decl.ID().getText(), false, null);
-                    result.append(simpleStatement("my $" + decl.ID().getText() + " = shift @_"));
+                    addLocalSymbol(argType, decl.id().accept(this), false, null);
+                    result.append(simpleStatement("my $" + decl.id().accept(this) + " = shift @_"));
                 }
                 addLocalSymbol("[any]", "varargs", false, null);
                 result.append("my @varargs = @_" + statementEnd);
@@ -507,9 +523,9 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
                         if (argType.isListType() || argType.isMapType() || argType.isTupleType()) {
                             argType = argType.makeReference(true);      // Perl passes references
                         }
-                        addLocalSymbol(argType, decl.ID().getText(), false, null);
+                        addLocalSymbol(argType, decl.id().accept(this), false, null);
                         if (!isFirst) result.append(", ");
-                        result.append("$" + decl.ID().getText());
+                        result.append("$" + decl.id().accept(this));
                         isFirst = false;
                     }
                     result.append(") = @_" + statementEnd);
@@ -596,7 +612,7 @@ sub setFirstName {
     
     @Override public String visitSharedClassDef(CodegenParser.SharedClassDefContext ctx) {
         setCurrentContext(ctx);
-        String className = ctx.ID().getText();
+        String className = ctx.id().accept(this);
         newScope(CLASS_DEF_SCOPE_TYPE, className);
         addLocalSymbol("≤" + className + "≥", "this", false, "");
         addLocalSymbol("≤" + className + "≥", "this_", false, "");
@@ -604,8 +620,12 @@ sub setFirstName {
         result.append("package ");
         result.append(className);
         appendStatementEnd(result);
+        if (ctx.extendsClause() != null) result.append(" " + ctx.extendsClause().accept(this));
+        if (ctx.implementsClause() != null) result.append(" " + ctx.implementsClause().accept(this));
         incrIndentLevel();
-        result.append(visitChildren(ctx));
+        for (CodegenParser.ClassMemberContext s : ctx.classMember()) {
+            result.append(s.accept(this));
+        }
         decrIndentLevel();
         deleteScope();
         result.append("\n");
@@ -618,7 +638,7 @@ sub setFirstName {
 //    use Class::Enum qw(Left Right);
     @Override public String visitSharedEnumDef(CodegenParser.SharedEnumDefContext ctx) {
         setCurrentContext(ctx);
-        String enumName = ctx.ID().getText();
+        String enumName = ctx.id().accept(this);
         SymbolInfo parentScope = getTopUserTypeDefScope();
         newScope(ENUM_DEF_SCOPE_TYPE, enumName);
         StringBuilder result = new StringBuilder();
@@ -647,7 +667,7 @@ sub setFirstName {
                 else
                     result.append(indent);
             }
-            String name = ctx.scalarInit(i).ID().getText();
+            String name = ctx.scalarInit(i).id().accept(this);
             result.append(name);
             addLocalSymbol(scalarInitType, name, isEnumDefScope(), null);
             if (ctx.scalarInit(i).expr() != null) {
@@ -751,7 +771,7 @@ sub setFirstName {
     @Override public String visitDoForRange(CodegenParser.DoForRangeContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        String loopVar = ctx.ID().getText();
+        String loopVar = ctx.id().accept(this);
         loopVar = decorateMember(loopVar, "$");
         TypeData loopVarType = null;
         TypeData autoVarType = null;
@@ -830,7 +850,7 @@ sub setFirstName {
     @Override public String visitDoForEach(CodegenParser.DoForEachContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        String loopVar = ctx.ID().getText();
+        String loopVar = ctx.id().accept(this);
         String list = ctx.expr().accept(this);
         TypeData listType = getNodeType(ctx.expr());
         TypeData loopVarType = null;
@@ -933,7 +953,7 @@ sub setFirstName {
         requires.add("use Nice::Try;");
         setCurrentContext(ctx);
         TypeData type = new TypeData("basic_exception");
-        String id = ctx.ID() == null ? "ex" : ctx.ID().getText();
+        String id = ctx.id() == null ? "ex" : ctx.id().accept(this);
         if (ctx.scalarType() != null) {
             ctx.scalarType().accept(this);
             type = getNodeType(ctx.scalarType());
@@ -1052,7 +1072,7 @@ sub setFirstName {
 
     @Override public String visitVariable(CodegenParser.VariableContext ctx) {
         setCurrentContext(ctx);
-        String name = ctx.ID().getText();
+        String name = ctx.id().accept(this);
         String literal = getLiteral(name);
         if (literal != null) {
             setNodeType(ctx, getLiteralType(name));
@@ -1108,7 +1128,7 @@ sub setFirstName {
             result.append(object);
             result.append(instanceMemberAccessOp);
         }
-        String member = ctx.ID().getText();
+        String member = ctx.id().accept(this);
         SymbolInfo type = getSymbolInfo(member, objectType != null ? objectType.getGenericTypeName() : null);
         if (type != null) {
             String decoration = hasClassAccessDecoration && type.isPrivate() ? privateMemberDecoration : "";
@@ -1128,7 +1148,7 @@ sub setFirstName {
             result.append(object);
             result.append(instanceMemberAccessOp);
         }
-        String member = ctx.ID().getText();
+        String member = ctx.id().accept(this);
         SymbolInfo type = getSymbolInfo(member, objectType.getGenericTypeName());
         if (type != null) {
             String decoration = hasClassAccessDecoration && type.isPrivate() ? privateMemberDecoration : "";
@@ -1180,8 +1200,8 @@ sub setFirstName {
                 !(ctx.getParent() instanceof CodegenParser.ObjectMethodAccessContext) && 
                 !(ctx.getParent() instanceof CodegenParser.MethodAccessContext) && 
                 !(ctx.getParent() instanceof CodegenParser.StaticMethodAccessContext))  {
-            SymbolInfo type = getSymbolInfo(ctx.ID().getText());
-            SymbolInfo scope = getSymbolScope(ctx.ID().getText());
+            SymbolInfo type = getSymbolInfo(ctx.id().accept(this));
+            SymbolInfo scope = getSymbolScope(ctx.id().accept(this));
             if (type != null && !type.isStatic && scope != null && scope.isClassDef()) {
                 result = "$" + result;
             }

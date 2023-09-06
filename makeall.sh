@@ -10,3 +10,4 @@ pushd classes
 jar cvf ../lib/Codegen.jar org/pureprogrammer/Codegen*.class org/pureprogrammer/Macrodef*.class -C ../$rsrcpath codegen_funcs.txt
 jar cvf ../utils/Utils.jar org/pureprogrammer/Utils*.class org/pureprogrammer/Tuple*.class
 popd
+cp utils/Utils.jar lib

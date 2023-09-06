@@ -19,46 +19,68 @@ std::locale utf8loc(std::locale(), new std::codecvt_utf8<wchar_t>);
 using namespace std::regex_constants;
 using namespace std;
 
-static bool globalBool;
-static unsigned char globalByte;
-static wchar_t globalChar;
-static short globalShort;
-static short globalInt16;
-static int globalInt;
-static int globalInt32;
-static long globalLong;
-static long globalInt64;
-static double globalDouble;
-static wstring globalString;
-static unsigned char globalGetByte_T;
-static int globalCodePoint_T;
-static bool const globalBoolConst = false;
-static unsigned char const globalByteConst = 0x7F;
-static wchar_t const globalCharConst = L'a';
-static short const globalShortConst = 32767;
-static short const globalInt16Const = 0x7FFF;
-static int const globalIntConst = 2147483647;
-static int const globalInt32Const = 0x7FFFFFFF;
-static long const globalLongConst = 9223372036854775807L;
-static long const globalInt64Const = 0x7FFFFFFF;
-static double const globalDoubleConst = 3.141593;
-static wstring const globalStringConst = L"Hello, World";
-static unsigned char const globalGetByte_TConst = 65;
-static int const globalCodePoint_TConst = 65;
+static bool GLOBAL_BOOL;
+static unsigned char GLOBAL_BYTE;
+static wchar_t GLOBAL_CHAR;
+static short GLOBAL_SHORT;
+static short GLOBAL_INT16;
+static int GLOBAL_INT;
+static int GLOBAL_INT32;
+static long GLOBAL_LONG;
+static long GLOBAL_INT64;
+static double GLOBAL_DOUBLE;
+static wstring GLOBAL_STRING;
+static unsigned char GLOBAL_GET_BYTE;
+static int GLOBAL_CODEPOINT;
+static bool const GLOBAL_BOOL_CONST = false;
+static unsigned char const GLOBAL_BYTE_CONST = 0x7F;
+static wchar_t const GLOBAL_CHAR_CONST = L'a';
+static short const GLOBAL_SHORT_CONST = 32767;
+static short const GLOBAL_INT16_CONST = 0x7FFF;
+static int const GLOBAL_INT_CONST = 2147483647;
+static int const GLOBAL_INT32_CONST = 0x7FFFFFFF;
+static long const GLOBAL_LONG_CONST = 9223372036854775807L;
+static long const GLOBAL_INT64_CONST = 0x7FFFFFFF;
+static double const GLOBAL_DOUBLE_CONST = 3.141593;
+static wstring const GLOBAL_STRING_CONST = L"Hello, World";
+static unsigned char const GLOBAL_GET_BYTE_CONST = 65;
+static int const GLOBAL_CODEPOINT_CONST = 65;
 
 enum class Color {
-	red,
-	green,
-	blue
+	RED,
+	GREEN,
+	BLUE
+};
+
+enum class Days {
+	MON = 1,
+	TUE = 2,
+	WED = 3
 };
 
 class Temperature {
 private:
-	double temperatureInCelsius = 0.0;
+	double temperatureInCelsius;
 
 public:
 	Temperature(double tempInCelsius) noexcept {
 		temperatureInCelsius = tempInCelsius;
+	}
+
+	double getCelsius() noexcept {
+		return temperatureInCelsius;
+	}
+
+	double getFahrenheit() noexcept {
+		return temperatureInCelsius * 9.0 / 5.0 + 32.0;
+	}
+
+	void setCelsius(double c) noexcept {
+		temperatureInCelsius = c;
+	}
+
+	void setFahrenheit(double f) noexcept {
+		temperatureInCelsius = (f - 32.0) * 5.0 / 9.0;
 	}
 };
 
@@ -85,8 +107,8 @@ int main(int argc, char **argv) {
 	tuple<int, wstring> twoTuple;
 	tuple<wstring, double, exception> threeTuple;
 	wregex reggie(L"^.*x$", ECMAScript | icase);
-	Color c = Color::red;
-	shared_ptr<Temperature> t(new Temperature(0.));
+	Color c = Color::RED;
+	shared_ptr<Temperature> t(new Temperature(0.0));
 	vector<vector<int>> int2DList = {};
 	vector<unordered_map<wstring, Color>> mapList = {};
 	vector<tuple<wstring, int, double>> tupleList = {};
@@ -108,8 +130,11 @@ int main(int argc, char **argv) {
 	localInt = -0x1;
 	wcout << L"localInt: " << localInt << endl;
 
+	localBool = false;
 	wcout << L"localBool: " << localBool << endl;
+	localDouble = 3.14;
 	wcout << L"localDouble: " << localDouble << endl;
+	localString = L"Aloha";
 	wcout << L"localString: " << localString << endl;
 	wcout << L"constInt32: " << constInt32 << endl;
 	wcout << L"constInt64: " << constInt64 << endl;

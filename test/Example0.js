@@ -12,19 +12,19 @@
 const Utils = require('./Utils');
 const assert = require('assert');
 
-const GLOBAL_BOOL_CONST = true;
-const GLOBAL_BYTE_CONST = 0x7f;
-const GLOBAL_CHAR_CONST = "a";
-const GLOBAL_SHORT_CONST = 32767;
-const GLOBAL_INT16_CONST = 0x7fff;
-const GLOBAL_INT_CONST = 2147483647;
-const GLOBAL_INT32_CONST = 0x7fffffff;
-const GLOBAL_LONG_CONST = 9223372036854775807;
-const GLOBAL_INT64_CONST = 0x7fffffff;
-const GLOBAL_DOUBLE_CONST = 3.141593;
-const GLOBAL_STRING_CONST = "Hello, World!";
-const GLOBAL_GETBYTE_T_CONST = 65;
-const GLOBAL_CODEPOINT_T_CONST = 65536;
+const global_bool_const_k = true;
+const global_byte_const_k = 0x7f;
+const global_char_const_k = "a";
+const global_short_const_k = 32767;
+const global_int16_const_k = 0x7fff;
+const global_int_const_k = 2147483647;
+const global_int32_const_k = 0x7fffffff;
+const global_long_const_k = 9223372036854775807;
+const global_int64_const_k = 0x7fffffff;
+const global_double_const_k = 3.141593;
+const global_string_const_k = "Hello, World!";
+const global_getbyte_t_const_k = 65;
+const global_codepoint_t_const_k = 65536;
 
 function bubbaFunc(a, b, c, d) {
 	return a + b + String(c) + String(d);
@@ -41,8 +41,8 @@ function thrower2() {
 // One line comment
 const main = async () => {
 	console.log("Debug Test");
-	Utils.debug(GLOBAL_BOOL_CONST, "Should see this debug statement.");
-	Utils.debug(!GLOBAL_BOOL_CONST, "Should not see this debug statement.");
+	Utils.debug(global_bool_const_k, "Should see this debug statement.");
+	Utils.debug(!global_bool_const_k, "Should not see this debug statement.");
 	Utils.debug(true, "Should see this debug statement also.");
 	Utils.debug(true, String(123) + String(456) + String(768) + " Concat debug.");
 
@@ -85,19 +85,19 @@ const main = async () => {
 	let d = true;
 	let e = "e";
 
-	console.log(String(GLOBAL_BOOL_CONST));
-	console.log(String(GLOBAL_BYTE_CONST));
-	console.log(String(GLOBAL_CHAR_CONST));
-	console.log(String(GLOBAL_SHORT_CONST));
-	console.log(String(GLOBAL_INT16_CONST));
-	console.log(String(GLOBAL_INT_CONST));
-	console.log(String(GLOBAL_INT32_CONST));
-	console.log(String(GLOBAL_LONG_CONST));
-	console.log(String(GLOBAL_INT64_CONST));
-	console.log(String(GLOBAL_DOUBLE_CONST));
-	console.log(GLOBAL_STRING_CONST);
-	console.log(String(GLOBAL_GETBYTE_T_CONST));
-	console.log(String(GLOBAL_CODEPOINT_T_CONST));
+	console.log(String(global_bool_const_k));
+	console.log(String(global_byte_const_k));
+	console.log(String(global_char_const_k));
+	console.log(String(global_short_const_k));
+	console.log(String(global_int16_const_k));
+	console.log(String(global_int_const_k));
+	console.log(String(global_int32_const_k));
+	console.log(String(global_long_const_k));
+	console.log(String(global_int64_const_k));
+	console.log(String(global_double_const_k));
+	console.log(global_string_const_k);
+	console.log(String(global_getbyte_t_const_k));
+	console.log(String(global_codepoint_t_const_k));
 
 	console.log(a);
 	console.log(String(b));
@@ -200,31 +200,31 @@ const main = async () => {
 	assert(b === 1, "b === 1");
 
 	console.log("Test Bit Shift Operators");
-	const initial = 0x12345678;
-	b = initial;
+	const INITIAL = 0x12345678;
+	b = INITIAL;
 	console.log("Initial: " + String(b) + " = 0x" + Utils.toHex(b));
 	b = (b << 4)|0;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === 591751040, "b === 591751040");
-	b = initial;
+	b = INITIAL;
 	b = (b >> 4)|0;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === 19088743, "b === 19088743");
-	b = initial;
+	b = INITIAL;
 	b = (b >>> 4)|0;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === 19088743, "b === 19088743");
 
-	b = -initial;
+	b = -INITIAL;
 	console.log("Initial: " + String(b) + " = 0x" + Utils.toHex(b));
 	b = (b << 4)|0;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === -591751040, "b === -591751040");
-	b = -initial;
+	b = -INITIAL;
 	b = (b >> 4)|0;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === -19088744, "b === -19088744");
-	b = -initial;
+	b = -INITIAL;
 	b = (b >>> 4)|0;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === 249346712, "b === 249346712");
@@ -244,46 +244,46 @@ const main = async () => {
 	assert(b === 10560325, "b === 10560325");
 
 	console.log("Test Bit Shift Assignment Operators");
-	b = initial;
+	b = INITIAL;
 	console.log("Initial: " + String(b) + " = 0x" + Utils.toHex(b));
 	b <<= 4;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === 0x23456780, "b === 0x23456780");
-	b = initial;
+	b = INITIAL;
 	b >>= 4;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === 0x01234567, "b === 0x01234567");
-	b = initial;
+	b = INITIAL;
 	b >>>= 4;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === 0x01234567, "b === 0x01234567");
 
-	b = -initial;
+	b = -INITIAL;
 	console.log("Initial: " + String(b) + " = 0x" + Utils.toHex(b));
 	b <<= 4;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === (0xDCBA9880|0), "b === (0xDCBA9880|0)");
-	b = -initial;
+	b = -INITIAL;
 	b >>= 4;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === -19088744, "b === -19088744");
-	b = -initial;
+	b = -INITIAL;
 	b >>>= 4;
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === 0xEDCBA98, "b === 0xEDCBA98");
 
 	console.log("Bitwise AND");
-	b = initial;
+	b = INITIAL;
 	b = b & (0xAAAA5555|0);
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === 35673168, "b === 35673168");
 	console.log("Bitwise OR");
-	b = initial;
+	b = INITIAL;
 	b = b | (0xAAAA5555|0);
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === (0xBABE577D|0), "b === (0xBABE577D|0)");
 	console.log("Bitwise XOR");
-	b = initial;
+	b = INITIAL;
 	b = b ^ (0xAAAA5555|0);
 	console.log(String(b) + " = 0x" + Utils.toHex(b));
 	assert(b === (0xB89E032D|0), "b === (0xB89E032D|0)");
@@ -534,10 +534,10 @@ const main = async () => {
 
 	console.log("Test Result: Hello, \u0052\u00ed\u00E7\u01253.141593326");
 	a = "Hello, ";
-	console.log(bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", GLOBAL_DOUBLE_CONST, 326));
+	console.log(bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", global_double_const_k, 326));
 
 	console.log("Test Result: Same as above but one letter per row.");
-	loopStr = bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", GLOBAL_DOUBLE_CONST, 326);
+	loopStr = bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", global_double_const_k, 326);
 	for (let ch of loopStr) {
 		console.log(String(ch));
 	}
@@ -765,7 +765,7 @@ const main = async () => {
 	console.log("Exec Expression Test");
 	let execValue = Utils.exec("date -u");
 	console.log("Date: " + execValue);
-	execValue = Utils.exec("ls *.*");
+	execValue = Utils.exec("bash test.sh");
 	console.log("Source Files: " + execValue);
 
 	try {

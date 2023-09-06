@@ -12,19 +12,19 @@
 import Foundation
 import Utils
 
-let GLOBAL_BOOL_CONST:Bool = true
-let GLOBAL_BYTE_CONST:UInt8 = 0x7F
-let GLOBAL_CHAR_CONST:Character = "a"
-let GLOBAL_SHORT_CONST:Int16 = 32767
-let GLOBAL_INT16_CONST:Int16 = 0x7FFF
-let GLOBAL_INT_CONST:Int = 2147483647
-let GLOBAL_INT32_CONST:Int32 = 0x7FFFFFFF
-let GLOBAL_LONG_CONST:Int64 = 9223372036854775807
-let GLOBAL_INT64_CONST:Int64 = 0x7FFFFFFF
-let GLOBAL_DOUBLE_CONST:Double = 3.141593
-let GLOBAL_STRING_CONST:String = "Hello, World!"
-let GLOBAL_GETBYTE_T_CONST:UInt8 = 65
-let GLOBAL_CODEPOINT_T_CONST:Int = 65536
+let global_bool_const_k:Bool = true
+let global_byte_const_k:UInt8 = 0x7F
+let global_char_const_k:Character = "a"
+let global_short_const_k:Int16 = 32767
+let global_int16_const_k:Int16 = 0x7FFF
+let global_int_const_k:Int = 2147483647
+let global_int32_const_k:Int32 = 0x7FFFFFFF
+let global_long_const_k:Int64 = 9223372036854775807
+let global_int64_const_k:Int64 = 0x7FFFFFFF
+let global_double_const_k:Double = 3.141593
+let global_string_const_k:String = "Hello, World!"
+let global_getbyte_t_const_k:UInt8 = 65
+let global_codepoint_t_const_k:Int = 65536
 
 func bubbaFunc(_ a:String, _ b:String, _ c:Double, _ d:Int) -> String {
 	return a + b + String(c) + String(d)
@@ -42,8 +42,8 @@ func thrower2() throws -> Void {
 
 // Begin Main
 print("Debug Test")
-Utils.debug(GLOBAL_BOOL_CONST, "Should see this debug statement.")
-Utils.debug(!GLOBAL_BOOL_CONST, "Should not see this debug statement.")
+Utils.debug(global_bool_const_k, "Should see this debug statement.")
+Utils.debug(!global_bool_const_k, "Should not see this debug statement.")
 Utils.debug(true, "Should see this debug statement also.")
 Utils.debug(true, String(123) + String(456) + String(768) + " Concat debug.")
 
@@ -80,25 +80,25 @@ if CommandLine.arguments.count >= 3 {
 	print("Command Arg 2: " + CommandLine.arguments[2])
 }
 
-var a:String = "C-3PO"
+var a:String = String("C-3PO")
 var b:Int32 = 32
 var c:Double = 3.1415
 var d:Bool = true
 var e:Character = "e"
 
-print(String(GLOBAL_BOOL_CONST))
-print(String(GLOBAL_BYTE_CONST))
-print(String(GLOBAL_CHAR_CONST))
-print(String(GLOBAL_SHORT_CONST))
-print(String(GLOBAL_INT16_CONST))
-print(String(GLOBAL_INT_CONST))
-print(String(GLOBAL_INT32_CONST))
-print(String(GLOBAL_LONG_CONST))
-print(String(GLOBAL_INT64_CONST))
-print(String(GLOBAL_DOUBLE_CONST))
-print(GLOBAL_STRING_CONST)
-print(String(GLOBAL_GETBYTE_T_CONST))
-print(String(GLOBAL_CODEPOINT_T_CONST))
+print(String(global_bool_const_k))
+print(String(global_byte_const_k))
+print(String(global_char_const_k))
+print(String(global_short_const_k))
+print(String(global_int16_const_k))
+print(String(global_int_const_k))
+print(String(global_int32_const_k))
+print(String(global_long_const_k))
+print(String(global_int64_const_k))
+print(String(global_double_const_k))
+print(global_string_const_k)
+print(String(global_getbyte_t_const_k))
+print(String(global_codepoint_t_const_k))
 
 print(a)
 print(String(b))
@@ -201,31 +201,31 @@ print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == 1, "b == 1")
 
 print("Test Bit Shift Operators")
-let initial:Int32 = 0x12345678
-b = initial
+let INITIAL:Int32 = 0x12345678
+b = INITIAL
 print("Initial: " + String(b) + " = 0x" + Utils.toHex(b))
 b = b << 4
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == 591751040, "b == 591751040")
-b = initial
+b = INITIAL
 b = b >> 4
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == 19088743, "b == 19088743")
-b = initial
+b = INITIAL
 b = Int32(UInt32(bitPattern: Int32(truncatingIfNeeded: b)) >> 4)
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == 19088743, "b == 19088743")
 
-b = -initial
+b = -INITIAL
 print("Initial: " + String(b) + " = 0x" + Utils.toHex(b))
 b = b << 4
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == -591751040, "b == -591751040")
-b = -initial
+b = -INITIAL
 b = b >> 4
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == -19088744, "b == -19088744")
-b = -initial
+b = -INITIAL
 b = Int32(UInt32(bitPattern: Int32(truncatingIfNeeded: b)) >> 4)
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == 249346712, "b == 249346712")
@@ -245,46 +245,46 @@ print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == 10560325, "b == 10560325")
 
 print("Test Bit Shift Assignment Operators")
-b = initial
+b = INITIAL
 print("Initial: " + String(b) + " = 0x" + Utils.toHex(b))
 b <<= 4
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == 0x23456780, "b == 0x23456780")
-b = initial
+b = INITIAL
 b >>= 4
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == 0x1234567, "b == 0x1234567")
-b = initial
+b = INITIAL
 b = Int32(UInt32(bitPattern: Int32(b)) >> 4)
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == 0x1234567, "b == 0x1234567")
 
-b = -initial
+b = -INITIAL
 print("Initial: " + String(b) + " = 0x" + Utils.toHex(b))
 b <<= 4
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == -0x23456780, "b == -0x23456780")
-b = -initial
+b = -INITIAL
 b >>= 4
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == -19088744, "b == -19088744")
-b = -initial
+b = -INITIAL
 b = Int32(UInt32(bitPattern: Int32(b)) >> 4)
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == 0xEDCBA98, "b == 0xEDCBA98")
 
 print("Bitwise AND")
-b = initial
+b = INITIAL
 b = b & -0x5555AAAB
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == 35673168, "b == 35673168")
 print("Bitwise OR")
-b = initial
+b = INITIAL
 b = b | -0x5555AAAB
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == -0x4541A883, "b == -0x4541A883")
 print("Bitwise XOR")
-b = initial
+b = INITIAL
 b = b ^ -0x5555AAAB
 print(String(b) + " = 0x" + Utils.toHex(b))
 assert(b == -0x4761FCD3, "b == -0x4761FCD3")
@@ -494,7 +494,7 @@ for x:Double in stride(from: 5.0, to: 0.0, by: -2.0) {
 assert(lastDouble == 1.0, "lastDouble == 1.0")
 
 print("ForEach Statement Test")
-var loopStr:String = "Hello"
+var loopStr:String = String("Hello")
 var lastChar:Character = " "
 for ch in loopStr {
 	print(String(ch))
@@ -514,10 +514,10 @@ for ch in loopStr {
 
 print("Test Result: Hello, \u{52}\u{ed}\u{E7}\u{125}3.141593326")
 a = "Hello, "
-print(bubbaFunc(a, "\u{52}\u{ed}\u{E7}\u{125}", GLOBAL_DOUBLE_CONST, 326))
+print(bubbaFunc(a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326))
 
 print("Test Result: Same as above but one letter per row.")
-loopStr = bubbaFunc(a, "\u{52}\u{ed}\u{E7}\u{125}", GLOBAL_DOUBLE_CONST, 326)
+loopStr = bubbaFunc(a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326)
 for ch in loopStr {
 	print(String(ch))
 }
@@ -674,7 +674,7 @@ print("Passthrough code")
 print("Exec Expression Test")
 var execValue:String = Utils.exec("date -u")
 print("Date: " + execValue)
-execValue = Utils.exec("ls *.*")
+execValue = Utils.exec("bash test.sh")
 print("Source Files: " + execValue)
 
 do {

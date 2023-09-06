@@ -10,100 +10,128 @@ Pragma: UseUtils
 
 # Skip this
 BeginProgram: Example00
-ScalarDecl: <bool> globalBool
-ScalarDecl: <byte> globalByte
-ScalarDecl: <char> globalChar
-ScalarDecl: <short> globalShort
-ScalarDecl: <int16> globalInt16
-ScalarDecl: <int> globalInt
-ScalarDecl: <int32> globalInt32
-ScalarDecl: <long> globalLong
-ScalarDecl: <int64> globalInt64
-ScalarDecl: <double> globalDouble
-ScalarDecl: <string> globalString
-ScalarDecl: <getbyte_t> globalGetByte_T
-ScalarDecl: <codepoint_t> globalCodePoint_T
-ScalarDecl: const <bool> globalBoolConst = FALSE
-ScalarDecl: const <byte> globalByteConst = 0x7f
-ScalarDecl: const <char> globalCharConst = 'a'
-ScalarDecl: const <short> globalShortConst = 32767
-ScalarDecl: const <int16> globalInt16Const = 0x7fff
-ScalarDecl: const <int> globalIntConst = 2147483647
-ScalarDecl: const <int32> globalInt32Const = 0x7fffffff
-ScalarDecl: const <long> globalLongConst = 9,223,372,036,854,775,807
-ScalarDecl: const <int64> globalInt64Const = 0x7fffffff
-ScalarDecl: const <double> globalDoubleConst = 3.141593
-ScalarDecl: const <string> globalStringConst = "Hello, World"
-ScalarDecl: const <getbyte_t> globalGetByte_TConst = 65
-ScalarDecl: const <codepoint_t> globalCodePoint_TConst = 65
+ScalarDecl: <bool> global_bool_S
+ScalarDecl: <byte> global_byte_S
+ScalarDecl: <char> global_char_S
+ScalarDecl: <short> global_short_S
+ScalarDecl: <int16> global_int16_S
+ScalarDecl: <int> global_int_S
+ScalarDecl: <int32> global_int32_S
+ScalarDecl: <long> global_long_S
+ScalarDecl: <int64> global_int64_S
+ScalarDecl: <double> global_double_S
+ScalarDecl: <string> global_string_S
+ScalarDecl: <getbyte_t> global_get_byte_S
+ScalarDecl: <codepoint_t> global_codepoint_S
+ScalarDecl: const <bool> global_bool_const_K = FALSE
+ScalarDecl: const <byte> global_byte_const_K = 0x7f
+ScalarDecl: const <char> global_char_const_K = 'a'
+ScalarDecl: const <short> global_short_const_K = 32767
+ScalarDecl: const <int16> global_int16_const_K = 0x7fff
+ScalarDecl: const <int> global_int_const_K = 2147483647
+ScalarDecl: const <int32> global_int32_const_K = 0x7fffffff
+ScalarDecl: const <long> global_long_const_K = 9,223,372,036,854,775,807
+ScalarDecl: const <int64> global_int64_const_K = 0x7fffffff
+ScalarDecl: const <double> global_double_const_K = 3.141593
+ScalarDecl: const <string> global_string_const_K = "Hello, World"
+ScalarDecl: const <getbyte_t> global_get_byte_const_K = 65
+ScalarDecl: const <codepoint_t> global_codepoint_const_K= 65
 
-BeginEnum: Color := red, green, blue
-BeginEnum: Days := mon = 1, tue = 2, wed = 3
+BeginEnum: color_C := red_E, green_E, blue_E
 
-BeginClass: Temperature
+BeginEnum: days_C := mon_E = 1, tue_E = 2, wed_E = 3
+
+BeginClass: temperature_C
 Private:
-	ScalarDecl: <double> temperatureInCelsius = 0.0
+	ScalarDecl: <double> temperature_in_celsius_m
 
 Public:
-	BeginFunction: void __INIT(<double> tempInCelsius)
-		Assign: temperatureInCelsius = tempInCelsius
+	BeginFunction: void __INIT(<double> temp_in_celsius_V)
+	BeginEval: language eq "rs"
+		Return: @@@ Temperature{temperature_in_celsius: temp_in_celsius} @@@
+	ElseEval:
+		Assign: temperature_in_celsius_m = temp_in_celsius_V
+	EndEval
+	EndFunction
+	
+	BeginFunction: <double> get_celsius_M() const
+		Return: temperature_in_celsius_m
+	EndFunction
+	
+	BeginFunction: <double> get_fahrenheit_M() const
+		Return: temperature_in_celsius_m * 9.0 / 5.0 + 32.0
+	EndFunction
+
+	BeginFunction: void set_celsius_M(<double> c_V)
+		Assign: temperature_in_celsius_m = c_V
+	EndFunction
+	
+	BeginFunction: void set_fahrenheit_M(<double> f_V)
+		Assign: temperature_in_celsius_m = (f_V - 32.0) * 5.0 / 9.0
 	EndFunction
 EndClass
 
+BeginEval: language eq "rs"
+@@@#[allow(dead_code)]@@@
+EndEval
+
 BeginMain:
-	ScalarDecl: <bool> localBool = true
-	ScalarDecl: <int32> localInt
-	ScalarDecl: <double> localDouble = 1.23
-	ScalarDecl: <string> localString = "Hello"
-	ScalarDecl: <basic_exception> localException
-	ScalarDecl: final <int32> constInt32 = 326
-	ScalarDecl: final <int64> constInt64 = 3261963L
-	ScalarDecl: final <double> constDouble = 3.1415926
-	ScalarDecl: final <string> constString = "Goodbye"
-	ListDecl: [<bool>] boolList
-	ListDecl: [<int>] intList
-	ListDecl: [<codepoint_t>] codepointList
-	ListDecl: [<basic_exception>] exceptionList
-	MapDecl: {<string>|<int>} intMap
-	MapDecl: {<string>|<basic_exception>} exceptionMap
-	TupleDecl: «<int>|<string>» twoTuple
-	TupleDecl: «<string>|<double>|<basic_exception>» threeTuple
-	ScalarDecl: <regex> reggie = qr/^.*x$/gi
-	UserTypeDecl: ≤Color≥ c = Color::red
-	UserTypeDecl: ≤Temperature≥ t = new Temperature(0.)
-	ListDecl: [[<int>]] int2DList
-	ListDecl: [{<string>|≤Color≥}] mapList
-	ListDecl: [«<string>|<int>|<double>»] tupleList
-	MapDecl: {<string>|[<int>]}  listMap
-	MapDecl: {<string>|{<string>|<double>}} mapMap
-	MapDecl: {<string>|«<string>|<int>»} tupleMap
-	TupleDecl: «[<int>]|{<string>|≤Temperature≥}|«<string>|<int>|<double>»» fancyTuple
+	ScalarDecl: <bool> local_bool_v = true
+	ScalarDecl: <int32> local_int_v
+	ScalarDecl: <double> local_double_v = 1.23
+	ScalarDecl: <string> local_string_v = "Hello"
+	ScalarDecl: <basic_exception> local_exception_v
+	ScalarDecl: final <int32> const_int32_v = 326
+	ScalarDecl: final <int64> const_int64_v = 3261963L
+	ScalarDecl: final <double> const_double_v = 3.1415926
+	ScalarDecl: final <string> const_string_v = "Goodbye"
+	ListDecl: [<bool>] bool_list_v
+	ListDecl: [<int>] int_list_v
+	ListDecl: [<codepoint_t>] codepoint_list_v
+	ListDecl: [<basic_exception>] exception_list_v
+	MapDecl: {<string>|<int>} int_map_v
+	MapDecl: {<string>|<basic_exception>} exception_map_v
+	TupleDecl: «<int>|<string>» two_tuple_v
+	TupleDecl: «<string>|<double>|<basic_exception>» three_tuple_v
+	ScalarDecl: <regex> reggie_v = qr/^.*x$/gi
+	UserTypeDecl: ≤color_C≥ c_v = color_C::red_E
+	UserTypeDecl: ≤temperature_C≥ t_v = new temperature_C(0.0)
+	ListDecl: [[<int>]] int_2D_list_v
+	ListDecl: [{<string>|≤color_C≥}] map_list_v
+	ListDecl: [«<string>|<int>|<double>»] tuple_list_v
+	MapDecl: {<string>|[<int>]}  list_map_v
+	MapDecl: {<string>|{<string>|<double>}} map_map_v
+	MapDecl: {<string>|«<string>|<int>»} tuple_map_v
+	TupleDecl: «[<int>]|{<string>|≤temperature_C≥}|«<string>|<int>|<double>»» fancy_tuple_v
 
-	Assign: localInt = 0x7fffffff
-	PrintLine: "localInt: ", localInt
-	Assign: localInt = -0x7fffffff
-	PrintLine: "localInt: ", localInt
-	Assign: localInt = 0x80000000
-	PrintLine: "localInt: ", localInt
-	Assign: localInt = ~(0x80000000)
-	PrintLine: "localInt: ", localInt
-	Assign: localInt = 0xffffffff
-	PrintLine: "localInt: ", localInt
-	Assign: localInt = -0x1
-	PrintLine: "localInt: ", localInt
+	Assign: local_int_v = 0x7fffffff
+	PrintLine: "localInt: ", local_int_v
+	Assign: local_int_v = -0x7fffffff
+	PrintLine: "localInt: ", local_int_v
+	Assign: local_int_v = 0x80000000
+	PrintLine: "localInt: ", local_int_v
+	Assign: local_int_v = ~(0x80000000)
+	PrintLine: "localInt: ", local_int_v
+	Assign: local_int_v = 0xffffffff
+	PrintLine: "localInt: ", local_int_v
+	Assign: local_int_v = -0x1
+	PrintLine: "localInt: ", local_int_v
 
-	PrintLine: "localBool: ", localBool
-	PrintLine: "localDouble: ", localDouble
-	PrintLine: "localString: ", localString
-	PrintLine: "constInt32: ", constInt32
-	PrintLine: "constInt64: ", constInt64
-	PrintLine: "constDouble: ", constDouble
-	PrintLine: "constString: ", constString
-	PrintLine: "boolList: ", listsize(boolList)
-	PrintLine: "intList: ", listsize(intList)
-	PrintLine: "codepointList: ", listsize(codepointList)
-	PrintLine: "exceptionList: ", listsize(exceptionList)
-	PrintLine: "intMap: ", mapsize(intMap)
-	PrintLine: "exceptionMap: ", mapsize(exceptionMap)
+	Assign: local_bool_v = false
+	PrintLine: "localBool: ", local_bool_v
+	Assign: local_double_v = 3.14
+	PrintLine: "localDouble: ", local_double_v
+	Assign: local_string_v = "Aloha"
+	PrintLine: "localString: ", local_string_v
+	PrintLine: "constInt32: ", const_int32_v
+	PrintLine: "constInt64: ", const_int64_v
+	PrintLine: "constDouble: ", const_double_v
+	PrintLine: "constString: ", const_string_v
+	PrintLine: "boolList: ", listsize(bool_list_v)
+	PrintLine: "intList: ", listsize(int_list_v)
+	PrintLine: "codepointList: ", listsize(codepoint_list_v)
+	PrintLine: "exceptionList: ", listsize(exception_list_v)
+	PrintLine: "intMap: ", mapsize(int_map_v)
+	PrintLine: "exceptionMap: ", mapsize(exception_map_v)
 EndMain
 EndProgram

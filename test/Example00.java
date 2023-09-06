@@ -14,42 +14,78 @@ import org.pureprogrammer.Tuple;
 import org.pureprogrammer.Utils;
 
 public class Example00 {
-	static boolean globalBool;
-	static byte globalByte;
-	static String globalChar;
-	static short globalShort;
-	static short globalInt16;
-	static int globalInt;
-	static int globalInt32;
-	static long globalLong;
-	static long globalInt64;
-	static double globalDouble;
-	static String globalString;
-	static int globalGetByte_T;
-	static int globalCodePoint_T;
-	static final boolean globalBoolConst = false;
-	static final byte globalByteConst = 0x7F;
-	static final String globalCharConst = "a";
-	static final short globalShortConst = 32767;
-	static final short globalInt16Const = 0x7FFF;
-	static final int globalIntConst = 2147483647;
-	static final int globalInt32Const = 0x7FFFFFFF;
-	static final long globalLongConst = 9223372036854775807L;
-	static final long globalInt64Const = 0x7FFFFFFF;
-	static final double globalDoubleConst = 3.141593;
-	static final String globalStringConst = "Hello, World";
-	static final int globalGetByte_TConst = 65;
-	static final int globalCodePoint_TConst = 65;
+	static boolean GLOBAL_BOOL;
+	static byte GLOBAL_BYTE;
+	static String GLOBAL_CHAR;
+	static short GLOBAL_SHORT;
+	static short GLOBAL_INT16;
+	static int GLOBAL_INT;
+	static int GLOBAL_INT32;
+	static long GLOBAL_LONG;
+	static long GLOBAL_INT64;
+	static double GLOBAL_DOUBLE;
+	static String GLOBAL_STRING;
+	static int GLOBAL_GET_BYTE;
+	static int GLOBAL_CODEPOINT;
+	static final boolean GLOBAL_BOOL_CONST = false;
+	static final byte GLOBAL_BYTE_CONST = 0x7F;
+	static final String GLOBAL_CHAR_CONST = "a";
+	static final short GLOBAL_SHORT_CONST = 32767;
+	static final short GLOBAL_INT16_CONST = 0x7FFF;
+	static final int GLOBAL_INT_CONST = 2147483647;
+	static final int GLOBAL_INT32_CONST = 0x7FFFFFFF;
+	static final long GLOBAL_LONG_CONST = 9223372036854775807L;
+	static final long GLOBAL_INT64_CONST = 0x7FFFFFFF;
+	static final double GLOBAL_DOUBLE_CONST = 3.141593;
+	static final String GLOBAL_STRING_CONST = "Hello, World";
+	static final int GLOBAL_GET_BYTE_CONST = 65;
+	static final int GLOBAL_CODEPOINT_CONST = 65;
 
 	enum Color {
-		red, green, blue
+		RED, GREEN, BLUE
+	}
+
+	enum Days {
+		MON(1),
+		TUE(2),
+		WED(3);
+
+		private static Map<Integer, Days> byValue = new HashMap<>();
+		static {
+		    for (Days e: values()) {
+		        byValue.put(e.value, e);
+		    }
+		}
+		public final int value;
+		private Days(int v) { value = v; }
+		public int value() { return value; }
+		public static Days valueOf(int i) {
+		    Days result = byValue.get(i);
+		    return result;
+		}
 	}
 
 	static class Temperature {
-		private double temperatureInCelsius = 0.0;
+		private double temperatureInCelsius;
 
 		public Temperature(double tempInCelsius) {
 			temperatureInCelsius = tempInCelsius;
+		}
+
+		public double getCelsius() {
+			return temperatureInCelsius;
+		}
+
+		public double getFahrenheit() {
+			return temperatureInCelsius * 9.0 / 5.0 + 32.0;
+		}
+
+		public void setCelsius(double c) {
+			temperatureInCelsius = c;
+		}
+
+		public void setFahrenheit(double f) {
+			temperatureInCelsius = (f - 32.0) * 5.0 / 9.0;
 		}
 	}
 
@@ -72,8 +108,8 @@ public class Example00 {
 		Tuple.T2<Integer, String> twoTuple;
 		Tuple.T3<String, Double, Exception> threeTuple;
 		Pattern reggie = Pattern.compile("^.*x$", Pattern.UNICODE_CASE | Pattern.CASE_INSENSITIVE);
-		Color c = Color.red;
-		Temperature t = new Temperature(0.);
+		Color c = Color.RED;
+		Temperature t = new Temperature(0.0);
 		List<List<Integer>> int2DList = new ArrayList<>();
 		List<Map<String, Color>> mapList = new ArrayList<>();
 		List<Tuple.T3<String, Integer, Double>> tupleList = new ArrayList<>();
@@ -95,8 +131,11 @@ public class Example00 {
 		localInt = -0x1;
 		System.out.println("localInt: " + String.valueOf(localInt));
 
+		localBool = false;
 		System.out.println("localBool: " + String.valueOf(localBool));
+		localDouble = 3.14;
 		System.out.println("localDouble: " + String.valueOf(localDouble));
+		localString = "Aloha";
 		System.out.println("localString: " + localString);
 		System.out.println("constInt32: " + String.valueOf(constInt32));
 		System.out.println("constInt64: " + String.valueOf(constInt64));

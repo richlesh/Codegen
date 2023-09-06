@@ -129,6 +129,22 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
             {"this_", "self"}            // Optional this
         }).collect(Collectors.toMap(data -> (String) data[0], data -> (String) data[1]));
 
+        // Can be UpperCamelCase, lowerCamelCase, SCREAMING_SNAKE_CASE, snake_case
+        codeStyles = Utils.map(new Object[][] {
+                {"_P", "snake_case"},                   // Package, Module
+                {"_C", "UpperCamelCase"},               // Types
+                {"_I", "UpperCamelCase"},               // Interfaces
+                {"_E", "SCREAMING_SNAKE_CASE"},         // Enum Constants
+                {"_F", "snake_case"},                   // Functions
+                {"_M", "snake_case"},                   // Methods
+                {"_V", "snake_case"},                   // Function Arguments
+                {"_v", "snake_case"},                   // Local Variables
+                {"_m", "snake_case"},                   // Members
+                {"_K", "SCREAMING_SNAKE_CASE"},         // Constants
+                {"_S", "SCREAMING_SNAKE_CASE"},         // Statics
+                {"_T", "UpperCamelCase"},               // Type Parameters
+        });
+
         backtickStringFormat = new MessageFormat("subprocess.run(\"{0}\".split(), stdout=subprocess.PIPE).stdout.decode(''utf-8'')");
     }        
     
@@ -221,7 +237,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         Vector<String> vars = new Vector<String>();
         Vector<String> values = new Vector<String>();
         for (int i = 0; i < ctx.scalarInit().size(); ++i) {
-            String name = ctx.scalarInit(i).ID().getText();
+            String name = ctx.scalarInit(i).id().accept(this);
             if (ctx.scalarInit(i).expr() != null) {
                 vars.add(name);
                 values.add(ctx.scalarInit(i).expr().accept(this));
@@ -243,7 +259,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
             StringBuilder result = new StringBuilder();
             boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
             ctx.listType().accept(this);
-            result.append(composeVarDecl(ctx.ID().getText(), getNodeType(ctx.listType()), false, false, ctx.isFinal != null, isStatic, false, null, "[]"));
+            result.append(composeVarDecl(ctx.id().accept(this), getNodeType(ctx.listType()), false, false, ctx.isFinal != null, isStatic, false, null, "[]"));
             return result.toString();
         } else return super.visitListDecl(ctx);
     }
@@ -255,7 +271,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         String size = ctx.expr().accept(this);
         String init = size.equals("0") ? "[]" : "[None] * " + size;
         ctx.listType().accept(this);
-        result.append(composeVarDecl(ctx.ID().getText(), getNodeType(ctx.listType()), false, false, ctx.isFinal != null, isStatic, false, null, init));
+        result.append(composeVarDecl(ctx.id().accept(this), getNodeType(ctx.listType()), false, false, ctx.isFinal != null, isStatic, false, null, init));
         return result.toString();
     }
 
@@ -264,7 +280,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
             StringBuilder result = new StringBuilder();
             boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
             ctx.mapType().accept(this);
-            result.append(composeVarDecl(ctx.ID().getText(), getNodeType(ctx.mapType()), false, false, ctx.isFinal != null, isStatic, false, null, "{}"));
+            result.append(composeVarDecl(ctx.id().accept(this), getNodeType(ctx.mapType()), false, false, ctx.isFinal != null, isStatic, false, null, "{}"));
             return result.toString();
         } else return super.visitMapDecl(ctx);
     }
@@ -273,7 +289,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         if (ctx.exprList() == null) {
             boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
             ctx.tupleType().accept(this);
-            String ignore = composeVarDecl(ctx.ID().getText(), getNodeType(ctx.tupleType()), false, false, ctx.isFinal != null, isStatic, false, null, null);
+            String ignore = composeVarDecl(ctx.id().accept(this), getNodeType(ctx.tupleType()), false, false, ctx.isFinal != null, isStatic, false, null, null);
             return "";
         } else return super.visitTupleDecl(ctx);
     }
@@ -300,7 +316,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         Vector<String> vars = new Vector<String>();
         Vector<String> values = new Vector<String>();
         for (int i = 0; i < ctx.scalarInit().size(); ++i) {
-            String name = ctx.scalarInit(i).ID().getText();
+            String name = ctx.scalarInit(i).id().accept(this);
             if (ctx.scalarInit(i).expr() != null) {
                 vars.add(name);
                 values.add(ctx.scalarInit(i).expr().accept(this));
@@ -341,7 +357,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitArgDeclClause(CodegenParser.ArgDeclClauseContext ctx) {
         ctx.anyType().accept(this);
         TypeData type = getNodeType(ctx.anyType());
-        String name = ctx.name.getText();
+        String name = ctx.id().accept(this);
         setNodeType(ctx, type);
         return name;
     }
@@ -351,7 +367,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
         String returnType = ctx.returnType().getText();
-        String name = ctx.ID().getText();
+        String name = ctx.id().accept(this);
         boolean isStatic = ctx.isStatic != null;
         addLocalSymbol(returnType, name, isStatic, accessLevel);
         result.append(indent);
@@ -374,7 +390,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         appendBlockBegin(result);
         if (ctx.argDeclList() != null) {
             for (CodegenParser.ArgDeclClauseContext decl : ctx.argDeclList().argDeclClause()) {
-                addLocalSymbol(getNodeType(decl), decl.ID().getText(), false, null);
+                addLocalSymbol(getNodeType(decl), decl.id().accept(this), false, null);
             }
         }
         incrIndentLevel();
@@ -399,16 +415,21 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
     
     @Override public String visitSharedClassDef(CodegenParser.SharedClassDefContext ctx) {
         setCurrentContext(ctx);
-        String className = ctx.ID().getText();
+        String className = ctx.id().accept(this);
         newScope(CLASS_DEF_SCOPE_TYPE, className);
         addLocalSymbol("≤"+className+"≥", "this", false, "");
         StringBuilder result = new StringBuilder();
         result.append(indent);
         result.append("class ");
         result.append(className);
+        if (ctx.extendsClause() != null) result.append(" " + ctx.extendsClause().accept(this));
+        if (ctx.implementsClause() != null) result.append(" " + ctx.implementsClause().accept(this));
+        result.append(" ");
         appendBlockBegin(result);
         incrIndentLevel();
-        result.append(visitChildren(ctx));
+        for (CodegenParser.ClassMemberContext s : ctx.classMember()) {
+            result.append(s.accept(this));
+        }
         decrIndentLevel();
         appendBlockEnd(result);
         deleteScope();
@@ -418,11 +439,11 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitNewObject(CodegenParser.NewObjectContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        result.append(ctx.ID().getText());
+        result.append(ctx.id().accept(this));
         result.append("(");
         result.append(ctx.expr0List().accept(this));
         result.append(")");
-        setNodeType(ctx, ctx.ID().getText());
+        setNodeType(ctx, ctx.id().accept(this));
         return result.toString();
     }
 
@@ -433,7 +454,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitSharedEnumDef(CodegenParser.SharedEnumDefContext ctx) {
         setCurrentContext(ctx);
         requires.add("from enum import Enum, auto");
-        String enumName = ctx.ID().getText();
+        String enumName = ctx.id().accept(this);
         newScope(ENUM_DEF_SCOPE_TYPE, enumName);
         StringBuilder result = new StringBuilder();
         result.append(indent);
@@ -446,7 +467,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         for (int i = 0; i < ctx.scalarInit().size(); ++i) {
             if (!isFirst) result.append("\n");
             result.append(indent);
-            String name = ctx.scalarInit(i).ID().getText();
+            String name = ctx.scalarInit(i).id().accept(this);
             result.append(name);
             addLocalSymbol(scalarInitType, name, isEnumDefScope(), null);
             result.append(" = ");
@@ -567,7 +588,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitDoForRange(CodegenParser.DoForRangeContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        String loopVar = tempName(ctx.ID().getText());
+        String loopVar = tempName(ctx.id().accept(this));
         TypeData loopVarType = null;
         TypeData autoVarType = null;
         String range = ctx.range().accept(this);
@@ -717,7 +738,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitDoForEach(CodegenParser.DoForEachContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        String loopVar = ctx.ID().getText();
+        String loopVar = ctx.id().accept(this);
         String list = ctx.expr().accept(this);
         TypeData listType = getNodeType(ctx.expr());
         TypeData loopVarType = null;
@@ -842,7 +863,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitCatchClause(CodegenParser.CatchClauseContext ctx) {
         setCurrentContext(ctx);
         TypeData type = new TypeData("basic_exception");
-        String id = ctx.ID() == null ? "ex" : ctx.ID().getText();
+        String id = ctx.id() == null ? "ex" : ctx.id().accept(this);
         if (ctx.scalarType() != null) {
             ctx.scalarType().accept(this);
             type = getNodeType(ctx.scalarType());

@@ -11,19 +11,19 @@
 import org.pureprogrammer.Utils;
 
 public class Example0 {
-	static final boolean GLOBAL_BOOL_CONST = true;
-	static final byte GLOBAL_BYTE_CONST = 0x7F;
-	static final String GLOBAL_CHAR_CONST = "a";
-	static final short GLOBAL_SHORT_CONST = 32767;
-	static final short GLOBAL_INT16_CONST = 0x7FFF;
-	static final int GLOBAL_INT_CONST = 2147483647;
-	static final int GLOBAL_INT32_CONST = 0x7FFFFFFF;
-	static final long GLOBAL_LONG_CONST = 9223372036854775807L;
-	static final long GLOBAL_INT64_CONST = 0x7FFFFFFF;
-	static final double GLOBAL_DOUBLE_CONST = 3.141593;
-	static final String GLOBAL_STRING_CONST = "Hello, World!";
-	static final int GLOBAL_GETBYTE_T_CONST = 65;
-	static final int GLOBAL_CODEPOINT_T_CONST = 65536;
+	static final boolean global_bool_const_k = true;
+	static final byte global_byte_const_k = 0x7F;
+	static final String global_char_const_k = "a";
+	static final short global_short_const_k = 32767;
+	static final short global_int16_const_k = 0x7FFF;
+	static final int global_int_const_k = 2147483647;
+	static final int global_int32_const_k = 0x7FFFFFFF;
+	static final long global_long_const_k = 9223372036854775807L;
+	static final long global_int64_const_k = 0x7FFFFFFF;
+	static final double global_double_const_k = 3.141593;
+	static final String global_string_const_k = "Hello, World!";
+	static final int global_getbyte_t_const_k = 65;
+	static final int global_codepoint_t_const_k = 65536;
 
 	static String bubbaFunc(String a, String b, double c, int d) {
 		return a + b + String.valueOf(c) + String.valueOf(d);
@@ -40,8 +40,8 @@ public class Example0 {
 // One line comment
 	public static void main(String[] args) {
 		System.out.println("Debug Test");
-		Utils.debug(GLOBAL_BOOL_CONST, "Should see this debug statement.");
-		Utils.debug(!GLOBAL_BOOL_CONST, "Should not see this debug statement.");
+		Utils.debug(global_bool_const_k, "Should see this debug statement.");
+		Utils.debug(!global_bool_const_k, "Should not see this debug statement.");
 		Utils.debug(true, "Should see this debug statement also.");
 		Utils.debug(true, String.valueOf(123) + String.valueOf(456) + String.valueOf(768) + " Concat debug.");
 
@@ -84,19 +84,19 @@ public class Example0 {
 		boolean d = true;
 		String e = "e";
 
-		System.out.println(String.valueOf(GLOBAL_BOOL_CONST));
-		System.out.println(String.valueOf(GLOBAL_BYTE_CONST));
-		System.out.println(String.valueOf(GLOBAL_CHAR_CONST));
-		System.out.println(String.valueOf(GLOBAL_SHORT_CONST));
-		System.out.println(String.valueOf(GLOBAL_INT16_CONST));
-		System.out.println(String.valueOf(GLOBAL_INT_CONST));
-		System.out.println(String.valueOf(GLOBAL_INT32_CONST));
-		System.out.println(String.valueOf(GLOBAL_LONG_CONST));
-		System.out.println(String.valueOf(GLOBAL_INT64_CONST));
-		System.out.println(String.valueOf(GLOBAL_DOUBLE_CONST));
-		System.out.println(GLOBAL_STRING_CONST);
-		System.out.println(String.valueOf(GLOBAL_GETBYTE_T_CONST));
-		System.out.println(String.valueOf(GLOBAL_CODEPOINT_T_CONST));
+		System.out.println(String.valueOf(global_bool_const_k));
+		System.out.println(String.valueOf(global_byte_const_k));
+		System.out.println(String.valueOf(global_char_const_k));
+		System.out.println(String.valueOf(global_short_const_k));
+		System.out.println(String.valueOf(global_int16_const_k));
+		System.out.println(String.valueOf(global_int_const_k));
+		System.out.println(String.valueOf(global_int32_const_k));
+		System.out.println(String.valueOf(global_long_const_k));
+		System.out.println(String.valueOf(global_int64_const_k));
+		System.out.println(String.valueOf(global_double_const_k));
+		System.out.println(global_string_const_k);
+		System.out.println(String.valueOf(global_getbyte_t_const_k));
+		System.out.println(String.valueOf(global_codepoint_t_const_k));
 
 		System.out.println(a);
 		System.out.println(String.valueOf(b));
@@ -199,31 +199,31 @@ public class Example0 {
 		assert b == 1 : "b == 1";
 
 		System.out.println("Test Bit Shift Operators");
-		final int initial = 0x12345678;
-		b = initial;
+		final int INITIAL = 0x12345678;
+		b = INITIAL;
 		System.out.println("Initial: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		b = b << 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == 591751040 : "b == 591751040";
-		b = initial;
+		b = INITIAL;
 		b = b >> 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == 19088743 : "b == 19088743";
-		b = initial;
+		b = INITIAL;
 		b = b >>> 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == 19088743 : "b == 19088743";
 
-		b = -initial;
+		b = -INITIAL;
 		System.out.println("Initial: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		b = b << 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == -591751040 : "b == -591751040";
-		b = -initial;
+		b = -INITIAL;
 		b = b >> 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == -19088744 : "b == -19088744";
-		b = -initial;
+		b = -INITIAL;
 		b = b >>> 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == 249346712 : "b == 249346712";
@@ -243,46 +243,46 @@ public class Example0 {
 		assert b == 10560325 : "b == 10560325";
 
 		System.out.println("Test Bit Shift Assignment Operators");
-		b = initial;
+		b = INITIAL;
 		System.out.println("Initial: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		b <<= 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == 0x23456780 : "b == 0x23456780";
-		b = initial;
+		b = INITIAL;
 		b >>= 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == 0x1234567 : "b == 0x1234567";
-		b = initial;
+		b = INITIAL;
 		b >>>= 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == 0x1234567 : "b == 0x1234567";
 
-		b = -initial;
+		b = -INITIAL;
 		System.out.println("Initial: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		b <<= 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == -0x23456780 : "b == -0x23456780";
-		b = -initial;
+		b = -INITIAL;
 		b >>= 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == -19088744 : "b == -19088744";
-		b = -initial;
+		b = -INITIAL;
 		b >>>= 4;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == 0xEDCBA98 : "b == 0xEDCBA98";
 
 		System.out.println("Bitwise AND");
-		b = initial;
+		b = INITIAL;
 		b = b & -0x5555AAAB;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == 35673168 : "b == 35673168";
 		System.out.println("Bitwise OR");
-		b = initial;
+		b = INITIAL;
 		b = b | -0x5555AAAB;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == -0x4541A883 : "b == -0x4541A883";
 		System.out.println("Bitwise XOR");
-		b = initial;
+		b = INITIAL;
 		b = b ^ -0x5555AAAB;
 		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
 		assert b == -0x4761FCD3 : "b == -0x4761FCD3";
@@ -533,10 +533,10 @@ public class Example0 {
 
 		System.out.println("Test Result: Hello, \u0052\u00ed\u00E7\u01253.141593326");
 		a = "Hello, ";
-		System.out.println(bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", GLOBAL_DOUBLE_CONST, 326));
+		System.out.println(bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", global_double_const_k, 326));
 
 		System.out.println("Test Result: Same as above but one letter per row.");
-		loopStr = bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", GLOBAL_DOUBLE_CONST, 326);
+		loopStr = bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", global_double_const_k, 326);
 		for (String ch : new Utils.StringCodepointsIterable(loopStr)) {
 			System.out.println(String.valueOf(ch));
 		}
@@ -764,7 +764,7 @@ public class Example0 {
 		System.out.println("Exec Expression Test");
 		String execValue = Utils.exec("date -u");
 		System.out.println("Date: " + execValue);
-		execValue = Utils.exec("ls *.*");
+		execValue = Utils.exec("bash test.sh");
 		System.out.println("Source Files: " + execValue);
 
 		try {

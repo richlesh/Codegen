@@ -327,6 +327,13 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitDeleteObject(CodegenParser.DeleteObjectContext ctx);
 	/**
+	 * Visit a parse tree produced by the {@code StatementPassthrough}
+	 * labeled alternative in {@link CodegenParser#stat}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitStatementPassthrough(CodegenParser.StatementPassthroughContext ctx);
+	/**
 	 * Visit a parse tree produced by the {@code BlankLine}
 	 * labeled alternative in {@link CodegenParser#stat}.
 	 * @param ctx the parse tree
@@ -1263,4 +1270,10 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitAnyType(CodegenParser.AnyTypeContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link CodegenParser#id}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitId(CodegenParser.IdContext ctx);
 }

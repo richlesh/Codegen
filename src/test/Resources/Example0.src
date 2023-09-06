@@ -15,29 +15,29 @@ Pragma: UseUtils
 
 # Skip this
 BeginProgram: Example0
-ScalarDecl: const <bool> GLOBAL_BOOL_CONST = true
-ScalarDecl: const <byte> GLOBAL_BYTE_CONST = 0x7f
-ScalarDecl: const <char> GLOBAL_CHAR_CONST = 'a'
-ScalarDecl: const <short> GLOBAL_SHORT_CONST = 32767
-ScalarDecl: const <int16> GLOBAL_INT16_CONST = 0x7fff
-ScalarDecl: const <int> GLOBAL_INT_CONST = 2147483647
-ScalarDecl: const <int32> GLOBAL_INT32_CONST = 0x7fffffff
-ScalarDecl: const <long> GLOBAL_LONG_CONST = 9223372036854775807L
-ScalarDecl: const <int64> GLOBAL_INT64_CONST = 0x7fffffff		# Hex literals can only be 32-bit
-ScalarDecl: const <double> GLOBAL_DOUBLE_CONST = 3.141593
-ScalarDecl: const <char*> GLOBAL_STRING_CONST = "Hello, World!"
-ScalarDecl: const <getbyte_t> GLOBAL_GETBYTE_T_CONST = 65
-ScalarDecl: const <codepoint_t> GLOBAL_CODEPOINT_T_CONST = 65536
+ScalarDecl: const <bool> global_bool_const_k = true
+ScalarDecl: const <byte> global_byte_const_k = 0x7f
+ScalarDecl: const <char> global_char_const_k = 'a'
+ScalarDecl: const <short> global_short_const_k = 32767
+ScalarDecl: const <int16> global_int16_const_k = 0x7fff
+ScalarDecl: const <int> global_int_const_k = 2147483647
+ScalarDecl: const <int32> global_int32_const_k = 0x7fffffff
+ScalarDecl: const <long> global_long_const_k = 9223372036854775807L
+ScalarDecl: const <int64> global_int64_const_k = 0x7fffffff		# Hex literals can only be 32-bit
+ScalarDecl: const <double> global_double_const_k = 3.141593
+ScalarDecl: const <char*> global_string_const_k = "Hello, World!"
+ScalarDecl: const <getbyte_t> global_getbyte_t_const_k = 65
+ScalarDecl: const <codepoint_t> global_codepoint_t_const_k = 65536
 
-BeginFunction: <string> bubbaFunc(<string> a, <string> b, <double> c, <int> d)
+BeginFunction: <string> bubba_func_F(<string> a, <string> b, <double> c, <int> d)
 	Return: a &&& b &&& c &&& d
 EndFunction
 
-BeginFunction: void thrower1() throws <number_format_exception>
+BeginFunction: void thrower1_F() throws <number_format_exception>
 	Throw: <number_format_exception> : "Test Throw 1"
 EndFunction
 
-BeginFunction: void thrower2() throws <basic_exception>
+BeginFunction: void thrower2_F() throws <basic_exception>
 	Throw: <runtime_exception> : "Test Throw 2"
 EndFunction
 
@@ -45,8 +45,8 @@ Comment: One line comment
 BeginMain:
 # Eval Statements
 	PrintLine: "Debug Test"
-	Debug: GLOBAL_BOOL_CONST : "Should see this debug statement."
-	Debug: !GLOBAL_BOOL_CONST : "Should not see this debug statement."
+	Debug: global_bool_const_k : "Should see this debug statement."
+	Debug: !global_bool_const_k : "Should not see this debug statement."
 	Debug: "Should see this debug statement also."
 	Debug: 123, 456, 768, " Concat debug."
 
@@ -121,25 +121,25 @@ BeginMain:
 		PrintLine: "Command Arg 2: ", program_arg(2)
 	EndIf
 
-	ScalarDecl: <string> a = "C-3PO"
+	ScalarDecl: <string> a = String("C-3PO")
 	ScalarDecl: <int32> b = 32
 	ScalarDecl: <double> c = 3.1415
 	ScalarDecl: <bool> d = true
 	ScalarDecl: <char> e = 'e'
 
-	PrintLine: GLOBAL_BOOL_CONST
-	PrintLine: GLOBAL_BYTE_CONST
-	PrintLine: GLOBAL_CHAR_CONST
-	PrintLine: GLOBAL_SHORT_CONST
-	PrintLine: GLOBAL_INT16_CONST
-	PrintLine: GLOBAL_INT_CONST
-	PrintLine: GLOBAL_INT32_CONST
-	PrintLine: GLOBAL_LONG_CONST
-	PrintLine: GLOBAL_INT64_CONST
-	PrintLine: GLOBAL_DOUBLE_CONST
-	PrintLine: GLOBAL_STRING_CONST
-	PrintLine: GLOBAL_GETBYTE_T_CONST
-	PrintLine: GLOBAL_CODEPOINT_T_CONST
+	PrintLine: global_bool_const_k
+	PrintLine: global_byte_const_k
+	PrintLine: global_char_const_k
+	PrintLine: global_short_const_k
+	PrintLine: global_int16_const_k
+	PrintLine: global_int_const_k
+	PrintLine: global_int32_const_k
+	PrintLine: global_long_const_k
+	PrintLine: global_int64_const_k
+	PrintLine: global_double_const_k
+	PrintLine: global_string_const_k
+	PrintLine: global_getbyte_t_const_k
+	PrintLine: global_codepoint_t_const_k
 	
 	PrintLine: a
 	PrintLine: b
@@ -247,31 +247,31 @@ BeginMain:
 # Perl integer values are 52 bits but we use only the low 32 bits but pad to 52 bits for negative values.
 # Test Bitshift operators
 	PrintLine: "Test Bit Shift Operators"
-	ScalarDecl: const <int32> initial = 0x12345678
-	Assign: b = initial
+	ScalarDecl: const <int32> initial_K = 0x12345678
+	Assign: b = initial_K
 	PrintLine: "Initial: ", b, " = 0x", tohex(b)
 	Assign: b = b << 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 591751040		# 0x23456780
-	Assign: b = initial
+	Assign: b = initial_K
 	Assign: b = b >> 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 19088743		# 0x01234567
-	Assign: b = initial
+	Assign: b = initial_K
 	Assign: b = b >>> 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 19088743		# 0x01234567
 
-	Assign: b = -initial
+	Assign: b = -initial_K
 	PrintLine: "Initial: ", b, " = 0x", tohex(b)
 	Assign: b = b << 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == -591751040	# 0xDCBA9880
-	Assign: b = -initial
+	Assign: b = -initial_K
 	Assign: b = b >> 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == -19088744		# 0xFEDCBA98
-	Assign: b = -initial
+	Assign: b = -initial_K
 	Assign: b = b >>> 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 249346712		# 0xEDCBA98
@@ -292,47 +292,47 @@ BeginMain:
 
 # Test Bitshift assignment operators
 	PrintLine: "Test Bit Shift Assignment Operators"
-	Assign: b = initial
+	Assign: b = initial_K
 	PrintLine: "Initial: ", b, " = 0x", tohex(b)
 	Assign: b <<= 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 0x23456780
-	Assign: b = initial
+	Assign: b = initial_K
 	Assign: b >>= 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 0x01234567
-	Assign: b = initial
+	Assign: b = initial_K
 	Assign: b >>>= 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 0x01234567
 
-	Assign: b = -initial
+	Assign: b = -initial_K
 	PrintLine: "Initial: ", b, " = 0x", tohex(b)
 	Assign: b <<= 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 0xDCBA9880
-	Assign: b = -initial
+	Assign: b = -initial_K
 	Assign: b >>= 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == -19088744		# 0xFEDCBA98
-	Assign: b = -initial
+	Assign: b = -initial_K
 	Assign: b >>>= 4
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 0xEDCBA98
 
 # Test bitwise operators
 	PrintLine: "Bitwise AND"
-	Assign: b = initial
+	Assign: b = initial_K
 	Assign: b = b & 0xAAAA5555
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 35673168
 	PrintLine: "Bitwise OR"
-	Assign: b = initial
+	Assign: b = initial_K
 	Assign: b = b | 0xAAAA5555
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 0xBABE577D
 	PrintLine: "Bitwise XOR"
-	Assign: b = initial
+	Assign: b = initial_K
 	Assign: b = b ^ 0xAAAA5555
 	PrintLine: b, " = 0x", tohex(b)
 	Assertion: b == 0xB89E032D
@@ -482,78 +482,78 @@ BeginMain:
 
 # For Loops
 	PrintLine: "For Statement Test"
-	ScalarDecl: <int32> lastValue = 0
+	ScalarDecl: <int32> last_value_v = 0
 	BeginFor: b in IRANGE(1, 5)
 		PrintLine: b
-		Assign: lastValue = Int32(b)
+		Assign: last_value_v = Int32(b)
 	EndFor
-	Assertion: lastValue == 5
+	Assertion: last_value_v == 5
 
-	Assign: lastValue = 0
+	Assign: last_value_v = 0
 	BeginFor: b in XRANGE(1, 5)
 		PrintLine: b
-		Assign: lastValue = Int32(b)
+		Assign: last_value_v = Int32(b)
 	EndFor
-	Assertion: lastValue == 4
+	Assertion: last_value_v == 4
 
 	BeginFor: <int32> i in IRANGE(5, 1, -1)
 		PrintLine: i
-		Assign: lastValue = i
+		Assign: last_value_v = i
 	EndFor
-	Assertion: lastValue == 1
+	Assertion: last_value_v == 1
 
 	BeginFor: <int32> i in XRANGE(5, 1, -1)
 		PrintLine: i
-		Assign: lastValue = i
+		Assign: last_value_v = i
 	EndFor
-	Assertion: lastValue == 2
+	Assertion: last_value_v == 2
 
 	BeginFor: auto i in IRANGE(1, 5, 2)
 		PrintLine: i
-		Assign: lastValue = Int32(i)
+		Assign: last_value_v = Int32(i)
 	EndFor
-	Assertion: lastValue == 5
+	Assertion: last_value_v == 5
 
 	BeginFor: auto i in XRANGE(1, 9, 2)
 		PrintLine: i
-		Assign: lastValue = Int32(i)
+		Assign: last_value_v = Int32(i)
 	EndFor
-	Assertion: lastValue == 7
+	Assertion: last_value_v == 7
 
-	ScalarDecl: <double> lastDouble = 0.0
+	ScalarDecl: <double> last_double_v = 0.0
 	BeginFor: c in FRANGE(1.0, 5.0)
 		PrintLine: c
-		Assign: lastDouble = c
+		Assign: last_double_v = c
 	EndFor
-	Assertion: lastDouble == 4.0
+	Assertion: last_double_v == 4.0
 
 	BeginFor: c in FRANGE(1.0, 7.0, 2.0)
 		PrintLine: c
-		Assign: lastDouble = c
+		Assign: last_double_v = c
 	EndFor
-	Assertion: lastDouble == 5.0
+	Assertion: last_double_v == 5.0
 
 	BeginFor: <double> x in FRANGE(5.0, 2.0, -1.0)
 		PrintLine: x
-		Assign: lastDouble = x
+		Assign: last_double_v = x
 	EndFor
-	Assertion: lastDouble == 3.0
+	Assertion: last_double_v == 3.0
 
 	BeginFor: auto x in FRANGE(5.0, 0.0, -2.0)
 		PrintLine: x
-		Assign: lastDouble = x
+		Assign: last_double_v = x
 	EndFor
-	Assertion: lastDouble == 1.0
+	Assertion: last_double_v == 1.0
 
 BeginEval: language !~ m/py|swift/
 	PrintLine: "Old-Style For Statement Test"
 	BeginFor: <int32> b3 = 0; b3 < 10; b3 += 1
 		BeginIf: b3 % 2 != 1
 			PrintLine: b3
-			Assign: lastValue = b3
+			Assign: last_value_v = b3
 		EndIf
 	EndFor
-	Assertion: lastValue == 8
+	Assertion: last_value_v == 8
 
 	BeginFor: auto i = 0; i < 7; i += 2
 		BeginIf: i == 3
@@ -563,38 +563,38 @@ BeginEval: language !~ m/py|swift/
 			Break
 		EndIf
 		PrintLine: i
-		Assign: lastValue = Int32(i)
+		Assign: last_value_v = Int32(i)
 	EndFor
-	Assertion: lastValue == 2
+	Assertion: last_value_v == 2
 EndEval
 
 # For Each Loops
 	PrintLine: "ForEach Statement Test"
-	ScalarDecl: <string> loopStr = "Hello"
+	ScalarDecl: <string> loop_str_v = String("Hello")
 	ScalarDecl: <char> lastChar = ' '
-	BeginForEach: auto ch in loopStr
+	BeginForEach: auto ch in loop_str_v
 		PrintLine: ch
 		Assign: lastChar = ch
 	EndForEach
 	PrintLine: "lastChar: ", lastChar
 	Assertion: lastChar eq 'o'
 
-	Assign: loopStr = "Hello, world! 🥰🇺🇸"
-	BeginForEach: auto ch in loopStr
+	Assign: loop_str_v = "Hello, world! 🥰🇺🇸"
+	BeginForEach: auto ch in loop_str_v
 		PrintLine: ch
 	EndForEach
 
-	BeginForEach: auto ch in loopStr
+	BeginForEach: auto ch in loop_str_v
 		PrintLine: ch
 	EndForEach
 
 	PrintLine: "Test Result: Hello, \u{52}\u{ed}\u{E7}\u{125}3.141593326" 
 	Assign: a = "Hello, "
-	PrintLine: bubbaFunc(a, "\u{52}\u{ed}\u{E7}\u{125}", GLOBAL_DOUBLE_CONST, 326)
+	PrintLine: bubba_func_F(a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326)
 
 	PrintLine: "Test Result: Same as above but one letter per row."
-	Assign: loopStr = bubbaFunc(a, "\u{52}\u{ed}\u{E7}\u{125}", GLOBAL_DOUBLE_CONST, 326)
-	BeginForEach: auto ch in loopStr
+	Assign: loop_str_v = bubba_func_F(a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326)
+	BeginForEach: auto ch in loop_str_v
 		PrintLine: ch
 	EndForEach
 
@@ -770,10 +770,10 @@ ElseIfEval: language =~ m/swift/
 EndEval
 
 	PrintLine: "Exec Expression Test"
-	ScalarDecl: <string> execValue = `date -u`
-	PrintLine: "Date: ", execValue
-	Assign: execValue = `ls *.*`
-	PrintLine: "Source Files: ", execValue
+	ScalarDecl: <string> exec_value_v = `date -u`
+	PrintLine: "Date: ", exec_value_v
+	Assign: exec_value_v = `bash test.sh`
+	PrintLine: "Source Files: ", exec_value_v
 
 BeginEval: false
 	Assertion: true : "This eval shouldn't be here!"
@@ -781,7 +781,7 @@ EndEval
 
 	BeginTry:
 		PrintLine: "Try 1"
-		CanThrow: thrower1()
+		CanThrow: thrower1_F()
 	Catch: <number_format_exception> ex
 		PrintLine: "Caught ", exception_msg(ex)
 	Catch: <basic_exception> ex
@@ -791,7 +791,7 @@ EndEval
 
 	BeginTry:
 		PrintLine: "Try 2"
-		CanThrow: thrower2()
+		CanThrow: thrower2_F()
 	Catch: <number_format_exception> ex
 		PrintLine: "Caught ", exception_msg(ex)
 	Catch: <basic_exception> ex
@@ -804,7 +804,7 @@ EndEval
 			PrintLine: "This is not universally supported."
 		EndFinally
 		PrintLine: "Try 3"
-		CanThrow: thrower2()
+		CanThrow: thrower2_F()
 	Catch: <number_format_exception> ex
 		PrintLine: "Caught ", exception_msg(ex)
 	Catch: ...

@@ -30,10 +30,10 @@ stat: sharedCommentBlock                                                # Commen
       | ifEvalClause elseIfEvalClause* elseEvalClause? 'EndEval' NL     # Eval
       | 'BeginWhile:' expr NL (stat)+ 'EndWhile' NL                     # While
       | 'BeginDoWhile:' NL (stat)+ 'EndDoWhile:' expr NL                # DoWhile
-      | 'BeginFor:' foreachType? ID 'in' range NL (stat)+ 'EndFor' NL   # DoForRange
+      | 'BeginFor:' foreachType? id 'in' range NL (stat)+ 'EndFor' NL   # DoForRange
       | 'BeginFor:' foreachType? forexpr NL (stat)+ 'EndFor' NL         # DoFor
       | 'BeginFor:' forexpr2 NL (stat)+ 'EndFor' NL                     # DoFor2
-      | 'BeginForEach:' foreachType? ID 'in' expr NL (stat)+ 'EndForEach' NL      # DoForEach
+      | 'BeginForEach:' foreachType? id 'in' expr NL (stat)+ 'EndForEach' NL      # DoForEach
       | 'BeginSwitch:' expr NL caseClause+ defaultClause? 'EndSwitch' NL          # Switch
       | 'BeginTry:' NL finallyClause? stat+ catchClause+ 'EndTry' NL              # TryCatch
       | 'Return:' expr? NL                                              # Return
@@ -45,22 +45,23 @@ stat: sharedCommentBlock                                                # Commen
       | 'Invariant:' expr (':' expr)? NL                                # Invariant
       | 'Precondition:' expr (':' expr)? NL                             # Precondition
       | 'Postcondition:' expr (':' expr)? NL                            # Postcondition
-      | 'Debug:' (condExpr=expr ':')? expr (',' expr)* NL									# Debug
+      | 'Debug:' (condExpr=expr ':')? expr (',' expr)* NL               # Debug
       | 'Delete:' expr NL                                               # DeleteObject
+      | PASSTHROUGH                                                     # StatementPassthrough
       | NL                                                              # BlankLine
       ;
 
 sharedCommentBlock: BLOCKCOMMENT ;
 sharedCommentStat: COMMENT ;
 
-sharedFunctionDef: 'BeginFunction:' isAsync=ASYNC? isStatic=STATIC? returnType ID '(' argDeclList ')' ('throws' exceptionTypes=scalarList)? NL stat* 'EndFunction' NL ;
-argDeclClause: isInOut=INOUT? anyType name=ID ;
+sharedFunctionDef: 'BeginFunction:' isAsync=ASYNC? isStatic=STATIC? returnType id '(' argDeclList ')' isFinal=FINAL? ('throws' exceptionTypes=scalarList)? NL stat* 'EndFunction' NL ;
+argDeclClause: isInOut=INOUT? anyType id ;
 argDeclList:   NL? argDeclClause? (',' NL? argDeclClause)* (',' vararg='...')? ;
 returnType:    (anyType|VOID) ;
 
-sharedClassDef: 'BeginClass:' ID extendsClause? implementsClause? NL (classMember)+ 'EndClass' NL ;
-extendsClause: 'extends' ID ;
-implementsClause: 'implements' ID (',' ID)* ;
+sharedClassDef: 'BeginClass:' id extendsClause? implementsClause? NL (classMember)+ 'EndClass' NL ;
+extendsClause: 'extends' id ;
+implementsClause: 'implements' id (',' id)* ;
 classMember: sharedCommentBlock                                         # ClassCommentBlock
       | sharedCommentStat                                               # ClassCommentStat
       | 'Public:' NL                                                    # Public
@@ -79,7 +80,7 @@ classMember: sharedCommentBlock                                         # ClassC
       | NL                                                              # ClassBlankLine
       ;
 
-sharedEnumDef: 'BeginEnum:' isStatic=STATIC? ID ':=' (','? scalarInit)+ 'EndEnum'? NL ;
+sharedEnumDef: 'BeginEnum:' isStatic=STATIC? id ':=' (','? scalarInit)+ 'EndEnum'? NL ;
 
 ifClause:      'BeginIf:' expr NL stat+ ;
 elseIfClause:  'ElseIf:' expr NL stat+ ;
@@ -91,7 +92,7 @@ elseEvalClause:    'ElseEval' ':'? NL stat* ;
 
 caseClause:    'Case:' expr (',' expr)* NL stat+ ;
 defaultClause: 'Default' ':'? NL stat+ ;
-catchClause:   'Catch:' (((scalarType|userType) ID)|catchAll='...' ID?) NL stat+ ;
+catchClause:   'Catch:' (((scalarType|userType) id)|catchAll='...' id?) NL stat+ ;
 finallyClause: ('BeginFinally'|'BeginDefer') ':'? NL stat+ ('EndFinally'|'EndDefer') NL ;
 
 range:         ('FRANGE'|'IRANGE'|'XRANGE') '(' expr ',' expr (',' expr)? ')' ;
@@ -109,27 +110,27 @@ lvalue:        variable                                 # VariableLValue
                | staticMemberAccess                     # StaticMemberAccessLValue
                ;
 
-scalarInit:    ID ('=' expr)? ;
+scalarInit:    id ('=' expr)? ;
 scalarDecl:    isStatic=STATIC? isFinal=FINAL? isFinalOpt=FINAL_OPT? scalarType (','? scalarInit)+ ;
-listDecl:      isStatic=STATIC? isFinal=FINAL? listType ID (':=' exprList)? ;
-listDecl2:     isStatic=STATIC? isFinal=FINAL? listType ID '=' expr ;
-listDecl3:     isStatic=STATIC? isFinal=FINAL? listType ID '[' expr ']' ;
-mapDecl:       isStatic=STATIC? isFinal=FINAL? mapType ID (':=' NL? mapExprList)? ;
-mapDecl2:      isStatic=STATIC? isFinal=FINAL? mapType ID '=' expr ;
-tupleDecl:     isStatic=STATIC? isFinal=FINAL? tupleType ID (':=' exprList)? ;
-tupleDecl2:    isStatic=STATIC? isFinal=FINAL? tupleType ID '=' expr ;
+listDecl:      isStatic=STATIC? isFinal=FINAL? listType id (':=' exprList)? ;
+listDecl2:     isStatic=STATIC? isFinal=FINAL? listType id '=' expr ;
+listDecl3:     isStatic=STATIC? isFinal=FINAL? listType id '[' expr ']' ;
+mapDecl:       isStatic=STATIC? isFinal=FINAL? mapType id (':=' NL? mapExprList)? ;
+mapDecl2:      isStatic=STATIC? isFinal=FINAL? mapType id '=' expr ;
+tupleDecl:     isStatic=STATIC? isFinal=FINAL? tupleType id (':=' exprList)? ;
+tupleDecl2:    isStatic=STATIC? isFinal=FINAL? tupleType id '=' expr ;
 userTypeDecl:  isStatic=STATIC? isFinal=FINAL? userType (','? scalarInit)+ ;
 
 objectRef:     isAwait=AWAIT? isTry=TRY? object '.' functionCall   # objectMethodAccess
-               | object '.' ID forceUnwrap='!'?         # objectMemberAccess
+               | object '.' id forceUnwrap='!'?         # objectMemberAccess
                | objectRef '.' functionCall             # methodAccess
-               | objectRef '.' ID forceUnwrap='!'?		# memberAccess 
+               | objectRef '.' id forceUnwrap='!'?		# memberAccess
                ;
 object: variable|listSubscript|mapLookup|tupleSubscript ;
 
-staticMethodAccess: isAwait=AWAIT? isTry=TRY? ID ('::' ID)* '::' functionCall ;
-staticMemberAccess: ID ('::' ID)+ ;
-functionCall:  isAwait=AWAIT? isTry=TRY? ID '(' expr0List ')' ;
+staticMethodAccess: isAwait=AWAIT? isTry=TRY? id ('::' id)* '::' functionCall ;
+staticMemberAccess: id ('::' id)+ ;
+functionCall:  isAwait=AWAIT? isTry=TRY? id '(' expr0List ')' ;
 
 listSubscript: variable '[' expr ']' forceUnwrap='!'? ;
 mapLookup:     variable '{' expr '}' forceUnwrap='!'? ;
@@ -161,7 +162,7 @@ expr:          'format(' expr (',' expr)* ')'           # Format
                | 'mapsize(' variable ')'                # MapSize
                | 'mapkeys(' variable ')'                # MapKeys
                | 'mapkeysAsList(' variable ')'          # MapKeysAsList
-               | isTry=TRY? 'new' ID '(' expr0List ')'  # NewObject
+               | isTry=TRY? 'new' id '(' expr0List ')'  # NewObject
                | objectRef                              # ObjectRefRValue
                | staticMethodAccess                     # StaticMethodAccessRValue
                | staticMemberAccess                     # StaticMemberAccessRValue
@@ -202,23 +203,23 @@ expr:          'format(' expr (',' expr)* ')'           # Format
                | PASSTHROUGH                            # Passthrough
                ;
 
-evalExpr:      ID                                       # EvalPragmaTrue
-               | '!' ID                                 # EvalPragmaFalse
+evalExpr:      id                                       # EvalPragmaTrue
+               | '!' id                                 # EvalPragmaFalse
                | BOOLEAN                                # EvalPragmaBoolean
-               | ID ('=='|'!=') INT                     # EvalPragmaIntEq
-               | ID ('eq'|'ne') STRING                  # EvalPragmaStrEq
-               | ID ('=~'|'!~') REGEX                   # EvalPragmaRegex
+               | id ('=='|'!=') INT                     # EvalPragmaIntEq
+               | id ('eq'|'ne') STRING                  # EvalPragmaStrEq
+               | id ('=~'|'!~') REGEX                   # EvalPragmaRegex
                ;
 
-variable    : ID forceUnwrap='!'? ;
+variable    : id forceUnwrap='!'? ;
 
-scalarType  : '<' ID isReference='*'? '>' isOptional='?'? isImplicit='!'? ;
+scalarType  : '<' id isReference='*'? '>' isOptional='?'? isImplicit='!'? ;
 listType    : '[' (anyType) '?'? ']' isOptional='?'? isImplicit='!'? ;
 mapType     : '{' scalarType '|' (anyType) '}' isOptional='?'? isImplicit='!'? ;
 tupleType   : '«' anyType ('|' anyType)+ '»' isOptional='?'? isImplicit='!'? ;
-userType    : '≤' ID '≥' isOptional='?'? isImplicit='!'? ;
+userType    : '≤' id '≥' isOptional='?'? isImplicit='!'? ;
 anyType     : scalarType|listType|mapType|tupleType|userType ;
-
+id          : ID ;
 
 MULTILINECOMMENT: '/#' (MULTILINECOMMENT | ('#' ~'/') | ~'#')* '#/' -> skip ;
 BLOCKCOMMENT : 'BeginComment:' .*? NL 'EndComment' ':'? NL ;
@@ -246,7 +247,7 @@ PASSTHROUGH  : '@@@' (.*?) '@@@' ;
 BACKTICK_STRING : '`' (ESC | ~[`\r\n])* '`' ;
 STRING       : 'f'? ["] (ESC | ~["\r\n])* ["] ;
 CHAR         : '\'' (ESC | ~['\r\n]) '\'' ;
-ESC          : '\\\\' | '\\"' | '\\\'' | '\\' [bNnrt] | UNICODE ;
+ESC          : '\\\\' | '\\"' | '\\\'' | '\\' [0bNnrt] | UNICODE ;
 UNICODE      : '\\u{' [0-9A-Fa-f]+ '}' ;
 FORCED_NL    : 'NL' ;
 NL           : '\r'? '\n' ;

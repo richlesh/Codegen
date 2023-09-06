@@ -11,36 +11,44 @@ use Utils;
 use strict;
 use warnings;
 
-our $globalBool;
-our $globalByte;
-our $globalChar;
-our $globalShort;
-our $globalInt16;
-our $globalInt;
-our $globalInt32;
-our $globalLong;
-our $globalInt64;
-our $globalDouble;
-our $globalString;
-our $globalGetByte_T;
-our $globalCodePoint_T;
-our $globalBoolConst = 0;
-our $globalByteConst = 0x7f;
-our $globalCharConst = "a";
-our $globalShortConst = 32767;
-our $globalInt16Const = 0x7fff;
-our $globalIntConst = 2147483647;
-our $globalInt32Const = 0x7fffffff;
-our $globalLongConst = 9223372036854775807;
-our $globalInt64Const = 0x7fffffff;
-our $globalDoubleConst = 3.141593;
-our $globalStringConst = "Hello, World";
-our $globalGetByte_TConst = 65;
-our $globalCodePoint_TConst = 65;
+our $GLOBAL_BOOL;
+our $GLOBAL_BYTE;
+our $GLOBAL_CHAR;
+our $GLOBAL_SHORT;
+our $GLOBAL_INT16;
+our $GLOBAL_INT;
+our $GLOBAL_INT32;
+our $GLOBAL_LONG;
+our $GLOBAL_INT64;
+our $GLOBAL_DOUBLE;
+our $GLOBAL_STRING;
+our $GLOBAL_GET_BYTE;
+our $GLOBAL_CODEPOINT;
+our $GLOBAL_BOOL_CONST = 0;
+our $GLOBAL_BYTE_CONST = 0x7f;
+our $GLOBAL_CHAR_CONST = "a";
+our $GLOBAL_SHORT_CONST = 32767;
+our $GLOBAL_INT16_CONST = 0x7fff;
+our $GLOBAL_INT_CONST = 2147483647;
+our $GLOBAL_INT32_CONST = 0x7fffffff;
+our $GLOBAL_LONG_CONST = 9223372036854775807;
+our $GLOBAL_INT64_CONST = 0x7fffffff;
+our $GLOBAL_DOUBLE_CONST = 3.141593;
+our $GLOBAL_STRING_CONST = "Hello, World";
+our $GLOBAL_GET_BYTE_CONST = 65;
+our $GLOBAL_CODEPOINT_CONST = 65;
 
 package Color {
 use Class::Enum qw(
-	red green blue
+	RED GREEN BLUE
+);
+}
+
+package Days {
+use Class::Enum (
+	MON => { ordinal => 1 },
+	TUE => { ordinal => 2 },
+	WED => { ordinal => 3 }
 );
 }
 
@@ -49,11 +57,31 @@ package Temperature;
 	sub new {
 		my $class = shift @_;
 		my $self = {};
-		my $tempInCelsius = shift @_;
+		my $temp_in_celsius = shift @_;
 
-		$self->{temperatureInCelsius} = $tempInCelsius;
+		$self->{temperature_in_celsius} = $temp_in_celsius;
 		bless $self, $class;
 		return $self;
+	}
+
+	sub get_celsius {
+		my ($self) = @_;
+		return $self->{temperature_in_celsius};
+	}
+
+	sub get_fahrenheit {
+		my ($self) = @_;
+		return $self->{temperature_in_celsius} * 9.0 / 5.0 + 32.0;
+	}
+
+	sub set_celsius {
+		my ($self, $c) = @_;
+		$self->{temperature_in_celsius} = $c;
+	}
+
+	sub set_fahrenheit {
+		my ($self, $f) = @_;
+		$self->{temperature_in_celsius} = ($f - 32.0) * 5.0 / 9.0;
 	}
 
 package main;
@@ -66,59 +94,62 @@ MAIN:
 	foreach my $arg (@ARGV) {
 		utf8::decode($arg);
 	}
-	my $localBool = 1;
-	my $localInt;
-	my $localDouble = 1.23;
-	my $localString = "Hello";
-	my $localException;
-	my $constInt32 = 326;
-	my $constInt64 = 3261963;
-	my $constDouble = 3.1415926;
-	my $constString = "Goodbye";
-	my $boolList = [];
-	my $intList = [];
-	my $codepointList = [];
-	my $exceptionList = [];
-	my $intMap = {};
-	my $exceptionMap = {};
-	my $twoTuple;
-	my $threeTuple;
+	my $local_bool = 1;
+	my $local_int;
+	my $local_double = 1.23;
+	my $local_string = "Hello";
+	my $local_exception;
+	my $const_int32 = 326;
+	my $const_int64 = 3261963;
+	my $const_double = 3.1415926;
+	my $const_string = "Goodbye";
+	my $bool_list = [];
+	my $int_list = [];
+	my $codepoint_list = [];
+	my $exception_list = [];
+	my $int_map = {};
+	my $exception_map = {};
+	my $two_tuple;
+	my $three_tuple;
 	my $reggie = qr/^.*x$/i;
-	my $c = Color::red;
-	my $t = new Temperature(0.);
-	my $int2DList = [];
-	my $mapList = [];
-	my $tupleList = [];
-	my $listMap = {};
-	my $mapMap = {};
-	my $tupleMap = {};
-	my $fancyTuple;
+	my $c = Color::RED;
+	my $t = new Temperature(0.0);
+	my $int_2d_list = [];
+	my $map_list = [];
+	my $tuple_list = [];
+	my $list_map = {};
+	my $map_map = {};
+	my $tuple_map = {};
+	my $fancy_tuple;
 
-	$localInt = 0x7fffffff;
-	print "localInt: ", $localInt, "\n";
-	$localInt = -0x7fffffff;
-	print "localInt: ", $localInt, "\n";
-	$localInt = Utils::convertToSigned32(0x80000000);
-	print "localInt: ", $localInt, "\n";
-	$localInt = Utils::complement32((Utils::convertToSigned32(0x80000000)));
-	print "localInt: ", $localInt, "\n";
-	$localInt = Utils::convertToSigned32(0xffffffff);
-	print "localInt: ", $localInt, "\n";
-	$localInt = -0x1;
-	print "localInt: ", $localInt, "\n";
+	$local_int = 0x7fffffff;
+	print "localInt: ", $local_int, "\n";
+	$local_int = -0x7fffffff;
+	print "localInt: ", $local_int, "\n";
+	$local_int = Utils::convertToSigned32(0x80000000);
+	print "localInt: ", $local_int, "\n";
+	$local_int = Utils::complement32((Utils::convertToSigned32(0x80000000)));
+	print "localInt: ", $local_int, "\n";
+	$local_int = Utils::convertToSigned32(0xffffffff);
+	print "localInt: ", $local_int, "\n";
+	$local_int = -0x1;
+	print "localInt: ", $local_int, "\n";
 
-	print "localBool: ", $localBool, "\n";
-	print "localDouble: ", $localDouble, "\n";
-	print "localString: ", $localString, "\n";
-	print "constInt32: ", $constInt32, "\n";
-	print "constInt64: ", $constInt64, "\n";
-	print "constDouble: ", $constDouble, "\n";
-	print "constString: ", $constString, "\n";
-	print "boolList: ", scalar(@{$boolList}), "\n";
-	print "intList: ", scalar(@{$intList}), "\n";
-	print "codepointList: ", scalar(@{$codepointList}), "\n";
-	print "exceptionList: ", scalar(@{$exceptionList}), "\n";
-	print "intMap: ", scalar(keys(%$intMap)), "\n";
-	print "exceptionMap: ", scalar(keys(%$exceptionMap)), "\n";
+	$local_bool = 0;
+	print "localBool: ", $local_bool, "\n";
+	$local_double = 3.14;
+	print "localDouble: ", $local_double, "\n";
+	$local_string = "Aloha";
+	print "localString: ", $local_string, "\n";
+	print "constInt32: ", $const_int32, "\n";
+	print "constInt64: ", $const_int64, "\n";
+	print "constDouble: ", $const_double, "\n";
+	print "constString: ", $const_string, "\n";
+	print "boolList: ", scalar(@{$bool_list}), "\n";
+	print "intList: ", scalar(@{$int_list}), "\n";
+	print "codepointList: ", scalar(@{$codepoint_list}), "\n";
+	print "exceptionList: ", scalar(@{$exception_list}), "\n";
+	print "intMap: ", scalar(keys(%$int_map)), "\n";
+	print "exceptionMap: ", scalar(keys(%$exception_map)), "\n";
 }
 

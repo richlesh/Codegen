@@ -175,7 +175,7 @@ program_args_equal(<int>) => <bool>
 	js:			process.argv.length == {1} + 2
 	pl:			scalar(@ARGV) == {1}
 	py:			len(sys.argv) == {1} + 1
-	rs:			args.len() == {1} + 2
+	rs:			args.len() == {1} + 1
 	swift:		CommandLine.arguments.count == {1} + 1
 	
 #program_args_not_equal(<int>) Check for not <int> command line arguments
@@ -185,7 +185,7 @@ program_args_not_equal(<int>) => <bool>
 	js:			process.argv.length != {1} + 2
 	pl:			scalar(@ARGV) != {1}
 	py:			len(sys.argv) != {1} + 1
-	rs:			args.len() != {1} + 2
+	rs:			args.len() != {1} + 1
 	swift:		CommandLine.arguments.count != {1} + 1
 	
 #program_args_equal_or_more(<int>) Check for <int> command line arguments or more
@@ -195,7 +195,7 @@ program_args_equal_or_more(<int>) => <bool>
 	js:			process.argv.length >= {1} + 2
 	pl:			scalar(@ARGV) >= {1}
 	py:			len(sys.argv) >= {1} + 1
-	rs:			args.len() >= {1} + 2
+	rs:			args.len() >= {1} + 1
 	swift:		CommandLine.arguments.count >= {1} + 1
 
 #program_args_less_than(<int>) Check for less than <int> command line arguments
@@ -205,7 +205,7 @@ program_args_less_than(<int>) => <bool>
 	js:			process.argv.length < {1} + 2
 	pl:			scalar(@ARGV) < {1}
 	py:			len(sys.argv) < {1} + 1
-	rs:			args.len() < {1} + 2
+	rs:			args.len() < {1} + 1
 	swift:		CommandLine.arguments.count < {1} + 1
 
 #program_arg(<int>) Get program argument [1-ARGC]
@@ -217,7 +217,7 @@ program_arg(<int>) => <string>
 	js:			process.argv[{1} + 1]
 	pl:			$ARGV[{1} - 1]
 	py:			sys.argv[{1}]
-	rs:			args[{1} + 1]
+	rs:			args[{1}]
 	swift:		CommandLine.arguments[{1}]
 
 # tohex(<long>)	 convert integer to hexadecimal string
