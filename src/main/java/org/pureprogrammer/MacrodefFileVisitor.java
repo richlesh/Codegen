@@ -65,7 +65,7 @@ public class MacrodefFileVisitor extends MacrodefBaseVisitor<Void> {
         for (MacrodefParser.ArgTypeContext a : ctx.argType()) {
             formalArgs.add(a.getText());
         }
-//System.err.println("Reading macro " + name + "...");
+// System.err.println("Reading macro " + name + "...");
         Map<String, String> macros = new HashMap<>();
         for (TerminalNode me : ctx.MACROENTRY()) {
             Matcher m = macroRegex.matcher(me.getText());

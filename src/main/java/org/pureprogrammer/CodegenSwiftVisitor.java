@@ -48,7 +48,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
             { "void", "Void"}, 
             { "bool", "Bool" }, 
             { "byte", "UInt8" }, 
-            { "char", "Character" }, 
+            { "char", "String" },
             { "short", "Int16" }, 
             { "int16", "Int16" }, 
             { "int", "Int" }, 

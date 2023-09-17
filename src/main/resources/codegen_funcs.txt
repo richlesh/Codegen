@@ -806,12 +806,12 @@ ord(<char>) => <codepoint_t>
 	swift:		Utils.ord({1})
 
 ord<char*>(<char*>) => <codepoint_t>
-	cpp:		({1}[0])
+	cpp:		int({1}[0])
 
 # CodePoint for first character of a string
 # ORDstring(<string>)
 ord<string>(<string>) => <codepoint_t>
-	cpp:		({1}[0])
+	cpp:		int({1}[0])
 	java:		{1}.codePointAt(0)
 	js:			{1}.codePointAt(0)
 	pl:			ord({1})
@@ -1607,7 +1607,7 @@ push([any], <any>) => void
 push[any]*<any>([any]*, <any>) => void
 	pl:			push(@{{1}}, {2})
 
-push[any]*<any>*([any]*, <any>*) => void
+push[any]*<any>([any]*, <any>) => void
 	pl:			push(@{{1}}, {2})
 
 # pop(list)

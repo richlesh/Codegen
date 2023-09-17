@@ -833,7 +833,8 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String visitFormat(CodegenParser.FormatContext ctx) {
         requires.add("#include <fmt/format.h>");
-//        requires.add("#include <fmt/xchar.h>");
+        if (pragmaDefined(UNICODE_PRAGMA))
+            requires.add("#include <fmt/xchar.h>");
         setNodeType(ctx, "<string>");
         StringBuilder result = new StringBuilder();
         result.append("fmt::format(");

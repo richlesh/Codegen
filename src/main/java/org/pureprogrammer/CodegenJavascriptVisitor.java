@@ -1047,8 +1047,8 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         for (int i = 0; i < expr.size(); ++i) {
         	String s = expr.get(i).accept(this);
             TypeData type = getNodeType(expr.get(i));
-            if (!type.isStringType())
-            	s = "String(" + s + ")";
+//            if (!type.isStringType())
+//            	s = "String(" + s + ")";
             if (i != 0)
             	result.append(" + ");
             result.append(s);

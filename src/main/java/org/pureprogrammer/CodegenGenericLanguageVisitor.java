@@ -37,12 +37,17 @@ import org.pureprogrammer.Utils;
 
 public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
 {
+    // Fatal = 0, Error = 1, Warning = 2, Info = 3, Debug = 4, Trace = 5
     private static int verbose = 2;
-    protected static boolean debug = false;
+    // True if language has auto type
     protected static boolean hasAuto = false;
+    // True if language has a switch that works on strings
     protected static boolean hasSwitchOnStrings = true;
+    // True if language has throws clause on function definition
     protected static boolean hasFunctionDefThrows = false;
+    // True if language has noexcept clause when function doesn't throw
     protected static boolean hasFunctionDefNoExcept = true;
+    // True if language allows
     protected static boolean hasStaticGlobalFunctions = true;
     protected static boolean hasDelete = false;
     protected static boolean hasClassAccessPrefix = false;
@@ -2469,13 +2474,13 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     @Override
     public String visitBlankLine(CodegenParser.BlankLineContext ctx) {
         setCurrentContext(ctx);
-        return debug ? singleLineComment + " This line left blank\n" : "\n";
+        return verbose >= 4 ? singleLineComment + " This line left blank\n" : "\n";
     }
 
     @Override
     public String visitClassBlankLine(CodegenParser.ClassBlankLineContext ctx) {
         setCurrentContext(ctx);
-        return debug ? singleLineComment + " This line left blank\n" : "\n";
+        return verbose >= 4 ? singleLineComment + " This line left blank\n" : "\n";
     }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -4004,13 +4009,9 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
                 destFile = arg[1];
             } else if (arg[0].equalsIgnoreCase("--verbose")) {
                 setVerbose(arg[1]);
-            } else if (arg[0].equalsIgnoreCase("--debug")) {
-                debug = true;
-                setVerbose("4");
             }
         }
         info(true, "Verbose: " + verbose);
-        debug(debug, "Debug is " + (debug ? "on" : "off"));
 
 //        String currentPath = new java.io.File(".").getCanonicalPath();
 //        System.out.println("Current dir:" + currentPath);

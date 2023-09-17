@@ -14,7 +14,7 @@ perl $1.pl > $1.pl.out
 python3 $1.py > $1.py.out
 
 pushd Example_rs_proj
-cargo run --bin $1 > $1.rs.out
+cargo run --bin $1 > ../$1.rs.out
 popd
 
 rm ./$1

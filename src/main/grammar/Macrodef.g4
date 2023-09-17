@@ -15,7 +15,7 @@ returnType:  (SCALAR|LIST|MAP|TUPLE|USERTYPE|ANY|ANYLIST|ANYMAP|ANYTUPLE|ANYUSER
 SKIPCOMMENT  : '#' (~[\r\n])* NL -> skip ;
 MACROENTRY:  ID ':' [ \t]* .*? [ \t]* NL ;
 VOID         : 'void' ;
-SCALAR       : '<' ID '>' '*'? '?'? ;
+SCALAR       : '<' ID '*'? '>' '?'? ;
 LIST         : '[' ID ']' '*'? '?'? ;
 MAP          : '{' ID '|' ID '}' '*'? '?'? ;
 TUPLE        : '«' ID ('|' ID)+ '»' '*'? '?'? ;

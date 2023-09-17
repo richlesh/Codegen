@@ -1774,6 +1774,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         setNodeType(ctx, "<char*>");
         String s = processEscapes(ctx.STRING().getText());
+        if (s.charAt(0) == 'f')
+            s = "f!(" + s.substring(1) + ")";
         return s;
     }
 
