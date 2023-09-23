@@ -14,7 +14,7 @@ import Utils
 
 let global_bool_const_k:Bool = true
 let global_byte_const_k:UInt8 = 0x7F
-let global_char_const_k:Character = "a"
+let global_char_const_k:String = "a"
 let global_short_const_k:Int16 = 32767
 let global_int16_const_k:Int16 = 0x7FFF
 let global_int_const_k:Int = 2147483647
@@ -84,7 +84,7 @@ var a:String = String("C-3PO")
 var b:Int32 = 32
 var c:Double = 3.1415
 var d:Bool = true
-var e:Character = "e"
+var e:String = "e"
 
 print(String(global_bool_const_k))
 print(String(global_byte_const_k))
@@ -495,7 +495,7 @@ assert(lastDouble == 1.0, "lastDouble == 1.0")
 
 print("ForEach Statement Test")
 var loopStr:String = String("Hello")
-var lastChar:Character = " "
+var lastChar:String = " "
 for ch in loopStr {
 	print(String(ch))
 	lastChar = ch
@@ -514,10 +514,10 @@ for ch in loopStr {
 
 print("Test Result: Hello, \u{52}\u{ed}\u{E7}\u{125}3.141593326")
 a = "Hello, "
-print(bubbaFunc(a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326))
+print(bubbaFunc())
 
 print("Test Result: Same as above but one letter per row.")
-loopStr = bubbaFunc(a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326)
+loopStr = bubbaFunc()
 for ch in loopStr {
 	print(String(ch))
 }
@@ -627,7 +627,7 @@ switch f {
 print(String(result))
 assert(result == 0, "result == 0")
 
-var ch:Character = "b"
+var ch:String = "b"
 switch ch {
 	case "a":
 		result = 1

@@ -486,10 +486,10 @@ for ch in loop_str :
 
 print("Test Result: Hello, \x52\u00ed\u00E7\u01253.141593326")
 a = "Hello, "
-print(bubba_func(a, "\x52\u00ed\u00E7\u0125", global_double_const_k, 326))
+print(bubba_func())
 
 print("Test Result: Same as above but one letter per row.")
-loop_str = bubba_func(a, "\x52\u00ed\u00E7\u0125", global_double_const_k, 326)
+loop_str = bubba_func()
 for ch in loop_str :
 	print(str(ch))
 

@@ -10,9 +10,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import org.pureprogrammer.Tuple;
-import org.pureprogrammer.Utils;
-import org.pureprogrammer.CodegenGenericLanguageVisitor.TypeData;
 import org.pureprogrammer.CodegenParser.ExprContext;
 
 public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
@@ -49,9 +46,9 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         hasNoAccess = true;
         alwaysPrefixThis = true;
         alwaysPrefixStaticClass = true;
-        staticMemberAccessOp = "::";
+        classMemberAccessOp = "::";
         instanceMemberAccessOp = "->";
-        shouldPassRef = true;                 // should add refs to function arguments (outdated)
+//        shouldPassRef = true;                 // should add refs to function arguments (outdated)
         singleLineComment = "#";
         blockCommentPrefix = "#";
         blockCommentLine = "#";
@@ -103,7 +100,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
             { "STRING_NOT_FOUND", "-1 -> <int>"}
         });
 
-        stringOpConvert = Utils.map(new Object[][] { 
+        operandConversions = Utils.map(new Object[][] {
             { "eq", "eq"}, 
             { "ne", "ne"}, 
             { "lt", "lt"}, 
@@ -561,7 +558,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
 
     @Override public String visitMainBlock(CodegenParser.MainBlockContext ctx) {
         setCurrentContext(ctx);
-        newScope("Main");
+        newScope(MAIN_SCOPE_TYPE, "");
         StringBuilder result = new StringBuilder();
         result.append(indent + "MAIN:\n");
         appendBlockBegin(result);
@@ -645,7 +642,7 @@ sub setFirstName {
         result.append(indent);
         String qualifiedEnumName = enumName;
         if (!parentScope.isGlobal())
-            qualifiedEnumName = getFullyQualifiedName(parentScope) + staticMemberAccessOp + enumName;
+            qualifiedEnumName = getFullyQualifiedName(parentScope) + classMemberAccessOp + enumName;
         result.append("package " + qualifiedEnumName + " {\n");
         result.append(indent);
         boolean hasInitializers = ctx.scalarInit(0).expr() != null;
@@ -1466,7 +1463,7 @@ sub setFirstName {
         StringBuilder result = new StringBuilder();
         String op = ctx.getChild(0).getText();
         String expr = ctx.expr().accept(this);
-        if (op.equals("!") || op.equals("&")) op = stringOpConvert.get(op);
+        if (op.equals("!") || op.equals("&")) op = operandConversions.get(op);
         Boolean addParens = op.equals("-") && expr.charAt(0) == '-';
         result.append(op);
         if (addParens) result.append("(");

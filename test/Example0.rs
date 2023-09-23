@@ -8,13 +8,6 @@
  * Copyright © 2020 Richard Lesh.  All rights reserved.
  *****************************************************************************/
 
-#![allow(dead_code)]
-#![allow(non_camel_case_types)]
-#![allow(non_snake_case)]
-#![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
-#![allow(unused_mut)]
-#![allow(unused_variables)]
 mod utils;
 use std::env;
 use std::error;
@@ -76,17 +69,17 @@ fn main() {
 	println!("Program: {}", utils::program_name().expect("program name should not be empty!"));
 	println!("ARGC: {}", (args.len() - 1));
 
-	if args.len() >= 3 {
-		println!("Command Arg 1: {}", args[2]);
-		assert!(args[2] != "assertion".to_string(), "Assertion bummer");
-		assert!(args[2] != "invariant".to_string(), "Invariant bummer");
-		assert!(args[2] != "precondition".to_string(), "Precondition bummer");
-		assert!(args[2] != "postcondition".to_string(), "Postcondition bummer");
-		assert!(args[2] != "assert".to_string(), "args[2] != \"assert\".to_string()");
+	if args.len() >= 2 {
+		println!("Command Arg 1: {}", args[1]);
+		assert!(args[1] != "assertion".to_string(), "Assertion bummer");
+		assert!(args[1] != "invariant".to_string(), "Invariant bummer");
+		assert!(args[1] != "precondition".to_string(), "Precondition bummer");
+		assert!(args[1] != "postcondition".to_string(), "Postcondition bummer");
+		assert!(args[1] != "assert".to_string(), "args[1] != \"assert\".to_string()");
 	}
 
-	if args.len() >= 4 {
-		println!("Command Arg 2: {}", args[3]);
+	if args.len() >= 3 {
+		println!("Command Arg 2: {}", args[2]);
 	}
 
 	let mut a:String = ("C-3PO").to_string();
@@ -137,7 +130,7 @@ fn main() {
 	print!("'\t\"\t$fred[$x]\t@barney\t$wilma{{$x}}\t%betty\n");
 
 	let four:i32 = 4;
-	b = (2 + b.pow(3) * four) as i32;
+	b = (2 + b.pow3 * four) as i32;
 	println!("{}", b);
 	assert!(b == 138583906, "b == 138583906");
 	println!("{}", 2_i64.pow(50));
@@ -585,10 +578,10 @@ fn main() {
 
 	println!("Test Result: Hello, \u{52}\u{ed}\u{E7}\u{125}3.141593326");
 	a = String::from("Hello, ");
-	println!("{}", bubba_func(&a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326));
+	println!("{}", bubba_func());
 
 	println!("Test Result: Same as above but one letter per row.");
-	loop_str = bubba_func(&a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326);
+	loop_str = bubba_func();
 	for ch in loop_str.chars() {
 		println!("{}", ch);
 	}

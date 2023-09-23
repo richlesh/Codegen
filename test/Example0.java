@@ -26,7 +26,7 @@ public class Example0 {
 	static final int global_codepoint_t_const_k = 65536;
 
 	static String bubbaFunc(String a, String b, double c, int d) {
-		return a + b + String.valueOf(c) + String.valueOf(d);
+		return a + b + c + d;
 	}
 
 	static void thrower1() throws NumberFormatException {
@@ -43,7 +43,7 @@ public class Example0 {
 		Utils.debug(global_bool_const_k, "Should see this debug statement.");
 		Utils.debug(!global_bool_const_k, "Should not see this debug statement.");
 		Utils.debug(true, "Should see this debug statement also.");
-		Utils.debug(true, String.valueOf(123) + String.valueOf(456) + String.valueOf(768) + " Concat debug.");
+		Utils.debug(true, 123 + 456 + 768 + " Concat debug.");
 
 		System.out.println("UseUnicode Test");
 		System.out.println("Unicode");
@@ -63,7 +63,7 @@ public class Example0 {
 
 		System.out.println("UseCmdArgs Test");
 		System.out.println("Program: " + "Example0");
-		System.out.println("ARGC: " + String.valueOf(args.length));
+		System.out.println("ARGC: " + args.length);
 
 		if (args.length >= 1) {
 			System.out.println("Command Arg 1: " + args[0]);
@@ -84,25 +84,25 @@ public class Example0 {
 		boolean d = true;
 		String e = "e";
 
-		System.out.println(String.valueOf(global_bool_const_k));
-		System.out.println(String.valueOf(global_byte_const_k));
-		System.out.println(String.valueOf(global_char_const_k));
-		System.out.println(String.valueOf(global_short_const_k));
-		System.out.println(String.valueOf(global_int16_const_k));
-		System.out.println(String.valueOf(global_int_const_k));
-		System.out.println(String.valueOf(global_int32_const_k));
-		System.out.println(String.valueOf(global_long_const_k));
-		System.out.println(String.valueOf(global_int64_const_k));
-		System.out.println(String.valueOf(global_double_const_k));
+		System.out.println(global_bool_const_k);
+		System.out.println(global_byte_const_k);
+		System.out.println(global_char_const_k);
+		System.out.println(global_short_const_k);
+		System.out.println(global_int16_const_k);
+		System.out.println(global_int_const_k);
+		System.out.println(global_int32_const_k);
+		System.out.println(global_long_const_k);
+		System.out.println(global_int64_const_k);
+		System.out.println(global_double_const_k);
 		System.out.println(global_string_const_k);
-		System.out.println(String.valueOf(global_getbyte_t_const_k));
-		System.out.println(String.valueOf(global_codepoint_t_const_k));
+		System.out.println(global_getbyte_t_const_k);
+		System.out.println(global_codepoint_t_const_k);
 
 		System.out.println(a);
-		System.out.println(String.valueOf(b));
-		System.out.println(String.valueOf(c));
-		System.out.println(String.valueOf(d));
-		System.out.println(String.valueOf(e));
+		System.out.println(b);
+		System.out.println(c);
+		System.out.println(d);
+		System.out.println(e);
 
 		a = "Goodbye";
 		b = 128;
@@ -111,44 +111,44 @@ public class Example0 {
 		e = "f";
 
 		System.out.println(a);
-		System.out.println(String.valueOf(b));
-		System.out.println(String.valueOf(c));
-		System.out.println(String.valueOf(d));
-		System.out.println(String.valueOf(e));
+		System.out.println(b);
+		System.out.println(c);
+		System.out.println(d);
+		System.out.println(e);
 
 		System.out.print("Hello, world " + a);
-		System.out.print(String.valueOf("-"));
-		System.out.println(String.valueOf(b));
+		System.out.print("-");
+		System.out.println(b);
 		b = 326;
-		System.out.println("Hello, world " + a + String.valueOf("-") + String.valueOf(b));
+		System.out.println("Hello, world " + a + "-" + b);
 		System.out.println("Hello, \u0052\u00ed\u00E7\u0125 \u263A😎 \ud83d\ude48\ud83d\ude49\ud83d\ude4a");
-		System.out.print(String.valueOf("\"") + String.valueOf("\t") + String.valueOf("'") + String.valueOf("\n"));
+		System.out.print("\"" + "\t" + "'" + "\n");
 		System.out.print("'\t\"\t$fred[$x]\t@barney\t$wilma{$x}\t%betty\n");
 
 		final int four = 4;
 		b = 2 + Utils.ipow(b, 3) * four;
-		System.out.println(String.valueOf(b));
+		System.out.println(b);
 		assert b == 138583906 : "b == 138583906";
-		System.out.println(String.valueOf(Utils.lpow(2L, 50)));
+		System.out.println(Utils.lpow(2L, 50));
 		assert Utils.lpow(2L, 50) == 1125899906842624L : "Utils.lpow(2L, 50) == 1125899906842624L";
 		c = Math.pow((2.0 / 5.0), 4.0);
-		System.out.println(String.valueOf((int)(c * 10000.0)));
+		System.out.println((int)(c * 10000.0));
 		assert (int)(c * 10000.0) == 256 : "(int)(c * 10000.0) == 256";
 		d = a.equals("C-3PO")  ? false : true;
 		assert d : "d";
-		a = a + " R2-D2 " + String.valueOf(42);
+		a = a + " R2-D2 " + 42;
 		System.out.println(a);
 		assert a.equals("Goodbye R2-D2 42")  : "a.equals(\"Goodbye R2-D2 42\") ";
 		d = a.equals("R2-D2")  ? true : false;
 		assert !d : "!d";
 		d = !d;
 		assert d : "d";
-		System.out.println("b: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println("b: " + b + " = 0x" + Utils.toHex(b));
 		b = ~b;
-		System.out.println("~b: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println("~b: " + b + " = 0x" + Utils.toHex(b));
 		assert b == -138583907 : "b == -138583907";
 		b = ~b;
-		System.out.println("~~b: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println("~~b: " + b + " = 0x" + Utils.toHex(b));
 		assert b == 138583906 : "b == 138583906";
 		b = -b;
 		c = -c;
@@ -171,147 +171,147 @@ public class Example0 {
 
 		System.out.println("Test Hex Constants");
 		b = 0x12345678;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 305419896 : "b == 305419896";
 		b = -(0x12345678);
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -305419896 : "b == -305419896";
 		b = -0x1234568;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -19088744 : "b == -19088744";
 		b = -(-0x1234568);
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 19088744 : "b == 19088744";
 		b = 0xFFFFFFF;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 268435455 : "b == 268435455";
 		b = -(0xFFFFFFF);
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -268435455 : "b == -268435455";
 		b = -0x80000000;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -2147483648 : "b == -2147483648";
 		b = -0x1;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -1 : "b == -1";
 		b = -(-0x1);
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 1 : "b == 1";
 
 		System.out.println("Test Bit Shift Operators");
 		final int INITIAL = 0x12345678;
 		b = INITIAL;
-		System.out.println("Initial: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println("Initial: " + b + " = 0x" + Utils.toHex(b));
 		b = b << 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 591751040 : "b == 591751040";
 		b = INITIAL;
 		b = b >> 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 19088743 : "b == 19088743";
 		b = INITIAL;
 		b = b >>> 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 19088743 : "b == 19088743";
 
 		b = -INITIAL;
-		System.out.println("Initial: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println("Initial: " + b + " = 0x" + Utils.toHex(b));
 		b = b << 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -591751040 : "b == -591751040";
 		b = -INITIAL;
 		b = b >> 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -19088744 : "b == -19088744";
 		b = -INITIAL;
 		b = b >>> 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 249346712 : "b == 249346712";
 
 		b = 0xA123456;
-		System.out.println("Initial: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println("Initial: " + b + " = 0x" + Utils.toHex(b));
 		b = b << 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -1591524000 : "b == -1591524000";
 		b = 0xA123456;
 		b = b >> 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 10560325 : "b == 10560325";
 		b = 0xA123456;
 		b = b >>> 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 10560325 : "b == 10560325";
 
 		System.out.println("Test Bit Shift Assignment Operators");
 		b = INITIAL;
-		System.out.println("Initial: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println("Initial: " + b + " = 0x" + Utils.toHex(b));
 		b <<= 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 0x23456780 : "b == 0x23456780";
 		b = INITIAL;
 		b >>= 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 0x1234567 : "b == 0x1234567";
 		b = INITIAL;
 		b >>>= 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 0x1234567 : "b == 0x1234567";
 
 		b = -INITIAL;
-		System.out.println("Initial: " + String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println("Initial: " + b + " = 0x" + Utils.toHex(b));
 		b <<= 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -0x23456780 : "b == -0x23456780";
 		b = -INITIAL;
 		b >>= 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -19088744 : "b == -19088744";
 		b = -INITIAL;
 		b >>>= 4;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 0xEDCBA98 : "b == 0xEDCBA98";
 
 		System.out.println("Bitwise AND");
 		b = INITIAL;
 		b = b & -0x5555AAAB;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 35673168 : "b == 35673168";
 		System.out.println("Bitwise OR");
 		b = INITIAL;
 		b = b | -0x5555AAAB;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -0x4541A883 : "b == -0x4541A883";
 		System.out.println("Bitwise XOR");
 		b = INITIAL;
 		b = b ^ -0x5555AAAB;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == -0x4761FCD3 : "b == -0x4761FCD3";
 		b = -1431677611 ^ -0x5555AAAB;
-		System.out.println(String.valueOf(b) + " = 0x" + Utils.toHex(b));
+		System.out.println(b + " = 0x" + Utils.toHex(b));
 		assert b == 0 : "b == 0";
 
 		System.out.println("Arithmetic and Logic Test");
 		b = 16846864;
-		System.out.println("b: " + String.valueOf(b));
-		System.out.println("c: " + String.valueOf(c));
-		System.out.println("d: " + String.valueOf(d));
+		System.out.println("b: " + b);
+		System.out.println("c: " + c);
+		System.out.println("d: " + d);
 		d = c > 3.0 && b > 16;
-		System.out.println(String.valueOf(d));
+		System.out.println(d);
 		assert !d : "!d";
 		d = c > 3.0 || b > 16;
-		System.out.println(String.valueOf(d));
+		System.out.println(d);
 		assert d : "d";
-		System.out.println(String.valueOf(3.0 + (int)(7.0 / 5.0)));
+		System.out.println(3.0 + (int)(7.0 / 5.0));
 		assert 3.0 + (int)(7.0 / 5.0) == 4.0 : "3.0 + (int)(7.0 / 5.0) == 4.0";
-		System.out.println(String.valueOf(3.0 + b / 5));
+		System.out.println(3.0 + b / 5);
 		assert 3.0 + b / 5 == 3369375.0 : "3.0 + b / 5 == 3369375.0";
-		System.out.println(String.valueOf(2 / (double)(5)));
+		System.out.println(2 / (double)(5));
 		assert 2 / (double)(5) == 0.4 : "2 / (double)(5) == 0.4";
-		System.out.println(String.valueOf(b / (double)(32)));
+		System.out.println(b / (double)(32));
 		assert b / (double)(32) == 526464.5 : "b / (double)(32) == 526464.5";
-		System.out.println(String.valueOf((int)(c / 0.0001)));
+		System.out.println((int)(c / 0.0001));
 		assert (int)(c / 0.0001) == -256 : "(int)(c / 0.0001) == -256";
-		System.out.println(String.valueOf((int)(1.0 / c * 10000.0 - 0.5)));
+		System.out.println((int)(1.0 / c * 10000.0 - 0.5));
 		assert (int)(1.0 / c * 10000.0 - 0.5) == -390625 : "(int)(1.0 / c * 10000.0 - 0.5) == -390625";
 
 		System.out.println("If Statement Test");
@@ -326,7 +326,7 @@ public class Example0 {
 		} else {
 			result = 4;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 1 : "result == 1";
 
 		b = 5;
@@ -339,7 +339,7 @@ public class Example0 {
 		} else {
 			result = 4;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 2 : "result == 2";
 
 		b = -5;
@@ -352,7 +352,7 @@ public class Example0 {
 		} else {
 			result = 4;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 3 : "result == 3";
 
 		b = -15;
@@ -365,7 +365,7 @@ public class Example0 {
 		} else {
 			result = 4;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 4 : "result == 4";
 
 		result = 0;
@@ -379,7 +379,7 @@ public class Example0 {
 		} else {
 			result = -1;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 1 : "result == 1";
 
 		result = 0;
@@ -393,7 +393,7 @@ public class Example0 {
 		} else {
 			result = -1;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 2 : "result == 2";
 
 		result = 0;
@@ -407,13 +407,13 @@ public class Example0 {
 		} else {
 			result = -1;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == -1 : "result == -1";
 
 		System.out.println("While Statement Test");
 		b = 0;
 		while (b < 10) {
-			System.out.println(String.valueOf(b));
+			System.out.println(b);
 			if (b % 2 == 1) {
 				System.out.println("odd");
 			}
@@ -422,7 +422,7 @@ public class Example0 {
 		assert b == 10 : "b == 10";
 
 		do {
-			System.out.println(String.valueOf(b));
+			System.out.println(b);
 			--b;
 		} while (b > 0);
 		assert b == 0 : "b == 0";
@@ -430,63 +430,63 @@ public class Example0 {
 		System.out.println("For Statement Test");
 		int lastValue = 0;
 		for (b = 1; b <= 5; ++b) {
-			System.out.println(String.valueOf(b));
+			System.out.println(b);
 			lastValue = b;
 		}
 		assert lastValue == 5 : "lastValue == 5";
 
 		lastValue = 0;
 		for (b = 1; b < 5; ++b) {
-			System.out.println(String.valueOf(b));
+			System.out.println(b);
 			lastValue = b;
 		}
 		assert lastValue == 4 : "lastValue == 4";
 
 		for (int i = 5; i >= 1; --i) {
-			System.out.println(String.valueOf(i));
+			System.out.println(i);
 			lastValue = i;
 		}
 		assert lastValue == 1 : "lastValue == 1";
 
 		for (int i = 5; i > 1; --i) {
-			System.out.println(String.valueOf(i));
+			System.out.println(i);
 			lastValue = i;
 		}
 		assert lastValue == 2 : "lastValue == 2";
 
 		for (int i = 1; i <= 5; i += 2) {
-			System.out.println(String.valueOf(i));
+			System.out.println(i);
 			lastValue = i;
 		}
 		assert lastValue == 5 : "lastValue == 5";
 
 		for (int i = 1; i < 9; i += 2) {
-			System.out.println(String.valueOf(i));
+			System.out.println(i);
 			lastValue = i;
 		}
 		assert lastValue == 7 : "lastValue == 7";
 
 		double lastDouble = 0.0;
 		for (c = 1.0; c < 5.0; ++c) {
-			System.out.println(String.valueOf(c));
+			System.out.println(c);
 			lastDouble = c;
 		}
 		assert lastDouble == 4.0 : "lastDouble == 4.0";
 
 		for (c = 1.0; c < 7.0; c += 2.0) {
-			System.out.println(String.valueOf(c));
+			System.out.println(c);
 			lastDouble = c;
 		}
 		assert lastDouble == 5.0 : "lastDouble == 5.0";
 
 		for (double x = 5.0; x > 2.0; x -= 1.0) {
-			System.out.println(String.valueOf(x));
+			System.out.println(x);
 			lastDouble = x;
 		}
 		assert lastDouble == 3.0 : "lastDouble == 3.0";
 
 		for (double x = 5.0; x > 0.0; x -= 2.0) {
-			System.out.println(String.valueOf(x));
+			System.out.println(x);
 			lastDouble = x;
 		}
 		assert lastDouble == 1.0 : "lastDouble == 1.0";
@@ -494,7 +494,7 @@ public class Example0 {
 		System.out.println("Old-Style For Statement Test");
 		for (int b3 = 0; b3 < 10; ++b3) {
 			if (b3 % 2 != 1) {
-				System.out.println(String.valueOf(b3));
+				System.out.println(b3);
 				lastValue = b3;
 			}
 		}
@@ -507,7 +507,7 @@ public class Example0 {
 			if (i == 4) {
 				break;
 			}
-			System.out.println(String.valueOf(i));
+			System.out.println(i);
 			lastValue = i;
 		}
 		assert lastValue == 2 : "lastValue == 2";
@@ -516,34 +516,34 @@ public class Example0 {
 		String loopStr = "Hello";
 		String lastChar = " ";
 		for (String ch : new Utils.StringCodepointsIterable(loopStr)) {
-			System.out.println(String.valueOf(ch));
+			System.out.println(ch);
 			lastChar = ch;
 		}
-		System.out.println("lastChar: " + String.valueOf(lastChar));
+		System.out.println("lastChar: " + lastChar);
 		assert lastChar.equals("o")  : "lastChar.equals(\"o\") ";
 
 		loopStr = "Hello, world! 🥰🇺🇸";
 		for (String ch : new Utils.StringCodepointsIterable(loopStr)) {
-			System.out.println(String.valueOf(ch));
+			System.out.println(ch);
 		}
 
 		for (String ch : new Utils.StringCodepointsIterable(loopStr)) {
-			System.out.println(String.valueOf(ch));
+			System.out.println(ch);
 		}
 
 		System.out.println("Test Result: Hello, \u0052\u00ed\u00E7\u01253.141593326");
 		a = "Hello, ";
-		System.out.println(bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", global_double_const_k, 326));
+		System.out.println(bubbaFunc());
 
 		System.out.println("Test Result: Same as above but one letter per row.");
-		loopStr = bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", global_double_const_k, 326);
+		loopStr = bubbaFunc();
 		for (String ch : new Utils.StringCodepointsIterable(loopStr)) {
-			System.out.println(String.valueOf(ch));
+			System.out.println(ch);
 		}
 
 		System.out.println("Test Result: Alphabet one letter per row.");
 		for (String ch : new Utils.StringCodepointsIterable("abcdefghijklmnopqrstuvwxyz")) {
-			System.out.println(String.valueOf(ch));
+			System.out.println(ch);
 		}
 
 		System.out.println("Switch Statement Test");
@@ -566,7 +566,7 @@ public class Example0 {
 				result = 0;
 				break;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 1 : "result == 1";
 
 		f = 2;
@@ -587,7 +587,7 @@ public class Example0 {
 				result = 0;
 				break;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 2 : "result == 2";
 
 		f = 3;
@@ -608,7 +608,7 @@ public class Example0 {
 				result = 0;
 				break;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 2 : "result == 2";
 
 		f = 4;
@@ -629,7 +629,7 @@ public class Example0 {
 				result = 0;
 				break;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 4 : "result == 4";
 
 		f = 5;
@@ -650,7 +650,7 @@ public class Example0 {
 				result = 0;
 				break;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 4 : "result == 4";
 
 		f = 6;
@@ -671,7 +671,7 @@ public class Example0 {
 				result = 0;
 				break;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 4 : "result == 4";
 
 		f = 7;
@@ -692,7 +692,7 @@ public class Example0 {
 				result = 0;
 				break;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 0 : "result == 0";
 
 		String ch = "b";
@@ -713,7 +713,7 @@ public class Example0 {
 				result = 0;
 				break;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 2 : "result == 2";
 
 		ch = "f";
@@ -734,7 +734,7 @@ public class Example0 {
 				result = 0;
 				break;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 4 : "result == 4";
 
 		final String s = "bubba";
@@ -755,7 +755,7 @@ public class Example0 {
 				result = 0;
 				break;
 		}
-		System.out.println(String.valueOf(result));
+		System.out.println(result);
 		assert result == 3 : "result == 3";
 
 		System.out.println("Passthrough Statement Test");

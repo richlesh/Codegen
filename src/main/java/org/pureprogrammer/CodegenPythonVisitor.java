@@ -8,7 +8,6 @@ import java.util.Vector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.pureprogrammer.CodegenGenericLanguageVisitor.TypeData;
 import org.pureprogrammer.CodegenParser.ExprContext;
 
 public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
@@ -38,7 +37,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         hasFunctionDefThrows = false;
         hasFunctionDefNoExcept = false;
         hasNoAccess = true;
-        useQualifiedEnumConsts = true;
+        useFullyQualifiedMemberAccess = true;
         alwaysPrefixThis = true;
         alwaysPrefixStaticClass = true;
         setPragma("language", language);
@@ -96,7 +95,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
             { "STRING_NOT_FOUND", "-1 -> <int>"}
         }).collect(Collectors.toMap(data -> (String) data[0], data -> (String) data[1]));
 
-        stringOpConvert = Stream.of(new Object[][] { 
+        operandConversions = Stream.of(new Object[][] {
             { "eq", "=="}, 
             { "ne", "!="}, 
             { "lt", "<"}, 
@@ -405,7 +404,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
 
     @Override public String visitMainBlock(CodegenParser.MainBlockContext ctx) {
         setCurrentContext(ctx);
-        newScope("Main");
+        newScope(MAIN_SCOPE_TYPE, "");
         StringBuilder result = new StringBuilder();
 
         result.append("\n# Begin Main\n");
@@ -1191,7 +1190,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         StringBuilder result = new StringBuilder();
         String op = ctx.getChild(0).getText();
         String expr = ctx.expr().accept(this);
-        if (op.equals("!") || op.equals("&")) op = stringOpConvert.get(op);
+        if (op.equals("!") || op.equals("&")) op = operandConversions.get(op);
         Boolean addParens = op.equals("-") && expr.charAt(0) == '-';
         result.append(op);
         if (addParens) result.append("(");

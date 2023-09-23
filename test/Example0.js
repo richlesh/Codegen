@@ -27,7 +27,7 @@ const global_getbyte_t_const_k = 65;
 const global_codepoint_t_const_k = 65536;
 
 function bubbaFunc(a, b, c, d) {
-	return a + b + String(c) + String(d);
+	return a + b + c + d;
 }
 
 function thrower1() {
@@ -44,7 +44,7 @@ const main = async () => {
 	Utils.debug(global_bool_const_k, "Should see this debug statement.");
 	Utils.debug(!global_bool_const_k, "Should not see this debug statement.");
 	Utils.debug(true, "Should see this debug statement also.");
-	Utils.debug(true, String(123) + String(456) + String(768) + " Concat debug.");
+	Utils.debug(true, 123 + 456 + 768 + " Concat debug.");
 
 	console.log("UseUnicode Test");
 	console.log("Unicode");
@@ -64,7 +64,7 @@ const main = async () => {
 
 	console.log("UseCmdArgs Test");
 	console.log("Program: " + Utils.filename(process.argv[1]));
-	console.log("ARGC: " + String((process.argv.length - 2)));
+	console.log("ARGC: " + (process.argv.length - 2));
 
 	if (process.argv.length >= 3) {
 		console.log("Command Arg 1: " + process.argv[2]);
@@ -85,25 +85,25 @@ const main = async () => {
 	let d = true;
 	let e = "e";
 
-	console.log(String(global_bool_const_k));
-	console.log(String(global_byte_const_k));
-	console.log(String(global_char_const_k));
-	console.log(String(global_short_const_k));
-	console.log(String(global_int16_const_k));
-	console.log(String(global_int_const_k));
-	console.log(String(global_int32_const_k));
-	console.log(String(global_long_const_k));
-	console.log(String(global_int64_const_k));
-	console.log(String(global_double_const_k));
+	console.log(global_bool_const_k);
+	console.log(global_byte_const_k);
+	console.log(global_char_const_k);
+	console.log(global_short_const_k);
+	console.log(global_int16_const_k);
+	console.log(global_int_const_k);
+	console.log(global_int32_const_k);
+	console.log(global_long_const_k);
+	console.log(global_int64_const_k);
+	console.log(global_double_const_k);
 	console.log(global_string_const_k);
-	console.log(String(global_getbyte_t_const_k));
-	console.log(String(global_codepoint_t_const_k));
+	console.log(global_getbyte_t_const_k);
+	console.log(global_codepoint_t_const_k);
 
 	console.log(a);
-	console.log(String(b));
-	console.log(String(c));
-	console.log(String(d));
-	console.log(String(e));
+	console.log(b);
+	console.log(c);
+	console.log(d);
+	console.log(e);
 
 	a = "Goodbye";
 	b = 128;
@@ -112,44 +112,44 @@ const main = async () => {
 	e = "f";
 
 	console.log(a);
-	console.log(String(b));
-	console.log(String(c));
-	console.log(String(d));
-	console.log(String(e));
+	console.log(b);
+	console.log(c);
+	console.log(d);
+	console.log(e);
 
 	process.stdout.write("Hello, world " + a);
-	process.stdout.write(String("-"));
-	console.log(String(b));
+	process.stdout.write("-");
+	console.log(b);
 	b = 326;
-	console.log("Hello, world " + a + String("-") + String(b));
+	console.log("Hello, world " + a + "-" + b);
 	console.log("Hello, \u0052\u00ed\u00E7\u0125 \u263A😎 \ud83d\ude48\ud83d\ude49\ud83d\ude4a");
-	process.stdout.write(String("\"") + String("\t") + String("'") + String("\n"));
+	process.stdout.write("\"" + "\t" + "'" + "\n");
 	process.stdout.write("'\t\"\t$fred[$x]\t@barney\t$wilma{$x}\t%betty\n");
 
 	const four = 4;
 	b = 2 + Math.pow(b, 3) * four;
-	console.log(String(b));
+	console.log(b);
 	assert(b === 138583906, "b === 138583906");
-	console.log(String(Math.pow(2, 50)));
+	console.log(Math.pow(2, 50));
 	assert(Math.pow(2, 50) === 1125899906842624, "Math.pow(2, 50) === 1125899906842624");
 	c = Math.pow((2.0 / 5.0), 4.0);
-	console.log(String(Math.trunc(c * 10000.0)));
+	console.log(Math.trunc(c * 10000.0));
 	assert(Math.trunc(c * 10000.0) === 256, "Math.trunc(c * 10000.0) === 256");
 	d = a === "C-3PO" ? false : true;
 	assert(d, "d");
-	a = a + " R2-D2 " + String(42);
+	a = a + " R2-D2 " + 42;
 	console.log(a);
 	assert(a === "Goodbye R2-D2 42", "a === \"Goodbye R2-D2 42\"");
 	d = a === "R2-D2" ? true : false;
 	assert(!d, "!d");
 	d = !d;
 	assert(d, "d");
-	console.log("b: " + String(b) + " = 0x" + Utils.toHex(b));
+	console.log("b: " + b + " = 0x" + Utils.toHex(b));
 	b = ~b;
-	console.log("~b: " + String(b) + " = 0x" + Utils.toHex(b));
+	console.log("~b: " + b + " = 0x" + Utils.toHex(b));
 	assert(b === -138583907, "b === -138583907");
 	b = ~b;
-	console.log("~~b: " + String(b) + " = 0x" + Utils.toHex(b));
+	console.log("~~b: " + b + " = 0x" + Utils.toHex(b));
 	assert(b === 138583906, "b === 138583906");
 	b = -b;
 	c = -c;
@@ -172,147 +172,147 @@ const main = async () => {
 
 	console.log("Test Hex Constants");
 	b = 0x12345678;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 305419896, "b === 305419896");
 	b = -(0x12345678);
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === -305419896, "b === -305419896");
 	b = (0xFEDCBA98|0);
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === -19088744, "b === -19088744");
 	b = -((0xFEDCBA98|0));
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 19088744, "b === 19088744");
 	b = 0xFFFFFFF;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 268435455, "b === 268435455");
 	b = -(0xFFFFFFF);
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === -268435455, "b === -268435455");
 	b = (0x80000000|0);
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === -2147483648, "b === -2147483648");
 	b = (0xFFFFFFFF|0);
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === -1, "b === -1");
 	b = -((0xFFFFFFFF|0));
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 1, "b === 1");
 
 	console.log("Test Bit Shift Operators");
 	const INITIAL = 0x12345678;
 	b = INITIAL;
-	console.log("Initial: " + String(b) + " = 0x" + Utils.toHex(b));
+	console.log("Initial: " + b + " = 0x" + Utils.toHex(b));
 	b = (b << 4)|0;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 591751040, "b === 591751040");
 	b = INITIAL;
 	b = (b >> 4)|0;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 19088743, "b === 19088743");
 	b = INITIAL;
 	b = (b >>> 4)|0;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 19088743, "b === 19088743");
 
 	b = -INITIAL;
-	console.log("Initial: " + String(b) + " = 0x" + Utils.toHex(b));
+	console.log("Initial: " + b + " = 0x" + Utils.toHex(b));
 	b = (b << 4)|0;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === -591751040, "b === -591751040");
 	b = -INITIAL;
 	b = (b >> 4)|0;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === -19088744, "b === -19088744");
 	b = -INITIAL;
 	b = (b >>> 4)|0;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 249346712, "b === 249346712");
 
 	b = 0xA123456;
-	console.log("Initial: " + String(b) + " = 0x" + Utils.toHex(b));
+	console.log("Initial: " + b + " = 0x" + Utils.toHex(b));
 	b = (b << 4)|0;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === -1591524000, "b === -1591524000");
 	b = 0xA123456;
 	b = (b >> 4)|0;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 10560325, "b === 10560325");
 	b = 0xA123456;
 	b = (b >>> 4)|0;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 10560325, "b === 10560325");
 
 	console.log("Test Bit Shift Assignment Operators");
 	b = INITIAL;
-	console.log("Initial: " + String(b) + " = 0x" + Utils.toHex(b));
+	console.log("Initial: " + b + " = 0x" + Utils.toHex(b));
 	b <<= 4;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 0x23456780, "b === 0x23456780");
 	b = INITIAL;
 	b >>= 4;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 0x01234567, "b === 0x01234567");
 	b = INITIAL;
 	b >>>= 4;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 0x01234567, "b === 0x01234567");
 
 	b = -INITIAL;
-	console.log("Initial: " + String(b) + " = 0x" + Utils.toHex(b));
+	console.log("Initial: " + b + " = 0x" + Utils.toHex(b));
 	b <<= 4;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === (0xDCBA9880|0), "b === (0xDCBA9880|0)");
 	b = -INITIAL;
 	b >>= 4;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === -19088744, "b === -19088744");
 	b = -INITIAL;
 	b >>>= 4;
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 0xEDCBA98, "b === 0xEDCBA98");
 
 	console.log("Bitwise AND");
 	b = INITIAL;
 	b = b & (0xAAAA5555|0);
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 35673168, "b === 35673168");
 	console.log("Bitwise OR");
 	b = INITIAL;
 	b = b | (0xAAAA5555|0);
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === (0xBABE577D|0), "b === (0xBABE577D|0)");
 	console.log("Bitwise XOR");
 	b = INITIAL;
 	b = b ^ (0xAAAA5555|0);
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === (0xB89E032D|0), "b === (0xB89E032D|0)");
 	b = -1431677611 ^ (0xAAAA5555|0);
-	console.log(String(b) + " = 0x" + Utils.toHex(b));
+	console.log(b + " = 0x" + Utils.toHex(b));
 	assert(b === 0, "b === 0");
 
 	console.log("Arithmetic and Logic Test");
 	b = 16846864;
-	console.log("b: " + String(b));
-	console.log("c: " + String(c));
-	console.log("d: " + String(d));
+	console.log("b: " + b);
+	console.log("c: " + c);
+	console.log("d: " + d);
 	d = c > 3.0 && b > 16;
-	console.log(String(d));
+	console.log(d);
 	assert(!d, "!d");
 	d = c > 3.0 || b > 16;
-	console.log(String(d));
+	console.log(d);
 	assert(d, "d");
-	console.log(String(3.0 + Math.trunc(7.0 / 5.0)));
+	console.log(3.0 + Math.trunc(7.0 / 5.0));
 	assert(3.0 + Math.trunc(7.0 / 5.0) === 4.0, "3.0 + Math.trunc(7.0 / 5.0) === 4.0");
-	console.log(String(3.0 + Math.trunc(b / 5)));
+	console.log(3.0 + Math.trunc(b / 5));
 	assert(3.0 + Math.trunc(b / 5) === 3369375.0, "3.0 + Math.trunc(b / 5) === 3369375.0");
-	console.log(String(2 / 5));
+	console.log(2 / 5);
 	assert(2 / 5 === 0.4, "2 / 5 === 0.4");
-	console.log(String(b / 32));
+	console.log(b / 32);
 	assert(b / 32 === 526464.5, "b / 32 === 526464.5");
-	console.log(String(Math.trunc(c / 0.0001)));
+	console.log(Math.trunc(c / 0.0001));
 	assert(Math.trunc(c / 0.0001) === -256, "Math.trunc(c / 0.0001) === -256");
-	console.log(String(Math.trunc(1.0 / c * 10000.0 - 0.5)));
+	console.log(Math.trunc(1.0 / c * 10000.0 - 0.5));
 	assert(Math.trunc(1.0 / c * 10000.0 - 0.5) === -390625, "Math.trunc(1.0 / c * 10000.0 - 0.5) === -390625");
 
 	console.log("If Statement Test");
@@ -327,7 +327,7 @@ const main = async () => {
 	} else {
 		result = 4;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 1, "result === 1");
 
 	b = 5;
@@ -340,7 +340,7 @@ const main = async () => {
 	} else {
 		result = 4;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 2, "result === 2");
 
 	b = -5;
@@ -353,7 +353,7 @@ const main = async () => {
 	} else {
 		result = 4;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 3, "result === 3");
 
 	b = -15;
@@ -366,7 +366,7 @@ const main = async () => {
 	} else {
 		result = 4;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 4, "result === 4");
 
 	result = 0;
@@ -380,7 +380,7 @@ const main = async () => {
 	} else {
 		result = -1;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 1, "result === 1");
 
 	result = 0;
@@ -394,7 +394,7 @@ const main = async () => {
 	} else {
 		result = -1;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 2, "result === 2");
 
 	result = 0;
@@ -408,13 +408,13 @@ const main = async () => {
 	} else {
 		result = -1;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === -1, "result === -1");
 
 	console.log("While Statement Test");
 	b = 0;
 	while (b < 10) {
-		console.log(String(b));
+		console.log(b);
 		if (b % 2 === 1) {
 			console.log("odd");
 		}
@@ -423,7 +423,7 @@ const main = async () => {
 	assert(b === 10, "b === 10");
 
 	do {
-		console.log(String(b));
+		console.log(b);
 		--b;
 	} while (b > 0);
 	assert(b === 0, "b === 0");
@@ -431,63 +431,63 @@ const main = async () => {
 	console.log("For Statement Test");
 	let lastValue = 0;
 	for (b = 1; b <= 5; ++b) {
-		console.log(String(b));
+		console.log(b);
 		lastValue = b;
 	}
 	assert(lastValue === 5, "lastValue === 5");
 
 	lastValue = 0;
 	for (b = 1; b < 5; ++b) {
-		console.log(String(b));
+		console.log(b);
 		lastValue = b;
 	}
 	assert(lastValue === 4, "lastValue === 4");
 
 	for (let i = 5; i >= 1; --i) {
-		console.log(String(i));
+		console.log(i);
 		lastValue = i;
 	}
 	assert(lastValue === 1, "lastValue === 1");
 
 	for (let i = 5; i > 1; --i) {
-		console.log(String(i));
+		console.log(i);
 		lastValue = i;
 	}
 	assert(lastValue === 2, "lastValue === 2");
 
 	for (let i = 1; i <= 5; i += 2) {
-		console.log(String(i));
+		console.log(i);
 		lastValue = i;
 	}
 	assert(lastValue === 5, "lastValue === 5");
 
 	for (let i = 1; i < 9; i += 2) {
-		console.log(String(i));
+		console.log(i);
 		lastValue = i;
 	}
 	assert(lastValue === 7, "lastValue === 7");
 
 	let lastDouble = 0.0;
 	for (c = 1.0; c < 5.0; ++c) {
-		console.log(String(c));
+		console.log(c);
 		lastDouble = c;
 	}
 	assert(lastDouble === 4.0, "lastDouble === 4.0");
 
 	for (c = 1.0; c < 7.0; c += 2.0) {
-		console.log(String(c));
+		console.log(c);
 		lastDouble = c;
 	}
 	assert(lastDouble === 5.0, "lastDouble === 5.0");
 
 	for (let x = 5.0; x > 2.0; x -= 1.0) {
-		console.log(String(x));
+		console.log(x);
 		lastDouble = x;
 	}
 	assert(lastDouble === 3.0, "lastDouble === 3.0");
 
 	for (let x = 5.0; x > 0.0; x -= 2.0) {
-		console.log(String(x));
+		console.log(x);
 		lastDouble = x;
 	}
 	assert(lastDouble === 1.0, "lastDouble === 1.0");
@@ -495,7 +495,7 @@ const main = async () => {
 	console.log("Old-Style For Statement Test");
 	for (let b3 = 0; b3 < 10; ++b3) {
 		if (b3 % 2 !== 1) {
-			console.log(String(b3));
+			console.log(b3);
 			lastValue = b3;
 		}
 	}
@@ -508,7 +508,7 @@ const main = async () => {
 		if (i === 4) {
 			break;
 		}
-		console.log(String(i));
+		console.log(i);
 		lastValue = i;
 	}
 	assert(lastValue === 2, "lastValue === 2");
@@ -517,34 +517,34 @@ const main = async () => {
 	let loopStr = "Hello";
 	let lastChar = " ";
 	for (let ch of loopStr) {
-		console.log(String(ch));
+		console.log(ch);
 		lastChar = ch;
 	}
-	console.log("lastChar: " + String(lastChar));
+	console.log("lastChar: " + lastChar);
 	assert(lastChar === "o", "lastChar === \"o\"");
 
 	loopStr = "Hello, world! 🥰🇺🇸";
 	for (let ch of loopStr) {
-		console.log(String(ch));
+		console.log(ch);
 	}
 
 	for (let ch of loopStr) {
-		console.log(String(ch));
+		console.log(ch);
 	}
 
 	console.log("Test Result: Hello, \u0052\u00ed\u00E7\u01253.141593326");
 	a = "Hello, ";
-	console.log(bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", global_double_const_k, 326));
+	console.log(bubbaFunc());
 
 	console.log("Test Result: Same as above but one letter per row.");
-	loopStr = bubbaFunc(a, "\u0052\u00ed\u00E7\u0125", global_double_const_k, 326);
+	loopStr = bubbaFunc();
 	for (let ch of loopStr) {
-		console.log(String(ch));
+		console.log(ch);
 	}
 
 	console.log("Test Result: Alphabet one letter per row.");
 	for (let ch of "abcdefghijklmnopqrstuvwxyz") {
-		console.log(String(ch));
+		console.log(ch);
 	}
 
 	console.log("Switch Statement Test");
@@ -567,7 +567,7 @@ const main = async () => {
 			result = 0;
 			break;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 1, "result === 1");
 
 	f = 2;
@@ -588,7 +588,7 @@ const main = async () => {
 			result = 0;
 			break;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 2, "result === 2");
 
 	f = 3;
@@ -609,7 +609,7 @@ const main = async () => {
 			result = 0;
 			break;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 2, "result === 2");
 
 	f = 4;
@@ -630,7 +630,7 @@ const main = async () => {
 			result = 0;
 			break;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 4, "result === 4");
 
 	f = 5;
@@ -651,7 +651,7 @@ const main = async () => {
 			result = 0;
 			break;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 4, "result === 4");
 
 	f = 6;
@@ -672,7 +672,7 @@ const main = async () => {
 			result = 0;
 			break;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 4, "result === 4");
 
 	f = 7;
@@ -693,7 +693,7 @@ const main = async () => {
 			result = 0;
 			break;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 0, "result === 0");
 
 	let ch = "b";
@@ -714,7 +714,7 @@ const main = async () => {
 			result = 0;
 			break;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 2, "result === 2");
 
 	ch = "f";
@@ -735,7 +735,7 @@ const main = async () => {
 			result = 0;
 			break;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 4, "result === 4");
 
 	const s = "bubba";
@@ -756,7 +756,7 @@ const main = async () => {
 			result = 0;
 			break;
 	}
-	console.log(String(result));
+	console.log(result);
 	assert(result === 3, "result === 3");
 
 	console.log("Passthrough Statement Test");

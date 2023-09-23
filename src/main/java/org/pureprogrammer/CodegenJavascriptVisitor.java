@@ -8,7 +8,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.pureprogrammer.CodegenGenericLanguageVisitor.TypeData;
 import org.pureprogrammer.CodegenParser.ExprContext;
 
 public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
@@ -40,12 +39,12 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         hasFunctionDefThrows = false;
         hasFunctionDefNoExcept = false;
         hasClassAccessPrefix = false;
-        useQualifiedEnumConsts = true;
+        useFullyQualifiedMemberAccess = true;
         alwaysPrefixThis = true;
         alwaysPrefixStaticClass = true;
         hasClassAccessDecoration = true;   // JavaScript uses # prefix for private members.
         privateMemberDecoration = "#";     // JavaScript uses # prefix for private members.
-        staticMemberAccessOp = ".";
+        classMemberAccessOp = ".";
         instanceMemberAccessOp = ".";
         setPragma("language", language);
         info(true, "Language: " + language);
@@ -92,7 +91,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
             { "STRING_NOT_FOUND", "-1 -> <int>"}
         }).collect(Collectors.toMap(data -> (String) data[0], data -> (String) data[1]));
 
-        stringOpConvert = Stream.of(new Object[][] { 
+        operandConversions = Stream.of(new Object[][] {
             { "eq", "==="}, 
             { "ne", "!=="}, 
             { "lt", "<"}, 

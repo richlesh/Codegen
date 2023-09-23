@@ -7,9 +7,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.antlr.v4.runtime.tree.ParseTree;
-import org.pureprogrammer.CodegenGenericLanguageVisitor.TypeData;
-import org.pureprogrammer.CodegenParser.ClassScalarDeclStatContext;
 import org.pureprogrammer.CodegenParser.ExprContext;
 
 public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
@@ -38,13 +35,12 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         hasAuto = false;
         hasFunctionDefThrows = true;		// Not actually throws but Result<> error return
         hasFunctionDefNoExcept = true;
-        hasStaticGlobalFunctions = false;
         hasDelete = true;
 		hasNoAccess = true;
         shouldPassRefStrings = true;
         charTypeIsNumber = true;
         hasIncrementOp = false;
-        staticMemberAccessOp = "::";
+        classMemberAccessOp = "::";
         instanceMemberAccessOp = ".";
         STATIC = "static ";
         CONST = "const ";
@@ -94,7 +90,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             { "STRING_NOT_FOUND", "string::npos -> <int>"}
         }).collect(Collectors.toMap(data -> (String) data[0], data -> (String) data[1]));
         
-        stringOpConvert = Utils.map(new Object[][] { 
+        operandConversions = Utils.map(new Object[][] {
             { "eq", "=="}, 
             { "ne", "!="}, 
             { "lt", "<"}, 
@@ -534,7 +530,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String visitMainBlock(CodegenParser.MainBlockContext ctx) {
         setCurrentContext(ctx);
-        newScope("Main");
+        newScope(MAIN_SCOPE_TYPE, "");
         StringBuilder result = new StringBuilder();
         result.append("fn main() ");
         appendBlockBegin(result);
@@ -1655,8 +1651,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         if (!opType2.isOwnedStringType() && !opType1.isCharType())
         	op2 = op2 + ".to_string()";
         String operator = charTypeIsNumber && opType1.isCharType() && opType2.isCharType() ?
-        		stringOpConvert.get("c" + ctx.getChild(1).getText()) :
-        		stringOpConvert.get(ctx.getChild(1).getText()) ;
+        		operandConversions.get("c" + ctx.getChild(1).getText()) :
+        		operandConversions.get(ctx.getChild(1).getText()) ;
         
         result.append(op1);
         result.append(' ');
@@ -1685,8 +1681,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         if (!opType2.isOwnedStringType() && !opType1.isCharType())
         	op2 = op2 + ".to_string()";
         String operator = charTypeIsNumber && opType1.isCharType() && opType2.isCharType() ?
-        		stringOpConvert.get("c" + ctx.getChild(1).getText()) :
-        		stringOpConvert.get(ctx.getChild(1).getText()) ;
+        		operandConversions.get("c" + ctx.getChild(1).getText()) :
+        		operandConversions.get(ctx.getChild(1).getText()) ;
 
         result.append(op1);
         result.append(' ');

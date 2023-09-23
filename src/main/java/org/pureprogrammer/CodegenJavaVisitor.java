@@ -6,8 +6,6 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.pureprogrammer.Utils;
-import org.pureprogrammer.CodegenGenericLanguageVisitor.TypeData;
 import org.pureprogrammer.CodegenParser.ExprContext;
 
 public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
@@ -36,6 +34,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         hasSwitchOnStrings = true;
         hasFunctionDefThrows = true;
         hasFunctionDefNoExcept = false;
+        hasStaticGlobalFunctions = true;  // These will be static member functions
         hasClassAccessPrefix = true;
         charTypeIsNumber = false;
         useBareEnumConsts = true;
@@ -313,7 +312,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String visitMainBlock(CodegenParser.MainBlockContext ctx) {
         setCurrentContext(ctx);
-        newScope("Main");
+        newScope(MAIN_SCOPE_TYPE, "");
         StringBuilder result = new StringBuilder();
 
         result.append(indent + "public static void main(String[] args) ");
@@ -1062,7 +1061,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
                 || opType1.isCharType() && opType2.isCharType(), "String equivalence operands must be char or strings not " + opType1 + " and " + opType2);
         if (charTypeIsNumber && opType1.isCharType() && opType2.isCharType())
         	return super.visitStringEquivOps(ctx);
-        String operator = stringOpConvert.get(ctx.getChild(1).getText()) ;
+        String operator = operandConversions.get(ctx.getChild(1).getText()) ;
 
         StringBuilder result = new StringBuilder();
         result.append(op1);

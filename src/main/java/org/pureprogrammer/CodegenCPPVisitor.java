@@ -7,7 +7,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.pureprogrammer.CodegenGenericLanguageVisitor.TypeData;
 import org.pureprogrammer.CodegenParser.ExprContext;
 
 public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
@@ -36,10 +35,9 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         hasSwitchOnStrings = false;
         hasFunctionDefThrows = false;
         hasFunctionDefNoExcept = true;
-        hasStaticGlobalFunctions = false;
         hasDelete = true;
         charTypeIsNumber = true;
-        staticMemberAccessOp = "::";
+        classMemberAccessOp = "::";
         instanceMemberAccessOp = "->";
         STATIC = "static ";
         CONST = "const ";
@@ -207,7 +205,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
                     deferredDecl.append(CONST);
                 }
                 deferredDecl.append(realtype + " ");
-                deferredDecl.append(getScope().name + staticMemberAccessOp +  name);
+                deferredDecl.append(getScope().name + classMemberAccessOp +  name);
                 if (singleInitializer != null) {
                     if (type.isClassType())
                         deferredDecl.append("(" + singleInitializer + ")");
@@ -236,7 +234,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
                     deferredDecl.append(CONST);
                 }
                 deferredDecl.append(realtype + " ");
-                deferredDecl.append(getScope().name + staticMemberAccessOp +  name);
+                deferredDecl.append(getScope().name + classMemberAccessOp +  name);
                 if (initializerList != null) {
                     deferredDecl.append(" = {");
                     deferredDecl.append(initializerList);
@@ -269,7 +267,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
                     deferredDecl.append(CONST);
                 }
                 deferredDecl.append(realtype + " ");
-                deferredDecl.append(getScope().name + staticMemberAccessOp +  name);
+                deferredDecl.append(getScope().name + classMemberAccessOp +  name);
                 if (initializerList != null) {
                     deferredDecl.append(" = {\n");
                     deferredDecl.append(initializerList);
@@ -300,7 +298,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
                     deferredDecl.append(CONST);
                 }
                 deferredDecl.append(realtype + " ");
-                deferredDecl.append(getScope().name + staticMemberAccessOp +  name);
+                deferredDecl.append(getScope().name + classMemberAccessOp +  name);
                 if (initializerList != null) {
                     deferredDecl.append(" = make_tuple(");
                     deferredDecl.append(initializerList);
@@ -398,7 +396,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String visitMainBlock(CodegenParser.MainBlockContext ctx) {
         setCurrentContext(ctx);
-        newScope("Main");
+        newScope(MAIN_SCOPE_TYPE, "");
         StringBuilder result = new StringBuilder();
         result.append("int main(int argc, char **argv) ");
         appendBlockBegin(result);

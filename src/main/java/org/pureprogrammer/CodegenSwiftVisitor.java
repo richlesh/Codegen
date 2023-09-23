@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
-import org.pureprogrammer.Utils;
-import org.pureprogrammer.CodegenGenericLanguageVisitor.TypeData;
 import org.pureprogrammer.CodegenParser.ExprContext;
 
 public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
@@ -86,7 +84,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
             { "STRING_NOT_FOUND", "-1 -> <int>"}
         });
 
-        stringOpConvert = Utils.map(new Object[][] { 
+        operandConversions = Utils.map(new Object[][] {
             { "eq", "=="}, 
             { "ne", "!="}, 
             { "lt", "<"}, 
@@ -429,7 +427,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
 
     @Override public String visitMainBlock(CodegenParser.MainBlockContext ctx) {
         setCurrentContext(ctx);
-        newScope("Main");
+        newScope(MAIN_SCOPE_TYPE, "");
         StringBuilder result = new StringBuilder();
 
         result.append("\n// Begin Main\n");

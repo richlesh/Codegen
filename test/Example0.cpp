@@ -546,10 +546,10 @@ int main(int argc, char **argv) {
 
 	wcout << L"Test Result: Hello, \x52\u00ed\u00E7\u01253.141593326" << endl;
 	a = L"Hello, ";
-	wcout << bubbaFunc(a, L"\x52\u00ed\u00E7\u0125", global_double_const_k, 326) << endl;
+	wcout << bubbaFunc() << endl;
 
 	wcout << L"Test Result: Same as above but one letter per row." << endl;
-	loopStr = bubbaFunc(a, L"\x52\u00ed\u00E7\u0125", global_double_const_k, 326);
+	loopStr = bubbaFunc();
 	for (auto ch : loopStr) {
 		wcout << ch << endl;
 	}

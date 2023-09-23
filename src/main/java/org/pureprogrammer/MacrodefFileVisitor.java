@@ -1,6 +1,7 @@
 package org.pureprogrammer;
 
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -94,13 +95,18 @@ public class MacrodefFileVisitor extends MacrodefBaseVisitor<Void> {
         	System.out.println("Couldn't read external macros file: " + sourceFile);
         }
     	InputStream is;
+        String msg = "Couldn't read internal macros file: " + sourceFile;
 		try {
 			is = MacrodefFileVisitor.class.getClassLoader()
 			        .getResourceAsStream(sourceFile);
 		} catch (Exception e) {
-        	System.out.println("Couldn't read internal macros file: " + sourceFile);
+        	System.out.println(msg);
         	throw e;
 		}
+        if (is == null) {
+            System.out.println(msg);
+            throw new IOException(msg);
+        }
     	return readFile(is);
     }
 

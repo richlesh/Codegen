@@ -548,10 +548,10 @@ MAIN:
 
 	print "Test Result: Hello, \x52\x{ed}\x{E7}\x{125}3.141593326\n";
 	$a = "Hello, ";
-	print bubba_func($a, "\x52\x{ed}\x{E7}\x{125}", $global_double_const_k, 326), "\n";
+	print bubba_func(), "\n";
 
 	print "Test Result: Same as above but one letter per row.\n";
-	$loop_str = bubba_func($a, "\x52\x{ed}\x{E7}\x{125}", $global_double_const_k, 326);
+	$loop_str = bubba_func();
 	foreach my $ch (split('', $loop_str)) {
 		print $ch, "\n";
 	}
