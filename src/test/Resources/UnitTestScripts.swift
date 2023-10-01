@@ -18,7 +18,7 @@ import Foundation
 
 var i:Int = 32, j:Int = -64, k:Int
 class Class1 {
-	static var s:String, t:String = "hello", u:String = "bye"
+	public static let s:String, t:String = "hello", u:String = "bye"
 }
 
 // Begin Main
@@ -204,6 +204,207 @@ var anObject:ClassOneTwo = ClassOneTwo(3, "Hello")
 var anInt:Int = anObject.getInt()
 var aString:String = anObject.getString()
 var colorRedGreenBlue:ColorRedGreenBlue = ColorRedGreenBlue.greenBlue
+
+exit(EXIT_SUCCESS)
+<<<<<<<<<<<<<<<<<<<< Print
+#!/usr/bin/env swift;
+import Foundation
+
+var i:Int = 32, j:Int = -64
+
+// Begin Main
+var f:Double = 32.0, h:Double = -128.0
+var s:String = "Hello"
+print(String(i) + String(j), terminator: "")
+print(String(f) + String(h))
+print(s)
+print(String(i) + s + String(f), terminator: "")
+print()
+print(s + String(h) + String(j), terminator: "")
+print()
+i = 64
+j = 128
+print(String(i) + String(j) + "Goodbye")
+print("Goodbye" + String(h) + String(f))
+
+exit(EXIT_SUCCESS)
+<<<<<<<<<<<<<<<<<<<< If
+#!/usr/bin/env swift;
+import Foundation
+
+// Begin Main
+var f:Double = 32.0
+if f < 64 {
+	print("Less")
+}
+if f < 64 {
+	print("Less")
+} else {
+	print("Equal or More")
+}
+if f < 64 {
+	print("Less")
+} else if f > 64 {
+	print("More")
+} else {
+	print("Equal")
+}
+
+exit(EXIT_SUCCESS)
+<<<<<<<<<<<<<<<<<<<< Eval
+#!/usr/bin/env swift;
+import Foundation
+
+// Begin Main
+print("True")
+print("2")
+print("2")
+print("!2")
+print("3")
+
+exit(EXIT_SUCCESS)
+<<<<<<<<<<<<<<<<<<<< While
+#!/usr/bin/env swift;
+import Foundation
+
+// Begin Main
+var i:Int = 10
+while i > 0 {
+	print(String(i))
+	i -= 1
+}
+repeat {
+	print(String(i))
+	i += 1
+} while (i < 10)
+
+exit(EXIT_SUCCESS)
+<<<<<<<<<<<<<<<<<<<< For
+#!/usr/bin/env swift;
+import Foundation
+
+// Begin Main
+var i:Int = 10
+for i:Int in 0...10 {
+	print(String(i))
+}
+for j:Int64 in stride(from: 0, to: 10, by: 2) {
+	print(String(j))
+}
+for d:Double in stride(from: 0.0, to: 10.0, by: 1) {
+	print(String(d))
+}
+i = 0
+while i < 10 {
+	print(String(i))
+	if i == 5 {
+		break
+	}
+	i += 1
+}
+var j:Int64 = 10
+while j > 0 {
+	print(String(j))
+	if i == 5 {
+		continue
+	}
+	j -= 1
+}
+
+exit(EXIT_SUCCESS)
+<<<<<<<<<<<<<<<<<<<< ForEach
+#!/usr/bin/env swift;
+import Foundation
+
+// Begin Main
+var i:Int = 10
+var v:[Int] = [1, 2, 3, 4]
+var s:String = "Hello"
+for i in v {
+	print(String(i))
+}
+for i in v {
+	print(String(i))
+}
+for c in s {
+	print(String(c))
+}
+
+exit(EXIT_SUCCESS)
+<<<<<<<<<<<<<<<<<<<< Switch
+#!/usr/bin/env swift;
+import Foundation
+
+// Begin Main
+var i:Int = 10
+var c:String = "A"
+var s:String = "Hello"
+switch i {
+	case 1:
+		i += 1
+	case 2:
+		i += 2
+	default:
+		break
+}
+switch c {
+	case "A", "B", "C":
+		i += 1
+	case "D", "E", "F":
+		i += 2
+	default:
+		i += 3
+}
+if (s == "Hello") {
+	i += 1
+} else if (s == "Goodbye" || s == "Adios") {
+	i += 2
+} else {
+	i += 3
+}
+
+exit(EXIT_SUCCESS)
+<<<<<<<<<<<<<<<<<<<< TryCatch
+#!/usr/bin/env swift;
+import Foundation
+
+func func(_ i:Int) throws -> Int {
+	if i < 0 {
+		throw BaseError("message")
+	}
+	return sqrt(i)
+}
+
+// Begin Main
+var i:Int = 3
+do {
+	try i = func(i)
+	print(String(i))
+} catch let ex as RuntimeError {
+	print("Runtime Exception")
+} catch let ex as BaseError {
+	print("Runtime Exception")
+}
+
+exit(EXIT_SUCCESS)
+<<<<<<<<<<<<<<<<<<<< Asssertions
+#!/usr/bin/env swift;
+import Foundation
+
+func func(_ i:Int) -> Int {
+	assert(i >= 0, "Sqrt arg must be non-negative!")
+	var j:Int
+	j = sqrt(i)
+	assert(j >= 0, "Sqrt result must be non-negative!")
+	return j
+}
+
+// Begin Main
+var i:Int = 3
+assert(i == 3, "i == 3")
+i = func(i)
+assert(i <= 3, "i <= 3")
+print(String(i))
 
 exit(EXIT_SUCCESS)
 <<<<<<<<<<<<<<<<<<<<

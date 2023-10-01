@@ -657,14 +657,16 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         TypeData loopVarType = null;
         TypeData autoVarType = null;
 
-        ctx.foreachType().accept(this);
         if (ctx.foreachType() != null) {
-            loopVarType = getNodeType(ctx.foreachType());
-            if ("auto".equals(loopVarType)) {
-                ctx.forexpr().initExpr.expr().accept(this);
-                autoVarType = getNodeType(ctx.forexpr().initExpr.expr());
-                if (!hasAuto) {
-                    loopVarType = autoVarType;
+            ctx.foreachType().accept(this);
+            if (ctx.foreachType() != null) {
+                loopVarType = getNodeType(ctx.foreachType());
+                if ("auto".equals(loopVarType)) {
+                    ctx.forexpr().initExpr.expr().accept(this);
+                    autoVarType = getNodeType(ctx.forexpr().initExpr.expr());
+                    if (!hasAuto) {
+                        loopVarType = autoVarType;
+                    }
                 }
             }
         }

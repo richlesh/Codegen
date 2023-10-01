@@ -15,7 +15,7 @@ public class Comments {
 public class ScalarDecl {
 	static int i = 32, j = -64, k;
 	static class Class1 {
-		 static String s, t = "hello", u = "bye";
+		public static final String s, t = "hello", u = "bye";
 	}
 	public static void main(String[] args) {
 		double f = 32.0, g, h = -128.0;
@@ -198,6 +198,199 @@ public class FuncDecl {
 		int anInt = anObject.getInt();
 		String aString = anObject.getString();
 		ColorRedGreenBlue colorRedGreenBlue = ColorRedGreenBlue.GREEN_BLUE;
+	}
+}
+<<<<<<<<<<<<<<<<<<<< Print
+public class ScalarDecl {
+	static int i = 32, j = -64;
+	public static void main(String[] args) {
+		double f = 32.0, h = -128.0;
+		String s = "Hello";
+		System.out.print(i + j);
+		System.out.println(f + h);
+		System.out.println(s);
+		System.out.print(i + s + f);
+		System.out.println();
+		System.out.print(s + h + j);
+		System.out.println();
+		i = 64;
+		j = 128;
+		System.out.println(i + j + "Goodbye");
+		System.out.println("Goodbye" + h + f);
+	}
+}
+<<<<<<<<<<<<<<<<<<<< If
+public class ScalarDecl {
+	public static void main(String[] args) {
+		double f = 32.0;
+		if (f < 64) {
+			System.out.println("Less");
+		}
+		if (f < 64) {
+			System.out.println("Less");
+		} else {
+			System.out.println("Equal or More");
+		}
+		if (f < 64) {
+			System.out.println("Less");
+		} else if (f > 64) {
+			System.out.println("More");
+		} else {
+			System.out.println("Equal");
+		}
+	}
+}
+<<<<<<<<<<<<<<<<<<<< Eval
+public class ScalarDecl {
+	public static void main(String[] args) {
+		System.out.println("True");
+		System.out.println("2");
+		System.out.println("2");
+		System.out.println("!2");
+		System.out.println("3");
+	}
+}
+<<<<<<<<<<<<<<<<<<<< While
+public class While {
+	public static void main(String[] args) {
+		int i = 10;
+		while (i > 0) {
+			System.out.println(i);
+			--i;
+		}
+		do {
+			System.out.println(i);
+			++i;
+		} while (i < 10);
+	}
+}
+<<<<<<<<<<<<<<<<<<<< For
+public class For {
+	public static void main(String[] args) {
+		int i = 10;
+		for (i = 0; i <= 10; ++i) {
+			System.out.println(i);
+		}
+		for (long j = 0; j < 10; j += 2) {
+			System.out.println(j);
+		}
+		for (double d = 0.0; d < 10.0; ++d) {
+			System.out.println(d);
+		}
+		for (i = 0; i < 10; ++i) {
+			System.out.println(i);
+			if (i == 5) {
+				break;
+			}
+		}
+		for (long j = 10; j > 0; --j) {
+			System.out.println(j);
+			if (i == 5) {
+				continue;
+			}
+		}
+	}
+}
+<<<<<<<<<<<<<<<<<<<< ForEach
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.pureprogrammer.Utils;
+
+public class For {
+	public static void main(String[] args) {
+		int i = 10;
+		List<Integer> v = Utils.listFromIntegers(new int[]{1, 2, 3, 4});
+		String s = "Hello";
+		for (i : v) {
+			System.out.println(i);
+		}
+		for (int i : v) {
+			System.out.println(i);
+		}
+		for (String c : new Utils.StringCodepointsIterable(s)) {
+			System.out.println(c);
+		}
+	}
+}
+<<<<<<<<<<<<<<<<<<<< Switch
+public class For {
+	public static void main(String[] args) {
+		int i = 10;
+		String c = "A";
+		String s = "Hello";
+		switch (i) {
+			case 1:
+				++i;
+				break;
+			case 2:
+				i += 2;
+				break;
+		}
+		switch (c) {
+			case "A":
+			case "B":
+			case "C":
+				++i;
+				break;
+			case "D":
+			case "E":
+			case "F":
+				i += 2;
+				break;
+			default:
+				i += 3;
+				break;
+		}
+		switch (s) {
+			case "Hello":
+				++i;
+				break;
+			case "Goodbye":
+			case "Adios":
+				i += 2;
+				break;
+			default:
+				i += 3;
+				break;
+		}
+	}
+}
+<<<<<<<<<<<<<<<<<<<< TryCatch
+public class For {
+	static int func(int i) throws Exception {
+		if (i < 0) {
+			throw new Exception("message");
+		}
+		return Math.sqrt(i);
+	}
+	public static void main(String[] args) {
+		int i = 3;
+		try {
+			i = func(i);
+			System.out.println(i);
+		} catch (RuntimeException ex) {
+			System.out.println("Runtime Exception");
+		} catch (Exception ex) {
+			System.out.println("Runtime Exception");
+		}
+	}
+}
+<<<<<<<<<<<<<<<<<<<< Asssertions
+public class For {
+	static int func(int i) {
+		assert i >= 0 : "Sqrt arg must be non-negative!";
+		int j;
+		j = Math.sqrt(i);
+		assert j >= 0 : "Sqrt result must be non-negative!";
+		return j;
+	}
+	public static void main(String[] args) {
+		int i = 3;
+		assert i == 3 : "i == 3";
+		i = func(i);
+		assert i <= 3 : "i <= 3";
+		System.out.println(i);
 	}
 }
 <<<<<<<<<<<<<<<<<<<<

@@ -9,9 +9,10 @@
 <<<<<<<<<<<<<<<<<<<< ScalarDecl
 static int i = 32, j = -64, k;
 class Class1 {
-	static string s, t = "hello", u = "bye";
+public:
+	static string const s, t = "hello", u = "bye";
 };
-string Class1::s;
+const string Class1::s;
 int main(int argc, char **argv) {
 	double f = 32.0, g, h = -128.0;
 	return 0;
@@ -188,6 +189,189 @@ int main(int argc, char **argv) {
 	string aString = anObject->getString();
 	delete anObject;
 	ColorRedGreenBlue colorRedGreenBlue = ColorRedGreenBlue->GREEN_BLUE;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< Print
+static int i = 32, j = -64;
+int main(int argc, char **argv) {
+	double f = 32.0, h = -128.0;
+	string s = "Hello";
+	cout << i << j;
+	cout << f << h << endl;
+	cout << s << endl;
+	cout << i << s << f;
+	cout << endl;
+	cout << s << h << j;
+	cout << endl;
+	i = 64;
+	j = 128;
+	cout << i << j << "Goodbye" << endl;
+	cout << "Goodbye" << h << f << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< If
+int main(int argc, char **argv) {
+	double f = 32.0;
+	if (f < 64) {
+		cout << "Less" << endl;
+	}
+	if (f < 64) {
+		cout << "Less" << endl;
+	} else {
+		cout << "Equal or More" << endl;
+	}
+	if (f < 64) {
+		cout << "Less" << endl;
+	} else if (f > 64) {
+		cout << "More" << endl;
+	} else {
+		cout << "Equal" << endl;
+	}
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< Eval
+int main(int argc, char **argv) {
+	cout << "True" << endl;
+	cout << "2" << endl;
+	cout << "2" << endl;
+	cout << "!2" << endl;
+	cout << "3" << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< While
+int main(int argc, char **argv) {
+	int i = 10;
+	while (i > 0) {
+		cout << i << endl;
+		--i;
+	}
+	do {
+		cout << i << endl;
+		++i;
+	} while (i < 10);
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< For
+int main(int argc, char **argv) {
+	int i = 10;
+	for (i = 0; i <= 10; ++i) {
+		cout << i << endl;
+	}
+	for (long j = 0; j < 10; j += 2) {
+		cout << j << endl;
+	}
+	for (double d = 0.0; d < 10.0; ++d) {
+		cout << d << endl;
+	}
+	for (i = 0; i < 10; ++i) {
+		cout << i << endl;
+		if (i == 5) {
+			break;
+		}
+	}
+	for (long j = 10; j > 0; --j) {
+		cout << j << endl;
+		if (i == 5) {
+			continue;
+		}
+	}
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< ForEach
+#include <vector>
+
+int main(int argc, char **argv) {
+	int i = 10;
+	vector<int> v = {1, 2, 3, 4};
+	string s = "Hello";
+	for (i : v) {
+		cout << i << endl;
+	}
+	for (auto i : v) {
+		cout << i << endl;
+	}
+	for (auto c : s) {
+		cout << c << endl;
+	}
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< Switch
+int main(int argc, char **argv) {
+	int i = 10;
+	char c = 'A';
+	string s = "Hello";
+	switch (i) {
+		case 1:
+			++i;
+			break;
+		case 2:
+			i += 2;
+			break;
+	}
+	switch (c) {
+		case 'A':
+		case 'B':
+		case 'C':
+			++i;
+			break;
+		case 'D':
+		case 'E':
+		case 'F':
+			i += 2;
+			break;
+		default:
+			i += 3;
+			break;
+	}
+	if (s == "Hello") {
+		++i;
+	} else if (s == "Goodbye" || s == "Adios") {
+		i += 2;
+	} else {
+		i += 3;
+	}
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< TryCatch
+#include <cmath>
+
+int func(int i) {
+	if (i < 0) {
+		throw exception();
+	}
+	return sqrt(i);
+}
+int main(int argc, char **argv) {
+	int i = 3;
+	try {
+		i = func(i);
+		cout << i << endl;
+	} catch (runtime_error ex) {
+		cout << "Runtime Exception" << endl;
+	} catch (exception ex) {
+		cout << "Runtime Exception" << endl;
+	}
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< Asssertions
+#define NDEBUG
+
+#include "Utils.hpp"
+#include <cmath>
+
+int func(int i) noexcept {
+	precondition(i >= 0, "Sqrt arg must be non-negative!");
+	int j;
+	j = sqrt(i);
+	postcondition(j >= 0, "Sqrt result must be non-negative!");
+	return j;
+}
+int main(int argc, char **argv) {
+	int i = 3;
+	invariant(i == 3, "i == 3");
+	i = func(i);
+	assertion(i <= 3, "i <= 3");
+	cout << i << endl;
 	return 0;
 }
 <<<<<<<<<<<<<<<<<<<<

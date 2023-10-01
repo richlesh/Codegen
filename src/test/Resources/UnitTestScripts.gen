@@ -9,7 +9,8 @@
 <<<<<<<<<<<<<<<<<<<< ScalarDecl
 static INT i = 32, j = -64, k;
 class Class1 {
-	static STRING s, t = "hello", u = "bye";
+public:
+	static const STRING s, t = "hello", u = "bye";
 }
 MAIN {
 	DOUBLE f = 32.0, g, h = -128.0;
@@ -165,5 +166,175 @@ MAIN {
 	INT anInt = anObject.getInt();
 	STRING aString = anObject.getString();
 	ColorRedGreenBlue colorRedGreenBlue = ColorRedGreenBlue.GREEN_BLUE;
+}
+<<<<<<<<<<<<<<<<<<<< Print
+static INT i = 32, j = -64;
+MAIN {
+	DOUBLE f = 32.0, h = -128.0;
+	STRING s = "Hello";
+	PRINT TO_STRING(i) + TO_STRING(j);
+	PRINTLINE TO_STRING(f) + TO_STRING(h);
+	PRINTLINE s;
+	PRINT TO_STRING(i) + s + TO_STRING(f);
+	PRINTLINE ;
+	PRINT s + TO_STRING(h) + TO_STRING(j);
+	PRINTLINE ;
+	i = 64;
+	j = 128;
+	PRINTLINE TO_STRING(i) + TO_STRING(j) + "Goodbye";
+	PRINTLINE "Goodbye" + TO_STRING(h) + TO_STRING(f);
+}
+<<<<<<<<<<<<<<<<<<<< If
+MAIN {
+	DOUBLE f = 32.0;
+	if (f < 64) {
+		PRINTLINE "Less";
+	}
+	if (f < 64) {
+		PRINTLINE "Less";
+	} else {
+		PRINTLINE "Equal or More";
+	}
+	if (f < 64) {
+		PRINTLINE "Less";
+	} else if (f > 64) {
+		PRINTLINE "More";
+	} else {
+		PRINTLINE "Equal";
+	}
+}
+<<<<<<<<<<<<<<<<<<<< Eval
+MAIN {
+	PRINTLINE "True";
+	PRINTLINE "2";
+	PRINTLINE "2";
+	PRINTLINE "!2";
+	PRINTLINE "3";
+}
+<<<<<<<<<<<<<<<<<<<< While
+MAIN {
+	INT i = 10;
+	while (i > 0) {
+		PRINTLINE TO_STRING(i);
+		--i;
+	}
+	do {
+		PRINTLINE TO_STRING(i);
+		++i;
+	} while (i < 10);
+}
+<<<<<<<<<<<<<<<<<<<< For
+MAIN {
+	INT i = 10;
+	for i in IRANGE(0, 10){
+		PRINTLINE TO_STRING(i);
+	}
+	for LONG j in XRANGE(0, 10, 2){
+		PRINTLINE TO_STRING(j);
+	}
+	for DOUBLE d in FRANGE(0.0, 10.0){
+		PRINTLINE TO_STRING(d);
+	}
+	for (i = 0; i < 10; ++i) {
+		PRINTLINE TO_STRING(i);
+		if (i == 5) {
+			break;
+		}
+	}
+	for (LONG j = 10; j > 0; --j) {
+		PRINTLINE TO_STRING(j);
+		if (i == 5) {
+			continue;
+		}
+	}
+}
+<<<<<<<<<<<<<<<<<<<< ForEach
+MAIN {
+	INT i = 10;
+	List<INT> v = 1, 2, 3, 4;
+	STRING s = "Hello";
+	for i in (v) {
+		PRINTLINE TO_STRING(i);
+	}
+	for INT i in (v) {
+		PRINTLINE TO_STRING(i);
+	}
+	for CHAR c in (s) {
+		PRINTLINE TO_STRING(c);
+	}
+}
+<<<<<<<<<<<<<<<<<<<< Switch
+MAIN {
+	INT i = 10;
+	CHAR c = "A";
+	STRING s = "Hello";
+	switch (i) {
+		case 1:
+			++i;
+			break;
+		case 2:
+			i += 2;
+			break;
+	}
+	switch (c) {
+		case "A":
+		case "B":
+		case "C":
+			++i;
+			break;
+		case "D":
+		case "E":
+		case "F":
+			i += 2;
+			break;
+		default:
+			i += 3;
+			break;
+	}
+	switch (s) {
+		case "Hello":
+			++i;
+			break;
+		case "Goodbye":
+		case "Adios":
+			i += 2;
+			break;
+		default:
+			i += 3;
+			break;
+	}
+}
+<<<<<<<<<<<<<<<<<<<< TryCatch
+INT func(INT i) {
+	if (i < 0) {
+		throw Exception("message");
+	}
+	return sqrt(i);
+}
+MAIN {
+	INT i = 3;
+	try {
+		i = func(i);
+		PRINTLINE TO_STRING(i);
+	} catch (RuntimeException ex) {
+		PRINTLINE "Runtime Exception";
+	} catch (Exception ex) {
+		PRINTLINE "Runtime Exception";
+	}
+}
+<<<<<<<<<<<<<<<<<<<< Asssertions
+INT func(INT i) noexcept {
+	PRECONDITION(i >= 0, "Sqrt arg must be non-negative!");
+	INT j;
+	j = sqrt(i);
+	POSTCONDITION(j >= 0, "Sqrt result must be non-negative!");
+	return j;
+}
+MAIN {
+	INT i = 3;
+	INVARIANT(i == 3, "i == 3");
+	i = func(i);
+	ASSERTION(i <= 3, "i <= 3");
+	PRINTLINE TO_STRING(i);
 }
 <<<<<<<<<<<<<<<<<<<<

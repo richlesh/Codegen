@@ -241,4 +241,217 @@ MAIN:
 	my $a_string = $an_object->get_string();
 	my $color_red_green_blue = ColorRedGreenBlue->{GREEN_BLUE};
 }
+<<<<<<<<<<<<<<<<<<<< Print
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+our ($i, $j) = (32, -64);
+MAIN:
+{
+	my ($f, $h) = (32.0, -128.0);
+	my $s = "Hello";
+	print $i, $j;
+	print $f, $h, "\n";
+	print $s, "\n";
+	print $i, $s, $f;
+	print "\n";
+	print $s, $h, $j;
+	print "\n";
+	$i = 64;
+	$j = 128;
+	print $i, $j, "Goodbye\n";
+	print "Goodbye", $h, $f, "\n";
+}
+<<<<<<<<<<<<<<<<<<<< If
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	my $f = 32.0;
+	if ($f < 64) {
+		print "Less\n";
+	}
+	if ($f < 64) {
+		print "Less\n";
+	} else {
+		print "Equal or More\n";
+	}
+	if ($f < 64) {
+		print "Less\n";
+	} elsif ($f > 64) {
+		print "More\n";
+	} else {
+		print "Equal\n";
+	}
+}
+<<<<<<<<<<<<<<<<<<<< Eval
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	print "True\n";
+	print "2\n";
+	print "2\n";
+	print "!2\n";
+	print "3\n";
+}
+<<<<<<<<<<<<<<<<<<<< While
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	my $i = 10;
+	while ($i > 0) {
+		print $i, "\n";
+		--$i;
+	}
+	do {
+		print $i, "\n";
+		++$i;
+	} while ($i < 10);
+}
+<<<<<<<<<<<<<<<<<<<< For
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	my $i = 10;
+	for ($i = 0; $i <= 10; ++$i) {
+		print $i, "\n";
+	}
+	for (my $j = 0; $j < 10; $j += 2) {
+		print $j, "\n";
+	}
+	for (my $d = 0.0; $d < 10.0; ++$d) {
+		print $d, "\n";
+	}
+	for ($i = 0; $i < 10; ++$i) {
+		print $i, "\n";
+		if ($i == 5) {
+			last;
+		}
+	}
+	for (my $j = 10; $j > 0; --$j) {
+		print $j, "\n";
+		if ($i == 5) {
+			next;
+		}
+	}
+}
+<<<<<<<<<<<<<<<<<<<< ForEach
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	my $i = 10;
+	my $v = [1, 2, 3, 4];
+	my $s = "Hello";
+	foreach my $i (@$v) {
+		print $i, "\n";
+	}
+	foreach my $i (@$v) {
+		print $i, "\n";
+	}
+	foreach my $c (split('', $s)) {
+		print $c, "\n";
+	}
+}
+<<<<<<<<<<<<<<<<<<<< Switch
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	my $i = 10;
+	my $c = "A";
+	my $s = "Hello";
+	if ($i == 1) {
+		++$i;
+	} elsif ($i == 2) {
+		$i += 2;
+	}
+	if ($c eq "A" || $c eq "B" || $c eq "C") {
+		++$i;
+	} elsif ($c eq "D" || $c eq "E" || $c eq "F") {
+		$i += 2;
+	} else {
+		$i += 3;
+	}
+	if ($s eq "Hello") {
+		++$i;
+	} elsif ($s eq "Goodbye" || $s eq "Adios") {
+		$i += 2;
+	} else {
+		$i += 3;
+	}
+}
+<<<<<<<<<<<<<<<<<<<< TryCatch
+#!/usr/bin/env perl
+use utf8;
+use Error::Simple;
+use Nice::Try;
+use strict;
+use warnings;
+
+sub func {
+	my ($i) = @_;
+	if ($i < 0) {
+		die Error::Simple->new("message");
+	}
+	return sqrt($i);
+}
+MAIN:
+{
+	my $i = 3;
+	try {
+		$i = func($i);
+		print $i, "\n";
+	} catch (Error::RuntimeException $ex) {
+		print "Runtime Exception\n";
+	} catch (Error::Simple $ex) {
+		print "Runtime Exception\n";
+	}
+}
+<<<<<<<<<<<<<<<<<<<< Asssertions
+#!/usr/bin/env perl
+use utf8;
+use Devel::Assert 'on';
+use strict;
+use warnings;
+
+sub func {
+	my ($i) = @_;
+	::assert($i >= 0);
+	my $j;
+	$j = sqrt($i);
+	::assert($j >= 0);
+	return $j;
+}
+MAIN:
+{
+	my $i = 3;
+	::assert($i == 3);
+	$i = func($i);
+	::assert($i <= 3);
+	print $i, "\n";
+}
 <<<<<<<<<<<<<<<<<<<<

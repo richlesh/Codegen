@@ -155,4 +155,167 @@ an_object = ClassOneTwo(3, "Hello")
 an_int = an_object.get_int()
 a_string = an_object.get_string()
 color_red_green_blue = ColorRedGreenBlue.GREEN_BLUE
+<<<<<<<<<<<<<<<<<<<< Print
+#!/usr/bin/env python3;
+i, j = 32, -64
+
+# Begin Main
+f, h = 32.0, -128.0
+s = "Hello"
+print(str(i) + str(j), end="")
+print(str(f) + str(h))
+print(s)
+print(str(i) + s + str(f), end="")
+print()
+print(s + str(h) + str(j), end="")
+print()
+i = 64
+j = 128
+print(str(i) + str(j) + "Goodbye")
+print("Goodbye" + str(h) + str(f))
+<<<<<<<<<<<<<<<<<<<< If
+#!/usr/bin/env python3;
+# Begin Main
+f = 32.0
+if (f < 64) :
+	print("Less")
+if (f < 64) :
+	print("Less")
+else :
+	print("Equal or More")
+if (f < 64) :
+	print("Less")
+elif (f > 64) :
+	print("More")
+else :
+	print("Equal")
+<<<<<<<<<<<<<<<<<<<< Eval
+#!/usr/bin/env python3;
+# Begin Main
+print("True")
+print("2")
+print("2")
+print("!2")
+print("3")
+<<<<<<<<<<<<<<<<<<<< While
+#!/usr/bin/env python3;
+# Begin Main
+i = 10
+while (i > 0) :
+	print(str(i))
+	i -= 1
+while True :
+	print(str(i))
+	i += 1
+	if not(i < 10) : break
+<<<<<<<<<<<<<<<<<<<< For
+#!/usr/bin/env python3;
+import numpy
+
+# Begin Main
+i = 10
+for i in range(0, 10 + 1) :
+	print(str(i))
+for j in range(0, 10, 2) :
+	print(str(j))
+for d in numpy.arange(0.0, 10.0) :
+	print(str(d))
+i = 0
+while i < 10 :
+	print(str(i))
+	if (i == 5) :
+		break
+	i += 1
+j = 10
+while j > 0 :
+	print(str(j))
+	if (i == 5) :
+		continue
+	j -= 1
+<<<<<<<<<<<<<<<<<<<< ForEach
+#!/usr/bin/env python3;
+# Begin Main
+i = 10
+v = [1, 2, 3, 4]
+s = "Hello"
+for i in v :
+	print(str(i))
+for i in v :
+	print(str(i))
+for c in s :
+	print(str(c))
+<<<<<<<<<<<<<<<<<<<< Switch
+#!/usr/bin/env python3;
+import Utils
+
+# Begin Main
+i = 10
+c = "A"
+s = "Hello"
+for case in Utils.switch (i) :
+	if case(1) :
+		i += 1
+		break
+	if case(2) :
+		i += 2
+		break
+for case in Utils.switch (c) :
+	if case("A") : pass
+	if case("B") : pass
+	if case("C") :
+		i += 1
+		break
+	if case("D") : pass
+	if case("E") : pass
+	if case("F") :
+		i += 2
+		break
+	if case() :
+		i += 3
+		break
+for case in Utils.switch (s) :
+	if case("Hello") :
+		i += 1
+		break
+	if case("Goodbye") : pass
+	if case("Adios") :
+		i += 2
+		break
+	if case() :
+		i += 3
+		break
+<<<<<<<<<<<<<<<<<<<< TryCatch
+#!/usr/bin/env python3;
+import math
+
+def func(i) :
+	if (i < 0) :
+		raise Exception("message")
+	return math.sqrt(i)
+
+# Begin Main
+i = 3
+try :
+	i = func(i)
+	print(str(i))
+except RuntimeError as ex :
+	print("Runtime Exception")
+except Exception as ex :
+	print("Runtime Exception")
+<<<<<<<<<<<<<<<<<<<< Asssertions
+#!/usr/bin/env python3;
+import math
+
+def func(i) :
+	assert i >= 0, "Sqrt arg must be non-negative!"
+	j = math.sqrt(i)
+	assert j >= 0, "Sqrt result must be non-negative!"
+	return j
+
+# Begin Main
+i = 3
+assert i == 3, "i == 3"
+i = func(i)
+assert i <= 3, "i <= 3"
+print(str(i))
 <<<<<<<<<<<<<<<<<<<<

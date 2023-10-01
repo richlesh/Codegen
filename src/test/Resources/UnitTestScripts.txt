@@ -18,7 +18,8 @@ EndProgram
 BeginProgram: ScalarDecl
 ScalarDecl: <int> i = 32, j = -64, k
 BeginClass: Class1
-	ScalarDecl: static <string> s, t = "hello", u = "bye"
+Public:
+	ScalarDecl: static final <string> s, t = "hello", u = "bye"
 EndClass
 BeginMain:
 	ScalarDecl: <double> f = 32.0, g, h = -128.0
@@ -190,6 +191,209 @@ BeginMain:
 	ScalarDecl: <string> a_string_v = an_object_v.get_String_M()
 	Delete: an_object_v
 	UserTypeDecl: ≤Color_red_green_blue_C≥ color_Red_GREEN_blue_v = Color_red_green_blue_C.green_blue_E
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<< Print
+BeginProgram: ScalarDecl
+ScalarDecl: <int> i = 32, j = -64
+BeginMain:
+	ScalarDecl: <double> f = 32.0, h = -128.0
+	ScalarDecl: <string> s = "Hello"
+	Print: i,j
+	PrintLine: f,h
+	PrintLine: s
+	Print: i,s,f
+	PrintLine:
+	Print: s,h,j
+	PrintLine:
+	Assign: i = 64
+	Assign: j = 128
+	PrintLine: i,j,"Goodbye"
+	PrintLine: "Goodbye", h, f
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<< If
+BeginProgram: ScalarDecl
+BeginMain:
+	ScalarDecl: <double> f = 32.0
+	BeginIf: f < 64
+		PrintLine: "Less"
+	EndIf
+	BeginIf: f < 64
+		PrintLine: "Less"
+	Else
+		PrintLine: "Equal or More"
+	EndIf
+	BeginIf: f < 64
+		PrintLine: "Less"
+	ElseIf: f > 64
+		PrintLine: "More"
+	Else
+		PrintLine: "Equal"
+	EndIf
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<< Eval
+BeginProgram: ScalarDecl
+BeginMain:
+	Pragma: P1 = 2
+	BeginEval: P1
+		PrintLine: "True"
+	EndEval
+	BeginEval: P1 == 2
+		PrintLine: "2"
+	ElseEval
+		PrintLine: "!2"
+	EndEval
+	BeginEval: P1 == 2
+		PrintLine: "2"
+	ElseIfEval: P1 == 3
+		PrintLine: "3"
+	ElseEval
+		PrintLine: "Something else"
+	EndEval
+	Pragma: P1 = 3
+	BeginEval: !P1
+		PrintLine: "True"
+	EndEval
+	BeginEval: P1 == 2
+		PrintLine: "2"
+	ElseEval
+		PrintLine: "!2"
+	EndEval
+	BeginEval: P1 == 2
+		PrintLine: "2"
+	ElseIfEval: P1 == 3
+		PrintLine: "3"
+	ElseEval
+		PrintLine: "Something else"
+	EndEval
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<< While
+BeginProgram: While
+BeginMain:
+	ScalarDecl: <int> i = 10
+	BeginWhile: i > 0
+		PrintLine: i
+		Assign: i -= 1
+	EndWhile
+	BeginDoWhile: 
+		PrintLine: i
+		Assign: i += 1
+	EndDoWhile: i < 10
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<< For
+BeginProgram: For
+BeginMain:
+	ScalarDecl: <int> i = 10
+	BeginFor: i in IRANGE(0, 10)
+		PrintLine: i
+	EndFor
+	BeginFor: <long> j in XRANGE(0, 10, 2)
+		PrintLine: j
+	EndFor
+	BeginFor: <double> d in FRANGE(0.0, 10.0)
+		PrintLine: d
+	EndFor
+	BeginFor: i = 0; i < 10; i += 1
+		PrintLine: i
+		BeginIf: i == 5
+			Break
+		EndIf
+	EndFor
+	BeginFor: <long> j = 10; j > 0; j -= 1
+		PrintLine: j
+		BeginIf: i == 5
+			Continue
+		EndIf
+	EndFor
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<< ForEach
+BeginProgram: For
+BeginMain:
+	ScalarDecl: <int> i = 10
+	ListDecl: [<int>] v := 1, 2, 3, 4
+	ScalarDecl: <string> s = "Hello"
+	BeginForEach: i in v
+		PrintLine: i
+	EndForEach
+	BeginForEach: auto i in v
+		PrintLine: i
+	EndForEach
+	BeginForEach: auto c in s
+		PrintLine: c
+	EndForEach
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<< Switch
+BeginProgram: For
+BeginMain:
+	ScalarDecl: <int> i = 10
+	ScalarDecl: <char> c = 'A'
+	ScalarDecl: <string> s = "Hello"
+	BeginSwitch: i
+		Case: 1
+			Assign: i += 1
+		Case: 2
+			Assign: i += 2
+	EndSwitch
+	BeginSwitch: c
+		Case: 'A', 'B', 'C'
+			Assign: i += 1
+		Case: 'D', 'E', 'F'
+			Assign: i += 2
+		Default:
+			Assign: i += 3
+	EndSwitch
+	BeginSwitch: s
+		Case: "Hello"
+			Assign: i += 1
+		Case: "Goodbye", "Adios"
+			Assign: i += 2
+		Default:
+			Assign: i += 3
+	EndSwitch
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<< TryCatch
+BeginProgram: For
+BeginFunction: <int> func(<int> i) throws <basic_exception>
+	BeginIf: i < 0
+		Throw: <basic_exception> : "message"
+	EndIf
+	Return: sqrt(i)
+EndFunction
+BeginMain:
+	ScalarDecl: <int> i = 3
+	BeginTry:
+		CanThrow: i = func(i)
+		PrintLine: i
+	Catch: <runtime_exception> ex
+		PrintLine: "Runtime Exception"
+	Catch: <basic_exception> ex
+		PrintLine: "Runtime Exception"
+	EndTry
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<< Asssertions
+BeginProgram: For
+BeginFunction: <int> func(<int> i)
+	Precondition: i >= 0 : "Sqrt arg must be non-negative!"
+	ScalarDecl: <int> j
+	Assign: j = sqrt(i)
+	Postcondition: j >= 0 : "Sqrt result must be non-negative!"
+	Return: j
+EndFunction
+BeginMain:
+	ScalarDecl: <int> i = 3
+	Invariant: i == 3
+	Assign: i = func(i)
+	Assertion: i <= 3
+	PrintLine: i
+	Debug: i < 0 : "i is negative: ", i
 EndMain
 EndProgram
 <<<<<<<<<<<<<<<<<<<<
