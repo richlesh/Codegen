@@ -24,6 +24,7 @@ use warnings;
 
 our ($i, $j, $k) = (32, -64, undef);
 package Class1;
+	our ($s, $t, $u) = (undef, "hello", "bye");
 
 package main;
 MAIN:
@@ -192,38 +193,52 @@ MAIN:
 	$a = Func1(326, 0);
 }
 <<<<<<<<<<<<<<<<<<<< Case
-#!/usr/bin/env node;
-const AN_INT_CONST = 3;
-function func1AndFunc2(anInt, aBool) {
-	return aBool ? anInt : 0;
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+our $AN_INT_CONST = 3;
+sub func1_and_func2 {
+	my ($an_int, $a_bool) = @_;
+	return $a_bool ? $an_int : 0;
 }
-const ColorRedGreenBlue = Object.freeze({
-	RED_GREEN: 0,
-	GREEN_BLUE: 1,
-	BLUE_GREEN: 2
-});
-class ClassOneTwo {
-	aStringMember;
-	#anIntMember = 326;
-	constructor(xArg, sArg) {
-		this.#anIntMember = xArg;
-		this.s = sArg;
-	}
-	getInt() {
-		return this.#anIntMember;
-	}
-	getString() {
-		return this.aStringMember;
-	}
+package ColorRedGreenBlue {
+use Class::Enum qw(
+	RED_GREEN GREEN_BLUE BLUE_GREEN
+);
 }
-const main = async () => {
-	let abcDef = func1AndFunc2(326, true);
-	abcDef = func1AndFunc2(326, false);
-	abcDef = AN_INT_CONST;
-	let anObject = new ClassOneTwo(3, "Hello");
-	let anInt = anObject.#getInt();
-	let aString = anObject.#getString();
-	let colorRedGreenBlue = ColorRedGreenBlue.GREEN_BLUE;
+
+package ClassOneTwo;
+	sub new {
+		my $class = shift @_;
+		my $self = {};
+		my $x_arg = shift @_;
+		my $s_arg = shift @_;
+
+		$self->{an_int_member} = $x_arg;
+		$self->{s} = $s_arg;
+		bless $self, $class;
+		return $self;
+	}
+	sub get_int {
+		my ($self) = @_;
+		return $self->{an_int_member};
+	}
+	sub get_string {
+		my ($self) = @_;
+		return $self->{a_string_member};
+	}
+
+package main;
+MAIN:
+{
+	my $abc_def = func1_and_func2(326, 1);
+	$abc_def = func1_and_func2(326, 0);
+	$abc_def = $AN_INT_CONST;
+	my $an_object = new ClassOneTwo(3, "Hello");
+	my $an_int = $an_object->get_int();
+	my $a_string = $an_object->get_string();
+	my $color_red_green_blue = ColorRedGreenBlue->{GREEN_BLUE};
 }
-main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<<

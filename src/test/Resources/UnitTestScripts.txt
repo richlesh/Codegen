@@ -18,7 +18,7 @@ EndProgram
 BeginProgram: ScalarDecl
 ScalarDecl: <int> i = 32, j = -64, k
 BeginClass: Class1
-	ScalarDecl: <string> s, t = "hello", u = "bye"
+	ScalarDecl: static <string> s, t = "hello", u = "bye"
 EndClass
 BeginMain:
 	ScalarDecl: <double> f = 32.0, g, h = -128.0

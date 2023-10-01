@@ -12,7 +12,7 @@
 #!/usr/bin/env node;
 var i = 32, j = -64, k;
 class Class1 {
-	s, t = "hello", u = "bye";
+	static s, t = "hello", u = "bye";
 }
 const main = async () => {
 	let f = 32.0, g, h = -128.0;

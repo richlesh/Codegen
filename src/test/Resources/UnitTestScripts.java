@@ -15,7 +15,7 @@ public class Comments {
 public class ScalarDecl {
 	static int i = 32, j = -64, k;
 	static class Class1 {
-		 String s, t = "hello", u = "bye";
+		 static String s, t = "hello", u = "bye";
 	}
 	public static void main(String[] args) {
 		double f = 32.0, g, h = -128.0;

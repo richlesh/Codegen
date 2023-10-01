@@ -303,7 +303,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String visitClassScalarDeclStat(CodegenParser.ClassScalarDeclStatContext ctx) {
         setCurrentContext(ctx);
-        String children = ctx.accept(this);
+        String children = ctx.scalarDecl().accept(this);
         return simpleListElement(children);
     }
 

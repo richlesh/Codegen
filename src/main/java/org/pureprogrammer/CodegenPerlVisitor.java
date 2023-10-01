@@ -1132,7 +1132,7 @@ sub setFirstName {
             result.append(decoration);
         }
         result.append("{" + member + "}");
-        setNodeType(ctx, type);
+//        setNodeType(ctx, type);
         return result.toString();
     }
 

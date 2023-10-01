@@ -9,7 +9,7 @@
 <<<<<<<<<<<<<<<<<<<< ScalarDecl
 static INT i = 32, j = -64, k;
 class Class1 {
-	STRING s, t = "hello", u = "bye";
+	static STRING s, t = "hello", u = "bye";
 }
 MAIN {
 	DOUBLE f = 32.0, g, h = -128.0;

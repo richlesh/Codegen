@@ -202,7 +202,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
             else result.append(LOCAL + name);
             if (initializerList != null) {
                // TODO fix so init list is list of 2 element list { {a,b}, {c,d},...
-               result.append(" = {\n");
+               result.append(" = {");
                result.append(initializerList);
                result.append("\n" + indent);
                result.append("}");
