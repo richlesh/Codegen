@@ -1,4 +1,13 @@
+Couldn't read external macros file: codegen_funcs.txt
 $ perl Example0.pl       
+Use of uninitialized value $a in concatenation (.) or string at Example0.pl line 37.
+Use of uninitialized value $b in concatenation (.) or string at Example0.pl line 37.
+Use of uninitialized value $c in concatenation (.) or string at Example0.pl line 37.
+Use of uninitialized value $d in concatenation (.) or string at Example0.pl line 37.
+Use of uninitialized value $a in concatenation (.) or string at Example0.pl line 37.
+Use of uninitialized value $b in concatenation (.) or string at Example0.pl line 37.
+Use of uninitialized value $c in concatenation (.) or string at Example0.pl line 37.
+Use of uninitialized value $d in concatenation (.) or string at Example0.pl line 37.
 Debug Test
 debug: Example0.pl(58) Should see this debug statement.
 debug: Example0.pl(60) Should see this debug statement also.
@@ -225,30 +234,8 @@ d
 🇺
 🇸
 Test Result: Hello, Ríçĥ3.141593326
-Hello, Ríçĥ3.141593326
+
 Test Result: Same as above but one letter per row.
-H
-e
-l
-l
-o
-,
- 
-R
-í
-ç
-ĥ
-3
-.
-1
-4
-1
-5
-9
-3
-3
-2
-6
 Test Result: Alphabet one letter per row.
 a
 b
@@ -290,24 +277,27 @@ Switch Statement Test
 Passthrough Statement Test
 Passthrough code
 Exec Expression Test
-Date: Sat Aug 26 21:25:01 UTC 2023
+Date: Mon Sep 25 02:56:22 UTC 2023
 
-Source Files: Example0.class
-Example0.cpp
+Source Files: Example0.cpp
 Example0.java
 Example0.js
 Example0.pl
 Example0.py
 Example0.rs
 Example0.swift
+Example00
 Example00$Color.class
+Example00$Days.class
 Example00$Temperature.class
 Example00.class
 Example00.cpp
 Example00.java
 Example00.js
 Example00.pl
-Example1.class
+Example00.py
+Example00.rs
+Example00.swift
 Example1.cpp
 Example1.java
 Example1.js
@@ -315,45 +305,49 @@ Example1.pl
 Example1.py
 Example1.rs
 Example1.swift
-Example2.class
 Example2.cpp
 Example2.java
 Example2.js
-Example3.class
+Example2.pl
+Example2.py
+Example2.swift
 Example3.cpp
 Example3.java
 Example3.js
-Example4$1.class
-Example4$Color.class
-Example4$Dictionary.class
-Example4$NameAndRank.class
-Example4$Rank.class
-Example4$Stack.class
-Example4$Temperature.class
-Example4.class
+Example3.pl
+Example3.py
+Example3.swift
 Example4.cpp
 Example4.java
 Example4.js
-Example5.class
+Example4.pl
+Example4.py
+Example4.swift
 Example5.cpp
 Example5.java
 Example5.js
-Example6.class
+Example5.pl
+Example5.py
+Example5.swift
 Example6.cpp
 Example6.java
 Example6.js
+Example6.pl
+Example6.py
+Example6.swift
+Example_rs_proj
 Utils.abi.json
 Utils.hpp
 Utils.jar
 Utils.js
 Utils.pm
 Utils.py
-Utils.rs
-Utils.swiftdoc
 Utils.swiftmodule
-Utils.swiftsourceinfo
-codegen_funcs.txt
+__pycache__
 libUtils.dylib
+output
+run_test.sh
+test.sh
 
 Try 1
 Caught Test Throw 1 at Example0.pl line 41.

@@ -451,6 +451,20 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitClassListDeclStat(CodegenParser.ClassListDeclStatContext ctx);
 	/**
+	 * Visit a parse tree produced by the {@code ClassListDecl3Stat}
+	 * labeled alternative in {@link CodegenParser#classMember}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitClassListDecl3Stat(CodegenParser.ClassListDecl3StatContext ctx);
+	/**
+	 * Visit a parse tree produced by the {@code ClassMapDecl2Stat}
+	 * labeled alternative in {@link CodegenParser#classMember}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitClassMapDecl2Stat(CodegenParser.ClassMapDecl2StatContext ctx);
+	/**
 	 * Visit a parse tree produced by the {@code ClassMapDeclStat}
 	 * labeled alternative in {@link CodegenParser#classMember}.
 	 * @param ctx the parse tree
@@ -458,19 +472,19 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitClassMapDeclStat(CodegenParser.ClassMapDeclStatContext ctx);
 	/**
-	 * Visit a parse tree produced by the {@code ClassUserTypeDeclStat}
-	 * labeled alternative in {@link CodegenParser#classMember}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitClassUserTypeDeclStat(CodegenParser.ClassUserTypeDeclStatContext ctx);
-	/**
 	 * Visit a parse tree produced by the {@code ClassTupleDeclStat}
 	 * labeled alternative in {@link CodegenParser#classMember}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitClassTupleDeclStat(CodegenParser.ClassTupleDeclStatContext ctx);
+	/**
+	 * Visit a parse tree produced by the {@code ClassUserTypeDeclStat}
+	 * labeled alternative in {@link CodegenParser#classMember}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitClassUserTypeDeclStat(CodegenParser.ClassUserTypeDeclStatContext ctx);
 	/**
 	 * Visit a parse tree produced by the {@code ClassFunctionDef}
 	 * labeled alternative in {@link CodegenParser#classMember}.

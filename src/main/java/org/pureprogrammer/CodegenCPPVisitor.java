@@ -253,9 +253,10 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
             if (!needsDeferredDecl) {
                 if (initializerList != null) {
                    // TODO fix so init list is list of 2 element list { {a,b}, {c,d},...
-                   result.append(" = {\n");
+                   result.append(" = {");
                    result.append(initializerList);
-                   result.append("\n" + indent);
+                   result.append("\n");
+                   result.append(indent);
                    result.append("}");
                 } else if (singleInitializer != null) {
                     result.append(" = ");
@@ -1105,7 +1106,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         result.append(actualType);
         result.append(">");
         actualType = result.toString();
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, this, actualType, genericType));
         return actualType;
     }
 
@@ -1122,7 +1123,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         result.append(actualType2);
         result.append(">");
         String actualType = result.toString();
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, this, actualType, genericType));
         return actualType;
     }
 
@@ -1140,7 +1141,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         }
         result.append(">");
         String actualType = result.toString();
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, this, actualType, genericType));
         return actualType;
     }
 
@@ -1149,9 +1150,9 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         String genericType = "≤" + ctx.id().accept(this) + "≥";
         String actualType = getLanguageSpecificTypeName(genericType);
-        TypeData type = new TypeData(ctx, actualType, genericType);
+        TypeData type = new TypeData(ctx, this, actualType, genericType);
         if (type.isClassType()) {
-            type = new TypeData(ctx, "shared_ptr<" + actualType + ">", genericType);
+            type = new TypeData(ctx, this, "shared_ptr<" + actualType + ">", genericType);
         }
         setNodeType(ctx, type);
         return type.getActualTypeName();

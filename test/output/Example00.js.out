@@ -1,4 +1,6 @@
+Couldn't read external macros file: codegen_funcs.txt
 $ node Example00.js       
+Temperature Count: 1
 localInt: 2147483647
 localInt: -2147483647
 localInt: -2147483648

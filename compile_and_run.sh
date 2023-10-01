@@ -103,13 +103,17 @@ elif [[ $2 == "rs" ]]; then
 	if [[ -e /opt/local/bin/rustc ]]; then
 		java -cp $classpath org.pureprogrammer.CodegenRustVisitor --source="../src/test/Resources/$1.src" --dest="$1.$2" $debug > output/$1.$2.out
 		if [[ -e $1.swift ]]; then
+			cp "$1.$2" Example_rs_proj/src/bin
 			echo -e "$ \x01rustc $1.rs\x01" >> output/$1.$2.out
 			if [[ -e "$1" ]]; then rm $1; fi
-				rustc $1.rs 2>&1 | tee -a output/$1.$2.out
-			if [[ -e "$1" ]]; then
-				echo -e "$ \x01./$1 $3 $4 $5 $6 $7 $8 $9\x01" >> output/$1.$2.out
-				./$1 $3 $4 $5 $6 $7 $8 $9 2>&1 | tee -a output/$1.$2.out
+			rustc $1.rs 2>&1 | tee -a output/$1.$2.out
+			pushd Example_rs_proj
+			cargo build --bin $1 > ../output/$1.$2.out
+			if [[ -e "target/debug/$1" ]]; then
+				echo -e "$ \x01./$1 $3 $4 $5 $6 $7 $8 $9\x01" >> ../output/$1.$2.out
+				target/debug/$1 $3 $4 $5 $6 $7 $8 $9 2>&1 | tee -a ../output/$1.$2.out
 			fi
+			popd
 		else
 			echo Executable is missing!
 		fi

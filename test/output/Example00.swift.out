@@ -1,5 +1,7 @@
+Couldn't read external macros file: codegen_funcs.txt
 $ swiftc Example00.swift -I . -L . -lUtils
 $ ./Example00       
+Temperature Count: 1
 localInt: 2147483647
 localInt: -2147483647
 localInt: -2147483648

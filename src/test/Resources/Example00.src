@@ -44,9 +44,11 @@ BeginEnum: days_C := mon_E = 1, tue_E = 2, wed_E = 3
 BeginClass: temperature_C
 Private:
 	ScalarDecl: <double> temperature_in_celsius_m
+	ScalarDecl: static <int> count_m = 0
 
 Public:
 	BeginFunction: void __INIT(<double> temp_in_celsius_V)
+	Statement: temperature_C::incr_count_M()
 	BeginEval: language eq "rs"
 		Return: @@@ Temperature{temperature_in_celsius: temp_in_celsius} @@@
 	ElseEval:
@@ -68,6 +70,14 @@ Public:
 	
 	BeginFunction: void set_fahrenheit_M(<double> f_V)
 		Assign: temperature_in_celsius_m = (f_V - 32.0) * 5.0 / 9.0
+	EndFunction
+	
+	BeginFunction: static <int> get_count_M() const
+		Return: count_m
+	EndFunction
+	
+	BeginFunction: static void incr_count_M()
+		Assign: count_m = count_m + 1
 	EndFunction
 EndClass
 
@@ -96,6 +106,7 @@ BeginMain:
 	ScalarDecl: <regex> reggie_v = qr/^.*x$/gi
 	UserTypeDecl: ≤color_C≥ c_v = color_C::red_E
 	UserTypeDecl: ≤temperature_C≥ t_v = new temperature_C(0.0)
+	PrintLine: "Temperature Count: ", temperature_C::get_count_M()
 	ListDecl: [[<int>]] int_2D_list_v
 	ListDecl: [{<string>|≤color_C≥}] map_list_v
 	ListDecl: [«<string>|<int>|<double>»] tuple_list_v

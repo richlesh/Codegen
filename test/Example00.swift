@@ -10,7 +10,7 @@ import Utils
 
 var globalBool:Bool
 var globalByte:UInt8
-var globalChar:Character
+var globalChar:String
 var globalShort:Int16
 var globalInt16:Int16
 var globalInt:Int
@@ -23,7 +23,7 @@ var globalGetByte:UInt8
 var globalCodepoint:Int
 let GLOBAL_BOOL_CONST:Bool = false
 let GLOBAL_BYTE_CONST:UInt8 = 0x7F
-let GLOBAL_CHAR_CONST:Character = "a"
+let GLOBAL_CHAR_CONST:String = "a"
 let GLOBAL_SHORT_CONST:Int16 = 32767
 let GLOBAL_INT16_CONST:Int16 = 0x7FFF
 let GLOBAL_INT_CONST:Int = 2147483647
@@ -49,8 +49,10 @@ enum Days : Int {
 
 class Temperature {
 	private var temperatureInCelsius:Double
+	private static var count:Int = 0
 
 	public init(_ tempInCelsius:Double) {
+		Temperature.incrCount()
 		temperatureInCelsius = tempInCelsius
 	}
 
@@ -68,6 +70,14 @@ class Temperature {
 
 	public func setFahrenheit(_ f:Double) -> Void {
 		temperatureInCelsius = (f - 32.0) * 5.0 / 9.0
+	}
+
+	public static func getCount() -> Int {
+		return Temperature.count
+	}
+
+	public static func incrCount() -> Void {
+		Temperature.count = Temperature.count + 1
 	}
 }
 
@@ -92,7 +102,8 @@ var threeTuple:(String, Double, BaseError)
 var reggie:NSRegularExpression = NSRegularExpression(##"^.*x$"##, options: [.caseInsensitive])
 var c:Color = Color.red
 var t:Temperature = Temperature(0.0)
-var int2DList:[[Int]] = []
+print("Temperature Count: " + String(Temperature.getCount()))
+var int2dList:[[Int]] = []
 var mapList:[[String: Color]] = []
 var tupleList:[(String, Int, Double)] = []
 var listMap:[String: [Int]] = [:]

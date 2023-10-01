@@ -2,24 +2,31 @@ package org.pureprogrammer;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.RuleContext;
-import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.ParseTree;
-import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.StringReader;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class CodegenGenericLanguageVisitorTest {
-    static CodegenGenericLanguageVisitor visitor;
+    protected CodegenGenericLanguageVisitor visitor;
 
     @org.junit.jupiter.api.BeforeAll
     static void setUpOnce() {
+    }
+
+    @org.junit.jupiter.api.AfterAll
+    static void tearDownOnce() {
+    }
+
+    @org.junit.jupiter.api.BeforeEach
+    void setUp() throws Exception {
         visitor = new CodegenGenericLanguageVisitor();
         visitor.wrappers = Utils.map(new Object[][] {
                 { "boolean", "Boolean" },
@@ -41,15 +48,8 @@ class CodegenGenericLanguageVisitorTest {
                 { "ArrayList", "List" },
                 { "HashMap", "Map" }
         });
-    }
-
-    @org.junit.jupiter.api.AfterAll
-    static void tearDownOnce() {
-    }
-
-
-    @org.junit.jupiter.api.BeforeEach
-    void setUp() {
+        visitor.readMacros("codegen_funcs.txt");
+        visitor.initialize();
     }
 
     @org.junit.jupiter.api.AfterEach
@@ -62,11 +62,11 @@ class CodegenGenericLanguageVisitorTest {
         assertEquals(visitor, CodegenGenericLanguageVisitor.getVisitor());
     }
 
-
     public static class TestInternal {
-        private int i;
+        private final int i;
         public TestInternal() { i = 326; }
     }
+
     @org.junit.jupiter.api.Test
     void defaultToString() {
         TestInternal t = new TestInternal();
@@ -202,7 +202,7 @@ class CodegenGenericLanguageVisitorTest {
         });
     }
 
-    public static RuleContext getParseTree(String program) {
+    public static RuleContext getParseTree(CodegenGenericLanguageVisitor visitor, String program) {
         RuleContext rc = null;
         try {
             InputStream stream = new ByteArrayInputStream(program.getBytes(StandardCharsets.UTF_8));
@@ -235,7 +235,7 @@ class CodegenGenericLanguageVisitorTest {
                 "EndMain\n" +
                 "EndProgram\n";
 
-        RuleContext rc = getParseTree(program);
+        RuleContext rc = getParseTree(visitor, program);
         assertTrue(rc.getChild(0) instanceof CodegenParser.CommentBlockContext);
         assertTrue(rc.getChild(1) instanceof CodegenParser.BlankLineContext);
         assertTrue(rc.getChild(2) instanceof CodegenParser.PragmaContext);
@@ -243,9 +243,9 @@ class CodegenGenericLanguageVisitorTest {
         assertTrue(rc.getChild(4) instanceof CodegenParser.PragmaContext);
         assertTrue(rc.getChild(5) instanceof CodegenParser.BlankLineContext);
         assertTrue(rc.getChild(6) instanceof CodegenParser.ProgramContext);
-        assertEquals(1, ((ParserRuleContext)rc.getChild(0)).getStart().getLine());
-        assertEquals(6, ((ParserRuleContext)rc.getChild(1)).getStart().getLine());
-        assertEquals(7, ((ParserRuleContext)rc.getChild(2)).getStart().getLine());
+        assertEquals(1, ((ParserRuleContext) rc.getChild(0)).getStart().getLine());
+        assertEquals(6, ((ParserRuleContext) rc.getChild(1)).getStart().getLine());
+        assertEquals(7, ((ParserRuleContext) rc.getChild(2)).getStart().getLine());
     }
 
     @Test
@@ -294,12 +294,12 @@ class CodegenGenericLanguageVisitorTest {
                 "ListDecl: [<int16>] constGlobalInt16List := 1, 2, 3\n" +
                 "EndProgram\n";
 
-        RuleContext rc = getParseTree(program);
-        CodegenParser.ProgramContext programContext = (CodegenParser.ProgramContext)rc.getChild(0);
-        CodegenParser.ListDeclStatContext listDeclStatContext = (CodegenParser.ListDeclStatContext)programContext.getChild(3);
-        CodegenParser.ListDeclContext listDeclContext = (CodegenParser.ListDeclContext)listDeclStatContext.getChild(1);
-        CodegenParser.ListTypeContext listTypeContext = (CodegenParser.ListTypeContext)listDeclContext.getChild(0);
-        CodegenParser.AnyTypeContext anyTypeContext = (CodegenParser.AnyTypeContext)listTypeContext.getChild(1);
+        RuleContext rc = getParseTree(visitor, program);
+        CodegenParser.ProgramContext programContext = (CodegenParser.ProgramContext) rc.getChild(0);
+        CodegenParser.ListDeclStatContext listDeclStatContext = (CodegenParser.ListDeclStatContext) programContext.getChild(3);
+        CodegenParser.ListDeclContext listDeclContext = (CodegenParser.ListDeclContext) listDeclStatContext.getChild(1);
+        CodegenParser.ListTypeContext listTypeContext = (CodegenParser.ListTypeContext) listDeclContext.getChild(0);
+        CodegenParser.AnyTypeContext anyTypeContext = (CodegenParser.AnyTypeContext) listTypeContext.getChild(1);
 //        assertTrue(rc.getChild(0).getChildCount() == 6);
 //        System.out.println(rc.getChild(0).getChild(3).getClass().getSimpleName());
         assertTrue(visitor.getAnyType(anyTypeContext) instanceof CodegenParser.ScalarTypeContext);
@@ -313,35 +313,35 @@ class CodegenGenericLanguageVisitorTest {
                 "Assign: x = x * 2.0\n" +
                 "Assign: x = x + 3L\n" +
                 "Assign: x = x - 4\n" +
-                "ScalarDecl: <stringg> s = \"Hello\"\n" +
+                "ScalarDecl: <string> s = \"Hello\"\n" +
                 "Assign: s = s &&& \"world\"\n" +
                 "EndProgram\n";
 
-        RuleContext rc = getParseTree(program);
-        CodegenParser.ProgramContext programContext = (CodegenParser.ProgramContext)rc.getChild(0);
+        RuleContext rc = getParseTree(visitor, program);
+        CodegenParser.ProgramContext programContext = (CodegenParser.ProgramContext) rc.getChild(0);
         // ScalarDecl
-        CodegenParser.ScalarDeclStatContext scalarDeclStatContext = (CodegenParser.ScalarDeclStatContext)programContext.getChild(3);
-        CodegenParser.ScalarDeclContext scalarDeclContext = (CodegenParser.ScalarDeclContext)scalarDeclStatContext.getChild(1);
-        CodegenParser.ScalarTypeContext scalarType = (CodegenParser.ScalarTypeContext)scalarDeclContext.getChild(0);
+        CodegenParser.ScalarDeclStatContext scalarDeclStatContext = (CodegenParser.ScalarDeclStatContext) programContext.getChild(3);
+        CodegenParser.ScalarDeclContext scalarDeclContext = (CodegenParser.ScalarDeclContext) scalarDeclStatContext.getChild(1);
+        CodegenParser.ScalarTypeContext scalarType = (CodegenParser.ScalarTypeContext) scalarDeclContext.getChild(0);
         assertEquals("<int16>", visitor.getNodeType(scalarType).getGenericTypeName());
         // Assign: x = 3
-        CodegenParser.AssignStatContext assignStatContext = (CodegenParser.AssignStatContext)programContext.getChild(4);
-        CodegenParser.AssignExprContext assignExprContext = (CodegenParser.AssignExprContext)assignStatContext.getChild(1);
+        CodegenParser.AssignStatContext assignStatContext = (CodegenParser.AssignStatContext) programContext.getChild(4);
+        CodegenParser.AssignExprContext assignExprContext = (CodegenParser.AssignExprContext) assignStatContext.getChild(1);
         assertEquals("<int16>", visitor.getNodeType(assignExprContext.getChild(0)).getGenericTypeName());
         assertEquals("<int>", visitor.getNodeType(assignExprContext.getChild(2)).getGenericTypeName());
         // Assign: x = x * 2.0
-        assignStatContext = (CodegenParser.AssignStatContext)programContext.getChild(5);
-        assignExprContext = (CodegenParser.AssignExprContext)assignStatContext.getChild(1);
+        assignStatContext = (CodegenParser.AssignStatContext) programContext.getChild(5);
+        assignExprContext = (CodegenParser.AssignExprContext) assignStatContext.getChild(1);
         assertEquals("<int16>", visitor.getNodeType(assignExprContext.getChild(0)).getGenericTypeName());
         assertEquals("<double>", visitor.getNodeType(assignExprContext.getChild(2)).getGenericTypeName());
         // Assign: x = x + 3L
-        assignStatContext = (CodegenParser.AssignStatContext)programContext.getChild(6);
-        assignExprContext = (CodegenParser.AssignExprContext)assignStatContext.getChild(1);
+        assignStatContext = (CodegenParser.AssignStatContext) programContext.getChild(6);
+        assignExprContext = (CodegenParser.AssignExprContext) assignStatContext.getChild(1);
         assertEquals("<int16>", visitor.getNodeType(assignExprContext.getChild(0)).getGenericTypeName());
         assertEquals("<long>", visitor.getNodeType(assignExprContext.getChild(2)).getGenericTypeName());
         // Assign: x = x - 4L
-        assignStatContext = (CodegenParser.AssignStatContext)programContext.getChild(7);
-        assignExprContext = (CodegenParser.AssignExprContext)assignStatContext.getChild(1);
+        assignStatContext = (CodegenParser.AssignStatContext) programContext.getChild(7);
+        assignExprContext = (CodegenParser.AssignExprContext) assignStatContext.getChild(1);
         assertEquals("<int16>", visitor.getNodeType(assignExprContext.getChild(0)).getGenericTypeName());
         assertEquals("<int>", visitor.getNodeType(assignExprContext.getChild(2)).getGenericTypeName());
     }
@@ -354,7 +354,7 @@ class CodegenGenericLanguageVisitorTest {
                 "Pragma: PRAGMA3 = 3\n" +
                 "EndProgram\n";
 
-        RuleContext rc = getParseTree(program);
+        RuleContext rc = getParseTree(visitor, program);
         assertEquals("1", visitor.getPragma("PRAGMA1"));
         assertEquals("2", visitor.getPragma("pragma2"));
         assertEquals("3", visitor.getPragma("pragma3"));
@@ -392,358 +392,374 @@ class CodegenGenericLanguageVisitorTest {
 
     @Test
     void newScope() {
-    }
-
-    @Test
-    void testNewScope() {
-    }
-
-    @Test
-    void testNewScope1() {
+        assertTrue(visitor.isGlobalScope());
+        visitor.newScope("NAME");
+        assertEquals("SymbolInfo(TypeData(null, __SCOPE__, __SCOPE__),NAME,false,)", visitor.getScope().toString());
+        visitor.newScope("__TEST__", "NAME");
+        assertEquals("SymbolInfo(TypeData(null, __TEST__, __TEST__),NAME,false,)", visitor.getScope().toString());
+        visitor.newScope("__TEST__", "NAME", true, "public");
+        assertEquals("SymbolInfo(TypeData(null, __TEST__, __TEST__),NAME,true,public)", visitor.getScope().toString());
+        visitor.deleteScope();
+        visitor.deleteScope();
+        visitor.deleteScope();
+        assertTrue(visitor.isGlobalScope());
     }
 
     @Test
     void deleteScope() {
+        assertTrue(visitor.isGlobalScope());
+        visitor.newScope(CodegenGenericLanguageVisitor.CLASS_DEF_SCOPE_TYPE, "NAME1");
+        assertTrue(visitor.isClassDefScope());
+        visitor.newScope(CodegenGenericLanguageVisitor.ENUM_DEF_SCOPE_TYPE, "NAME2");
+        assertTrue(visitor.isEnumDefScope());
+        visitor.newScope("NAME3");
+        assertTrue(!visitor.isClassDefScope() && !visitor.isEnumDefScope());
+        visitor.deleteScope();
+        visitor.deleteScope();
+        visitor.deleteScope();
+        assertTrue(visitor.isGlobalScope());
+        assertNotNull(visitor.getScope().getMember("NAME1"));
+        assertNotNull(visitor.getScope().getMember("NAME1").getMember("NAME2"));
     }
 
     @Test
     void getScope() {
-    }
-
-    @Test
-    void testGetScope() {
-    }
-
-    @Test
-    void getGlobalScope() {
-    }
-
-    @Test
-    void getTopUserTypeDefScope() {
-    }
-
-    @Test
-    void isGlobalScope() {
-    }
-
-    @Test
-    void isClassDefScope() {
-    }
-
-    @Test
-    void isEnumDefScope() {
+        assertTrue(visitor.isGlobalScope());
+        visitor.newScope("NAME1");
+        visitor.newScope("NAME2");
+        visitor.newScope("NAME3");
+        assertEquals("NAME3", visitor.getScope(0).getName());
+        assertEquals("NAME2", visitor.getScope(1).getName());
+        assertEquals("NAME1", visitor.getScope(2).getName());
+        assertTrue(visitor.getGlobalScope().isGlobal());
     }
 
     @Test
     void addLocalSymbol() {
-    }
-
-    @Test
-    void testAddLocalSymbol() {
-    }
-
-    @Test
-    void testAddLocalSymbol1() {
-    }
-
-    @Test
-    void getLocalSymbol() {
-    }
-
-    @Test
-    void getSymbolInfo() {
-    }
-
-    @Test
-    void testGetSymbolInfo() {
+        assertTrue(visitor.isGlobalScope());
+        visitor.addLocalSymbol("<INT>", "var1", true, "public");
+        visitor.newScope(CodegenGenericLanguageVisitor.CLASS_DEF_SCOPE_TYPE, "class1");
+        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private");
+        visitor.newScope(CodegenGenericLanguageVisitor.ENUM_DEF_SCOPE_TYPE, "enum1");
+        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public");
+        assertNotNull(visitor.getLocalSymbol("enum_const1"));
+        assertNull(visitor.getLocalSymbol("member1"));
+        assertNotNull(visitor.getSymbolInfo("enum_const1"));
+        assertNotNull(visitor.getSymbolInfo("enum_const1", "enum1"));
+        assertNotNull(visitor.getSymbolInfo("member1"));
+        assertNotNull(visitor.getSymbolInfo("member1", "class1"));
+        assertNull(visitor.getSymbolInfo("member1", "class2"));
+        assertNotNull(visitor.getSymbolInfo("var1"));
+        assertNull(visitor.getSymbolInfo("bubba"));
     }
 
     @Test
     void getSymbolScope() {
+        assertTrue(visitor.isGlobalScope());
+        visitor.addLocalSymbol("<INT>", "var1", true, "public");
+        visitor.newScope(CodegenGenericLanguageVisitor.CLASS_DEF_SCOPE_TYPE, "class1");
+        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private");
+        visitor.newScope(CodegenGenericLanguageVisitor.ENUM_DEF_SCOPE_TYPE, "enum1");
+        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public");
+        assertNotNull(visitor.getSymbolScope("enum_const1"));
+        assertNotNull(visitor.getSymbolScope("member1"));
+        assertNotNull(visitor.getSymbolScope("var1"));
+        assertNull(visitor.getSymbolScope("bubba"));
+        assertEquals("enum1", visitor.getSymbolScope("enum_const1").getName());
+        assertEquals("class1", visitor.getSymbolScope("member1").getName());
+        assertEquals(visitor.GLOBAL_SCOPE_NAME, visitor.getSymbolScope("var1").getName());
     }
 
     @Test
     void getSymbolInfoByFullyQualifiedName() {
+        assertTrue(visitor.isGlobalScope());
+        visitor.addLocalSymbol("<INT>", "var1", true, "public");
+        visitor.newScope(CodegenGenericLanguageVisitor.CLASS_DEF_SCOPE_TYPE, "class1");
+        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private");
+        visitor.newScope(CodegenGenericLanguageVisitor.ENUM_DEF_SCOPE_TYPE, "enum1");
+        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public");
+        visitor.deleteScope();
+        visitor.deleteScope();
+
+        CodegenGenericLanguageVisitor.SymbolInfo sym;
+        sym = visitor.getSymbolInfoByFullyQualifiedName("class1", "enum1", "enum_const1");
+        assertNotNull(sym);
+        assertEquals("class1.enum1.enum_const1", visitor.getFullyQualifiedName(sym));
+        sym = visitor.getSymbolInfoByFullyQualifiedName("class1", "member1");
+        assertNotNull(sym);
+        assertEquals("class1.member1", visitor.getFullyQualifiedName(sym));
+        sym = visitor.getSymbolInfoByFullyQualifiedName("var1");
+        assertNotNull(sym);
+        assertEquals("var1", visitor.getFullyQualifiedName(sym));
+        assertNull(visitor.getSymbolInfoByFullyQualifiedName("class1", "bubba"));
+        assertNotNull(visitor.getTypeDefinition("class1::enum1"));
+        assertNotNull(visitor.getTypeDefinition("class1"));
     }
 
     @Test
     void getFullyQualifiedName() {
-    }
-
-    @Test
-    void testGetFullyQualifiedName() {
-    }
-
-    @Test
-    void getTypeDefinition() {
-    }
-
-    @Test
-    void preamble() {
-    }
-
-    @Test
-    void setDebugModePreambleInfo() {
-    }
-
-    @Test
-    void defaultResult() {
-    }
-
-    @Test
-    void aggregateResult() {
-    }
-
-    @Test
-    void isBlank() {
-    }
-
-    @Test
-    void adjustIndentLevel() {
-    }
-
-    @Test
-    void incrIndentLevel() {
-    }
-
-    @Test
-    void decrIndentLevel() {
+        assertTrue(visitor.isGlobalScope());
+        visitor.addLocalSymbol("<INT>", "var1", true, "public");
+        visitor.newScope(CodegenGenericLanguageVisitor.CLASS_DEF_SCOPE_TYPE, "class1");
+        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private");
+        visitor.newScope(CodegenGenericLanguageVisitor.ENUM_DEF_SCOPE_TYPE, "enum1");
+        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public");
+        assertEquals("class1.enum1.enum_const1", visitor.getFullyQualifiedName("enum_const1"));
+        assertEquals("class1.member1", visitor.getFullyQualifiedName("class1.member1"));
+        assertEquals("member2", visitor.getFullyQualifiedName("member2"));
     }
 
     @Test
     void simpleStatement() {
-    }
-
-    @Test
-    void testSimpleStatement() {
+        assertEquals("", visitor.simpleStatement(""));
+        visitor.incrIndentLevel();
+        assertEquals("\ttest;\n", visitor.simpleStatement("test"));
+        visitor.incrIndentLevel();
+        assertEquals("\t\ttest;\n", visitor.simpleStatement("test"));
+        visitor.decrIndentLevel();
+        assertEquals("\ttest;\n", visitor.simpleStatement("test"));
     }
 
     @Test
     void simpleListElement() {
+        visitor.incrIndentLevel();
+        assertEquals("\tred,green,blue,\n", visitor.simpleListElement("red,green,blue"));
     }
 
     @Test
     void simpleStatementWithBlock() {
+        visitor.incrIndentLevel();
+        assertEquals("\tif () {expr}\n", visitor.simpleStatementWithBlock("if () {expr}"));
     }
 
     @Test
     void simpleBlock() {
+        String program = "BeginProgram: Example\n" +
+                "BeginMain:\n" +
+                "ScalarDecl: <int16> x = 2\n" +
+                "Assign: x = 3\n" +
+                "EndMain\n" +
+                "EndProgram\n";
+
+        RuleContext rc = getParseTree(visitor, program);
+        assertEquals("MAIN {\n" +
+                "\tINT16 x = 2;\n" +
+                "\tx = 3;\n" +
+                "}\n", rc.accept(visitor));
     }
 
     @Test
     void appendBlockBegin() {
+        StringBuilder result = new StringBuilder();
+        visitor.appendBlockBegin(result);
+        assertEquals("{\n", result.toString());
     }
 
     @Test
     void appendBlockEnd() {
+        StringBuilder result = new StringBuilder();
+        visitor.incrIndentLevel();
+        visitor.appendBlockEnd(result);
+        assertEquals("\t}\n", result.toString());
     }
 
     @Test
     void appendStatementEnd() {
+        StringBuilder result = new StringBuilder();
+        visitor.appendStatementEnd(result);
+        assertEquals(";\n", result.toString());
     }
 
     @Test
     void appendBlockStatementEnd() {
+        StringBuilder result = new StringBuilder();
+        visitor.incrIndentLevel();
+        visitor.appendBlockStatementEnd(result);
+        assertEquals("\t};\n", result.toString());
     }
 
     @Test
     void checkForStdRequires() {
+        visitor.checkForStdRequires("Bubba.func1();\nUtils.func1();\n");
+        assertTrue(visitor.requires.contains("#include \"Utils.hpp\""));
     }
 
     @Test
     void decorateMember() {
+        assertEquals("$member", visitor.decorateMember("member", "$"));
+        visitor.newScope(CodegenGenericLanguageVisitor.CLASS_DEF_SCOPE_TYPE, "CLASS1");
+
+        visitor.addLocalSymbol("<INT>", "member1", false, "public");
+        visitor.privateMemberDecoration = "#";
+        visitor.alwaysPrefixThis = true;
+        visitor.alwaysPrefixStaticClass = true;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("this.member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("this.member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixStaticClass = false;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("this.member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("this.member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixThis = false;
+        visitor.alwaysPrefixStaticClass = true;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixStaticClass = false;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("member1", visitor.decorateMember("member1"));
+
+        visitor.addLocalSymbol("<INT>", "member1", true, "public");
+        visitor.privateMemberDecoration = "#";
+        visitor.alwaysPrefixThis = true;
+        visitor.alwaysPrefixStaticClass = true;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixStaticClass = false;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixThis = false;
+        visitor.alwaysPrefixStaticClass = true;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixStaticClass = false;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("member1", visitor.decorateMember("member1"));
+
+        visitor.addLocalSymbol("<INT>", "member1", false, "private");
+        visitor.privateMemberDecoration = "#";
+        visitor.alwaysPrefixThis = true;
+        visitor.alwaysPrefixStaticClass = true;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("this.#member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("this.member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixStaticClass = false;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("this.#member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("this.member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixThis = false;
+        visitor.alwaysPrefixStaticClass = true;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("#member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixStaticClass = false;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("#member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("member1", visitor.decorateMember("member1"));
+
+        visitor.addLocalSymbol("<INT>", "member1", true, "private");
+        visitor.privateMemberDecoration = "#";
+        visitor.alwaysPrefixThis = true;
+        visitor.alwaysPrefixStaticClass = true;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("CLASS1.#member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixStaticClass = false;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("#member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixThis = false;
+        visitor.alwaysPrefixStaticClass = true;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("CLASS1.#member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        visitor.alwaysPrefixStaticClass = false;
+        visitor.hasClassAccessDecoration = true;
+        assertEquals("#member1", visitor.decorateMember("member1"));
+        visitor.hasClassAccessDecoration = false;
+        assertEquals("member1", visitor.decorateMember("member1"));
     }
 
     @Test
-    void testDecorateMember() {
+    void testFile() {
+        String program = "BeginProgram: Example\n" +
+                "# This is a comment\n" +
+                "/# This is a\n" +
+                " # multi-line\n" +
+                " # comment #/\n" +
+                "EndProgram\n";
+
+        RuleContext rc = getParseTree(visitor, program);
+        assertEquals("", rc.accept(visitor));
+    }
+
+    public static Map<String, String> readPrograms(String filename) throws IOException {
+        Map<String, String> result = new HashMap<>();
+        try {
+            Class<?> clazz = Class.forName("org.pureprogrammer.CodegenGenericLanguageVisitor");
+            InputStream is = clazz.getClassLoader().getResourceAsStream(filename);
+            assert is != null : "Can't open file " + filename;
+            BufferedReader reader = new BufferedReader(new InputStreamReader(is));
+
+            Pattern r = Pattern.compile("<+ (\\w+)");
+            String line;
+            String programName = "";
+            StringBuilder program = new StringBuilder();
+            while ((line = reader.readLine()) != null) {
+                if (line.startsWith("<<<<<")) {
+                    if (!program.isEmpty()) {
+                        result.put(programName, program.toString());
+                        program.setLength(0);
+                    }
+                    Matcher m = r.matcher(line);
+                    if (m.find()) {
+                        programName = m.group(1);
+                    }
+                } else {
+                    program.append(line);
+                    program.append("\n");
+                }
+            }
+
+            reader.close();
+        } catch (ClassNotFoundException ex) {
+            System.out.println("Can't find class!");
+        }
+        return result;
+    }
+
+    public static void runScripts(CodegenGenericLanguageVisitor visitor, String language) throws IOException {
+        Map<String, String> source = readPrograms("UnitTestScripts.txt");
+        Map<String, String> expectedPrograms = readPrograms("UnitTestScripts." + language);
+
+        for (String programName : source.keySet()) {
+            System.out.println("Running script: " + programName);
+            visitor.initialize();
+            RuleContext rc = getParseTree(visitor, source.get(programName));
+            String output = rc.accept(visitor);
+            String expected = expectedPrograms.get(programName);
+            if (expected == null) expected = "";
+            assertEquals(expected, output);
+        }
     }
 
     @Test
-    void visitFile() {
-    }
-
-    @Test
-    void visitSharedCommentBlock() {
-    }
-
-    @Test
-    void visitSharedCommentStat() {
-    }
-
-    @Test
-    void visitPragma() {
-    }
-
-    @Test
-    void composeVarDecl() {
-    }
-
-    @Test
-    void visitScalarDeclStat() {
-    }
-
-    @Test
-    void visitClassScalarDeclStat() {
-    }
-
-    @Test
-    void visitListDeclStat() {
-    }
-
-    @Test
-    void visitClassListDeclStat() {
-    }
-
-    @Test
-    void visitListDecl2Stat() {
-    }
-
-    @Test
-    void visitClassListDecl2Stat() {
-    }
-
-    @Test
-    void visitListDecl3Stat() {
-    }
-
-    @Test
-    void visitMapDeclStat() {
-    }
-
-    @Test
-    void visitClassMapDeclStat() {
-    }
-
-    @Test
-    void visitMapDecl2Stat() {
-    }
-
-    @Test
-    void visitTupleDeclStat() {
-    }
-
-    @Test
-    void visitClassTupleDeclStat() {
-    }
-
-    @Test
-    void visitTupleDecl2Stat() {
-    }
-
-    @Test
-    void visitUserTypeDeclStat() {
-    }
-
-    @Test
-    void visitClassUserTypeDeclStat() {
-    }
-
-    @Test
-    void visitScalarInit() {
-    }
-
-    @Test
-    void visitScalarDecl() {
-    }
-
-    @Test
-    void visitListDecl() {
-    }
-
-    @Test
-    void visitListDecl2() {
-    }
-
-    @Test
-    void visitListDecl3() {
-    }
-
-    @Test
-    void visitMapDecl() {
-    }
-
-    @Test
-    void visitMapDecl2() {
-    }
-
-    @Test
-    void visitTupleDecl() {
-    }
-
-    @Test
-    void visitTupleDecl2() {
-    }
-
-    @Test
-    void visitUnpackTupleStat() {
-    }
-
-    @Test
-    void visitUserTypeDecl() {
-    }
-
-    @Test
-    void visitProgram() {
-    }
-
-    @Test
-    void visitArgDeclClause() {
-    }
-
-    @Test
-    void visitSharedFunctionDef() {
-    }
-
-    @Test
-    void visitReturn() {
-    }
-
-    @Test
-    void visitMainBlock() {
-    }
-
-    @Test
-    void visitBlock() {
-    }
-
-    @Test
-    void visitSharedClassDef() {
-    }
-
-    @Test
-    void visitSharedEnumDef() {
-    }
-
-    @Test
-    void visitPublic() {
-    }
-
-    @Test
-    void visitPrivate() {
-    }
-
-    @Test
-    void visitProtected() {
-    }
-
-    @Test
-    void isPublic() {
-    }
-
-    @Test
-    void isProtected() {
-    }
-
-    @Test
-    void isPrivate() {
-    }
-
-    @Test
-    void visitNewObject() {
-    }
-
-    @Test
-    void visitDeleteObject() {
+    void testScripts() {
+        try {
+            runScripts(visitor, "gen");
+        } catch (IOException ex) {
+            fail("Can't load scripts:" + ex);
+        }
     }
 
     @Test

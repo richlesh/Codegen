@@ -67,8 +67,10 @@ public class Example00 {
 
 	static class Temperature {
 		private double temperatureInCelsius;
+		private static int count = 0;
 
 		public Temperature(double tempInCelsius) {
+			Temperature.incrCount();
 			temperatureInCelsius = tempInCelsius;
 		}
 
@@ -86,6 +88,14 @@ public class Example00 {
 
 		public void setFahrenheit(double f) {
 			temperatureInCelsius = (f - 32.0) * 5.0 / 9.0;
+		}
+
+		public static int getCount() {
+			return count;
+		}
+
+		public static void incrCount() {
+			count = count + 1;
 		}
 	}
 
@@ -110,7 +120,8 @@ public class Example00 {
 		Pattern reggie = Pattern.compile("^.*x$", Pattern.UNICODE_CASE | Pattern.CASE_INSENSITIVE);
 		Color c = Color.RED;
 		Temperature t = new Temperature(0.0);
-		List<List<Integer>> int2DList = new ArrayList<>();
+		System.out.println("Temperature Count: " + Temperature.getCount());
+		List<List<Integer>> int2dList = new ArrayList<>();
 		List<Map<String, Color>> mapList = new ArrayList<>();
 		List<Tuple.T3<String, Integer, Double>> tupleList = new ArrayList<>();
 		Map<String, List<Integer>> listMap = new HashMap<>();
@@ -119,34 +130,34 @@ public class Example00 {
 		Tuple.T3<List<Integer>, Map<String, Temperature>, Tuple.T3<String, Integer, Double>> fancyTuple;
 
 		localInt = 0x7FFFFFFF;
-		System.out.println("localInt: " + String.valueOf(localInt));
+		System.out.println("localInt: " + localInt);
 		localInt = -0x7FFFFFFF;
-		System.out.println("localInt: " + String.valueOf(localInt));
+		System.out.println("localInt: " + localInt);
 		localInt = -0x80000000;
-		System.out.println("localInt: " + String.valueOf(localInt));
+		System.out.println("localInt: " + localInt);
 		localInt = ~(-0x80000000);
-		System.out.println("localInt: " + String.valueOf(localInt));
+		System.out.println("localInt: " + localInt);
 		localInt = -0x1;
-		System.out.println("localInt: " + String.valueOf(localInt));
+		System.out.println("localInt: " + localInt);
 		localInt = -0x1;
-		System.out.println("localInt: " + String.valueOf(localInt));
+		System.out.println("localInt: " + localInt);
 
 		localBool = false;
-		System.out.println("localBool: " + String.valueOf(localBool));
+		System.out.println("localBool: " + localBool);
 		localDouble = 3.14;
-		System.out.println("localDouble: " + String.valueOf(localDouble));
+		System.out.println("localDouble: " + localDouble);
 		localString = "Aloha";
 		System.out.println("localString: " + localString);
-		System.out.println("constInt32: " + String.valueOf(constInt32));
-		System.out.println("constInt64: " + String.valueOf(constInt64));
-		System.out.println("constDouble: " + String.valueOf(constDouble));
+		System.out.println("constInt32: " + constInt32);
+		System.out.println("constInt64: " + constInt64);
+		System.out.println("constDouble: " + constDouble);
 		System.out.println("constString: " + constString);
-		System.out.println("boolList: " + String.valueOf(boolList.size()));
-		System.out.println("intList: " + String.valueOf(intList.size()));
-		System.out.println("codepointList: " + String.valueOf(codepointList.size()));
-		System.out.println("exceptionList: " + String.valueOf(exceptionList.size()));
-		System.out.println("intMap: " + String.valueOf(intMap.size()));
-		System.out.println("exceptionMap: " + String.valueOf(exceptionMap.size()));
+		System.out.println("boolList: " + boolList.size());
+		System.out.println("intList: " + intList.size());
+		System.out.println("codepointList: " + codepointList.size());
+		System.out.println("exceptionList: " + exceptionList.size());
+		System.out.println("intMap: " + intMap.size());
+		System.out.println("exceptionMap: " + exceptionMap.size());
 	}
 }
 

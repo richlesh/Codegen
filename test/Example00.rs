@@ -4,13 +4,6 @@
  * Copyright © 2021 Richard Lesh.  All rights reserved.
  *****************************************************************************/
 
-#![allow(dead_code)]
-#![allow(non_camel_case_types)]
-#![allow(non_snake_case)]
-#![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
-#![allow(unused_mut)]
-#![allow(unused_variables)]
 mod utils;
 use regex::Regex;
 use regex::RegexBuilder;
@@ -62,6 +55,7 @@ struct Temperature {
 }
 impl Temperature {
 	fn new(temp_in_celsius:f64) -> Temperature {
+		Temperature::incr_count();
 		return Temperature{temperature_in_celsius: temp_in_celsius};
 	}
 	fn get_celsius(&self) -> f64 {
@@ -76,7 +70,14 @@ impl Temperature {
 	fn set_fahrenheit(&mut self, f:f64) -> () {
 		self.temperature_in_celsius = (f - 32.0f64) * 5.0f64 / 9.0f64;
 	}
+	pub fn get_count() -> isize {
+		return Temperature_count;
+	}
+	pub fn incr_count() -> () {
+		Temperature_count = Temperature_count + 1;
+	}
 }
+static mut Temperature_count:isize = 0;
 
 #[allow(dead_code)]
 
@@ -102,6 +103,7 @@ fn main() {
 	let mut reggie:Regex = RegexBuilder::new(r"^.*x$").case_insensitive(true).build().unwrap();
 	let mut c:Color = Color::Red;
 	let mut t:Temperature = Temperature::new(0.0f64);
+	println!("Temperature Count: {}", Temperature::get_count());
 	let mut int_2d_list:Vec<Vec<isize>> = Vec::new();
 	let mut map_list:Vec<HashMap<String, Color>> = Vec::new();
 	let mut tuple_list:Vec<(String, isize, f64)> = Vec::new();

@@ -48,8 +48,10 @@ const Days = Object.freeze({
 
 class Temperature {
 	#temperatureInCelsius;
+	static #count = 0;
 
 	constructor(tempInCelsius) {
+		Temperature.incrCount();
 		this.#temperatureInCelsius = tempInCelsius;
 	}
 
@@ -67,6 +69,14 @@ class Temperature {
 
 	setFahrenheit(f) {
 		this.#temperatureInCelsius = (f - 32.0) * 5.0 / 9.0;
+	}
+
+	static getCount() {
+		return Temperature.#count;
+	}
+
+	static incrCount() {
+		Temperature.#count = Temperature.#count + 1;
 	}
 }
 
@@ -91,7 +101,8 @@ const main = async () => {
 	let reggie = /^.*x$/gi;
 	let c = Color.RED;
 	let t = new Temperature(0.0);
-	let int2DList = [];
+	console.log("Temperature Count: " + Temperature.getCount());
+	let int2dList = [];
 	let mapList = [];
 	let tupleList = [];
 	let listMap = new Map();
@@ -100,33 +111,33 @@ const main = async () => {
 	let fancyTuple;
 
 	localInt = 0x7fffffff;
-	console.log("localInt: " + String(localInt));
+	console.log("localInt: " + localInt);
 	localInt = -0x7fffffff;
-	console.log("localInt: " + String(localInt));
+	console.log("localInt: " + localInt);
 	localInt = (0x80000000|0);
-	console.log("localInt: " + String(localInt));
+	console.log("localInt: " + localInt);
 	localInt = ~((0x80000000|0));
-	console.log("localInt: " + String(localInt));
+	console.log("localInt: " + localInt);
 	localInt = (0xffffffff|0);
-	console.log("localInt: " + String(localInt));
+	console.log("localInt: " + localInt);
 	localInt = -0x1;
-	console.log("localInt: " + String(localInt));
+	console.log("localInt: " + localInt);
 
 	localBool = false;
-	console.log("localBool: " + String(localBool));
+	console.log("localBool: " + localBool);
 	localDouble = 3.14;
-	console.log("localDouble: " + String(localDouble));
+	console.log("localDouble: " + localDouble);
 	localString = "Aloha";
 	console.log("localString: " + localString);
-	console.log("constInt32: " + String(constInt32));
-	console.log("constInt64: " + String(constInt64));
-	console.log("constDouble: " + String(constDouble));
+	console.log("constInt32: " + constInt32);
+	console.log("constInt64: " + constInt64);
+	console.log("constDouble: " + constDouble);
 	console.log("constString: " + constString);
-	console.log("boolList: " + String(boolList.length));
-	console.log("intList: " + String(intList.length));
-	console.log("codepointList: " + String(codepointList.length));
-	console.log("exceptionList: " + String(exceptionList.length));
-	console.log("intMap: " + String(intMap.size));
-	console.log("exceptionMap: " + String(exceptionMap.size));
+	console.log("boolList: " + boolList.length);
+	console.log("intList: " + intList.length);
+	console.log("codepointList: " + codepointList.length);
+	console.log("exceptionList: " + exceptionList.length);
+	console.log("intMap: " + intMap.size);
+	console.log("exceptionMap: " + exceptionMap.size);
 }
 main().catch( e => { console.error(e) } );

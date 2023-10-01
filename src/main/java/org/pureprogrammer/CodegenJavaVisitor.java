@@ -379,7 +379,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         result.append(' ');
         appendBlockBegin(result);
         incrIndentLevel();
-        scalarInitType = new TypeData("≤" + enumName + "≥");
+        scalarInitType = new TypeData("≤" + enumName + "≥", this);
         boolean hasInitializers = ctx.scalarInit(0).expr() != null;
         boolean isFirst = true;
         for (int i = 0; i < ctx.scalarInit().size(); ++i) {
@@ -1162,7 +1162,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         }
         result.append(">");
         String actualType = result.toString();
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, this, actualType, genericType));
         return actualType;
     }
 

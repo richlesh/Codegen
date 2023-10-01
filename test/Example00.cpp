@@ -61,9 +61,11 @@ enum class Days {
 class Temperature {
 private:
 	double temperatureInCelsius;
+	static int count;
 
 public:
 	Temperature(double tempInCelsius) noexcept {
+		Temperature::incrCount();
 		temperatureInCelsius = tempInCelsius;
 	}
 
@@ -82,7 +84,16 @@ public:
 	void setFahrenheit(double f) noexcept {
 		temperatureInCelsius = (f - 32.0) * 5.0 / 9.0;
 	}
+
+	static int getCount() noexcept {
+		return count;
+	}
+
+	static void incrCount() noexcept {
+		count = count + 1;
+	}
 };
+int Temperature::count = 0;
 
 int main(int argc, char **argv) {
 	setlocale(LC_ALL, "en_US.UTF-8");
@@ -109,7 +120,8 @@ int main(int argc, char **argv) {
 	wregex reggie(L"^.*x$", ECMAScript | icase);
 	Color c = Color::RED;
 	shared_ptr<Temperature> t(new Temperature(0.0));
-	vector<vector<int>> int2DList = {};
+	wcout << L"Temperature Count: " << Temperature::getCount() << endl;
+	vector<vector<int>> int2dList = {};
 	vector<unordered_map<wstring, Color>> mapList = {};
 	vector<tuple<wstring, int, double>> tupleList = {};
 	unordered_map<wstring, vector<int>> listMap = {};

@@ -1,4 +1,6 @@
+Couldn't read external macros file: codegen_funcs.txt
 $ python3 Example00.py       
+Temperature Count: 1
 localInt: 2147483647
 localInt: -2147483647
 localInt: -2147483648

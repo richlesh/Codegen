@@ -374,18 +374,18 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         boolean isConstructor = isClassDefScope() && CONSTRUCTOR_NAME.equals(name);
         result.append(isConstructor ? "__init__" : name);
         result.append("(");
-        if (isClassDefScope() && ctx.isStatic == null) {
+        if (isClassDefScope() && !isStatic) {
             if (isClassDefScope()) result.append("self");
             if (ctx.argDeclList().argDeclClause().size() > 0) result.append(", ");
         }
-        newScope("Function", name);
         if (ctx.argDeclList() != null) {
             result.append(String.join(", ", ctx.argDeclList().argDeclClause().stream().map(e -> e.accept(this)).collect(Collectors.toList())));
         }
         if (ctx.argDeclList().vararg != null)
             result.append(", ...");
         result.append(") ");
-        
+
+        newScope(FUNCTION_DEF_SCOPE_TYPE, name);
         appendBlockBegin(result);
         if (ctx.argDeclList() != null) {
             for (CodegenParser.ArgDeclClauseContext decl : ctx.argDeclList().argDeclClause()) {
@@ -461,7 +461,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         result.append(enumName);
         result.append("(Enum):\n");
         incrIndentLevel();
-        scalarInitType = new TypeData("≤" + enumName + "≥");
+        scalarInitType = new TypeData("≤" + enumName + "≥", this);
         boolean isFirst = true;
         for (int i = 0; i < ctx.scalarInit().size(); ++i) {
             if (!isFirst) result.append("\n");
@@ -861,7 +861,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
 
     @Override public String visitCatchClause(CodegenParser.CatchClauseContext ctx) {
         setCurrentContext(ctx);
-        TypeData type = new TypeData("basic_exception");
+        TypeData type = new TypeData("basic_exception", this);
         String id = ctx.id() == null ? "ex" : ctx.id().accept(this);
         if (ctx.scalarType() != null) {
             ctx.scalarType().accept(this);

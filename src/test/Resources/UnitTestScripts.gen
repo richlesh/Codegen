@@ -1,0 +1,169 @@
+<<<<<<<<<<<<<<<<<<<< File
+<<<<<<<<<<<<<<<<<<<< Comments
+// This is a comment
+/******************************************************************************
+ * This is a
+ * multi-line
+ * comment
+ *****************************************************************************/
+<<<<<<<<<<<<<<<<<<<< ScalarDecl
+static INT i = 32, j = -64, k;
+class Class1 {
+	STRING s, t = "hello", u = "bye";
+}
+MAIN {
+	DOUBLE f = 32.0, g, h = -128.0;
+}
+<<<<<<<<<<<<<<<<<<<< ListDecl
+static List<INT> a = new Array[32];
+static List<INT> b = a;
+static List<INT> c = 1, 2, 3, 4;
+static List<INT> d = 1, 5, 9;
+static List<INT> e = {};
+
+class Class1 {
+	List<INT> a = new Array[32];
+	List<INT> b = a;
+	List<INT> c = 1, 2, 3, 4;
+	List<INT> d = 1, 5, 9;
+	List<INT> e = {};
+}
+MAIN {
+	List<INT> a = new Array[32];
+	List<INT> b = a;
+	List<INT> c = 1, 2, 3, 4;
+	List<INT> d = 1, 5, 9;
+	List<INT> e = {};
+}
+<<<<<<<<<<<<<<<<<<<< MapDecl
+static Map<STRING, INT> a = {};
+static Map<STRING, INT> b = a;
+static Map<STRING, INT> c = 
+	{"a" => 1},
+	{"b" => 2},
+	{"c" => 3};
+static Map<STRING, INT> d = 
+	{"a" => 1},
+	{"b" => 5},
+	{"c" => 9};
+
+class Class1 {
+	Map<STRING, INT> a = {};
+	Map<STRING, INT> b = a;
+	Map<STRING, INT> c = 
+		{"a" => 1},
+		{"b" => 2},
+		{"c" => 3};
+	Map<STRING, INT> d = 
+		{"a" => 1},
+		{"b" => 5},
+		{"c" => 9};
+}
+MAIN {
+	Map<STRING, INT> a = {};
+	Map<STRING, INT> b = a;
+	Map<STRING, INT> c = 
+		{"a" => 1},
+		{"b" => 2},
+		{"c" => 3};
+	Map<STRING, INT> d = 
+		{"a" => 1},
+		{"b" => 5},
+		{"c" => 9};
+}
+<<<<<<<<<<<<<<<<<<<< TupleDecl
+static Tuple<INT, DOUBLE, STRING> c = 1, 3.1415, "hello";
+static Tuple<INT, DOUBLE, STRING> d = 1, 3.1415, "hello";
+
+class Class1 {
+	Tuple<INT, DOUBLE, STRING> c = 1, 3.1415, "hello";
+	Tuple<INT, DOUBLE, STRING> d = 1, 3.1415, "hello";
+}
+MAIN {
+	Tuple<INT, DOUBLE, STRING> c = 1, 3.1415, "hello";
+	Tuple<INT, DOUBLE, STRING> d = 1, 3.1415, "hello";
+	INT a;
+	DOUBLE b;
+	STRING s;
+	a = c.first();
+	b = c.second();
+	s = c.third();
+}
+<<<<<<<<<<<<<<<<<<<< ClassDecl
+class Class1 {
+public:
+	enum Color {
+		RED,
+		GREEN,
+		BLUE
+	}
+protected:
+// comment 1
+	STRING s;
+/******************************************************************************
+ * 		line 1
+ * 		line 2
+ * 		line 3
+ *****************************************************************************/
+private:
+	INT i = 326;
+	Class1(INT x, STRING s) noexcept {
+		i = x;
+		this.s = s;
+	}
+	INT getInt() noexcept {
+		return i;
+	}
+	STRING getString() noexcept {
+		return s;
+	}
+}
+MAIN {
+	Class1 o = new Class1(3, "Hello");
+	INT a = o.getInt();
+	STRING s = o.getString();
+}
+<<<<<<<<<<<<<<<<<<<< FuncDecl
+INT Func1(INT a, BOOLEAN b) noexcept {
+	return b ? a : 0;
+}
+MAIN {
+	INT a = Func1(326, true);
+	a = Func1(326, false);
+}
+<<<<<<<<<<<<<<<<<<<< Case
+static const INT AN_INT_CONST = 3;
+INT func1AndFunc2(INT anInt, BOOLEAN aBool) noexcept {
+	return aBool ? anInt : 0;
+}
+enum ColorRedGreenBlue {
+	RED_GREEN,
+	GREEN_BLUE,
+	BLUE_GREEN
+}
+class ClassOneTwo {
+public:
+	STRING aStringMember;
+private:
+	INT anIntMember = 326;
+	ClassOneTwo(INT xArg, STRING sArg) noexcept {
+		anIntMember = xArg;
+		this.s = sArg;
+	}
+	INT getInt() noexcept {
+		return anIntMember;
+	}
+	STRING getString() noexcept {
+		return aStringMember;
+	}
+}
+MAIN {
+	INT abcDef = func1AndFunc2(326, true);
+	abcDef = func1AndFunc2(326, false);
+	abcDef = AN_INT_CONST;
+	ClassOneTwo anObject = new ClassOneTwo(3, "Hello");
+	INT anInt = anObject.getInt();
+	STRING aString = anObject.getString();
+	ColorRedGreenBlue colorRedGreenBlue = ColorRedGreenBlue.GREEN_BLUE;
+}
+<<<<<<<<<<<<<<<<<<<<

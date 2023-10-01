@@ -1,5 +1,7 @@
+Couldn't read external macros file: codegen_funcs.txt
 $ g++ -std=c++20 Example00.cpp -o Example00 -lfmt
 $ ./Example00       
+Temperature Count: 1
 localInt: 2147483647
 localInt: -2147483647
 localInt: -2147483648

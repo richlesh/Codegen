@@ -53,12 +53,14 @@ use Class::Enum (
 }
 
 package Temperature;
+	our $count = 0;
 
 	sub new {
 		my $class = shift @_;
 		my $self = {};
 		my $temp_in_celsius = shift @_;
 
+		Temperature::incr_count();
 		$self->{temperature_in_celsius} = $temp_in_celsius;
 		bless $self, $class;
 		return $self;
@@ -82,6 +84,14 @@ package Temperature;
 	sub set_fahrenheit {
 		my ($self, $f) = @_;
 		$self->{temperature_in_celsius} = ($f - 32.0) * 5.0 / 9.0;
+	}
+
+	sub get_count {
+		return $Temperature::count;
+	}
+
+	sub incr_count {
+		$Temperature::count = $Temperature::count + 1;
 	}
 
 package main;
@@ -114,6 +124,7 @@ MAIN:
 	my $reggie = qr/^.*x$/i;
 	my $c = Color::RED;
 	my $t = new Temperature(0.0);
+	print "Temperature Count: ", Temperature::get_count(), "\n";
 	my $int_2d_list = [];
 	my $map_list = [];
 	my $tuple_list = [];

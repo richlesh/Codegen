@@ -13,7 +13,7 @@ stat: sharedCommentBlock                                                # Commen
       | 'MapDecl:' mapDecl2 NL                                          # MapDecl2Stat
       | 'MapDecl:' mapDecl (NL 'EndMapDecl')? NL                        # MapDeclStat
       | 'TupleDecl:' tupleDecl2 NL                                      # TupleDecl2Stat
-      | 'TupleDecl:' tupleDecl 'EndTupleDecl'? NL                       # TupleDeclStat
+      | 'TupleDecl:' tupleDecl (NL 'EndTupleDecl')? NL                  # TupleDeclStat
       | 'UnpackTuple:' tupleExpr=expr '->' expr (',' expr)+ NL          # UnpackTupleStat
       | 'UserTypeDecl:' userTypeDecl NL                                 # UserTypeDeclStat
       | sharedFunctionDef                                               # FunctionDef
@@ -69,10 +69,12 @@ classMember: sharedCommentBlock                                         # ClassC
       | 'Protected:' NL                                                 # Protected
       | 'ScalarDecl:' scalarDecl NL                                     # ClassScalarDeclStat
       | 'ListDecl:' listDecl2 NL                                        # ClassListDecl2Stat
-      | 'ListDecl:' listDecl 'EndListDecl'? NL                          # ClassListDeclStat
-      | 'MapDecl:' mapDecl 'EndMapDecl'? NL                             # ClassMapDeclStat
+      | 'ListDecl:' listDecl (NL 'EndListDecl')? NL                     # ClassListDeclStat
+      | 'ListDecl:' listDecl3 NL                                        # ClassListDecl3Stat
+      | 'MapDecl:' mapDecl2 NL                                          # ClassMapDecl2Stat
+      | 'MapDecl:' mapDecl (NL 'EndMapDecl')? NL                        # ClassMapDeclStat
+      | 'TupleDecl:' tupleDecl (NL 'EndTupleDecl')? NL                  # ClassTupleDeclStat
       | 'UserTypeDecl:' userTypeDecl NL                                 # ClassUserTypeDeclStat
-      | 'TupleDecl:' tupleDecl 'EndTupleDecl'? NL                       # ClassTupleDeclStat
       | sharedFunctionDef                                               # ClassFunctionDef
       | sharedEnumDef                                                   # ClassEnumDef
       | ifEvalClause elseIfEvalClause* elseEvalClause? 'EndEval' NL     # ClassEval
@@ -222,7 +224,7 @@ anyType     : scalarType|listType|mapType|tupleType|userType ;
 id          : ID ;
 
 MULTILINECOMMENT: '/#' (MULTILINECOMMENT | ('#' ~'/') | ~'#')* '#/' -> skip ;
-BLOCKCOMMENT : 'BeginComment:' .*? NL 'EndComment' ':'? NL ;
+BLOCKCOMMENT : 'BeginComment:' .*? NL [ \t]* 'EndComment' ':'? NL ;
 COMMENT      : 'Comment:' .*? NL ;
 INLINECOMMENT : '/*' (.*?) '*/' ;
 AUTO         : 'auto' ;

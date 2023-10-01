@@ -92,7 +92,7 @@ public class MacrodefFileVisitor extends MacrodefBaseVisitor<Void> {
         	return readFile(is);
         }
         catch (Exception ex) {
-        	System.out.println("Couldn't read external macros file: " + sourceFile);
+//        	System.out.println("Couldn't read external macros file: " + sourceFile);
         }
     	InputStream is;
         String msg = "Couldn't read internal macros file: " + sourceFile;
@@ -100,11 +100,11 @@ public class MacrodefFileVisitor extends MacrodefBaseVisitor<Void> {
 			is = MacrodefFileVisitor.class.getClassLoader()
 			        .getResourceAsStream(sourceFile);
 		} catch (Exception e) {
-        	System.out.println(msg);
+//        	System.out.println(msg);
         	throw e;
 		}
         if (is == null) {
-            System.out.println(msg);
+//            System.out.println(msg);
             throw new IOException(msg);
         }
     	return readFile(is);

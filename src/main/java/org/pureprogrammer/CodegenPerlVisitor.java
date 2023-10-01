@@ -455,7 +455,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         if (ctx.returnType().VOID() == null) {
             returnType = new TypeData(getAnyType(ctx.returnType().anyType()), this);
         } else {
-            returnType = new TypeData(ctx.returnType().getText());
+            returnType = new TypeData(ctx.returnType().getText(), this);
         }
         String name = ctx.id().accept(this);
         debug(true, "sharedFunctionDef(" + returnType + ", " + name + ")");
@@ -472,7 +472,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         result.append(" ");
         appendBlockBegin(result);
         incrIndentLevel();
-        newScope("Function", name);
+        newScope(FUNCTION_DEF_SCOPE_TYPE, name);
         if (isConstructor) {
             result.append(simpleStatement("my $class = shift @_"));
             result.append(simpleStatement("my $self = {}"));
@@ -651,7 +651,7 @@ sub setFirstName {
         else
             result.append("use Class::Enum qw(\n");
         incrIndentLevel();
-        scalarInitType = new TypeData("≤" + enumName + "≥");
+        scalarInitType = new TypeData("≤" + enumName + "≥", this);
         boolean isFirst = true;
         for (int i = 0; i < ctx.scalarInit().size(); ++i) {
             if (hasInitializers) {
@@ -949,7 +949,7 @@ sub setFirstName {
     @Override public String visitCatchClause(CodegenParser.CatchClauseContext ctx) {
         requires.add("use Nice::Try;");
         setCurrentContext(ctx);
-        TypeData type = new TypeData("basic_exception");
+        TypeData type = new TypeData("basic_exception", this);
         String id = ctx.id() == null ? "ex" : ctx.id().accept(this);
         if (ctx.scalarType() != null) {
             ctx.scalarType().accept(this);

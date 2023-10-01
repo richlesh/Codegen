@@ -354,10 +354,11 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         else if (ctx.isStatic != null) result.append(STATIC);
         boolean isConstructor = isClassDefScope() && CONSTRUCTOR_NAME.equals(name);
         result.append(isConstructor ? "constructor" : name);
-        newScope("Function", name);
+
+        newScope(FUNCTION_DEF_SCOPE_TYPE, name);
         result.append("(");
         if (ctx.argDeclList() != null) {
-            result.append(String.join(", ", ctx.argDeclList().argDeclClause().stream().map(e -> e.accept(this)).collect(Collectors.toList())));
+            result.append(ctx.argDeclList().argDeclClause().stream().map(e -> e.accept(this)).collect(Collectors.joining(", ")));
         }
         if (ctx.argDeclList().vararg != null)
             result.append(", ...");
@@ -390,7 +391,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         result.append(visitChildren(ctx));
         decrIndentLevel();
         appendBlockEnd(result);
-        result.append(indent + "main().catch( e => { console.error(e) } );");
+        result.append(simpleStatement("main().catch( e => { console.error(e) } )"));
         return result.toString();
     }
 
@@ -410,7 +411,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         result.append(enumName);
         result.append(" = Object.freeze({\n");
         incrIndentLevel();
-        scalarInitType = new TypeData("≤" + enumName + "≥");
+        scalarInitType = new TypeData("≤" + enumName + "≥", this);
         boolean isFirst = true;
         int value = 0;
         for (int i = 0; i < ctx.scalarInit().size(); ++i) {
@@ -672,7 +673,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
 
     @Override public String visitCatchClause(CodegenParser.CatchClauseContext ctx) {
         setCurrentContext(ctx);
-        TypeData type = new TypeData("basic_exception");
+        TypeData type = new TypeData("basic_exception", this);
         String id = ctx.id() == null ? "ex" : ctx.id().accept(this);
         if (ctx.scalarType() != null) {
             ctx.scalarType().accept(this);

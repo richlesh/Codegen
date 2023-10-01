@@ -468,6 +468,20 @@ public class CodegenBaseVisitor<T> extends AbstractParseTreeVisitor<T> implement
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
+	@Override public T visitClassListDecl3Stat(CodegenParser.ClassListDecl3StatContext ctx) { return visitChildren(ctx); }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation returns the result of calling
+	 * {@link #visitChildren} on {@code ctx}.</p>
+	 */
+	@Override public T visitClassMapDecl2Stat(CodegenParser.ClassMapDecl2StatContext ctx) { return visitChildren(ctx); }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation returns the result of calling
+	 * {@link #visitChildren} on {@code ctx}.</p>
+	 */
 	@Override public T visitClassMapDeclStat(CodegenParser.ClassMapDeclStatContext ctx) { return visitChildren(ctx); }
 	/**
 	 * {@inheritDoc}
@@ -475,14 +489,14 @@ public class CodegenBaseVisitor<T> extends AbstractParseTreeVisitor<T> implement
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitClassUserTypeDeclStat(CodegenParser.ClassUserTypeDeclStatContext ctx) { return visitChildren(ctx); }
+	@Override public T visitClassTupleDeclStat(CodegenParser.ClassTupleDeclStatContext ctx) { return visitChildren(ctx); }
 	/**
 	 * {@inheritDoc}
 	 *
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitClassTupleDeclStat(CodegenParser.ClassTupleDeclStatContext ctx) { return visitChildren(ctx); }
+	@Override public T visitClassUserTypeDeclStat(CodegenParser.ClassUserTypeDeclStatContext ctx) { return visitChildren(ctx); }
 	/**
 	 * {@inheritDoc}
 	 *

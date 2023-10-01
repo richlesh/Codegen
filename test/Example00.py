@@ -34,8 +34,10 @@ class Days(Enum):
 	WED = 3
 
 class Temperature :
+	count = 0
 
 	def __init__(self, temp_in_celsius) :
+		Temperature.incr_count()
 		self.temperature_in_celsius = temp_in_celsius
 
 	def get_celsius(self) :
@@ -49,6 +51,12 @@ class Temperature :
 
 	def set_fahrenheit(self, f) :
 		self.temperature_in_celsius = (f - 32.0) * 5.0 / 9.0
+
+	def get_count() :
+		return Temperature.count
+
+	def incr_count() :
+		Temperature.count = Temperature.count + 1
 
 # Begin Main
 local_bool = True
@@ -67,6 +75,7 @@ exception_map = {}
 reggie = re.compile(r'^.*x$', re.IGNORECASE)
 c = Color.RED
 t = Temperature(0.0)
+print("Temperature Count: " + str(Temperature.get_count()))
 int_2d_list = []
 map_list = []
 tuple_list = []

@@ -380,7 +380,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         if (ctx.returnType().VOID() == null) {
             returnType = new TypeData(getAnyType(ctx.returnType().anyType()), this);
         } else {
-            returnType = new TypeData(ctx.returnType().getText());
+            returnType = new TypeData(ctx.returnType().getText(), this);
         }
         String name = ctx.id().accept(this);
         boolean isStatic = ctx.isStatic != null && !isGlobalScope();
@@ -394,7 +394,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         debug(true, "isConstructor: " + isConstructor);
         result.append(isConstructor ? "init" : "func " + name);
         result.append("(");
-        newScope("Function", name);
+        newScope(FUNCTION_DEF_SCOPE_TYPE, name);
         if (ctx.argDeclList() != null) {
             result.append(String.join(", ", ctx.argDeclList().argDeclClause().stream().map(e -> e.accept(this)).collect(Collectors.toList())));
         }
@@ -859,7 +859,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
     // 'BeginCatch:' ((SCALAR ID)|'...') NL stat+ ;
     @Override public String visitCatchClause(CodegenParser.CatchClauseContext ctx) {
         setCurrentContext(ctx);
-        TypeData type = new TypeData("basic_exception");
+        TypeData type = new TypeData("basic_exception", this);
         String id = ctx.id() == null ? "_" : ctx.id().accept(this);
         StringBuilder result = new StringBuilder();
         if (ctx.scalarType() != null) {
@@ -1456,7 +1456,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         String genericType = getNodeType(ctx).getGenericTypeName();
         if (ctx.isOptional != null) actualType += '?';
         if (ctx.isImplicit != null) actualType += '!';
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, this, actualType, genericType));
         return actualType;
     }
 
@@ -1470,7 +1470,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         result.append(convertToWrappers(actualType));
         result.append("]");
         actualType = result.toString();
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, this, actualType, genericType));
         if (ctx.isOptional != null) result.append('?');
         if (ctx.isImplicit != null) result.append('!');
         return result.toString();
@@ -1489,7 +1489,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         result.append(convertToWrappers(actualType2));
         result.append("]");
         String actualType = result.toString();
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, this, actualType, genericType));
         if (ctx.isOptional != null) result.append('?');
         if (ctx.isImplicit != null) result.append('!');
         return result.toString();
@@ -1509,7 +1509,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         }
         result.append(")");
         String actualType = result.toString();
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, this, actualType, genericType));
         if (ctx.isOptional != null) result.append('?');
         if (ctx.isImplicit != null) result.append('!');
         return result.toString();
@@ -1520,7 +1520,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         String genericType = "≤" + ctx.id().accept(this) + "≥";
         String actualType = getLanguageSpecificTypeName(genericType);
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, this, actualType, genericType));
         if (ctx.isOptional != null) actualType += '?';
         if (ctx.isImplicit != null) actualType += '!';
         return actualType;

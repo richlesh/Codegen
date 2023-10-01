@@ -36,46 +36,46 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         Fatal = 0, Error = 1, Warning = 2, Info = 3, Debug = 4, Trace = 5 */
     private static int verbose = 2;
     /** True if language has auto type. */
-    protected static boolean hasAuto = false;
+    protected boolean hasAuto = false;
     /** True if language has a switch that works on strings. */
-    protected static boolean hasSwitchOnStrings = true;
+    protected boolean hasSwitchOnStrings = true;
     /** True if language has throws clause on function definition. */
-    protected static boolean hasFunctionDefThrows = false;
+    protected boolean hasFunctionDefThrows = false;
     /** True if language has noexcept clause when function doesn't throw. */
-    protected static boolean hasFunctionDefNoExcept = true;
+    protected boolean hasFunctionDefNoExcept = true;
     /** True if global functions should be static. */
-    protected static boolean hasStaticGlobalFunctions = false;
+    protected boolean hasStaticGlobalFunctions = false;
     /** True if language requires dynamic allocations to be manually deleted.
      * False if language has automatic garbage collection. */
-    protected static boolean hasDelete = false;
+    protected boolean hasDelete = false;
     /** True if language requires access level for every member/method declaration. */
-    protected static boolean hasClassAccessPrefix = false;
+    protected boolean hasClassAccessPrefix = false;
     /** True if language uses decoration character for member/method declaration.
      * JavaScript uses # prefix for private members. */
-    protected static boolean hasClassAccessDecoration = false;
+    protected boolean hasClassAccessDecoration = false;
     /** Private member decoration.
      * JavaScript uses # prefix for private members. */
     protected String privateMemberDecoration = "";
     /** True if language has no access levels.
      * Perl and Python have no access levels. */
-    protected static boolean hasNoAccess = false;
+    protected boolean hasNoAccess = false;
     /** True if bare enums used in switch/case instead of fully qualified. */
-    protected static boolean useBareEnumConsts = false;
+    protected boolean useBareEnumConsts = false;
     /** True if fully qualified member access. */
-    protected static boolean useFullyQualifiedMemberAccess = false;
+    protected boolean useFullyQualifiedMemberAccess = false;
     /** True if language requires explicit 'this' for member access. */
-    protected static boolean alwaysPrefixThis = false;
+    protected boolean alwaysPrefixThis = false;
     /** True if static member access should always have class prefix. */
-    protected static boolean alwaysPrefixStaticClass = false;
+    protected boolean alwaysPrefixStaticClass = false;
     /** should add refs to function arguments (outdated).<br/>
      * protected static boolean shouldPassRef = false;<br/>
      * Always pass strings as refs (i.e. borrowed in rust) */
-    protected static boolean shouldPassRefStrings = false;
+    protected boolean shouldPassRefStrings = false;
     /** True if chars are Unicode scalars (ints).
      * False if chars should be treated like strings. */
-    protected static boolean charTypeIsNumber = false;
+    protected boolean charTypeIsNumber = false;
     /** True if language has ++ and -- */
-    protected static boolean hasIncrementOp = true;
+    protected boolean hasIncrementOp = true;
     /** Language name. */
     protected String language = "undefined";
     /** Member access operator for class members. */
@@ -137,6 +137,17 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     protected TreeSet<String> requires = new TreeSet<>();
     /** Ordered list of using namespaces to add to beginning of program. */
     protected TreeSet<String> namespaces = new TreeSet<>();
+    /** Element 0 on the stack is global scope which is the starting point of a tree of user defined scopes. */
+    private final Stack<SymbolInfo> scopes = new Stack<>();
+
+    public void initialize() {
+        pragmas.clear();
+        defines.clear();
+        requires.clear();
+        namespaces.clear();
+        scopes.clear();
+        newScope(GLOBAL_SCOPE_NAME);
+    }
 
     /** Implements a toString() method that returns the nested class name
         plus the identity hashcode of the object passed.<br/>
@@ -318,8 +329,8 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         });
 
         setVisitor(this);
-        undefinedType = new TypeData(UNDEFINED);
-        stringType = new TypeData("<string>");
+        undefinedType = new TypeData(UNDEFINED, this);
+        stringType = new TypeData("<string>", this);
     }
 
     /******************************************************************************
@@ -414,7 +425,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         if (literal != null) {
             String[] parts = literal.split(" *-> *");
             if (parts.length > 1)
-                return new TypeData(parts[1]);
+                return new TypeData(parts[1], this);
         }
         return undefinedType;
     }
@@ -626,7 +637,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         int len = typeName.length();
         if (typeName.endsWith("?") || typeName.endsWith("!"))
             typeName = typeName.substring(0, len - 1);
-        setNodeType(node, isBlank(typeName) ? undefinedType : new TypeData(typeName));
+        setNodeType(node, isBlank(typeName) ? undefinedType : new TypeData(typeName, this));
     }
 
     /******************************************************************************
@@ -811,19 +822,21 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
 // Scope Functions
 //////////////////////////////////////////////////////////////////////////////
 
-    public class SymbolInfo {
+    public static class SymbolInfo {
         public TypeData type;
         public String name;
         public Boolean isStatic;
         public String access;
         public Map<String, SymbolInfo> members;
         public SymbolInfo parent = null;
+        public CodegenGenericLanguageVisitor visitor;
         public SymbolInfo(TypeData type, String name, Boolean isStatic, String access) {
-            precondition(type != null, "SymbolInfo type can not be null!");
+            visitor.precondition(type != null, "SymbolInfo type can not be null!");
             this.type = type;
             this.name = name;
             this.isStatic = isStatic;
             this.access = access;
+            this.visitor = type.visitor;
             members = null;
         }
         public SymbolInfo(ParserRuleContext type, CodegenGenericLanguageVisitor visitor, String name, Boolean isStatic, String access) {
@@ -835,8 +848,8 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         public SymbolInfo(TypeData type, String name) {
             this(type, name, false, "");
         }
-        public SymbolInfo(String typeName, String name) {
-            this(new TypeData(typeName), name, false, "");
+        public SymbolInfo(String typeName, CodegenGenericLanguageVisitor visitor, String name) {
+            this(new TypeData(typeName, visitor), name, false, "");
         }
         @Override
         public String toString() {
@@ -851,12 +864,12 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         public void addMember(String name, SymbolInfo info) {
             if (members == null)
                 members = new HashMap<>();
-            members.put(baseName(name), info);
+            members.put(visitor.baseName(name), info);
             info.parent = this;
         }
         public SymbolInfo getMember(String name) {
             if (members != null)
-                return members.get(baseName(name));
+                return members.get(visitor.baseName(name));
             else return null;
         }
         public SymbolInfo getParent() {
@@ -880,19 +893,16 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             return GLOBAL_SCOPE_NAME.equals(name);
         }
         public boolean isPublic() {
-            return publicAccess.equals(access);
+            return visitor.publicAccess.equals(access);
         }
         public boolean isProtected() {
-            return protectedAccess.equals(access);
+            return visitor.protectedAccess.equals(access);
         }
         public boolean isPrivate() {
-            return privateAccess.equals(access);
+            return visitor.privateAccess.equals(access);
         }
     }
     
-    /** Element 0 on the stack is global scope which is the starting point of a tree of user defined scopes. */
-    private static final Stack<SymbolInfo> scopes = new Stack<>();
-
     /**
      * Creates a new scope on the scope stack for local variable storage.
      * @param type Type of the scope, typically SCOPE_TYPE, CLASS_TYPE or ENUM_TYPE
@@ -901,7 +911,12 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
      * @param access access level: public, protected or private
      */
     public void newScope(String type, String name, boolean isStatic, String access) {
-        SymbolInfo scope = new SymbolInfo(new TypeData(null, type, type), name, isStatic, access);
+        SymbolInfo scope = new SymbolInfo(new TypeData(null, this, type, type), name, isStatic, access);
+        if (scope.isUserTypeDef()) {
+            SymbolInfo parentScope = getTopUserTypeDefScope();
+            parentScope.addMember(scope.name, scope);
+            debug(true, "adding scope to " + parentScope);
+        }
         scopes.push(scope);
         debug(true, "newScope(" + type + "," + name + "," + isStatic + "," + access + ")");
     }
@@ -921,11 +936,6 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     public SymbolInfo deleteScope() {
         precondition(scopes.size() > 1, "Can't remove global scope");
         SymbolInfo scope = scopes.pop();
-        if (scope.isUserTypeDef()) {
-            SymbolInfo parentScope = getTopUserTypeDefScope();
-            parentScope.addMember(scope.name, scope);
-            debug(true, "adding scope to " + parentScope);
-        }
         debug(true, "deleteScope() = " + scope);
         return scope;
     }
@@ -1014,7 +1024,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     public void addLocalSymbol(String type, String name, boolean isStatic, String access) {
         SymbolInfo localScope = getScope(0);
         name = baseName(name);
-        SymbolInfo info = new SymbolInfo(new TypeData(type), name, isStatic, access);
+        SymbolInfo info = new SymbolInfo(new TypeData(type, this), name, isStatic, access);
         debug(true, "addLocalSymbol3: " + name + " " + info);
         localScope.addMember(name, info);
     }
@@ -1149,7 +1159,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         debug(true, "getTypeDefinition(" + typename + ")");
         String[] namespaces = typename.split("[<>\\[\\]{}«»≤≥:]+");
         debug(true, "split: " + Utils.listToString(List.of(namespaces)));
-        return getSymbolInfoByFullyQualifiedName(Arrays.copyOfRange(namespaces, 1, namespaces.length - 1));
+        return getSymbolInfoByFullyQualifiedName(namespaces);
     }
 
     protected String preamble() {
@@ -1225,9 +1235,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         }
     }
 
-    public String simpleListElement(ParserRuleContext ctx) {
-        setCurrentContext(ctx);
-        String children = ctx.accept(this);
+    public String simpleListElement(String children) {
         if (!children.isEmpty()) {
             return indent + children + ",\n";
         } else { 
@@ -1295,17 +1303,16 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         SymbolInfo type = getSymbolInfo(name);
         SymbolInfo scope = getSymbolScope(name);
         result = getReplacement(result);
-        if (alwaysPrefixThis || alwaysPrefixStaticClass) {
-            if (scope != null && scope.isClassDef()) {
-                if (hasClassAccessDecoration && type.isPrivate()) {
-                    result = privateMemberDecoration + result;
-                }
+        if (scope != null && scope.isClassDef()) {
+            if (hasClassAccessDecoration && type.isPrivate()) {
+                result = privateMemberDecoration + result;
+            }
+            if (alwaysPrefixThis || alwaysPrefixStaticClass) {
                 if (type.isStatic && alwaysPrefixStaticClass) {
                     result = scope.name + classMemberAccessOp + result;
                 } else if (!type.isStatic && alwaysPrefixThis) {
                     result = getReplacement("this") + instanceMemberAccessOp + 
                         ("$".equals(prefix) ? "{" : "") + result + ("$".equals(prefix) ? "}" : "");
-                    
                 }
             }
         }
@@ -1423,6 +1430,11 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     }
 
     @Override
+    public String visitClassListDecl3Stat(CodegenParser.ClassListDecl3StatContext ctx) {
+        return simpleStatement(ctx.listDecl3());
+    }
+
+    @Override
     public String visitMapDeclStat(CodegenParser.MapDeclStatContext ctx) {
         return simpleStatement(ctx.mapDecl());
     }
@@ -1434,6 +1446,11 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
 
     @Override
     public String visitMapDecl2Stat(CodegenParser.MapDecl2StatContext ctx) {
+        return simpleStatement(ctx.mapDecl2());
+    }
+
+    @Override
+    public String visitClassMapDecl2Stat(CodegenParser.ClassMapDecl2StatContext ctx) {
         return simpleStatement(ctx.mapDecl2());
     }
 
@@ -1463,6 +1480,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     }
 
     protected TypeData scalarInitType = null;
+    protected boolean scalarInitIsStatic = false;
     @Override
     public String visitScalarInit(CodegenParser.ScalarInitContext ctx) {
         setCurrentContext(ctx);
@@ -1474,7 +1492,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             result.append(" = ");
             result.append(ctx.expr().accept(this));
         }
-        addLocalSymbol(scalarInitType, name, isEnumDefScope(), null);
+        addLocalSymbol(scalarInitType, name, isEnumDefScope() || scalarInitIsStatic, null);
         return result.toString();
     }
 
@@ -1487,12 +1505,12 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         if (!ctx.scalarInit().isEmpty() && ctx.scalarInit(0).expr() != null) {
             init = ctx.scalarInit(0).expr().accept(this);
         }
-        boolean isStatic = isGlobalScope() || ctx.isStatic != null;
-        result.append(composeVarDecl(ctx.scalarInit(0).id().accept(this), scalarInitType, false, false, ctx.isFinal != null, isStatic, false, null, init));
+        scalarInitIsStatic = isGlobalScope() || ctx.isStatic != null;
+        result.append(composeVarDecl(ctx.scalarInit(0).id().accept(this), scalarInitType, false, false, ctx.isFinal != null, scalarInitIsStatic, false, null, init));
         for (int i = 1; i < ctx.scalarInit().size(); ++i) {
             result.append(", ");
             result.append(ctx.scalarInit(i).accept(this));
-   //         addLocalSymbol(scalarInitType, ctx.scalarInit(i).id().accept(this), isStatic, null);
+    //        addLocalSymbol(scalarInitType, ctx.scalarInit(i).id().accept(this), isStatic, null);
         }
         scalarInitType = null;
         return result.toString();
@@ -1546,7 +1564,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         String initList = null;
         String init = null;
         if (ctx.mapExprList() != null) {
-            initList = ctx.mapExprList().accept(this);
+            initList = "\n" + ctx.mapExprList().accept(this);
         } else {
             init = "{}";
         }
@@ -1633,7 +1651,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     public String visitProgram(CodegenParser.ProgramContext ctx) {
         info(true, "Creating program: " + ctx.ID().getText());
         setCurrentContext(ctx);
-        newScope(GLOBAL_SCOPE_NAME);
+        initialize();
         String definesHere = "<<<<DEFINES_HERE>>>>";
         String requiresHere = "<<<<REQUIRES_HERE>>>>";
         String namespacesHere = "<<<<NAMESPACES_HERE>>>>";
@@ -1670,7 +1688,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         if (ctx.returnType().VOID() == null) {
             returnType = new TypeData(getAnyType(ctx.returnType().anyType()), this);
         } else {
-            returnType = new TypeData(ctx.returnType().getText());
+            returnType = new TypeData(ctx.returnType().getText(), this);
         }
         String name = ctx.id().accept(this);
         boolean isStatic = ctx.isStatic != null;
@@ -1678,8 +1696,8 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         result.append(indent);
         boolean isConstructor = isClassDefScope() && CONSTRUCTOR_NAME.equals(name);
         result.append(composeVarDecl(isConstructor ? getScope().name : name, returnType, true, isConstructor, false, isStatic, true, null, null));
-        result.append("(");
         newScope(FUNCTION_DEF_SCOPE_TYPE, name);
+        result.append("(");
         if (ctx.argDeclList() != null) {
             result.append(ctx.argDeclList().argDeclClause().stream().map(e -> e.accept(this)).collect(Collectors.joining(", ")));
         }
@@ -1695,7 +1713,6 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         if (hasFunctionDefNoExcept && ctx.exceptionTypes == null) {
             result.append("noexcept ");
         }
-
         appendBlockBegin(result);
         if (ctx.argDeclList() != null) {
             for (CodegenParser.ArgDeclClauseContext decl : ctx.argDeclList().argDeclClause()) {
@@ -1769,7 +1786,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         result.append(' ');
         appendBlockBegin(result);
         incrIndentLevel();
-        scalarInitType = new TypeData("≤" + enumName + "≥");
+        scalarInitType = new TypeData("≤" + enumName + "≥", this);
         boolean isFirst = true;
         for (int i = 0; i < ctx.scalarInit().size(); ++i) {
             if (!isFirst) result.append(",\n");
@@ -2102,7 +2119,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     public String visitForeachType(CodegenParser.ForeachTypeContext ctx) {
         TypeData type;
         if (ctx.AUTO() != null) 
-            type = new TypeData(AUTO);
+            type = new TypeData(AUTO, this);
         else {
             visitChildren(ctx);
             type = getNodeType(ctx.getChild(0));
@@ -2145,7 +2162,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
 
         newScope("For", ctx.range().getText());
         if (loopVarType != null) {
-            addLocalSymbol(loopVarType.isAuto() ? 
+            addLocalSymbol(loopVarType.isAuto() ?
                 autoVarType : loopVarType, loopVar, false, null);
         }
         result.append(indent).append("for ");
@@ -2187,7 +2204,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
 
         newScope("For", ctx.forexpr().getText());
         if (loopVarType != null && loopVar != null) {
-            addLocalSymbol(loopVarType.isAuto() ? 
+            addLocalSymbol(loopVarType.isAuto() ?
                 autoVarType : loopVarType, loopVar, false, null);
         }
         result.append(indent).append("for (");
@@ -2274,7 +2291,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         }
 
         if (loopVarType != null && loopVar != null) {
-            addLocalSymbol(loopVarType.isAuto() ? 
+            addLocalSymbol(loopVarType.isAuto() ?
                 listVarType : loopVarType, loopVar, false, null);
         }
         result.append(indent).append("for ");
@@ -2436,7 +2453,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     @Override
     public String visitCatchClause(CodegenParser.CatchClauseContext ctx) {
         setCurrentContext(ctx);
-        TypeData type = new TypeData("basic_exception");
+        TypeData type = new TypeData("basic_exception", this);
         String id = ctx.id() == null ? "ex" : ctx.id().accept(this);
         if (ctx.scalarType() != null) {
             ctx.scalarType().accept(this);
@@ -2953,6 +2970,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             }
             allArgs.add(addRef ? composeReference(arg) : arg);
 */
+            allArgs.add(arg);
             argTypes.add(type.getGenericTypeName());
         }
         SymbolInfo returnType = getSymbolInfo(name);
@@ -3881,7 +3899,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         setCurrentContext(ctx);
         String genericType = "<" + ctx.id().accept(this) + (ctx.isReference != null ? "*" : "") + ">";
         String actualType = getLanguageSpecificTypeName(genericType);
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, visitor, actualType, genericType));
         return actualType;
     }
 
@@ -3891,7 +3909,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         String genericType = ctx.getText();
         String actualType = ctx.anyType().accept(this);
         actualType = "List<" + convertToWrappers(actualType) + ">";
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, visitor, actualType, genericType));
         return actualType;
     }
 
@@ -3903,7 +3921,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         String actualType2 = ctx.anyType().accept(this);
         String actualType = "Map<" + convertToWrappers(actualType1) +
                 ", " + convertToWrappers(actualType2) + ">";
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, visitor, actualType, genericType));
         return actualType;
     }
 
@@ -3921,7 +3939,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         }
         result.append(">");
         String actualType = result.toString();
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, visitor, actualType, genericType));
         return actualType;
     }
 
@@ -3930,7 +3948,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         setCurrentContext(ctx);
         String genericType = "≤" + ctx.id().accept(this) + "≥";
         String actualType = getLanguageSpecificTypeName(genericType);
-        setNodeType(ctx, new TypeData(ctx, actualType, genericType));
+        setNodeType(ctx, new TypeData(ctx, visitor, actualType, genericType));
         return actualType;
     }
 
@@ -4041,27 +4059,32 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     private static final Pattern mapMatcher = Pattern.compile("^\\{(.*)}");
     private static final Pattern tupleMatcher = Pattern.compile("^«(.*)»");
 
-    public class TypeData {
+    public static class TypeData {
         private final ParserRuleContext type;
         private final String actualTypeName;
         private String genericTypeName;
+
+        private CodegenGenericLanguageVisitor visitor;
         public TypeData() {
             type = null;
             actualTypeName = UNDEFINED;
             genericTypeName = UNDEFINED;
+            visitor = null;
         }
         public TypeData(TypeData td) {
             type = td.type;
             actualTypeName = td.actualTypeName;
             genericTypeName = td.genericTypeName;
+            visitor = td.visitor;
             if (genericTypeName.endsWith("_C≥"))
                 System.out.println("TypeData(" + actualTypeName + "," + genericTypeName + ")");
         }
-        public TypeData(ParserRuleContext type, String actualTypeName, String genericTypeName) {
+        public TypeData(ParserRuleContext type, CodegenGenericLanguageVisitor visitor, String actualTypeName, String genericTypeName) {
             precondition(actualTypeName != null && genericTypeName != null, "TypeData constructor args can not be null!");
             this.type = type;
             this.actualTypeName = actualTypeName;
             this.genericTypeName = genericTypeName;
+            this.visitor = visitor;
             if (genericTypeName.endsWith("_C≥"))
                 System.out.println("TypeData(" + actualTypeName + "," + genericTypeName + ")");
         }
@@ -4069,15 +4092,17 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             precondition(type != null && visitor != null, "TypeData constructor args can not be null!");
             this.type = type;
             this.actualTypeName = type.accept(visitor);
-            this.genericTypeName = getNodeType(type).getGenericTypeName();
+            this.genericTypeName = visitor.getNodeType(type).getGenericTypeName();
+            this.visitor = visitor;
             if (genericTypeName.endsWith("_C≥"))
                 System.out.println("TypeData(" + actualTypeName + "," + genericTypeName + ")");
         }
-        public TypeData(String typeName) {
+        public TypeData(String typeName, CodegenGenericLanguageVisitor visitor) {
             precondition(typeName != null, "TypeData constructor arg can not be null!");
             this.type = null;
-            this.actualTypeName = isBlank(typeName) ? UNDEFINED : getLanguageSpecificTypeName(typeName);
+            this.actualTypeName = isBlank(typeName) ? UNDEFINED : visitor.getLanguageSpecificTypeName(typeName);
             this.genericTypeName = isBlank(typeName) ? UNDEFINED : typeName;
+            this.visitor = visitor;
             if (genericTypeName.endsWith("_C≥"))
                 System.out.println("TypeData(" + actualTypeName + "," + genericTypeName + ")");
         }
@@ -4140,7 +4165,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         }
 
         public boolean isNumberType() {
-            return isIntegerType() || isDoubleType() || (charTypeIsNumber && isCharType()) || isTypeOf("<any>");
+            return isIntegerType() || isDoubleType() || (visitor.charTypeIsNumber && isCharType()) || isTypeOf("<any>");
         }
 
         public boolean isBooleanType() {
@@ -4241,9 +4266,9 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             boolean result = isUserType();
             debug(true, "isEnumType isUserType = " + result);
             if (result) {
-                SymbolInfo def = getSymbolInfo(genericTypeName);
+                SymbolInfo def = visitor.getSymbolInfo(genericTypeName);
                 debug(true, "isEnumType getSymbolInfo = " + def);
-                if (def == null) def = getTypeDefinition(genericTypeName);
+                if (def == null) def = visitor.getTypeDefinition(genericTypeName);
                 debug(true, "isEnumType getTypeDefinition = " + def);
                 if (def != null && def.isEnumDef()) return true;
             }
@@ -4253,19 +4278,19 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         public boolean isClassType() {
             boolean result = isUserType();
             if (result) {
-                SymbolInfo def = getSymbolInfo(genericTypeName);
-                if (def == null) def = getTypeDefinition(genericTypeName);
+                SymbolInfo def = visitor.getSymbolInfo(genericTypeName);
+                if (def == null) def = visitor.getTypeDefinition(genericTypeName);
                 if (def != null && def.isClassDef()) return true;
             }
             return false;
         }
 
         public boolean isAuto() {
-            return AUTO.equals(genericTypeName);
+            return visitor.AUTO.equals(genericTypeName);
         }
 
         public boolean isVoid() {
-            return VOID.equals(genericTypeName);
+            return visitor.VOID.equals(genericTypeName);
         }
 
         /** Returns the referred type of reference, optional or implicit optional */
@@ -4274,7 +4299,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             newGenericName = newGenericName.replaceAll("[!?*]$", "");
             String newActualName = actualTypeName;
             newActualName = newActualName.replaceAll("[!?*]$", "");
-            return new TypeData(null, actualTypeName, genericTypeName);
+            return new TypeData(null, visitor, actualTypeName, genericTypeName);
         }
 
         /**
@@ -4283,7 +4308,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
          * @param which The subcomponent value type to get.  Starts with 1.
          * @return Value type of the subcomponent as a ParserRuleContext or null
          */
-        private TypeData getSubtype(ParserRuleContext type, CodegenGenericLanguageVisitor visitor, int which) {
+        private TypeData getSubtype(ParserRuleContext type, int which) {
             precondition(type != null, "getSubtype() type can not be null!");
             precondition(which >= 1, "Subtype " + which + " not in " + type);
             ParserRuleContext subtype = type;
@@ -4311,10 +4336,10 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         }
 
         public TypeData getSubtype(int which) {
-            if (isStringType()) return new TypeData("<char>");
+            if (isStringType()) return new TypeData("<char>", visitor);
             if (type == null)
                 return getSubtypeFromString(genericTypeName, which);
-            return getSubtype(type, visitor, which);
+            return getSubtype(type, which);
         }
         
         public int getSubtypeCount() {
@@ -4330,21 +4355,21 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     public static TypeData getSubtypeFromString(String type, int which) {
         Matcher m = listMatcher.matcher(type);
         if (m.find()) {
-            return visitor.new TypeData(m.group(1));
+            return new TypeData(m.group(1), visitor);
         }
         m = mapMatcher.matcher(type);
         if (m.find()) {
             String[] parts = m.group(1).split(", *");
             assertion(which <= parts.length, "getSubtype() not enough parts for " + which);
-            return visitor.new TypeData(parts[which - 1]);
+            return new TypeData(parts[which - 1], visitor);
         }
         m = tupleMatcher.matcher(type);
         if (m.find()) {
             String[] parts = m.group(1).split(", *");
             assertion(which <= parts.length, "getSubtype() not enough parts for " + which);
-            return visitor.new TypeData(parts[which - 1]);
+            return new TypeData(parts[which - 1], visitor);
         }
-        return visitor.new TypeData(type);
+        return new TypeData(type, visitor);
     }
 
     public static int getSubtypeCountFromString(String s) {
