@@ -3,8 +3,8 @@ package org.pureprogrammer;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Tuple {
-    public Object[] toArray() { return new Object[0]; }
+abstract public class Tuple {
+    abstract public Object[] toArray();
 
     @Override
     public String toString() {
@@ -56,6 +56,7 @@ public class Tuple {
             a = t;
             b = u;
             c = v;
+            d = w;
         }
         public T first() { return a; }
         public U second() { return b; }
@@ -63,7 +64,7 @@ public class Tuple {
         public W fourth() { return d; }
 
         @Override
-        public Object[] toArray() { return new Object[]{a, b, c}; }
+        public Object[] toArray() { return new Object[]{a, b, c, d}; }
     }
 
     public static <T, U> T2<T, U> makeTuple(T t, U u) {
@@ -77,18 +78,4 @@ public class Tuple {
     public static <T, U, V, W> T4<T, U, V, W> makeTuple(T t, U u, V v, W w) {
         return new T4<T, U, V, W>(t, u, v, w);
     }
-    
-    public static void main(String[] args) {
-        Tuple.T2 t2 = Tuple.makeTuple("Hello", 326);
-        System.out.println(t2.first());
-        System.out.println(t2.second());
-        System.out.println(t2.toString());
-        
-        Tuple.T3 t3 = Tuple.makeTuple(1, 4, 9);
-        System.out.println(t3.first());
-        System.out.println(t3.second());
-        System.out.println(t3.third());
-        System.out.println(t3.toString());
-    }
-
 }

@@ -6,13 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.PrimitiveIterator;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -66,7 +60,7 @@ public class Utils {
     public static String elementFormatter(Object o) {
         if (o instanceof String) {
             return "\"" + o + "\"";
-        } else if (o instanceof Object) {
+        } else if (o != null) {
             return o.toString();
         } else {
             return "null";
@@ -83,7 +77,7 @@ public class Utils {
 
     public static <K, V> String mapToString(Map<K, V> map) {
         StringBuilder result = new StringBuilder();
-        for (Object key : map.keySet()) {
+        for (Object key : map instanceof SortedMap ? map.keySet() : map.keySet().stream().sorted().collect(Collectors.toList())) {
             if (result.length() != 0)
                 result.append(", ");
             result.append(elementFormatter(key) + " => " + elementFormatter(map.get(key)));
@@ -102,6 +96,9 @@ public class Utils {
     }
 
     public static boolean defined(Object o) {
+        return o != null;
+    }
+    public static boolean isDefined(Object o) {
         return o != null;
     }
 
@@ -207,17 +204,6 @@ public class Utils {
         return i;
     }
 
-    public static int getbyte(BufferedInputStream is)
-    {
-        int i;
-        try {
-            i = is.read();
-        } catch (IOException ex) {
-            i = -1;
-        }
-        return i;
-    }
-
     public static int getbytes(InputStream is, byte[] b)
     {
         int i;
@@ -229,26 +215,20 @@ public class Utils {
         return i;
     }
 
-    public static int getbytes(BufferedInputStream is, byte[] b)
-    {
-        int i;
-        try {
-            i = is.read(b);
-        } catch (IOException ex) {
-            i = -1;
-        }
-        return i;
-    }
-
-    private static BufferedReader char_reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+    private static BufferedReader cin_reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+//    private static BufferedReader char_reader = new BufferedReader(System.console().reader());
     // Returns char or -1 on EOF or error
     public static int getchar() {
+        return getchar(cin_reader);
+    }
+
+    public static int getchar(BufferedReader reader) {
         try {
             int c;
-            if ((c = char_reader.read()) != -1) {
+            if ((c = reader.read()) != -1) {
                 if (Character.isHighSurrogate((char)c)) {
                     int c2;
-                    if ((c2 = char_reader.read()) != -1) {
+                    if ((c2 = reader.read()) != -1) {
                         if (Character.isLowSurrogate((char)c2)) {
                             return Character.toCodePoint((char)c, (char)c2);
                         }
@@ -264,9 +244,11 @@ public class Utils {
     }
 
     public static String getline() {
+        return getline(cin_reader);
+    }
+    public static String getline(BufferedReader reader) {
         try {
-//            return System.console().reader().getline();
-            return char_reader.readLine();
+            return reader.readLine();
         } catch (IOException ex) {
             return null;
         }
@@ -288,7 +270,8 @@ public class Utils {
     }
 
     public static String uniAt(String s, int pos) {
-        return new String(Character.toChars(cpAt(s, pos)));
+        int cp = cpAt(s, pos);
+        return cp == -1 ? "" : new String(Character.toChars(cp));
     }
 
     public static String cpSubstring(String s, int pos) {
@@ -344,7 +327,7 @@ public class Utils {
     }
     
     public static int cpLastIndexOf(String s, int search) {
-        return cpLastIndexOf(s, search, 0);
+        return cpLastIndexOf(s, search, -1);
     }
 
     public static int cpLastIndexOf(String s, String search) {
@@ -405,7 +388,7 @@ public class Utils {
     /**
      * Creates new String that contains just the given code point.
      */
-    String cpToString(int codePoint) {
+    public static String cpToString(int codePoint) {
         if (Character.charCount(codePoint) == 1) {
             return String.valueOf((char) codePoint);
         } else {
@@ -414,6 +397,8 @@ public class Utils {
     }
 
     public static class StringCodepointsIterable implements Iterable<String> {
+        private final String str;
+
         public class StringCodepointsIterator implements Iterator<String> {
             private int index = 0;
 
@@ -424,21 +409,19 @@ public class Utils {
 
             @Override
             public boolean hasNext() {
-                return index < StringCodepointsIterable.this.string.length();
+                return index < str.length();
             }
 
             @Override
             public String next() {
-                int codePoint = StringCodepointsIterable.this.string.codePointAt(index);
+                int codePoint = str.codePointAt(index);
                 index += Character.charCount(codePoint);
                 return new String(Character.toChars(codePoint));
             }
         }
 
-        private final String string;
-
         public StringCodepointsIterable(final String string) {
-            this.string = string;
+            str = string;
         }
 
         @Override
@@ -477,7 +460,7 @@ public class Utils {
         }
     }
 
-    public static String toHex(char i) { return toHex(i, 8); }
+    public static String toHex(char i) { return toHex(i, 4); }
     public static String toHex(byte i) { return toHex(i, 2); }
     public static String toHex(short i) { return toHex(i, 4); }
     public static String toHex(int i) { return toHex(i, 8); }
@@ -537,8 +520,9 @@ public class Utils {
 
     public enum PadAlignType {LEFT, CENTER, RIGHT};
 
-    public static String repeat(String c, int len) {
-        return String.join("", Collections.nCopies(len, uniAt(c, 0)));
+    public static String repeat(String s, int len) {
+        String temp = String.join("", Collections.nCopies(len / Utils.cpLength(s) + 1, s));
+        return Utils.cpSubstring(temp, 0, len);
     }
 
     public static String padAlign(String s, int width) 
@@ -698,8 +682,6 @@ public class Utils {
         } else {
             if (prefix != null)
                 result = prefix + result;
-            if (prefix_front != null)
-                result = prefix_front + result;
         }
         if ("BXEFG".indexOf(type) >= 0) result = result.toUpperCase();
         else if ("bxefg".indexOf(type) >= 0) result = result.toLowerCase();
@@ -707,20 +689,16 @@ public class Utils {
         return result;
     }
     
-    public static String exec(String command) {
+    public static String exec(String command) throws IOException {
         StringBuilder result = new StringBuilder();
-        try {
-            Process process = Runtime.getRuntime().exec(command);
-            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            String line;
-            while ((line = reader.readLine()) != null) {
-                result.append(line);
-                result.append('\n');
-            }
-            reader.close();
-        } catch (IOException ex) {
-            result.append(ex);
+        Process process = Runtime.getRuntime().exec(command);
+        BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            result.append(line);
+            result.append('\n');
         }
+        reader.close();
         return result.toString();
     }
     
@@ -740,6 +718,20 @@ public class Utils {
         return newList;
     }
 
+    public static boolean contains(String re, String search) {
+        return contains(Pattern.compile(re), search);
+    }
+
+    public static boolean contains(Pattern re, String search) {
+        Matcher matcher = re.matcher(search);
+        return matcher.find();
+    }
+
+    public static List<String> findFirst(String reStr, String search) {
+        Pattern re = Pattern.compile(reStr);
+        return findFirst(re, search);
+    }
+
     public static List<String> findFirst(Pattern re, String search) {
         Matcher matcher = re.matcher(search);
         ArrayList<String> results = new ArrayList<String>();
@@ -749,6 +741,11 @@ public class Utils {
             }
         }
         return results;
+    }
+
+    public static List<String> findAll(String reStr, String search) {
+        Pattern re = Pattern.compile(reStr);
+        return findAll(re, search);
     }
 
     public static List<String> findAll(Pattern re, String search) {
