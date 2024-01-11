@@ -35,7 +35,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         hasSwitchOnStrings = false;
         hasFunctionDefThrows = false;
         hasFunctionDefNoExcept = true;
-        hasDelete = true;
+        hasDelete = false;                  // use shared_ptr<> so we don't need delete
         charTypeIsNumber = true;
         classMemberAccessOp = "::";
         instanceMemberAccessOp = "->";
@@ -332,15 +332,14 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
     }
 
     @Override
-    public String visitListDecl3Stat(CodegenParser.ListDecl3StatContext ctx) {
+    public String visitListDecl3(CodegenParser.ListDecl3Context ctx) {
         setCurrentContext(ctx);
-        StringBuilder result = new StringBuilder(indent);
-        boolean isStatic = isGlobalScope() ? true : ctx.listDecl3().isStatic != null;
-        String init = "(" + ctx.listDecl3().expr().accept(this)+ ")";
-        ctx.listDecl3().listType().accept(this);
-        TypeData type = getNodeType(ctx.listDecl3().listType());
-        result.append(composeVarDecl(ctx.listDecl3().id().accept(this), type, false, false, ctx.listDecl3().isFinal != null, isStatic, false, null, init));
-        appendStatementEnd(result);
+        StringBuilder result = new StringBuilder();
+        boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
+        String init = "(" + ctx.expr().accept(this)+ ")";
+        ctx.listType().accept(this);
+        TypeData type = getNodeType(ctx.listType());
+        result.append(composeVarDecl(ctx.id().accept(this), type, false, false, ctx.isFinal != null, isStatic, false, null, init));
         return result.toString().replace(" = ", "");
     }
 
@@ -372,7 +371,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         namespaces.add("using namespace std;");
         if (pragmaDefined(USE_UTILS_PRAGMA)) {
             requires.add(UTILS_IMPORT);
-//            namespaces.add("using namespace Utils;");
+            namespaces.add("using namespace Utils;");
         }
         if (pragmaDefined(UNICODE_PRAGMA)) {
             namespaces.add("std::locale utf8loc(std::locale(), new std::codecvt_utf8<wchar_t>);");
@@ -468,10 +467,94 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
     }
 
     @Override
+    public String visitNewList(CodegenParser.NewListContext ctx) {
+        setCurrentContext(ctx);
+        String result = ctx.listType().accept(this) +
+                "{" + ctx.expr0List().accept(this) + "}";
+        setNodeType(ctx, ctx.listType().accept(this));
+        return result;
+    }
+
+    @Override
+    public String visitNewMap(CodegenParser.NewMapContext ctx) {
+        setCurrentContext(ctx);
+        String result;
+        if (ctx.mapExprList() != null) {
+            String args = ctx.mapExprList().accept(this);
+            result = ctx.mapType().accept(this) + "{\n" + args + "}";
+        } else {
+            result = ctx.mapType().accept(this) + "{}";
+        }
+        setNodeType(ctx, ctx.mapType().accept(this));
+        return result;
+    }
+
+/*    @Override
     public String visitSharedEnumDef(CodegenParser.SharedEnumDefContext ctx) {
         String result = super.visitSharedEnumDef(ctx);
         return result.replaceFirst("enum", "enum class")
                      .replaceFirst("}\n$", "};\n");
+    }
+ */
+    @Override
+    public String visitSharedEnumDef(CodegenParser.SharedEnumDefContext ctx) {
+        setCurrentContext(ctx);
+        requires.add("#include <map>");
+        String string_t = pragmaDefined(UNICODE_PRAGMA) ? "wstring" : "string";
+        String stream_t = pragmaDefined(UNICODE_PRAGMA) ? "wostream" : "ostream";
+        String enumName = ctx.id().accept(this);
+        newScope(ENUM_DEF_SCOPE_TYPE, enumName);
+        StringBuilder result = new StringBuilder();
+        result.append(indent);
+        result.append("enum class ");
+        result.append(enumName);
+        result.append(' ');
+        appendBlockBegin(result);
+        incrIndentLevel();
+        scalarInitType = new TypeData("≤" + enumName + "≥", this);
+        boolean isFirst = true;
+        for (int i = 0; i < ctx.scalarInit().size(); ++i) {
+            if (!isFirst) result.append(",\n");
+            result.append(indent);
+            result.append(ctx.scalarInit(i).accept(this));
+            isFirst = false;
+        }
+        result.append("\n");
+        decrIndentLevel();
+        appendBlockStatementEnd(result);
+        result.append(indent + string_t + " to_string(" + enumName + " e ) {\n");
+        incrIndentLevel();
+        result.append(indent + "static const map<int, " + string_t + "> m = {\n");
+        incrIndentLevel();
+        int lastValue = 0;
+        isFirst = true;
+        for (int i =0; i < ctx.scalarInit().size(); ++i) {
+            if (ctx.scalarInit(i).expr() != null) {
+                lastValue = Integer.parseInt(ctx.scalarInit(i).expr().accept(this));
+            }
+            if (!isFirst) result.append(",\n");
+            result.append(indent + "{" +
+                    Integer.toString(lastValue) + ", " + (pragmaDefined(UNICODE_PRAGMA) ? "L" : "") + "\""  +
+                    ctx.scalarInit(i).id().accept(this) + "\"}");
+            ++lastValue;
+            isFirst = false;
+        }
+        result.append("\n");
+        decrIndentLevel();
+        appendBlockStatementEnd(result);
+        result.append(simpleStatement("return m.at(static_cast<int>(e))"));
+        decrIndentLevel();
+        appendBlockEnd(result);
+
+        result.append(indent + stream_t + " &operator<<(" + stream_t + "& os, " + enumName + " e ) {\n");
+        incrIndentLevel();
+        result.append(simpleStatement("return os << to_string(e)"));
+        decrIndentLevel();
+        appendBlockEnd(result);
+
+        scalarInitType = null;
+        deleteScope();
+        return result.toString();
     }
 
     @Override

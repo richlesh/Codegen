@@ -429,10 +429,15 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         newScope(MAIN_SCOPE_TYPE, "");
         StringBuilder result = new StringBuilder();
-
-        result.append("\n// Begin Main\n");
+        result.append("\nfunc main() -> Void ");
+        appendBlockBegin(result);
+        incrIndentLevel();
         result.append(visitChildren(ctx));
-        result.append("\nexit(EXIT_SUCCESS)\n");
+        result.append(simpleStatement("exit(EXIT_SUCCESS)"));
+        deleteScope();
+        decrIndentLevel();
+        appendBlockEnd(result);
+        result.append(simpleStatement("main()"));
         return result.toString();
     }
 
@@ -476,6 +481,34 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         result.append(")");
         setNodeType(ctx, ctx.id().accept(this));
         return result.toString();
+    }
+
+    @Override
+    public String visitNewList(CodegenParser.NewListContext ctx) {
+        setCurrentContext(ctx);
+        String result;
+        if (ctx.expr0List() != null && ctx.expr0List().getText().length() != 0) {
+            String args = ctx.expr0List().accept(this);
+            result = "[" + args + "]";
+        } else {
+            result = "[]";
+        }
+        setNodeType(ctx, ctx.listType().accept(this));
+        return result;
+    }
+
+    @Override
+    public String visitNewMap(CodegenParser.NewMapContext ctx) {
+        setCurrentContext(ctx);
+        String result;
+        if (ctx.mapExprList() != null && ctx.mapExprList().getText().length() != 0) {
+            String args = ctx.mapExprList().accept(this);
+            result = "[\n" + args + "]";
+        } else {
+            result = "[:]";
+        }
+        setNodeType(ctx, ctx.mapType().accept(this));
+        return result;
     }
 
     @Override public String visitPrintStat(CodegenParser.PrintStatContext ctx) {
@@ -782,6 +815,38 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
+    @Override
+    public String visitContinue(CodegenParser.ContinueContext ctx) {
+        StringBuilder result = new StringBuilder();
+        // Find parent While, DoWhile, DoForRange, DoFor, DoFor2 or DoForEach
+        org.antlr.v4.runtime.ParserRuleContext parent = ctx.getParent();
+        while (!(parent instanceof CodegenParser.WhileContext) &&
+                !(parent instanceof CodegenParser.DoWhileContext) &&
+                !(parent instanceof CodegenParser.DoForRangeContext) &&
+                !(parent instanceof CodegenParser.DoForContext) &&
+                !(parent instanceof CodegenParser.DoFor2Context) &&
+                !(parent instanceof CodegenParser.DoForEachContext)) {
+            assertion(!(parent instanceof CodegenParser.ProgramContext), "Continue used outside of a loop");
+            parent = parent.getParent();
+        }
+        if (parent instanceof CodegenParser.DoForContext) {
+            CodegenParser.DoForContext loop_ctx = (CodegenParser.DoForContext)parent;
+            String incrStmt = "";
+            if (loop_ctx.forexpr().incrExpr != null) {
+                incrStmt = loop_ctx.forexpr().incrExpr.accept(this);
+                return simpleStatement(incrStmt) + simpleStatement("continue");
+            }
+        } else if (parent instanceof CodegenParser.DoFor2Context) {
+            CodegenParser.DoFor2Context loop_ctx = (CodegenParser.DoFor2Context) parent;
+            String incrStmt = "";
+            if (loop_ctx.forexpr2().incrExpr != null) {
+                incrStmt = loop_ctx.forexpr2().incrExpr.accept(this);
+                return simpleStatement(incrStmt) + simpleStatement("continue");
+            }
+        }
+        return simpleStatement("continue");
+    }
+
     // 'Switch:' expr NL caseClause+ defaultClause? 'EndSwitch' NL     # Switch
     @Override public String visitSwitch(CodegenParser.SwitchContext ctx) {
         setCurrentContext(ctx);
@@ -840,6 +905,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
 
     // 'BeginTry:' NL finallyClause? stat+ catchClause+ 'EndTry' NL
     @Override public String visitTryCatch(CodegenParser.TryCatchContext ctx) {
+        requires.add(UTILS_IMPORT);
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
         result.append(indent + "do ");
@@ -911,6 +977,11 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitCanThrow(CodegenParser.CanThrowContext ctx) {
         setCurrentContext(ctx);
         return simpleStatement("try " + visitChildren(ctx));
+    }
+
+    @Override public String visitThrow(CodegenParser.ThrowContext ctx) {
+        requires.add(UTILS_IMPORT);
+        return super.visitThrow(ctx);
     }
 
     @Override public String visitAssertion(CodegenParser.AssertionContext ctx) {
@@ -1107,6 +1178,16 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
 //////////////////////////////////////////////////////////////////////////////
 // Assignment Expression Rules
 //////////////////////////////////////////////////////////////////////////////
+    @Override
+    public String visitStringCast(CodegenParser.StringCastContext ctx) {
+        String expr = ctx.expr().accept(this);
+        TypeData type = getNodeType(ctx);
+        if (type != null && (type.isStringType() || type.isCompoundType())) {
+            setNodeType(ctx, "<string>");
+            return ctx.expr().accept(this);
+        }
+        return super.visitStringCast(ctx);
+    }
 
     @Override public String visitAssignExpr(CodegenParser.AssignExprContext ctx) {
         setCurrentContext(ctx);
@@ -1322,8 +1403,8 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         for (int i = 0; i < expr.size(); ++i) {
         	String s = expr.get(i).accept(this);
             TypeData type = getNodeType(expr.get(i));
-            if (!type.isStringType())
-            	s = "String(" + s + ")";
+            if (type.isNumberType())
+                s = "String(" + s + ")";
             if (i != 0)
             	result.append(" + ");
             result.append(s);
@@ -1338,8 +1419,8 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         TypeData opType1 = getNodeType(ctx.expr(0));
         TypeData opType2 = getNodeType(ctx.expr(1));
         String typecast;
-        if (!opType1.isStringType()) op1 = "String(" + op1 + ")";
-        if (!opType2.isStringType()) op2 = "String(" + op2 + ")";
+        if (opType1.isNumberType()) op1 = "String(" + op1 + ")";
+        if (opType2.isNumberType()) op2 = "String(" + op2 + ")";
         setNodeType(ctx, "<string>");
         
         StringBuilder result = new StringBuilder();

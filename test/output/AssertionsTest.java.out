@@ -1,0 +1,3 @@
+$ javac -Xlint AssertionsTest.java
+$ java -ea AssertionsTest       
+1.7320508075688772

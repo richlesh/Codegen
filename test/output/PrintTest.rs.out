@@ -1,0 +1,11 @@
+$ rustc PrintTest.rs
+   Compiling PrintTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.09s
+$ ./PrintTest       
+true false
+32 -6432 -128
+Hello
+32 Hello 32
+Hello -128 -64
+32 -64 Goodbye
+Goodbye -128 32

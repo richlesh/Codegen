@@ -1,0 +1,489 @@
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: FileTest
+# This is a comment
+/# This is a
+ # multi-line
+ # comment #/
+BeginMain:
+	PrintLine: "Hello"
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: CommentsTest
+Comment: This is a comment
+BeginComment:
+This is a
+multi-line
+comment
+EndComment
+BeginMain:
+	PrintLine: "Hello"
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: ScalarDeclTest
+ScalarDecl: const <int> i = 32
+ScalarDecl: static final <int> j = -64
+ScalarDecl: static const <int> k = 60 * 60 * 24
+ScalarDecl: final <int> m = 326 // 2
+BeginClass: Class1
+Public:
+	ScalarDecl: static final <double> pi = 3.1415926
+	ScalarDecl: static final <string> s = String("")
+	ScalarDecl: static final <string> t = String("hello")
+	ScalarDecl: static final <string> u = String("bye")
+EndClass
+BeginMain:
+	ScalarDecl: const <double> f = 32.0
+	ScalarDecl: const <double> g = 0.0
+	ScalarDecl: const <double> h = -128.0
+	PrintLine: Class1::s, " ", Class1::t, " ", Class1::u
+	PrintLine: i, " ", j, " ", k, " ", m
+	PrintLine: f, " ", g, " ", h, " ", Class1::pi
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: ListDeclTest
+Pragma: UseUtils
+ListDecl: static final [<int>] sa_S := 1, 2, 3
+ListDecl: static final [<int>] sb_S = sa_S
+ListDecl: static final [<int>] sc_S := 1,
+									4,
+									9
+EndListDecl
+ListDecl: static final [<int>] sd_S[10]
+ListDecl: static final [<int>] se_S
+
+BeginClass: Class1
+Private:
+	ListDecl: [<int>] ma_m
+	ListDecl: [<int>] mb_m
+	ListDecl: [<int>] mc_m
+Public:
+	BeginFunction: void __INIT()
+		Assign: ma_m = new List[<int>]()
+		Assign: mb_m = new List[<int>](1, 2, 3, 4)
+		Assign: mc_m = new List[<int>](1, 5, 9)
+	EndFunction
+EndClass
+BeginMain:
+	ListDecl: [<int>] a[32]
+	Statement: push(a, 10)
+	Statement: push(a, 20)
+	Statement: push(a, 30)
+	Statement: pop(a)
+	ListDecl: [<int>] b = a
+	ListDecl: const [<int>] c := 1, 2, 3, 4
+	ListDecl: const [<int>] d :=  1,
+							4,
+							9,
+							16
+	EndListDecl
+	ListDecl: const [<int>] e
+
+	Assign: b[0] = 1
+	Assign: b[1] = 2
+	PrintLine: listToString(sa_S)
+	PrintLine: listToString(sb_S)
+	PrintLine: listToString(sc_S)
+	PrintLine: listToString(sd_S)
+	PrintLine: listToString(se_S)
+
+	PrintLine: listToString(a)
+	PrintLine: listToString(b)
+	PrintLine: listToString(c)
+	PrintLine: listToString(d)
+	PrintLine: listToString(e)
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: MapDeclTest
+Pragma: UseUtils
+MapDecl: {<string>|<int>} sa := "sa" => 1, "sb" => 2, "sc" => 3
+MapDecl: {<string>|<int>} sb = sa
+MapDecl: {<string>|<int>} sc
+MapDecl: {<string>|<int>} sd
+MapDecl: {<string>|<int>} se
+
+BeginClass: Class1
+Private:
+	MapDecl: {<string>|<int>} a
+	MapDecl: {<string>|<int>} b
+	MapDecl: {<string>|<int>} c
+	MapDecl: {<string>|<int>} d
+	MapDecl: {<string>|<int>} e
+Public:
+	BeginFunction: void __INIT()
+		Assign: a = new Map{<string>|<int>}("a" => 1, "b" => 2, "c" => 3)
+		Assign: b = a
+		Assign: c = new Map{<string>|<int>}("a" => 1,
+							"b" => 5,
+							"c" => 9)
+		Assign: d = new Map{<string>|<int>}()
+		Assign: e = new Map{<string>|<int>}()
+	EndFunction
+EndClass
+BeginMain:
+MapDecl: const {<string>|<int>} ma
+Assign: ma{"red"} = 1
+Assign: ma{"blue"} = 2
+MapDecl: const {<string>|<int>} mb = clone(ma)
+Assign: mb{"yellow"} = 3
+MapDecl: const {<string>|<int>} mc := "a" => 1, "b" => 2, "c" => 3
+MapDecl: const {<string>|<int>} md := "a" => 1,
+								"b" => 5,
+								"c" => 9
+EndMapDecl
+PrintLine: string(ma)
+PrintLine: string(mb)
+PrintLine: string(mc)
+PrintLine: string(md)
+PrintLine: mb{"blue"}
+PrintLine: mb{"green"}
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: TupleDeclTest
+Pragma: UseUtils
+TupleDecl: static const «<int>|<double>|<string>» sc_S := 1, 3.1415, "hello"
+TupleDecl: static const «<int>|<double>|<string>» sd_S :=
+						326,
+						1.618,
+						"goodbye"
+EndTupleDecl
+
+BeginClass: Class1
+	TupleDecl: «<int>|<double>|<string>» c := 1, 3.1415, "hello"
+	TupleDecl: «<int>|<double>|<string>» d :=
+							326,
+							1.618,
+							"goodbye"
+	EndTupleDecl
+EndClass
+BeginMain:
+	TupleDecl: const «<int>|<double>|<string>» c := sc_S
+	TupleDecl: const «<int>|<double>|<string>» d :=
+							326,
+							1.618,
+							"goodbye"
+	EndTupleDecl
+	ScalarDecl: <int> a
+	ScalarDecl: <double> b
+	ScalarDecl: <string> s
+	PrintLine: string(c)
+	UnpackTuple: c -> a, b, s
+	PrintLine: a, " ", b, " ", s
+	PrintLine: d
+	UnpackTuple: d -> a, b, s
+	PrintLine: a, " ", b, " ", s
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: EnumDeclTest
+BeginEnum: Color_red_green_blue_C := RED_GREEN_E, green_blue_E, Blue_Green_E, RED_E = 10, GREEN_E, BLUE_E
+BeginEnum: Days_of_Week_C := Monday_E, Tuesday_E, Wednesday_E, Thursday_E, Friday_E, Saturday_E, Sunday_E
+BeginMain:
+	PrintLine: enumToString(Color_red_green_blue_C::green_blue_E)
+	PrintLine: enumToInt(Color_red_green_blue_C::green_blue_E)
+	PrintLine: enumToString(Color_red_green_blue_C::BLUE_E)
+	PrintLine: enumToInt(Color_red_green_blue_C::BLUE_E)
+	PrintLine: enumToString(Days_of_Week_C::Tuesday_E)
+	PrintLine: enumToInt(Days_of_Week_C::Thursday_E)
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: FuncDeclTest
+BeginFunction: <int> Func1(<int> a, <bool> b)
+	Return: b ? a : 0
+EndFunction
+BeginMain:
+	ScalarDecl: <int> a = Func1(326, true)
+	PrintLine: a
+	Assign: a = Func1(326, false)
+	PrintLine: a
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+Pragma: UseUnicode
+Pragma: UseUtils
+BeginProgram: ClassDeclTest
+ScalarDecl: static final <int> an_int_const_K = 3
+BeginFunction: <int> Func1_and_Func2_F(<int> an_int_V, <bool> a_bool_V)
+	Return: a_bool_V ? an_int_V : 0
+EndFunction
+BeginEnum: Color_red_green_blue_C := RED_GREEN_E, green_blue_E, Blue_Green_E, RED_E = 10, GREEN_E, BLUE_E
+BeginClass: CLASS_one_two_C
+Public:
+	ScalarDecl: <string> a_string_member_m
+Private:
+	ScalarDecl: <int> an_int_member_m
+	ScalarDecl: static final <int> a_class_member_m = 326 
+Public:
+	BeginFunction: void __INIT(<int> x_arg_V, <string> s_ARG_V)
+		Assign: an_int_member_m = x_arg_V
+		Assign: this.a_string_member_m = toOwned(s_ARG_V)
+	EndFunction
+	BeginFunction: <int> get_int_M() const
+		Return: an_int_member_m
+	EndFunction
+	BeginFunction: <string> get_String_M() const
+		Return: clone(a_string_member_m)
+	EndFunction
+EndClass
+BeginMain:
+	ScalarDecl: <int> abc_def_v = Func1_and_Func2_F(326, true)
+	PrintLine: abc_def_v
+	Assign: abc_def_v = Func1_and_Func2_F(326, false)
+	PrintLine: abc_def_v
+	Assign: abc_def_v = an_int_const_K
+	PrintLine: abc_def_v
+	UserTypeDecl: const ≤CLASS_one_two_C≥ an_object_v = new CLASS_one_two_C(3, "Hello")
+	ScalarDecl: const <int> an_int_v = an_object_v.get_int_M()
+	ScalarDecl: const <string> a_string_v = an_object_v.get_String_M()
+	Delete: an_object_v
+	UserTypeDecl: const ≤Color_red_green_blue_C≥ color_Red_GREEN_blue_v = Color_red_green_blue_C::green_blue_E
+	PrintLine: abc_def_v
+	PrintLine: an_int_v
+	PrintLine: a_string_v
+	PrintLine: enumToString(color_Red_GREEN_blue_v)
+	PrintLine: enumToInt(Color_red_green_blue_C::BLUE_E)
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: PrintTest
+ScalarDecl: const <int> i = 32
+ScalarDecl: const <int> j = -64
+BeginMain:
+	ScalarDecl: const <bool> b = true
+	ScalarDecl: const <bool> B = false
+	ScalarDecl: const <double> f = 32.0
+	ScalarDecl: const <double> h = -128.0
+	ScalarDecl: const <string> s = "Hello"
+	PrintLine: b, " ", B
+	Print: i, " ", j
+	PrintLine: f, " ", h
+	PrintLine: s
+	Print: i, " ", s, " ", f
+	PrintLine:
+	Print: s, " ", h, " ", j
+	PrintLine:
+	PrintLine: i, " ", j, " ", "Goodbye"
+	PrintLine: "Goodbye", " ", h, " ", f
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: IfTest
+BeginFunction: void Func1(<double> f)
+	BeginIf: f < 64.0
+		PrintLine: "Less"
+	EndIf
+	BeginIf: f < 64.0
+		PrintLine: "Less"
+	Else
+		PrintLine: "Equal or More"
+	EndIf
+	BeginIf: f < 64.0
+		PrintLine: "Less"
+	ElseIf: f > 64.0
+		PrintLine: "More"
+	Else
+		PrintLine: "Equal"
+	EndIf
+EndFunction
+BeginMain:
+	ScalarDecl: <double> f = 32.0
+	Statement: Func1(f)
+	Assign: f = 64.0
+	Statement: Func1(f)
+	Assign: f = 65.0
+	Statement: Func1(f)
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: EvalTest
+BeginMain:
+	Pragma: P1 = 2
+	BeginEval: P1
+		PrintLine: "True"
+	EndEval
+	BeginEval: P1 == 2
+		PrintLine: "2"
+	ElseEval
+		PrintLine: "!2"
+	EndEval
+	BeginEval: P1 == 2
+		PrintLine: "2"
+	ElseIfEval: P1 == 3
+		PrintLine: "3"
+	ElseEval
+		PrintLine: "Something else"
+	EndEval
+	Pragma: P1 = 3
+	BeginEval: !P1
+		PrintLine: "True"
+	EndEval
+	BeginEval: P1 == 2
+		PrintLine: "2"
+	ElseEval
+		PrintLine: "!2"
+	EndEval
+	BeginEval: P1 == 2
+		PrintLine: "2"
+	ElseIfEval: P1 == 3
+		PrintLine: "3"
+	ElseEval
+		PrintLine: "Something else"
+	EndEval
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: WhileTest
+BeginMain:
+	ScalarDecl: <int> i = 10
+	BeginWhile: i > 0
+		PrintLine: i
+		Assign: i -= 1
+	EndWhile
+	BeginDoWhile: 
+		PrintLine: i
+		Assign: i += 1
+	EndDoWhile: i < 10
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: ForTest
+BeginMain:
+	ScalarDecl: <int> i
+	BeginFor: i in IRANGE(0, 10)
+		PrintLine: i
+	EndFor
+	BeginFor: <long> j in XRANGE(0, 10, 2)
+		PrintLine: j
+	EndFor
+	BeginFor: <double> d in FRANGE(0.0, 10.0)
+		PrintLine: d
+	EndFor
+	BeginFor: i = 0; i < 10; i += 1
+		BeginIf: i == 5
+			Break
+		EndIf
+		PrintLine: i
+	EndFor
+	BeginFor: <long> j = 10; j > 0; j -= 1
+		BeginIf: i == 5
+			Continue
+		EndIf
+		PrintLine: j
+	EndFor
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: ForEachTest
+BeginMain:
+	ListDecl: const [<int>] v := 1, 2, 3, 4
+	ScalarDecl: const <string> s = "Hello"
+	BeginForEach: <int> i in v
+		PrintLine: i
+	EndForEach
+	BeginForEach: auto i in v
+		PrintLine: i
+	EndForEach
+	BeginForEach: auto c in s
+		PrintLine: c
+	EndForEach
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: SwitchTest
+BeginFunction: void Func1(<int> i)
+	BeginSwitch: i
+		Case: 1
+			PrintLine: 1
+		Case: 2
+			PrintLine: 2
+	EndSwitch
+EndFunction
+BeginFunction: void Func2(<char> c)
+	BeginSwitch: c
+		Case: 'A', 'B', 'C'
+			PrintLine: "ABC"
+		Case: 'D', 'E', 'F'
+			PrintLine: "DEF"
+		Default:
+			PrintLine: "Default"
+	EndSwitch
+EndFunction
+BeginFunction: void Func3(<string> s)
+	BeginSwitch: s
+		Case: "Hello"
+			PrintLine: "Hello"
+		Case: "Goodbye", "Adios"
+			PrintLine: "Chao"
+		Default:
+			PrintLine: "Default"
+	EndSwitch
+EndFunction
+BeginMain:
+	ScalarDecl: <int> i = 1
+	Statement: Func1(i)
+	Assign: i = 2
+	Statement: Func1(i)
+	ScalarDecl: <char> c = 'A'
+	Statement: Func2(c)
+	Assign: c = 'B'
+	Statement: Func2(c)
+	Assign: c = 'C'
+	Statement: Func2(c)
+	Statement: Func2('D')
+	Statement: Func2('E')
+	Statement: Func2('F')
+	Statement: Func2('G')
+	ScalarDecl: <string> s = "Hello"
+	Statement: Func3(s)
+	Assign: s = "Adios"
+	Statement: Func3(s)
+	Statement: Func3("Nothing")
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: TryCatchTest
+BeginFunction: <double> testfunc(<double> i) throws <invalid_argument_exception>
+	BeginIf: i < 0.0
+		Throw: <invalid_argument_exception> : "message"
+	EndIf
+	Return: sqrt(i)
+EndFunction
+BeginMain:
+	ScalarDecl: <double> i = 3.0
+	BeginTry:
+		CanThrow: i = testfunc(i)
+		PrintLine: i
+	Catch: <invalid_argument_exception> ex_
+		PrintLine: "Runtime Exception"
+	Catch: <runtime_exception> ex_
+		PrintLine: "Runtime Exception"
+	Catch: <basic_exception> ex_
+		PrintLine: "Basic Exception"
+	Catch: ...
+		PrintLine: "... Exception"
+	EndTry
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<
+BeginProgram: AssertionsTest
+BeginFunction: <double> testfunc(<double> i)
+	Precondition: i >= 0.0 : "Sqrt arg must be non-negative!"
+	ScalarDecl: const <double> j = sqrt(i)
+	Postcondition: j >= 0.0 : "Sqrt result must be non-negative!"
+	Return: j
+EndFunction
+BeginMain:
+	ScalarDecl: <double> i = 3.0
+	Invariant: i == 3.0
+	Assign: i = testfunc(i)
+	Assertion: i <= 3.0
+	PrintLine: i
+	Debug: i < 0.0 : "i is negative: ", i
+EndMain
+EndProgram
+<<<<<<<<<<<<<<<<<<<<

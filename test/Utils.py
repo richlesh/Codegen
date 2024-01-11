@@ -148,6 +148,20 @@ def sprintf(str, *args):
         if case(): # default
             print "I dunno what c was!"
     
+	c = 'A'
+	for case in switch(c):
+		if case(*string.lowercase): # note the * for unpacking as arguments
+			print "c is lowercase!"
+			break
+		if case(*string.uppercase):
+			print "c is uppercase!"
+			break
+		if case('!', '?', '.'): # normal argument passing style also applies
+			print "c is a sentence terminator!"
+			break
+		if case(): # default
+			print "I dunno what c was!"
+
     source: Brian Beck, PSF License, ActiveState Code
     http://code.activestate.com/recipes/410692/
 """

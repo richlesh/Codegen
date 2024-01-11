@@ -1,0 +1,473 @@
+<<<<<<<<<<<<<<<<<<<< AssertionsTest
+#!/usr/bin/env swift;
+import Foundation
+
+func testfunc(_ i:Double) -> Double {
+	assert(i >= 0.0, "Sqrt arg must be non-negative!")
+	var j:Double
+	j = sqrt(i)
+	assert(j >= 0.0, "Sqrt result must be non-negative!")
+	return j
+}
+
+func main() -> Void {
+	var i:Double = 3.0
+	assert(i == 3.0, "i == 3.0")
+	i = testfunc(i)
+	assert(i <= 3.0, "i <= 3.0")
+	print(String(i))
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< ClassDeclTest
+#!/usr/bin/env swift;
+import Foundation
+
+let AN_INT_CONST:Int = 3
+func func1AndFunc2(_ anInt:Int, _ aBool:Bool) -> Int {
+	return aBool ? anInt : 0
+}
+enum ColorRedGreenBlue : Int {
+	case redGreen
+	case greenBlue
+	case blueGreen
+	case red = 10
+	case green
+	case blue
+}
+class ClassOneTwo {
+	public var aStringMember:String
+	private var anIntMember:Int
+	private static let aClassMember:Int = 326
+	public init(_ xArg:Int, _ sArg:String) {
+		anIntMember = xArg
+		self.aStringMember = sArg
+	}
+	public func getInt() -> Int {
+		return anIntMember
+	}
+	public func getString() -> String {
+		return aStringMember
+	}
+}
+
+func main() -> Void {
+	var abcDef:Int = func1AndFunc2(326, true)
+	abcDef = func1AndFunc2(326, false)
+	abcDef = AN_INT_CONST
+	let anObject:ClassOneTwo = ClassOneTwo(3, "Hello")
+	let anInt:Int = anObject.getInt()
+	let aString:String = anObject.getString()
+	let colorRedGreenBlue:ColorRedGreenBlue = ColorRedGreenBlue.greenBlue
+	print(String(abcDef))
+	print(String(anInt))
+	print(aString)
+	print(colorRedGreenBlue)
+	print(ColorRedGreenBlue.blue)
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< CommentsTest
+#!/usr/bin/env swift;
+import Foundation
+
+// This is a comment
+/******************************************************************************
+ * This is a
+ * multi-line
+ * comment
+ *****************************************************************************/
+
+func main() -> Void {
+	print("Hello")
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< EnumDeclTest
+#!/usr/bin/env swift;
+import Foundation
+
+enum ColorRedGreenBlue : Int {
+	case redGreen
+	case greenBlue
+	case blueGreen
+	case red = 10
+	case green
+	case blue
+}
+enum DaysOfWeek : Int {
+	case monday
+	case tuesday
+	case wednesday
+	case thursday
+	case friday
+	case saturday
+	case sunday
+}
+
+func main() -> Void {
+	print(ColorRedGreenBlue.greenBlue)
+	print(String(describing: ColorRedGreenBlue.greenBlue))
+	print(String(ColorRedGreenBlue.greenBlue.rawValue))
+	print(ColorRedGreenBlue.blue)
+	print(String(describing: ColorRedGreenBlue.blue))
+	print(String(ColorRedGreenBlue.blue.rawValue))
+	print(DaysOfWeek.tuesday)
+	print(String(describing: DaysOfWeek.thursday))
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< EvalTest
+#!/usr/bin/env swift;
+import Foundation
+
+func main() -> Void {
+	print("True")
+	print("2")
+	print("2")
+	print("!2")
+	print("3")
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< FileTest
+#!/usr/bin/env swift;
+import Foundation
+
+func main() -> Void {
+	print("Hello")
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< ForEachTest
+#!/usr/bin/env swift;
+import Foundation
+
+func main() -> Void {
+	let v:[Int] = [1, 2, 3, 4]
+	let s:String = "Hello"
+	for i in v {
+		print(String(i))
+	}
+	for i in v {
+		print(String(i))
+	}
+	for c in s {
+		print(c)
+	}
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< ForTest
+#!/usr/bin/env swift;
+import Foundation
+
+func main() -> Void {
+	var i:Int = 10
+	for i:Int in 0...10 {
+		print(String(i))
+	}
+	for j:Int64 in stride(from: 0, to: 10, by: 2) {
+		print(String(j))
+	}
+	for d:Double in stride(from: 0.0, to: 10.0, by: 1) {
+		print(String(d))
+	}
+i = 0
+	while i < 10 {
+		if i == 5 {
+			break
+		}
+		print(String(i))
+		i += 1
+	}
+var j:Int64 = 10
+	while j > 0 {
+		if i == 5 {
+			j -= 1
+			continue
+		}
+		print(String(j))
+		j -= 1
+	}
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< FuncDeclTest
+#!/usr/bin/env swift;
+import Foundation
+
+func Func1(_ a:Int, _ b:Bool) -> Int {
+	return b ? a : 0
+}
+
+func main() -> Void {
+	var a:Int = Func1(326, true)
+	a = Func1(326, false)
+	print(String(a))
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< IfTest
+#!/usr/bin/env swift;
+import Foundation
+
+func main() -> Void {
+	let f:Double = 32.0
+	if f < 64 {
+		print("Less")
+	}
+	if f < 64 {
+		print("Less")
+	} else {
+		print("Equal or More")
+	}
+	if f < 64 {
+		print("Less")
+	} else if f > 64 {
+		print("More")
+	} else {
+		print("Equal")
+	}
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< ListDeclTest
+#!/usr/bin/env swift;
+import Foundation
+import Utils
+
+var a:[Int] = [1, 2, 3]
+var b:[Int] = a
+var c:[Int] = []
+var d:[Int] = []
+var e:[Int] = []
+
+class Class1 {
+	private var a:[Int] = []
+	private var b:[Int] = []
+	private var c:[Int] = []
+	private var d:[Int] = []
+	private var e:[Int] = []
+	public init() {
+		a = []
+		b = a
+		c = [1, 2, 3, 4]
+		d = [1, 5, 9]
+		e = []
+	}
+}
+
+func main() -> Void {
+	let ma:[Int] = Array(repeating: 0, count: 32)
+	let mb:[Int] = ma
+	let mc:[Int] = [1, 2, 3, 4]
+	let md:[Int] = [1, 5, 9]
+	let me:[Int] = []
+	print(ma)
+	print(mb)
+	print(mc)
+	print(md)
+	print(me)
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< MapDeclTest
+#!/usr/bin/env swift;
+import Foundation
+import Utils
+
+var a:[String: Int] = [:]
+var b:[String: Int] = [:]
+var c:[String: Int] = [:]
+var d:[String: Int] = [:]
+var e:[String: Int] = [:]
+
+class Class1 {
+	private var a:[String: Int] = [:]
+	private var b:[String: Int] = [:]
+	private var c:[String: Int] = [:]
+	private var d:[String: Int] = [:]
+	private var e:[String: Int] = [:]
+	public init() {
+		a = [
+			"a": 1,
+			"b": 2,
+			"c": 3]
+		b = a
+		c = [
+			"a": 1,
+			"b": 5,
+			"c": 9]
+		d = [:]
+		e = [:]
+	}
+}
+
+func main() -> Void {
+	let ma:[String: Int] = [:]
+	let mb:[String: Int] = ma
+	let mc:[String: Int] = [
+		"a": 1,
+		"b": 2,
+		"c": 3
+	]
+	let md:[String: Int] = [
+		"a": 1,
+		"b": 5,
+		"c": 9
+	]
+	print(ma)
+	print(mb)
+	print(mc)
+	print(md)
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< PrintTest
+#!/usr/bin/env swift;
+import Foundation
+
+var i:Int = 32, j:Int = -64
+
+func main() -> Void {
+	let f:Double = 32.0, h:Double = -128.0
+	let s:String = "Hello"
+	print(String(i) + String(j), terminator: "")
+	print(String(f) + String(h))
+	print(s)
+	print(String(i) + s + String(f), terminator: "")
+	print()
+	print(s + String(h) + String(j), terminator: "")
+	print()
+	i = 64
+	j = 128
+	print(String(i) + String(j) + "Goodbye")
+	print("Goodbye" + String(h) + String(f))
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< ScalarDeclTest
+#!/usr/bin/env swift;
+import Foundation
+
+var i:Int = 32, j:Int = -64, k:Int
+class Class1 {
+	public static let s:String = ""
+	public static let t:String = "hello"
+	public static let u:String = "bye"
+}
+
+func main() -> Void {
+	let f:Double = 32.0, g:Double = 0.0, h:Double = -128.0
+	print(String(i) + " " + String(j) + " " + String(k))
+	print(String(f) + " " + String(g) + " " + String(h))
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< SwitchTest
+#!/usr/bin/env swift;
+import Foundation
+
+func main() -> Void {
+	var i:Int = 10
+	let c:String = "A"
+	let s:String = "Hello"
+	switch i {
+		case 1:
+			i += 1
+		case 2:
+			i += 2
+		default:
+			break
+	}
+	switch c {
+		case "A", "B", "C":
+			i += 1
+		case "D", "E", "F":
+			i += 2
+		default:
+			i += 3
+	}
+	if (s == "Hello") {
+		i += 1
+	} else if (s == "Goodbye" || s == "Adios") {
+		i += 2
+	} else {
+		i += 3
+	}
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< TryCatchTest
+#!/usr/bin/env swift;
+import Foundation
+import Utils
+
+func testfunc(_ i:Double) throws -> Double {
+	if i < 0.0 {
+		throw BaseError("message")
+	}
+	return sqrt(i)
+}
+
+func main() -> Void {
+	var i:Double = 3.0
+	do {
+		try i = testfunc(i)
+		print(String(i))
+	} catch _ as RuntimeError {
+		print("Runtime Exception")
+	} catch _ as BaseError {
+		print("Basic Exception")
+	} catch {
+		print("... Exception")
+	}
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< TupleDeclTest
+#!/usr/bin/env swift;
+import Foundation
+import Utils
+
+let sc = (1, 3.1415, "hello")
+let sd = (326, 1.618, "goodbye")
+
+class Class1 {
+	public var c = (1, 3.1415, "hello")
+	public var d = (326, 1.618, "goodbye")
+}
+
+func main() -> Void {
+	let c = (sc)
+	let d = (326, 1.618, "goodbye")
+	var a:Int
+	var b:Double
+	var s:String
+	print(c)
+	(a, b, s) = c
+	print(String(a) + " " + String(b) + " " + s)
+	print(d)
+	(a, b, s) = d
+	print(String(a) + " " + String(b) + " " + s)
+	exit(EXIT_SUCCESS)
+}
+main()
+<<<<<<<<<<<<<<<<<<<< WhileTest
+#!/usr/bin/env swift;
+import Foundation
+
+func main() -> Void {
+	var i:Int = 10
+	while i > 0 {
+		print(String(i))
+		i -= 1
+	}
+	repeat {
+		print(String(i))
+		i += 1
+	} while (i < 10)
+	exit(EXIT_SUCCESS)
+}
+main()

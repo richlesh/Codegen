@@ -144,6 +144,24 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         });
 
         backtickStringFormat = new MessageFormat("Utils.exec(\"{0}\")");
+
+        enumCode = new String[]{
+                "private static Map<Integer, {0}> byValue = new HashMap<>();",
+                "static {",
+                "    for ({0} e: values()) {",
+                "        byValue.put(e.value, e);",
+                "    }",
+                "}",
+                "public final int value;",
+                "private {0}(int v) { value = v; }",
+                "public int value() { return value; }",
+                "public static {0} valueOf(int i) {",
+                "    {0} result = byValue.get(i);",
+                "    return result;",
+                "}"
+        };
+        enumInitializerFormat = "({0})";
+        enumInitializerMethod = EnumInitializerMethod.ALL_IF_ONE;
     }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -349,22 +367,6 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
-    private static String[] enumCode = {
-            "private static Map<Integer, {0}> byValue = new HashMap<>();",
-            "static {",
-            "    for ({0} e: values()) {",
-            "        byValue.put(e.value, e);",
-            "    }",
-            "}",
-            "public final int value;",
-            "private {0}(int v) { value = v; }",
-            "public int value() { return value; }",
-            "public static {0} valueOf(int i) {",
-            "    {0} result = byValue.get(i);",
-            "    return result;",
-            "}"
-    };
-
     @Override
     public String visitSharedEnumDef(CodegenParser.SharedEnumDefContext ctx) {
         setCurrentContext(ctx);
@@ -380,25 +382,36 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         appendBlockBegin(result);
         incrIndentLevel();
         scalarInitType = new TypeData("≤" + enumName + "≥", this);
-        boolean hasInitializers = ctx.scalarInit(0).expr() != null;
-        boolean isFirst = true;
+        boolean hasInitializers = false;
         for (int i = 0; i < ctx.scalarInit().size(); ++i) {
-            if (hasInitializers) {
-                if (!isFirst)
-                    result.append(",\n");
-                result.append(indent);
-            } else {
-                if (!isFirst)
-                    result.append(", ");
-                else
-                    result.append(indent);
+            if (ctx.scalarInit(i).expr() != null) {
+                hasInitializers = true;
+                break;
             }
+        }
+        boolean isFirst = true;
+        int enumValue = -1;
+        for (int i = 0; i < ctx.scalarInit().size(); ++i) {
+            if (!isFirst) {
+                result.append(",");
+                if (hasInitializers) {
+                    result.append("\n");
+                    result.append(indent);
+                }
+            } else {
+                result.append(indent);
+            }
+
             String name = ctx.scalarInit(i).id().accept(this);
             result.append(name);
             addLocalSymbol(scalarInitType, name, isEnumDefScope(), null);
-            if (ctx.scalarInit(i).expr() != null) {
+            if (ctx.scalarInit(i).expr() != null)
+                enumValue = Integer.parseInt(ctx.scalarInit(i).expr().accept(this));
+            else
+                ++enumValue;
+            if (hasInitializers) {
                 result.append("(");
-                result.append(ctx.scalarInit(i).expr().accept(this));
+                result.append(enumValue);
                 result.append(")");
             }
             isFirst = false;
@@ -418,7 +431,39 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         scalarInitType = null;
         deleteScope();
         return result.toString();
-}
+    }
+
+    @Override
+    public String visitNewList(CodegenParser.NewListContext ctx) {
+        setCurrentContext(ctx);
+        String result;
+        String type = ctx.listType().accept(this);
+        type = type.replaceFirst("List", "ArrayList");
+        if (ctx.expr0List() != null && ctx.expr0List().getText().length() != 0) {
+            String args = ctx.expr0List().accept(this);
+            result = "Utils.listFromIntegers(new int[]{" + args + "})";
+        } else {
+            result = "new " + type  + "()";
+        }
+        setNodeType(ctx, ctx.listType().accept(this));
+        return result;
+    }
+
+    @Override
+    public String visitNewMap(CodegenParser.NewMapContext ctx) {
+        setCurrentContext(ctx);
+        String result;
+        String type = ctx.mapType().accept(this);
+        type = type.replaceFirst("Map", "HashMap");
+        if (ctx.mapExprList() != null && ctx.mapExprList().getText().length() != 0) {
+            String args = ctx.mapExprList().accept(this);
+            result = "Utils.map(new Object[][] {\n" + args + "})";
+        } else {
+            result = "new " + type  + "()";
+        }
+        setNodeType(ctx, ctx.mapType().accept(this));
+        return result;
+    }
 
     @Override
     public String visitPrintStat(CodegenParser.PrintStatContext ctx) {
@@ -566,6 +611,15 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         decrIndentLevel();
         appendBlockEnd(result);
         return result.toString();
+    }
+
+    @Override
+    public String visitCatchClause(CodegenParser.CatchClauseContext ctx) {
+        if (ctx.catchAll == null) {
+            return super.visitCatchClause(ctx);
+        } else {
+            return "";
+        }
     }
 
     @Override
@@ -976,15 +1030,20 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String concatExprArrayAsString(List<ExprContext> expr) {
         StringBuilder result = new StringBuilder();
+        if (expr.size() == 0) {
+            return "";
+        } else if (expr.size() == 1) {
+            return expr.get(0).accept(this);
+        }
+        result.append("Utils.join(\"\", ");
         for (int i = 0; i < expr.size(); ++i) {
         	String s = expr.get(i).accept(this);
             TypeData type = getNodeType(expr.get(i));
-//            if (!type.isStringType())
-//            	s = "String.valueOf(" + s + ")";
             if (i != 0)
-            	result.append(" + ");
+            	result.append(", ");
             result.append(s);
         }
+        result.append(")");
         return result.toString();
     }
 

@@ -1,0 +1,16 @@
+$ rustc SwitchTest.rs
+   Compiling SwitchTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.09s
+$ ./SwitchTest       
+1
+2
+ABC
+ABC
+ABC
+DEF
+DEF
+DEF
+Default
+Hello
+Chao
+Default

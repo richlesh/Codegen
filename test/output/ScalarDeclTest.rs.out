@@ -1,0 +1,7 @@
+$ rustc ScalarDeclTest.rs
+   Compiling ScalarDeclTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.11s
+$ ./ScalarDeclTest       
+ hello bye
+32 -64 86400 163
+32 0 -128 3.1415926

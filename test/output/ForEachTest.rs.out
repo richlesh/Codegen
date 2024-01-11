@@ -1,0 +1,17 @@
+$ rustc ForEachTest.rs
+   Compiling ForEachTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.12s
+$ ./ForEachTest       
+1
+2
+3
+4
+1
+2
+3
+4
+H
+e
+l
+l
+o

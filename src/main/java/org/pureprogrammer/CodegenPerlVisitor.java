@@ -339,6 +339,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
         ctx.listType().accept(this);
         result.append(composeVarDecl(ctx.id().accept(this), getNodeType(ctx.listType()), false, false, ctx.isFinal != null, isStatic, false, initList, init));
+        if (isClassDefScope() && ctx.isStatic == null) return "";
         return result.toString();
     }
 
@@ -365,6 +366,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
         ctx.mapType().accept(this);
         result.append(composeVarDecl(ctx.id().accept(this), getNodeType(ctx.mapType()), false, false, ctx.isFinal != null, isStatic, false, initList, init));
+        if (isClassDefScope() && ctx.isStatic == null) return "";
         return result.toString();
     }
 
@@ -612,11 +614,11 @@ sub setFirstName {
         String className = ctx.id().accept(this);
         newScope(CLASS_DEF_SCOPE_TYPE, className);
         addLocalSymbol("≤" + className + "≥", "this", false, "");
-        addLocalSymbol("≤" + className + "≥", "this_", false, "");
         StringBuilder result = new StringBuilder();
         result.append("package ");
         result.append(className);
-        appendStatementEnd(result);
+        result.append(" ");
+        appendBlockBegin(result);
         if (ctx.extendsClause() != null) result.append(" " + ctx.extendsClause().accept(this));
         if (ctx.implementsClause() != null) result.append(" " + ctx.implementsClause().accept(this));
         incrIndentLevel();
@@ -624,10 +626,41 @@ sub setFirstName {
             result.append(s.accept(this));
         }
         decrIndentLevel();
+        appendBlockEnd(result);
         deleteScope();
         result.append("\n");
-        result.append(simpleStatement("package main"));
+//        result.append(simpleStatement("package main"));
         return result.toString();
+    }
+
+    @Override public String visitNewObject(CodegenParser.NewObjectContext ctx) {
+        setCurrentContext(ctx);
+        String type = ctx.id().accept(this);
+        String result = "new " + ctx.id().accept(this) +
+                "(" + ctx.expr0List().accept(this) + ")";
+        setNodeType(ctx, ctx.id().accept(this));
+        return result.toString();
+    }
+
+    public String visitNewList(CodegenParser.NewListContext ctx) {
+        setCurrentContext(ctx);
+        String result = "[" + ctx.expr0List().accept(this) + "]";
+        setNodeType(ctx, ctx.listType().accept(this));
+        return result;
+    }
+
+    @Override
+    public String visitNewMap(CodegenParser.NewMapContext ctx) {
+        setCurrentContext(ctx);
+        String result;
+        if (ctx.mapExprList() != null) {
+            String args = ctx.mapExprList().accept(this);
+            result = "{\n" + args + "}";
+        } else {
+            result = "{}";
+        }
+        setNodeType(ctx, ctx.mapType().accept(this));
+        return result;
     }
 
 //    # Direction.pm
@@ -645,7 +678,13 @@ sub setFirstName {
             qualifiedEnumName = getFullyQualifiedName(parentScope) + classMemberAccessOp + enumName;
         result.append("package " + qualifiedEnumName + " {\n");
         result.append(indent);
-        boolean hasInitializers = ctx.scalarInit(0).expr() != null;
+        boolean hasInitializers = false;
+        for (int i = 0; i < ctx.scalarInit().size(); ++i) {
+            if (ctx.scalarInit(i).expr() != null) {
+                hasInitializers = true;
+                break;
+            }
+        }
         if (hasInitializers)
             result.append("use Class::Enum (\n");
         else
@@ -664,7 +703,9 @@ sub setFirstName {
                 else
                     result.append(indent);
             }
-            String name = ctx.scalarInit(i).id().accept(this);
+            String name = hasInitializers ?
+                '"' + ctx.scalarInit(i).id().accept(this) + '"':
+                ctx.scalarInit(i).id().accept(this);
             result.append(name);
             addLocalSymbol(scalarInitType, name, isEnumDefScope(), null);
             if (ctx.scalarInit(i).expr() != null) {
@@ -1131,7 +1172,7 @@ sub setFirstName {
             String decoration = hasClassAccessDecoration && type.isPrivate() ? privateMemberDecoration : "";
             result.append(decoration);
         }
-        result.append("{" + member + "}");
+        result.append("{'").append(member).append("'}");
 //        setNodeType(ctx, type);
         return result.toString();
     }
@@ -1151,7 +1192,7 @@ sub setFirstName {
             String decoration = hasClassAccessDecoration && type.isPrivate() ? privateMemberDecoration : "";
             result.append(decoration);
         }
-        result.append("{" + member + "}");
+        result.append("{'").append(member).append("'}");
         setNodeType(ctx, type);
         return result.toString();
     }
@@ -1167,7 +1208,7 @@ sub setFirstName {
         SymbolInfo info = getSymbolInfoByFullyQualifiedName(result.split("[:\\.]+"));
         if (getNodeType(ctx).isEnumType() || (info != null && info.getParent().isEnumDef())) 
             return getFullyQualifiedName(result);
-        else return "$" + result;
+        else return result;
     }
 
     @Override public String visitStaticMethodAccess(CodegenParser.StaticMethodAccessContext ctx) {

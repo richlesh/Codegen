@@ -1,13 +1,4 @@
-Couldn't read external macros file: codegen_funcs.txt
 $ perl Example0.pl       
-Use of uninitialized value $a in concatenation (.) or string at Example0.pl line 37.
-Use of uninitialized value $b in concatenation (.) or string at Example0.pl line 37.
-Use of uninitialized value $c in concatenation (.) or string at Example0.pl line 37.
-Use of uninitialized value $d in concatenation (.) or string at Example0.pl line 37.
-Use of uninitialized value $a in concatenation (.) or string at Example0.pl line 37.
-Use of uninitialized value $b in concatenation (.) or string at Example0.pl line 37.
-Use of uninitialized value $c in concatenation (.) or string at Example0.pl line 37.
-Use of uninitialized value $d in concatenation (.) or string at Example0.pl line 37.
 Debug Test
 debug: Example0.pl(58) Should see this debug statement.
 debug: Example0.pl(60) Should see this debug statement also.
@@ -234,8 +225,30 @@ d
 🇺
 🇸
 Test Result: Hello, Ríçĥ3.141593326
-
+Hello, Ríçĥ3.141593326
 Test Result: Same as above but one letter per row.
+H
+e
+l
+l
+o
+,
+ 
+R
+í
+ç
+ĥ
+3
+.
+1
+4
+1
+5
+9
+3
+3
+2
+6
 Test Result: Alphabet one letter per row.
 a
 b
@@ -277,7 +290,7 @@ Switch Statement Test
 Passthrough Statement Test
 Passthrough code
 Exec Expression Test
-Date: Mon Sep 25 02:56:22 UTC 2023
+Date: Sat Nov  4 19:03:52 UTC 2023
 
 Source Files: Example0.cpp
 Example0.java
@@ -336,18 +349,22 @@ Example6.pl
 Example6.py
 Example6.swift
 Example_rs_proj
+UnitTestScripts
 Utils.abi.json
 Utils.hpp
 Utils.jar
 Utils.js
 Utils.pm
 Utils.py
+Utils.swiftdoc
 Utils.swiftmodule
+Utils.swiftsourceinfo
 __pycache__
 libUtils.dylib
 output
 run_test.sh
 test.sh
+utils.rs
 
 Try 1
 Caught Test Throw 1 at Example0.pl line 41.

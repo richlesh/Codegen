@@ -1,4 +1,5 @@
 #![allow(dead_code)]
+#![allow(unused_macros)]
 
 use std::error::Error;
 use std::fmt::Display;
@@ -14,7 +15,7 @@ pub enum CustomError {
 	GenericError(String),
 	RuntimeError(String),
 	NumberFormatError(String),
-	InvalidArgument(String),
+	InvalidArgumentError(String),
 }
 
 impl Display for CustomError {
@@ -26,8 +27,8 @@ impl Display for CustomError {
                 write!(f, "RuntimeError {}", msg),
             CustomError::NumberFormatError(msg) => 
                 write!(f, "NumberFormatError {}", msg),
-            CustomError::InvalidArgument(msg) => 
-                write!(f, "InvalidArgument {}", msg),
+            CustomError::InvalidArgumentError(msg) => 
+                write!(f, "InvalidArgumentError {}", msg),
         }
     }
 }
@@ -51,7 +52,7 @@ pub fn isCustomErrorType(ex:Arc<dyn std::error::Error>, which:CustomError) -> Op
 }
 
 pub fn log_mod() {
-    println!("my_module is imported and ready to go");
+    println!("utils is imported and ready to go");
 }
 
 pub fn program_name() -> Option<String> {
@@ -63,17 +64,54 @@ pub fn program_name() -> Option<String> {
         .into()
 }
 
-pub fn list_to_string<I, D>(iterable: I) -> String
-where
-    I: IntoIterator<Item = D>,
-    D: Display,
-{
-    let mut iterator = iterable.into_iter();
-
-    let head = match iterator.next() {
-        None => return String::from("[]"),
-        Some(x) => format!("[{}", x),
-    };
-    let body = iterator.fold(head, |a, v| format!("{}, {}", a, v));
-    format!("{}]", body)
+macro_rules! list_to_string {
+    ($map:expr) => {
+    	{
+            let mut result = String::new();
+            for value in $map.iter() {
+                result.push_str(&format!("{}, ", value));
+            }
+            if !result.is_empty() {
+                result.pop(); // remove trailing comma and space
+                result.pop();
+            }
+            format!("[{0}]", result)
+    	}
+	};
 }
+
+macro_rules! map_to_string {
+    ($map:expr) => {
+        {
+            let mut result = String::new();
+            for (key, value) in $map.iter() {
+                result.push_str(&format!("{}: {}, ", key, value));
+            }
+            if !result.is_empty() {
+                result.pop(); // remove trailing comma and space
+                result.pop();
+            }
+            format!("{{{0}}}", result)
+        }
+    };
+}
+
+// Allows enums to have a string context
+macro_rules! enum_str {
+    (enum $name:ident {
+        $($variant:ident = $val:expr),*,
+    }) => {
+        enum $name {
+            $($variant = $val),*
+        }
+
+        impl $name {
+            fn name(&self) -> &'static str {
+                match self {
+                    $($name::$variant => stringify!($variant)),*
+                }
+            }
+        }
+    };
+}
+

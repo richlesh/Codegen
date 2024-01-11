@@ -1,0 +1,3 @@
+$ javac -Xlint TryCatchTest.java
+$ java -ea TryCatchTest       
+1.7320508075688772

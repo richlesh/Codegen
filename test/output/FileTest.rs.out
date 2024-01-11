@@ -1,0 +1,5 @@
+$ rustc FileTest.rs
+   Compiling FileTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.09s
+$ ./FileTest       
+Hello

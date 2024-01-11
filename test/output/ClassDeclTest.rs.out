@@ -1,0 +1,12 @@
+$ rustc ClassDeclTest.rs
+   Compiling ClassDeclTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.19s
+$ ./ClassDeclTest       
+326
+0
+3
+3
+3
+Hello
+GreenBlue
+12

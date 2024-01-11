@@ -9,7 +9,6 @@
  *****************************************************************************/
 
 mod utils;
-use std::env;
 use std::error;
 use std::process::Command;
 use std::sync::Arc;
@@ -42,28 +41,25 @@ fn thrower2() -> Result<(), Arc<dyn error::Error>> {
 
 // One line comment
 fn main() {
-	let args: Vec<String> = env::args().collect();
 	println!("Debug Test");
-	utils::debug(global_bool_const_k, String::from("Should see this debug statement."), file!(), line!());
-	utils::debug(!global_bool_const_k, String::from("Should not see this debug statement."), file!(), line!());
-	utils::debug(true, String::from("Should see this debug statement also."), file!(), line!());
-	utils::debug(true, 123.to_string() + &456.to_string() + &768.to_string() + " Concat debug.", file!(), line!());
 
 	println!("UseUnicode Test");
-	println!("Unicode");
+	println!("No Unicode");
+	assert!(false, "Unicode is not available!");
 
 	println!("Utils Test");
-	println!("Utils");
+	println!("No Utils");
+	assert!(false, "Utils is not available!");
 
 	println!("Language Pragma eq Test");
 	let sourceLang:&str = "Source Language: ";
-	println!("{}rs", sourceLang);
+	println!("{}swift", sourceLang);
 
 	println!("Language Pragma Regex Test");
-	println!("{}py or rs", sourceLang);
+	println!("{}swift", sourceLang);
 
 	println!("UseCmdArgs Integer Test");
-	println!("UseCmdArgs == 1");
+	println!("UseCmdArgs != 1");
 
 	println!("UseCmdArgs Test");
 	println!("Program: {}", utils::program_name().expect("program name should not be empty!"));
@@ -578,10 +574,10 @@ fn main() {
 
 	println!("Test Result: Hello, \u{52}\u{ed}\u{E7}\u{125}3.141593326");
 	a = String::from("Hello, ");
-	println!("{}", bubba_func());
+	println!("{}", bubba_func(a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326));
 
 	println!("Test Result: Same as above but one letter per row.");
-	loop_str = bubba_func();
+	loop_str = bubba_func(a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326);
 	for ch in loop_str.chars() {
 		println!("{}", ch);
 	}
@@ -774,7 +770,6 @@ fn main() {
 	assert!(result == 3, "result == 3");
 
 	println!("Passthrough Statement Test");
-	println!("Passthrough code");
 
 	println!("Exec Expression Test");
 	let mut exec_value:String = String::from_utf8(Command::new("sh").arg("-c").arg("date").arg("-u").output().expect("failed to execute process").stdout).unwrap();

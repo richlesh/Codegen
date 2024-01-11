@@ -165,6 +165,8 @@ expr:          'format(' expr (',' expr)* ')'           # Format
                | 'mapkeys(' variable ')'                # MapKeys
                | 'mapkeysAsList(' variable ')'          # MapKeysAsList
                | isTry=TRY? 'new' id '(' expr0List ')'  # NewObject
+               | isTry=TRY? 'new' 'List' listType '(' expr0List ')'  # NewList
+               | isTry=TRY? 'new' 'Map' mapType '(' mapExprList? ')'  # NewMap
                | objectRef                              # ObjectRefRValue
                | staticMethodAccess                     # StaticMethodAccessRValue
                | staticMemberAccess                     # StaticMemberAccessRValue

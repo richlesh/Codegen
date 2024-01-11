@@ -1,19 +1,5 @@
-Couldn't read external macros file: codegen_funcs.txt
 $ swiftc Example0.swift -I . -L . -lUtils
 Example0.swift:501:13: error: cannot assign value of type 'Character' to type 'String'
         lastChar = ch
                    ^~
-Example0.swift:517:16: error: missing arguments for parameters #1, #2, #3, #4 in call
-print(bubbaFunc())
-               ^
-                <#String#>, <#String#>, <#Double#>, <#Int#>
-Example0.swift:29:6: note: 'bubbaFunc' declared here
-func bubbaFunc(_ a:String, _ b:String, _ c:Double, _ d:Int) -> String {
-     ^
-Example0.swift:520:20: error: missing arguments for parameters #1, #2, #3, #4 in call
-loopStr = bubbaFunc()
-                   ^
-                    <#String#>, <#String#>, <#Double#>, <#Int#>
-Example0.swift:29:6: note: 'bubbaFunc' declared here
-func bubbaFunc(_ a:String, _ b:String, _ c:Double, _ d:Int) -> String {
-     ^
+error: fatalError

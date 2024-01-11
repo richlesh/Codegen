@@ -1,0 +1,10 @@
+$ rustc EnumDeclTest.rs
+   Compiling EnumDeclTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.11s
+$ ./EnumDeclTest       
+GreenBlue
+1
+Blue
+12
+Tuesday
+3

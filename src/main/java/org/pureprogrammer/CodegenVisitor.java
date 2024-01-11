@@ -851,6 +851,13 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitString(CodegenParser.StringContext ctx);
 	/**
+	 * Visit a parse tree produced by the {@code NewList}
+	 * labeled alternative in {@link CodegenParser#expr}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitNewList(CodegenParser.NewListContext ctx);
+	/**
 	 * Visit a parse tree produced by the {@code Regex}
 	 * labeled alternative in {@link CodegenParser#expr}.
 	 * @param ctx the parse tree
@@ -1102,6 +1109,13 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitLogicalAnd(CodegenParser.LogicalAndContext ctx);
+	/**
+	 * Visit a parse tree produced by the {@code NewMap}
+	 * labeled alternative in {@link CodegenParser#expr}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitNewMap(CodegenParser.NewMapContext ctx);
 	/**
 	 * Visit a parse tree produced by the {@code Int16Cast}
 	 * labeled alternative in {@link CodegenParser#expr}.

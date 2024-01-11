@@ -1,0 +1,10 @@
+$ rustc MapDeclTest.rs
+   Compiling MapDeclTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.18s
+$ ./MapDeclTest       
+{red: 1, blue: 2}
+{red: 1, blue: 2, yellow: 3}
+{g: 1, h: 2, i: 3}
+{k: 5, l: 9, j: 1}
+2
+0

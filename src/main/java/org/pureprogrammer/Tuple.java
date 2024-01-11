@@ -8,7 +8,7 @@ abstract public class Tuple {
 
     @Override
     public String toString() {
-        List list = new ArrayList();
+        List<String> list = new ArrayList<String>();
         for (Object o : toArray()) {
             list.add(Utils.elementFormatter(o));
         }

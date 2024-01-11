@@ -1,0 +1,5 @@
+$ rustc TryCatchTest.rs
+   Compiling TryCatchTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.11s
+$ ./TryCatchTest       
+1.7320508075688772

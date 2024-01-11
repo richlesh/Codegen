@@ -1,0 +1,7 @@
+$ swiftc EvalTest.swift -I . -L . -lUtils
+$ ./EvalTest       
+True
+2
+2
+!2
+3

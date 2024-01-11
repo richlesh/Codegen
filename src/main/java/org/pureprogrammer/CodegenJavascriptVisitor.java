@@ -1044,15 +1044,20 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String concatExprArrayAsString(List<ExprContext> expr) {
         StringBuilder result = new StringBuilder();
+        if (expr.size() == 0) {
+            return "";
+        } else if (expr.size() == 1) {
+            return expr.get(0).accept(this);
+        }
+        result.append("[");
         for (int i = 0; i < expr.size(); ++i) {
-        	String s = expr.get(i).accept(this);
+            String s = expr.get(i).accept(this);
             TypeData type = getNodeType(expr.get(i));
-//            if (!type.isStringType())
-//            	s = "String(" + s + ")";
             if (i != 0)
-            	result.append(" + ");
+                result.append(", ");
             result.append(s);
         }
+        result.append("].join('')");
         return result.toString();
     }
 

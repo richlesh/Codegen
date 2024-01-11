@@ -1,0 +1,3 @@
+$ swiftc TryCatchTest.swift -I . -L . -lUtils
+$ ./TryCatchTest       
+1.7320508075688772

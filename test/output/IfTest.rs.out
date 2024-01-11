@@ -1,0 +1,11 @@
+$ rustc IfTest.rs
+   Compiling IfTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.10s
+$ ./IfTest       
+Less
+Less
+Less
+Equal or More
+Equal
+Equal or More
+More

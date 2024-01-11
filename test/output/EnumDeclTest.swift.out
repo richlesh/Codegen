@@ -1,0 +1,10 @@
+$ swiftc EnumDeclTest.swift -I . -L . -lUtils
+$ ./EnumDeclTest       
+greenBlue
+greenBlue
+1
+blue
+blue
+12
+tuesday
+thursday

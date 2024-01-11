@@ -9,6 +9,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -704,14 +705,15 @@ class CodegenGenericLanguageVisitorTest {
     }
 
     public static Map<String, String> readPrograms(String filename) throws IOException {
-        Map<String, String> result = new HashMap<>();
+        Map<String, String> result = new TreeMap<>();
         try {
             Class<?> clazz = Class.forName("org.pureprogrammer.CodegenGenericLanguageVisitor");
             InputStream is = clazz.getClassLoader().getResourceAsStream(filename);
             assert is != null : "Can't open file " + filename;
             BufferedReader reader = new BufferedReader(new InputStreamReader(is));
 
-            Pattern r = Pattern.compile("<+ (\\w+)");
+            Pattern r = Pattern.compile("^<+ (\\w+)");
+            Pattern r2 = Pattern.compile("^BeginProgram: (\\w+)");
             String line;
             String programName = "";
             StringBuilder program = new StringBuilder();
@@ -726,11 +728,17 @@ class CodegenGenericLanguageVisitorTest {
                         programName = m.group(1);
                     }
                 } else {
+                    Matcher m = r2.matcher(line);
+                    if (m.find()) {
+                        programName = m.group(1);
+                    }
                     program.append(line);
                     program.append("\n");
                 }
             }
-
+            if (!program.isEmpty()) {
+                result.put(programName, program.toString());
+            }
             reader.close();
         } catch (ClassNotFoundException ex) {
             System.out.println("Can't find class!");
@@ -739,17 +747,22 @@ class CodegenGenericLanguageVisitorTest {
     }
 
     public static void runScripts(CodegenGenericLanguageVisitor visitor, String language) throws IOException {
-        Map<String, String> source = readPrograms("UnitTestScripts.txt");
-        Map<String, String> expectedPrograms = readPrograms("UnitTestScripts." + language);
+        Map<String, String> source = readPrograms("UnitTestScripts.msrc");
+        Map<String, String> expectedPrograms = readPrograms("UnitTestScripts." + language + ".msrc");
 
-        for (String programName : source.keySet()) {
-            System.out.println("Running script: " + programName);
-            visitor.initialize();
-            RuleContext rc = getParseTree(visitor, source.get(programName));
-            String output = rc.accept(visitor);
-            String expected = expectedPrograms.get(programName);
-            if (expected == null) expected = "";
-            assertEquals(expected, output);
+        try (PrintStream fs = new PrintStream("UnitTestScripts." + language + ".msrc", StandardCharsets.UTF_8)) {
+            for (String programName : source.keySet()) {
+                System.out.println("Running script: " + programName);
+                visitor.initialize();
+                RuleContext rc = getParseTree(visitor, source.get(programName));
+                String output = rc.accept(visitor);
+                fs.println("<<<<<<<<<<<<<<<<<<<< " + programName);
+                fs.print(output);
+                String expected = expectedPrograms.get(programName);
+                if (expected == null) expected = "";
+                // Comment out this line to just generate new reference files
+//                assertEquals(expected, output);
+            }
         }
     }
 

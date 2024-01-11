@@ -157,10 +157,10 @@ Double(<any>) => <double>
 	rs:			({1}) as f64
 	swift:		Double({1})
 
-#String(<any>)	Typecast to string (swift only)
+#String(<any>)	Typecast to string (rust & swift only)
 String(<any>) => <string>
 	default:	{1}
-	rs:			({1}).to_string()
+	rs:			String::from({1})
 	swift:		String({1})
 
 #global(<any>)	Declare variable in global scope inside functions for Python
@@ -675,6 +675,7 @@ getline(<string>) => <bool>
 # pl keeps newline
 	pl:			{1} = <!STDIN!>
 	py:			{1} = Utils.getline(!STDIN!)
+	rs:			!STDIN!.read_line(&mut {1}).expect("Failed to read line")
 # returns optional
 	swift:		{1} = (readLine(strippingNewline: !TRUE!))
 
@@ -688,6 +689,7 @@ getline@2(<string>, <ifilehandle>) => <bool>
 # pl keeps newline
 	pl:			{1} = <{2}>
 	py:			{1} = Utils.getline({2})
+	rs:			{2}.read_line(&mut {1}).expect("Failed to read line")
 # returns optional
 	swift:		{1} = {2}.getLine()
 
@@ -1098,6 +1100,7 @@ stoi(<string>) => <int>
 	js:			Utils.stoi({1})
 	pl:			Utils::stoi({1})
 	py:			int({1})
+	rs:			{1}.trim().parse()
 	swift:		Utils.stoi({1})
 
 # stol(<string>) throws number_format_exception
@@ -1509,6 +1512,7 @@ sqrt(<double>) => <double>
 	pl:			sqrt({1})
 	py:			math.sqrt({1})
 	pyRequire:	import math
+	rs:			{1}.sqrt()
 	swift:		sqrt({1})
 
 # tan(x)
@@ -1711,7 +1715,7 @@ listToString([any]) => <string>
 	cpp:		Utils::to_string({1})
 	cppU:		Utils::to_wstring({1})
 	pl:			Utils::listToString({1})
-	rs:			utils::list_to_string({1})
+	rs:			list_to_string!({1})
 	default:	Utils.listToString({1})
 
 listToString[any]*([any]*) => <string>
@@ -1783,6 +1787,7 @@ mapToString({any}) => <string>
 	cpp:		Utils::to_string({1})
 	cppU:		Utils::to_wstring({1})
 	pl:			Utils::mapToString({1})
+	rs:			map_to_string!({1})
 	default:	Utils.mapToString({1})
 
 mapToString{any}*({any}*) => <string>
@@ -1841,10 +1846,11 @@ tupleToString«any»*(«any»*) => <string>
 
 # enumToString(enum)
 enumToString(≤any≥) => <string>
-	cpp:		Utils::enum_to_string({1})
-	cppU:		Utils::enum_to_wstring({1})
+	cpp:		to_string({1})
+	cppU:		to_wstring({1})
 	pl:			Utils::enumToString({1})
 	py:			str({1})
+	rs:			{1}.name()
 	swift:		String(describing: {1})
 	default:	{1}
 
@@ -1855,6 +1861,7 @@ enumToInt(≤any≥) => <int>
 	js:			{1}
 	pl:			{1}->ordinal
 	py:			{1}.value
+	rs:			{1} as isize
 	swift:		{1}.rawValue
 
 # intToEnum(≤any≥)	Convert integer to enumeration constant
@@ -1958,7 +1965,7 @@ isGood(<filehandle>) => <bool>
 	java:		{1}.ready()
 	js:			{1} != !NULL!
 	swift:		{1} != !NULL!
-	defaul:		DON'T USE THIS MACRO
+	default:	DON'T USE THIS MACRO
 
 # isBad(filehandle)
 isBad(<filehandle>) => <bool>
@@ -1976,3 +1983,24 @@ close(<filehandle>) => void
 	pl:			close({1})
 	py:			{1}.close()
 	swift:		{1}.close()
+
+# clone(string)
+clone(<string>) => <string>
+	rs:			{1}.clone()
+	default:	{1}
+
+# toOwned(string slice)
+toOwned(<char*>) => <string>
+	rs:			{1}.to_string()
+	default:	{1}
+
+# toSlice(string)
+toSlice(<string>) => <char*>
+	rs:			{1}.as_str()
+	default:	{1}
+
+# derefStatic(<any>)
+derefStatic(<any>) => <any>
+	rs:			*{1}
+	default:	{1}
+

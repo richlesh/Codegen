@@ -1,0 +1,494 @@
+<<<<<<<<<<<<<<<<<<<< AssertionsTest
+#!/usr/bin/env perl
+use utf8;
+use Devel::Assert 'on';
+use strict;
+use warnings;
+
+sub testfunc {
+	my ($i) = @_;
+	::assert($i >= 0.0);
+	my $j;
+	$j = sqrt($i);
+	::assert($j >= 0.0);
+	return $j;
+}
+MAIN:
+{
+	my $i = 3.0;
+	::assert($i == 3.0);
+	$i = testfunc($i);
+	::assert($i <= 3.0);
+	print $i, "\n";
+}
+<<<<<<<<<<<<<<<<<<<< ClassDeclTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+our $AN_INT_CONST = 3;
+sub func1_and_func2 {
+	my ($an_int, $a_bool) = @_;
+	return $a_bool ? $an_int : 0;
+}
+package ColorRedGreenBlue {
+use Class::Enum (
+	"RED_GREEN",
+	"GREEN_BLUE",
+	"BLUE_GREEN",
+	"RED" => { ordinal => 10 },
+	"GREEN",
+	"BLUE"
+);
+}
+
+package ClassOneTwo {
+	our $a_class_member = 326;
+	sub new {
+		my $class = shift @_;
+		my $self = {};
+		my $x_arg = shift @_;
+		my $s_arg = shift @_;
+
+		$self->{'an_int_member'} = $x_arg;
+		$self->{'a_string_member'} = $s_arg;
+		bless $self, $class;
+		return $self;
+	}
+	sub get_int {
+		my ($self) = @_;
+		return $self->{'an_int_member'};
+	}
+	sub get_string {
+		my ($self) = @_;
+		return $self->{'a_string_member'};
+	}
+}
+
+MAIN:
+{
+	binmode(STDOUT, ":utf8");
+	binmode(STDERR, ":utf8");
+	binmode(STDIN, ":utf8");
+	my $abc_def = func1_and_func2(326, 1);
+	$abc_def = func1_and_func2(326, 0);
+	$abc_def = $AN_INT_CONST;
+	my $an_object = new ClassOneTwo(3, "Hello");
+	my $an_int = $an_object->get_int();
+	my $a_string = $an_object->get_string();
+	my $color_red_green_blue = ColorRedGreenBlue::GREEN_BLUE;
+	print $abc_def, "\n";
+	print $an_int, "\n";
+	print $a_string, "\n";
+	print $color_red_green_blue, "\n";
+	print ColorRedGreenBlue::BLUE, "\n";
+}
+<<<<<<<<<<<<<<<<<<<< CommentsTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+# This is a comment
+###############################################################################
+# This is a
+# multi-line
+# comment
+###############################################################################
+MAIN:
+{
+	print "Hello\n";
+}
+<<<<<<<<<<<<<<<<<<<< EnumDeclTest
+#!/usr/bin/env perl
+use utf8;
+use Utils;
+use strict;
+use warnings;
+
+package ColorRedGreenBlue {
+use Class::Enum (
+	"RED_GREEN",
+	"GREEN_BLUE",
+	"BLUE_GREEN",
+	"RED" => { ordinal => 10 },
+	"GREEN",
+	"BLUE"
+);
+}
+
+package DaysOfWeek {
+use Class::Enum qw(
+	MONDAY TUESDAY WEDNESDAY THURSDAY FRIDAY SATURDAY SUNDAY
+);
+}
+
+MAIN:
+{
+	print ColorRedGreenBlue::GREEN_BLUE, "\n";
+	print Utils::enumToString(ColorRedGreenBlue::GREEN_BLUE), "\n";
+	print ColorRedGreenBlue::GREEN_BLUE->ordinal, "\n";
+	print ColorRedGreenBlue::BLUE, "\n";
+	print Utils::enumToString(ColorRedGreenBlue::BLUE), "\n";
+	print ColorRedGreenBlue::BLUE->ordinal, "\n";
+	print DaysOfWeek::TUESDAY, "\n";
+	print Utils::enumToString(DaysOfWeek::THURSDAY), "\n";
+}
+<<<<<<<<<<<<<<<<<<<< EvalTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	print "True\n";
+	print "2\n";
+	print "2\n";
+	print "!2\n";
+	print "3\n";
+}
+<<<<<<<<<<<<<<<<<<<< FileTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	print "Hello\n";
+}
+<<<<<<<<<<<<<<<<<<<< ForEachTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	my $v = [1, 2, 3, 4];
+	my $s = "Hello";
+	foreach my $i (@$v) {
+		print $i, "\n";
+	}
+	foreach my $i (@$v) {
+		print $i, "\n";
+	}
+	foreach my $c (split('', $s)) {
+		print $c, "\n";
+	}
+}
+<<<<<<<<<<<<<<<<<<<< ForTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	my $i = 10;
+	for ($i = 0; $i <= 10; ++$i) {
+		print $i, "\n";
+	}
+	for (my $j = 0; $j < 10; $j += 2) {
+		print $j, "\n";
+	}
+	for (my $d = 0.0; $d < 10.0; ++$d) {
+		print $d, "\n";
+	}
+	for ($i = 0; $i < 10; ++$i) {
+		if ($i == 5) {
+			last;
+		}
+		print $i, "\n";
+	}
+	for (my $j = 10; $j > 0; --$j) {
+		if ($i == 5) {
+			next;
+		}
+		print $j, "\n";
+	}
+}
+<<<<<<<<<<<<<<<<<<<< FuncDeclTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+sub Func1 {
+	my ($a, $b) = @_;
+	return $b ? $a : 0;
+}
+MAIN:
+{
+	my $a = Func1(326, 1);
+	$a = Func1(326, 0);
+	print $a, "\n";
+}
+<<<<<<<<<<<<<<<<<<<< IfTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	my $f = 32.0;
+	if ($f < 64) {
+		print "Less\n";
+	}
+	if ($f < 64) {
+		print "Less\n";
+	} else {
+		print "Equal or More\n";
+	}
+	if ($f < 64) {
+		print "Less\n";
+	} elsif ($f > 64) {
+		print "More\n";
+	} else {
+		print "Equal\n";
+	}
+}
+<<<<<<<<<<<<<<<<<<<< ListDeclTest
+#!/usr/bin/env perl
+use utf8;
+use Utils;
+use strict;
+use warnings;
+
+our $a = [1, 2, 3];
+our $b = $a;
+our $c = [];
+our $d = [];
+our $e = [];
+
+package Class1 {
+	sub new {
+		my $class = shift @_;
+		my $self = {};
+		$self->{'a'} = [];
+		$self->{'b'} = $self->{'a'};
+		$self->{'c'} = [1, 2, 3, 4];
+		$self->{'d'} = [1, 5, 9];
+		$self->{'e'} = [];
+		bless $self, $class;
+		return $self;
+	}
+}
+
+MAIN:
+{
+	my $ma = [];
+	my $mb = $ma;
+	my $mc = [1, 2, 3, 4];
+	my $md = [1, 5, 9];
+	my $me = [];
+	print $ma, "\n";
+	print $mb, "\n";
+	print $mc, "\n";
+	print $md, "\n";
+	print $me, "\n";
+}
+<<<<<<<<<<<<<<<<<<<< MapDeclTest
+#!/usr/bin/env perl
+use utf8;
+use Utils;
+use strict;
+use warnings;
+
+our $a = {};
+our $b = {};
+our $c = {};
+our $d = {};
+our $e = {};
+
+package Class1 {
+	sub new {
+		my $class = shift @_;
+		my $self = {};
+		$self->{'a'} = {
+			"a" => 1,
+			"b" => 2,
+			"c" => 3};
+		$self->{'b'} = $self->{'a'};
+		$self->{'c'} = {
+			"a" => 1,
+			"b" => 5,
+			"c" => 9};
+		$self->{'d'} = {};
+		$self->{'e'} = {};
+		bless $self, $class;
+		return $self;
+	}
+}
+
+MAIN:
+{
+	my $ma = {};
+	my $mb = $ma;
+	my $mc = {
+		"a" => 1,
+		"b" => 2,
+		"c" => 3
+	};
+	my $md = {
+		"a" => 1,
+		"b" => 5,
+		"c" => 9
+	};
+	print $ma, "\n";
+	print $mb, "\n";
+	print $mc, "\n";
+	print $md, "\n";
+}
+<<<<<<<<<<<<<<<<<<<< PrintTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+our ($i, $j) = (32, -64);
+MAIN:
+{
+	my ($f, $h) = (32.0, -128.0);
+	my $s = "Hello";
+	print $i, $j;
+	print $f, $h, "\n";
+	print $s, "\n";
+	print $i, $s, $f;
+	print "\n";
+	print $s, $h, $j;
+	print "\n";
+	$i = 64;
+	$j = 128;
+	print $i, $j, "Goodbye\n";
+	print "Goodbye", $h, $f, "\n";
+}
+<<<<<<<<<<<<<<<<<<<< ScalarDeclTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+our ($i, $j, $k) = (32, -64, undef);
+package Class1 {
+	our $s = "";
+	our $t = "hello";
+	our $u = "bye";
+}
+
+MAIN:
+{
+	my ($f, $g, $h) = (32.0, 0.0, -128.0);
+	print $i, " ", $j, " ", $k, "\n";
+	print $f, " ", $g, " ", $h, "\n";
+}
+<<<<<<<<<<<<<<<<<<<< SwitchTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	my $i = 10;
+	my $c = "A";
+	my $s = "Hello";
+	if ($i == 1) {
+		++$i;
+	} elsif ($i == 2) {
+		$i += 2;
+	}
+	if ($c eq "A" || $c eq "B" || $c eq "C") {
+		++$i;
+	} elsif ($c eq "D" || $c eq "E" || $c eq "F") {
+		$i += 2;
+	} else {
+		$i += 3;
+	}
+	if ($s eq "Hello") {
+		++$i;
+	} elsif ($s eq "Goodbye" || $s eq "Adios") {
+		$i += 2;
+	} else {
+		$i += 3;
+	}
+}
+<<<<<<<<<<<<<<<<<<<< TryCatchTest
+#!/usr/bin/env perl
+use utf8;
+use Error::Simple;
+use Nice::Try;
+use strict;
+use warnings;
+
+sub testfunc {
+	my ($i) = @_;
+	if ($i < 0.0) {
+		die Error::Simple->new("message");
+	}
+	return sqrt($i);
+}
+MAIN:
+{
+	my $i = 3.0;
+	try {
+		$i = testfunc($i);
+		print $i, "\n";
+	} catch (Error::RuntimeException $ex) {
+		print "Runtime Exception\n";
+	} catch (Error::Simple $ex) {
+		print "Basic Exception\n";
+	} catch (Error::Simple $ex) {
+		print "... Exception\n";
+	}
+}
+<<<<<<<<<<<<<<<<<<<< TupleDeclTest
+#!/usr/bin/env perl
+use utf8;
+use Utils;
+use strict;
+use warnings;
+
+our $SC = [1, 3.1415, "hello"];
+our $SD = [326, 1.618, "goodbye"];
+
+package Class1 {
+	my $c = [1, 3.1415, "hello"];
+	my $d = [326, 1.618, "goodbye"];
+}
+
+MAIN:
+{
+	my $c = [$SC];
+	my $d = [326, 1.618, "goodbye"];
+	my $a;
+	my $b;
+	my $s;
+	print $c, "\n";
+	($a, $b, $s) = @$c;
+	print $a, " ", $b, " ", $s, "\n";
+	print $d, "\n";
+	($a, $b, $s) = @$d;
+	print $a, " ", $b, " ", $s, "\n";
+}
+<<<<<<<<<<<<<<<<<<<< WhileTest
+#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+	my $i = 10;
+	while ($i > 0) {
+		print $i, "\n";
+		--$i;
+	}
+	do {
+		print $i, "\n";
+		++$i;
+	} while ($i < 10);
+}

@@ -540,7 +540,7 @@ class UtilsTest {
 	@Test
 	void exec() {
 		assertDoesNotThrow(() ->
-			assertTrue(Utils.exec("date").matches("\\w{3,3} \\w{3,3} \\d+ \\d+:\\d+:\\d+ \\w{3,3} \\d{4,4}\n"))
+			assertTrue(Utils.exec("date").matches("\\w{3,3} \\w{3,3} +\\d+ \\d+:\\d+:\\d+ \\w{3,3} \\d{4,4}\n"))
 		);
 		assertThrows(IOException.class, () -> Utils.exec("buckwheat"));
 	}

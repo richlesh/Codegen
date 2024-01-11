@@ -1,0 +1,3 @@
+$ javac -Xlint FuncDeclTest.java
+$ java -ea FuncDeclTest       
+0

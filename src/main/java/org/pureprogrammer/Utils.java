@@ -67,6 +67,14 @@ public class Utils {
         }
     }
 
+	public static String join(String delim, Object... args) {
+		String[] s_args = new String[args.length];
+		for (int i = 0; i < args.length; ++i) {
+			s_args[i] = args[i].toString();
+		}
+		return String.join(delim, s_args);
+	}
+
     public static <T> String listToString(List<T> list) {
         List<String> strList = new ArrayList<String>();
         for (Object o : list) {

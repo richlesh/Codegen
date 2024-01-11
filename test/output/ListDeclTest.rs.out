@@ -1,0 +1,15 @@
+$ rustc ListDeclTest.rs
+   Compiling ListDeclTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.13s
+$ ./ListDeclTest       
+[1, 2, 3]
+[1, 2, 3]
+[1, 4, 9]
+[]
+[]
+[1, 2, 3]
+[10, 20]
+[1, 2]
+[1, 2, 3, 4]
+[1, 4, 9, 16]
+[]

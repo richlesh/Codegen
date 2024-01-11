@@ -446,6 +446,27 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
+    public String visitNewList(CodegenParser.NewListContext ctx) {
+        setCurrentContext(ctx);
+        String result = "[" + ctx.expr0List().accept(this) + "]";
+        setNodeType(ctx, ctx.listType().accept(this));
+        return result;
+    }
+
+    @Override
+    public String visitNewMap(CodegenParser.NewMapContext ctx) {
+        setCurrentContext(ctx);
+        String result;
+        if (ctx.mapExprList() != null) {
+            String args = ctx.mapExprList().accept(this);
+            result = "{\n" + args + "}";
+        } else {
+            result = "{}";
+        }
+        setNodeType(ctx, ctx.mapType().accept(this));
+        return result;
+    }
+
 //    class Color(Enum):
 //        ...     RED = 1
 //        ...     GREEN = 2
@@ -781,7 +802,35 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
-    @Override public String visitContinue(CodegenParser.ContinueContext ctx) {
+    @Override
+    public String visitContinue(CodegenParser.ContinueContext ctx) {
+        StringBuilder result = new StringBuilder();
+        // Find parent While, DoWhile, DoForRange, DoFor, DoFor2 or DoForEach
+        org.antlr.v4.runtime.ParserRuleContext parent = ctx.getParent();
+        while (!(parent instanceof CodegenParser.WhileContext) &&
+                !(parent instanceof CodegenParser.DoWhileContext) &&
+                !(parent instanceof CodegenParser.DoForRangeContext) &&
+                !(parent instanceof CodegenParser.DoForContext) &&
+                !(parent instanceof CodegenParser.DoFor2Context) &&
+                !(parent instanceof CodegenParser.DoForEachContext)) {
+            assertion(!(parent instanceof CodegenParser.ProgramContext), "Continue used outside of a loop");
+            parent = parent.getParent();
+        }
+        if (parent instanceof CodegenParser.DoForContext) {
+            CodegenParser.DoForContext loop_ctx = (CodegenParser.DoForContext)parent;
+            String incrStmt = "";
+            if (loop_ctx.forexpr().incrExpr != null) {
+                incrStmt = loop_ctx.forexpr().incrExpr.accept(this);
+                return simpleStatement(incrStmt) + simpleStatement("continue");
+            }
+        } else if (parent instanceof CodegenParser.DoFor2Context) {
+            CodegenParser.DoFor2Context loop_ctx = (CodegenParser.DoFor2Context) parent;
+            String incrStmt = "";
+            if (loop_ctx.forexpr2().incrExpr != null) {
+                incrStmt = loop_ctx.forexpr2().incrExpr.accept(this);
+                return simpleStatement(incrStmt) + simpleStatement("continue");
+            }
+        }
         return simpleStatement("continue");
     }
 
@@ -794,7 +843,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         if (!hasSwitchOnStrings && getNodeType(ctx.expr()).isStringType()) {
             return convertSwitchToIfElse(ctx, "==");
         }
-        result.append(indent + "for case in Utils.switch (" + switchExpr + ") ");
+        result.append(indent + "match " + switchExpr + " ");
         appendBlockBegin(result);
         incrIndentLevel();
         for (CodegenParser.CaseClauseContext s : ctx.caseClause()) {
@@ -812,18 +861,17 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
         int numCases = ctx.expr().size();
+        StringBuffer labels = new StringBuffer();
         for (int i = 0; i < numCases; ++i) {
             String labelValue = ctx.expr(i).accept(this);
-            if (i < numCases - 1)
-                result.append(indent + "if case(" + labelValue + ") : pass\n");
-            else
-                result.append(indent + "if case(" + labelValue + ") :\n");
+            if (i != 0) labels.append(",");
+            labels.append(labelValue);
         }
+        result.append(indent + "case " + labels.toString() + " :\n");
         incrIndentLevel();
         for (CodegenParser.StatContext s : ctx.stat()) {
             result.append(s.accept(this));
         }
-        result.append(simpleStatement("break"));
         decrIndentLevel();
         return result.toString();
     }
@@ -831,10 +879,9 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitDefaultClause(CodegenParser.DefaultClauseContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        result.append(indent + "if case() :\n");
+        result.append(indent + "case _ :\n");
         incrIndentLevel();
         result.append(visitChildren(ctx));
-        result.append(simpleStatement("break"));
         decrIndentLevel();
         return result.toString();
     }

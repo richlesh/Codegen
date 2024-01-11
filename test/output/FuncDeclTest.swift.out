@@ -1,0 +1,3 @@
+$ swiftc FuncDeclTest.swift -I . -L . -lUtils
+$ ./FuncDeclTest       
+0

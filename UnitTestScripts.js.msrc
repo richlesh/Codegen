@@ -1,0 +1,485 @@
+<<<<<<<<<<<<<<<<<<<< AssertionsTest
+#!/usr/bin/env node;
+const assert = require('assert');
+
+function testfunc(i) {
+	assert(i >= 0.0, "Sqrt arg must be non-negative!");
+	const j = Math.sqrt(i);
+	assert(j >= 0.0, "Sqrt result must be non-negative!");
+	return j;
+}
+const main = async () => {
+	let i = 3.0;
+	assert(i === 3.0, "i === 3.0");
+	i = testfunc(i);
+	assert(i <= 3.0, "i <= 3.0");
+	console.log(i);
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< ClassDeclTest
+#!/usr/bin/env node;
+const Utils = require('./Utils');
+
+const AN_INT_CONST = 3;
+function func1AndFunc2(anInt, aBool) {
+	return aBool ? anInt : 0;
+}
+const ColorRedGreenBlue = Object.freeze({
+	RED_GREEN: 0,
+	GREEN_BLUE: 1,
+	BLUE_GREEN: 2,
+	RED: 10,
+	GREEN: 11,
+	BLUE: 12
+});
+class ClassOneTwo {
+	aStringMember;
+	#anIntMember;
+	static #aClassMember = 326;
+	constructor(xArg, sArg) {
+		this.#anIntMember = xArg;
+		this.aStringMember = sArg;
+	}
+	getInt() {
+		return this.#anIntMember;
+	}
+	getString() {
+		return this.aStringMember;
+	}
+}
+const main = async () => {
+	let abcDef = func1AndFunc2(326, true);
+	console.log(abcDef);
+	abcDef = func1AndFunc2(326, false);
+	console.log(abcDef);
+	abcDef = AN_INT_CONST;
+	console.log(abcDef);
+	const anObject = new ClassOneTwo(3, "Hello");
+	const anInt = anObject.getInt();
+	const aString = anObject.getString();
+	const colorRedGreenBlue = ColorRedGreenBlue.GREEN_BLUE;
+	console.log(abcDef);
+	console.log(anInt);
+	console.log(aString);
+	console.log(colorRedGreenBlue);
+	console.log(ColorRedGreenBlue.BLUE);
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< CommentsTest
+#!/usr/bin/env node;
+// This is a comment
+/******************************************************************************
+ * This is a
+ * multi-line
+ * comment
+ *****************************************************************************/
+const main = async () => {
+	console.log("Hello");
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< EnumDeclTest
+#!/usr/bin/env node;
+const ColorRedGreenBlue = Object.freeze({
+	RED_GREEN: 0,
+	GREEN_BLUE: 1,
+	BLUE_GREEN: 2,
+	RED: 10,
+	GREEN: 11,
+	BLUE: 12
+});
+const DaysOfWeek = Object.freeze({
+	MONDAY: 0,
+	TUESDAY: 1,
+	WEDNESDAY: 2,
+	THURSDAY: 3,
+	FRIDAY: 4,
+	SATURDAY: 5,
+	SUNDAY: 6
+});
+const main = async () => {
+	console.log(ColorRedGreenBlue.GREEN_BLUE);
+	console.log(ColorRedGreenBlue.GREEN_BLUE);
+	console.log(ColorRedGreenBlue.BLUE);
+	console.log(ColorRedGreenBlue.BLUE);
+	console.log(DaysOfWeek.TUESDAY);
+	console.log(DaysOfWeek.THURSDAY);
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< EvalTest
+#!/usr/bin/env node;
+const main = async () => {
+	console.log("True");
+	console.log("2");
+	console.log("2");
+	console.log("!2");
+	console.log("3");
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< FileTest
+#!/usr/bin/env node;
+const main = async () => {
+	console.log("Hello");
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< ForEachTest
+#!/usr/bin/env node;
+const main = async () => {
+	const v = [1, 2, 3, 4];
+	const s = "Hello";
+	for (let i of v) {
+		console.log(i);
+	}
+	for (let i of v) {
+		console.log(i);
+	}
+	for (let c of s) {
+		console.log(c);
+	}
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< ForTest
+#!/usr/bin/env node;
+const main = async () => {
+	let i;
+	for (i = 0; i <= 10; ++i) {
+		console.log(i);
+	}
+	for (let j = 0; j < 10; j += 2) {
+		console.log(j);
+	}
+	for (let d = 0.0; d < 10.0; ++d) {
+		console.log(d);
+	}
+	for (i = 0; i < 10; ++i) {
+		if (i === 5) {
+			break;
+		}
+		console.log(i);
+	}
+	for (let j = 10; j > 0; --j) {
+		if (i === 5) {
+			continue;
+		}
+		console.log(j);
+	}
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< FuncDeclTest
+#!/usr/bin/env node;
+function Func1(a, b) {
+	return b ? a : 0;
+}
+const main = async () => {
+	let a = Func1(326, true);
+	console.log(a);
+	a = Func1(326, false);
+	console.log(a);
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< IfTest
+#!/usr/bin/env node;
+function Func1(f) {
+	if (f < 64.0) {
+		console.log("Less");
+	}
+	if (f < 64.0) {
+		console.log("Less");
+	} else {
+		console.log("Equal or More");
+	}
+	if (f < 64.0) {
+		console.log("Less");
+	} else if (f > 64.0) {
+		console.log("More");
+	} else {
+		console.log("Equal");
+	}
+}
+const main = async () => {
+	let f = 32.0;
+	Func1(f);
+	f = 64.0;
+	Func1(f);
+	f = 65.0;
+	Func1(f);
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< ListDeclTest
+#!/usr/bin/env node;
+const Utils = require('./Utils');
+
+const SA = [1, 2, 3];
+const SB = SA;
+const SC = [1, 4, 9];
+const SD = Array(10).fill(null);
+const SE = [];
+
+class Class1 {
+	#ma = [];
+	#mb = [];
+	#mc = [];
+	constructor() {
+		this.#ma = new List();
+		this.#mb = new List(1, 2, 3, 4);
+		this.#mc = new List(1, 5, 9);
+	}
+}
+const main = async () => {
+	let a = Array(32).fill(null);
+	a.push(10);
+	a.push(20);
+	a.push(30);
+	a.pop();
+	let b = a;
+	const c = [1, 2, 3, 4];
+	const d = [1, 4, 9, 16];
+	const e = [];
+
+	b[0] = 1;
+	b[1] = 2;
+	console.log(Utils.listToString(SA));
+	console.log(Utils.listToString(SB));
+	console.log(Utils.listToString(SC));
+	console.log(Utils.listToString(SD));
+	console.log(Utils.listToString(SE));
+
+	console.log(Utils.listToString(a));
+	console.log(Utils.listToString(b));
+	console.log(Utils.listToString(c));
+	console.log(Utils.listToString(d));
+	console.log(Utils.listToString(e));
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< MapDeclTest
+#!/usr/bin/env node;
+const Utils = require('./Utils');
+
+var sa = new Map([
+	["sa", 1],
+	["sb", 2],
+	["sc", 3]
+]);
+var sb = sa;
+var sc = new Map();
+var sd = new Map();
+var se = new Map();
+
+class Class1 {
+	#a = new Map();
+	#b = new Map();
+	#c = new Map();
+	#d = new Map();
+	#e = new Map();
+	constructor() {
+		this.#a = new Map(
+			["a", 1],
+			["b", 2],
+			["c", 3]);
+		this.#b = this.#a;
+		this.#c = new Map(
+			["a", 1],
+			["b", 5],
+			["c", 9]);
+		this.#d = new Map();
+		this.#e = new Map();
+	}
+}
+const main = async () => {
+	const ma = new Map();
+	ma.set("red", 1);
+	ma.set("blue", 2);
+	const mb = ma;
+	mb.set("yellow", 3);
+	const mc = new Map([
+		["a", 1],
+		["b", 2],
+		["c", 3]
+	]);
+	const md = new Map([
+		["a", 1],
+		["b", 5],
+		["c", 9]
+	]);
+	console.log(String(ma));
+	console.log(String(mb));
+	console.log(String(mc));
+	console.log(String(md));
+	console.log(mb.get("blue"));
+	console.log(mb.get("green"));
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< PrintTest
+#!/usr/bin/env node;
+const i = 32;
+const j = -64;
+const main = async () => {
+	const b = true;
+	const B = false;
+	const f = 32.0;
+	const h = -128.0;
+	const s = "Hello";
+	console.log([b, " ", B].join(''));
+	process.stdout.write([i, " ", j].join(''));
+	console.log([f, " ", h].join(''));
+	console.log(s);
+	process.stdout.write([i, " ", s, " ", f].join(''));
+	console.log();
+	process.stdout.write([s, " ", h, " ", j].join(''));
+	console.log();
+	console.log([i, " ", j, " ", "Goodbye"].join(''));
+	console.log(["Goodbye", " ", h, " ", f].join(''));
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< ScalarDeclTest
+#!/usr/bin/env node;
+const i = 32;
+const j = -64;
+const k = 60 * 60 * 24;
+const m = Math.trunc(326 / 2);
+class Class1 {
+	static pi = 3.1415926;
+	static s = "";
+	static t = "hello";
+	static u = "bye";
+}
+const main = async () => {
+	const f = 32.0;
+	const g = 0.0;
+	const h = -128.0;
+	console.log([Class1.s, " ", Class1.t, " ", Class1.u].join(''));
+	console.log([i, " ", j, " ", k, " ", m].join(''));
+	console.log([f, " ", g, " ", h, " ", Class1.pi].join(''));
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< SwitchTest
+#!/usr/bin/env node;
+function Func1(i) {
+	switch (i) {
+		case 1:
+			console.log(1);
+			break;
+		case 2:
+			console.log(2);
+			break;
+	}
+}
+function Func2(c) {
+	switch (c) {
+		case "A":
+		case "B":
+		case "C":
+			console.log("ABC");
+			break;
+		case "D":
+		case "E":
+		case "F":
+			console.log("DEF");
+			break;
+		default:
+			console.log("Default");
+			break;
+	}
+}
+function Func3(s) {
+	switch (s) {
+		case "Hello":
+			console.log("Hello");
+			break;
+		case "Goodbye":
+		case "Adios":
+			console.log("Chao");
+			break;
+		default:
+			console.log("Default");
+			break;
+	}
+}
+const main = async () => {
+	let i = 1;
+	Func1(i);
+	i = 2;
+	Func1(i);
+	let c = "A";
+	Func2(c);
+	c = "B";
+	Func2(c);
+	c = "C";
+	Func2(c);
+	Func2("D");
+	Func2("E");
+	Func2("F");
+	Func2("G");
+	let s = "Hello";
+	Func3(s);
+	s = "Adios";
+	Func3(s);
+	Func3("Nothing");
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< TryCatchTest
+#!/usr/bin/env node;
+const Utils = require('./Utils');
+
+function testfunc(i) {
+	if (i < 0.0) {
+		throw new invalid_argument_exception("message");
+	}
+	return Math.sqrt(i);
+}
+const main = async () => {
+	let i = 3.0;
+	try {
+		i = testfunc(i);
+		console.log(i);
+	} catch (ex) {
+		if (ex instanceof invalid_argument_exception) {
+			console.log("Runtime Exception");
+		} else if (ex instanceof Utils.RuntimeError) {
+			console.log("Runtime Exception");
+		} else if (ex instanceof Error) {
+			console.log("Basic Exception");
+		} else if (ex instanceof Error) {
+			console.log("... Exception");
+		}
+	}
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< TupleDeclTest
+#!/usr/bin/env node;
+const Utils = require('./Utils');
+
+const SC = [1, 3.1415, "hello"];
+const SD = [326, 1.618, "goodbye"];
+
+class Class1 {
+	c = [1, 3.1415, "hello"];
+	d = [326, 1.618, "goodbye"];
+}
+const main = async () => {
+	const c = [SC];
+	const d = [326, 1.618, "goodbye"];
+	let a;
+	let b;
+	let s;
+	console.log(String(c));
+	[a, b, s] = c;
+	console.log([a, " ", b, " ", s].join(''));
+	console.log(d);
+	[a, b, s] = d;
+	console.log([a, " ", b, " ", s].join(''));
+}
+main().catch( e => { console.error(e) } );
+<<<<<<<<<<<<<<<<<<<< WhileTest
+#!/usr/bin/env node;
+const main = async () => {
+	let i = 10;
+	while (i > 0) {
+		console.log(i);
+		--i;
+	}
+	do {
+		console.log(i);
+		++i;
+	} while (i < 10);
+}
+main().catch( e => { console.error(e) } );

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cwchar>
+#include <ostream>
 #include <string>
 #include <iostream>
 #include <sstream>
@@ -224,6 +225,11 @@ std::string to_string(const std::vector<T> &v)
 }
 
 template<typename T>
+std::ostream& operator<<(std::ostream &os, const std::vector<T> &v) {
+	return os << to_string(v);
+}
+
+template<typename T>
 std::wstring to_wstring(const std::vector<T> &v)
 {
     std::wstringstream ss;
@@ -237,6 +243,11 @@ std::wstring to_wstring(const std::vector<T> &v)
     }
     ss << "]";
     return ss.str();
+}
+
+template<typename T>
+std::wostream& operator<<(std::wostream &os, const std::vector<T> &v) {
+	return os << to_wstring(v);
 }
 
 template<typename T>
@@ -285,6 +296,11 @@ std::string to_string(const std::unordered_map<K,V> & m)
 }
 
 template<typename K, typename V>
+std::ostream& operator<<(std::ostream &os, const std::unordered_map<K,V> & m) {
+	return os << to_string(m);
+}
+
+template<typename K, typename V>
 std::wstring to_wstring(const std::unordered_map<K,V> & m)
 {
     std::wstringstream ss;
@@ -298,6 +314,11 @@ std::wstring to_wstring(const std::unordered_map<K,V> & m)
     }
     ss << "}";
     return ss.str();
+}
+
+template<typename K, typename V>
+std::wostream& operator<<(std::wostream &os, const std::unordered_map<K,V> & m) {
+	return os << to_wstring(m);
 }
 
 template<typename K, typename V>
@@ -367,6 +388,11 @@ std::string to_string(const std::tuple<Args...>& t)
 }
 
 template<class... Args>
+std::ostream& operator<<(std::ostream &os, const std::tuple<Args...>& t) {
+	return os << to_string(t);
+}
+
+template<class... Args>
 std::wstring to_wstring(const std::tuple<Args...>& t) 
 {
     std::wstringstream ss;
@@ -376,25 +402,16 @@ std::wstring to_wstring(const std::tuple<Args...>& t)
     return ss.str();
 }
 
+template<class... Args>
+std::wostream& operator<<(std::wostream &os, const std::tuple<Args...>& t) {
+	return os << to_wstring(t);
+}
+
 // Get enum underlying type value
 template <typename E>
 constexpr auto to_underlying(E e) noexcept -> typename std::underlying_type<E>::type
 {
     return static_cast<typename std::underlying_type<E>::type>(e);
-}
-
-template <typename Enumeration>
-std::string enum_to_string(Enumeration const value)
-{
-    static_assert(std::is_enum<Enumeration>::value,"not an enum");
-    return std::to_string(to_underlying(value));
-}
-
-template <typename Enumeration>
-std::wstring enum_to_wstring(Enumeration const value)
-{
-    static_assert(std::is_enum<Enumeration>::value,"not an enum");
-    return std::to_wstring(to_underlying(value));
 }
 
 // end helper function
