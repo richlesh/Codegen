@@ -10,7 +10,7 @@ fn main() {
 	let f:f64 = 32.0;
 	let h:f64 = -128.0;
 	let s:&str = "Hello";
-	println!("{} {}", b, B);
+	println!("{} {}", if b {"TRUE"} else {"FALSE"}, if B {"TRUE"} else {"FALSE"});
 	print!("{} {}", i, j);
 	println!("{} {}", f, h);
 	println!("{}", s);

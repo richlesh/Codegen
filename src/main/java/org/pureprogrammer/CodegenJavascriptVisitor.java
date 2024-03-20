@@ -68,8 +68,9 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
             { "codepoint_t", "" }, 
             { "basic_exception", "Error" },
             { "runtime_exception", "Utils.RuntimeError" },
-            { "number_format_exception", "Utils.NumberFormatError" }, 
-            { "io_exception", "Utils.RuntimeError" },
+            { "number_format_exception", "Utils.NumberFormatError" },
+            { "invalid_argument_exception", "Utils.InvalidArgumentError" },
+            { "io_exception", "Utils.IOError" },
             { "regex", "" },
             { "filehandle", "" },
             { "ifilehandle", "" },
@@ -403,6 +404,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         String enumName = ctx.id().accept(this);
         newScope(ENUM_DEF_SCOPE_TYPE, enumName);
         StringBuilder result = new StringBuilder();
+        // Output Enumeration
         result.append(indent);
         if (ctx.isStatic != null && !isGlobalScope)
             result.append("static ");
@@ -432,6 +434,41 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
             isFirst = false;
         }
         result.append("\n");
+
+        // Output Enumartion Names
+  /*      result.append(indent);
+        result.append("_names: Object.freeze({\n");
+        incrIndentLevel();
+        scalarInitType = new TypeData("≤" + enumName + "≥", this);
+        isFirst = true;
+        value = 0;
+        for (int i = 0; i < ctx.scalarInit().size(); ++i) {
+            if (!isFirst) result.append(",\n");
+            result.append(indent);
+            String name = ctx.scalarInit(i).id().accept(this);
+            addLocalSymbol(scalarInitType, name, isEnumDefScope(), null);
+            if (ctx.scalarInit(i).expr() != null) {
+                String expr = ctx.scalarInit(i).expr().accept(this);
+                result.append(expr);
+                value = Integer.parseInt(expr) + 1;
+            } else {
+                result.append(value);
+                ++value;
+            }
+            result.append(": ");
+            result.append('"');
+            result.append(name);
+            result.append('"');
+            isFirst = false;
+        }
+        result.append("\n");
+        decrIndentLevel();
+        result.append(indent + "}),\n");
+        result.append(indent);
+        result.append("to_string: function(x) {return ");
+        result.append(enumName);
+        result.append("._names[x]}\n");
+*/
         decrIndentLevel();
         result.append(indent + "});\n");
         scalarInitType = null;
@@ -674,7 +711,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitCatchClause(CodegenParser.CatchClauseContext ctx) {
         setCurrentContext(ctx);
         TypeData type = new TypeData("basic_exception", this);
-        String id = ctx.id() == null ? "ex" : ctx.id().accept(this);
+        String id = "ex";
         if (ctx.scalarType() != null) {
             ctx.scalarType().accept(this);
             type = getNodeType(ctx.scalarType());
@@ -691,6 +728,9 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         addLocalSymbol(type, id, false, null);
         incrIndentLevel();
         for (CodegenParser.StatContext s : ctx.stat()) {
+            if (ctx.id() != null) {
+                result.append(simpleStatement("let " + ctx.id().accept(this) + " = " + id));
+            }
             result.append(s.accept(this));
         }
         decrIndentLevel();
@@ -709,51 +749,59 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
     }
 
     @Override public String visitAssertion(CodegenParser.AssertionContext ctx) {
-        setDebugModePreambleInfo();
-        requires.add(ASSERT_IMPORT);
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(ASSERT_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
-    @Override public String visitInvariant(CodegenParser.InvariantContext ctx) {
-        setDebugModePreambleInfo();
-        requires.add(ASSERT_IMPORT);
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+    @Override public String visitInvariant(CodegenParser.InvariantContext ctx){
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(ASSERT_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
-    @Override public String visitPrecondition(CodegenParser.PreconditionContext ctx) {
-        setDebugModePreambleInfo();
-        requires.add(ASSERT_IMPORT);
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+    @Override public String visitPrecondition (CodegenParser.PreconditionContext ctx){
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(ASSERT_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
     @Override public String visitPostcondition(CodegenParser.PostconditionContext ctx) {
-        setDebugModePreambleInfo();
-        requires.add(ASSERT_IMPORT);
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(ASSERT_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -802,42 +850,6 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         return result.toString(); 
     }
 
-
-    @Override public String visitMap2Lookup(CodegenParser.Map2LookupContext ctx) {
-        setCurrentContext(ctx);
-        String name = ctx.object().accept(this);
-        TypeData lvalueType = getNodeType(ctx.object());
-        if (lvalueType != null) {
-            setNodeType(ctx, lvalueType.getSubtype(2));
-        } else {
-            setNodeType(ctx, undefinedType);
-        }
-        StringBuilder result = new StringBuilder();
-        result.append(decorateMember(name));
-        result.append(".get(");
-        result.append(ctx.expr().accept(this));
-        result.append(')');
-        return result.toString(); 
-    }
-
-    @Override public String visitTuple2Subscript(CodegenParser.Tuple2SubscriptContext ctx) {
-        setCurrentContext(ctx);
-        String name = ctx.object().accept(this);
-        int which = Integer.valueOf(ctx.expr().accept(this));
-        TypeData lvalueType = getNodeType(ctx.object());
-        if (lvalueType != null) {
-            setNodeType(ctx, lvalueType.getSubtype(which));
-        } else {
-            setNodeType(ctx, undefinedType);
-        }
-        StringBuilder result = new StringBuilder();
-        result.append(decorateMember(name));
-        result.append("[");
-        result.append(which - 1);
-        result.append("]");
-        return result.toString(); 
-    }
-
     @Override public String visitMapItem(CodegenParser.MapItemContext ctx) {
         setCurrentContext(ctx);
         return "[" + ctx.expr(0).accept(this) + ", " + ctx.expr(1).accept(this) + "]";
@@ -855,17 +867,12 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         TypeData opType1 = getNodeType(ctx.getChild(0));
         TypeData opType2 = getNodeType(ctx.expr());
         setNodeType(ctx, opType1);
-        if (ctx.lvalue() != null || ctx.listSubscript() != null || ctx.list2Subscript() != null) return super.visitAssignExpr(ctx);
+        if (ctx.lvalue() != null || ctx.listSubscript() != null) return super.visitAssignExpr(ctx);
         String setFunc = "", collectionName = "", indexOrKey = "";
         if (ctx.mapLookup() != null) {
             setFunc = "set";  // key, value
             collectionName = decorateMember(ctx.mapLookup().variable().accept(this));
             indexOrKey = ctx.mapLookup().expr().accept(this);
-        }
-        if (ctx.map2Lookup() != null) {
-            setFunc = "set";  // key, value
-            collectionName = ctx.map2Lookup().object().accept(this);
-            indexOrKey = ctx.map2Lookup().expr().accept(this);
         }
         setNodeType(ctx, getNodeType(ctx.getChild(0)));
         StringBuilder result = new StringBuilder();
@@ -933,8 +940,14 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
 
     @Override public String visitStringCast(CodegenParser.StringCastContext ctx) {
         setCurrentContext(ctx);
-        setNodeType(ctx, "<string>");
-        return "String(" + ctx.expr().accept(this) + ")";
+        setNodeType(ctx, stringType);
+        String expr = ctx.expr().accept(this);
+        TypeData type = getNodeType(ctx.expr());
+        if (type.isStringType()) {
+            return expr;
+        } else {
+            return "String(" + expr + ")";
+        }
     }
 
     @Override public String visitCharCast(CodegenParser.CharCastContext ctx) {

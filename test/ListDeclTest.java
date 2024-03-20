@@ -5,36 +5,48 @@ import java.util.List;
 import org.pureprogrammer.Utils;
 
 public class ListDeclTest {
-	static List<Integer> a = Utils.listFromIntegers(new int[]{1, 2, 3});
-	static List<Integer> b = a;
-	static List<Integer> c = new ArrayList<>();
-	static List<Integer> d = new ArrayList<>();
-	static List<Integer> e = new ArrayList<>();
+	static final List<Integer> SA = Utils.listFromIntegers(new int[]{1, 2, 3});
+	static final List<Integer> SB = SA;
+	static final List<Integer> SC = Utils.listFromIntegers(new int[]{1, 4, 9});
+	static final List<Integer> SD = new ArrayList<>(Collections.nCopies(10, null));
+	static final List<Integer> SE = new ArrayList<>();
 
 	static class Class1 {
-		private List<Integer> a = new ArrayList<>();
-		private List<Integer> b = new ArrayList<>();
-		private List<Integer> c = new ArrayList<>();
-		private List<Integer> d = new ArrayList<>();
-		private List<Integer> e = new ArrayList<>();
+		private List<Integer> ma = new ArrayList<>();
+		private List<Integer> mb = new ArrayList<>();
+		private List<Integer> mc = new ArrayList<>();
 		public Class1() {
-			a = new ArrayList<Integer>();
-			b = a;
-			c = Utils.listFromIntegers(new int[]{1, 2, 3, 4});
-			d = Utils.listFromIntegers(new int[]{1, 5, 9});
-			e = new ArrayList<Integer>();
+			ma = new ArrayList<Integer>();
+			mb = Utils.listFromIntegers(new int[]{1, 2, 3, 4});
+			mc = Utils.listFromIntegers(new int[]{1, 5, 9});
 		}
 	}
 	public static void main(String[] args) {
-		final List<Integer> ma = new ArrayList<>(Collections.nCopies(32, null));
-		final List<Integer> mb = ma;
-		final List<Integer> mc = Utils.listFromIntegers(new int[]{1, 2, 3, 4});
-		final List<Integer> md = Utils.listFromIntegers(new int[]{1, 5, 9});
-		final List<Integer> me = new ArrayList<>();
-		System.out.println(String.valueOf(ma));
-		System.out.println(mb);
-		System.out.println(mc);
-		System.out.println(md);
-		System.out.println(me);
+		List<Integer> a = new ArrayList<>(Collections.nCopies(16, null));
+		a.add(10);
+		a.add(20);
+		a.add(30);
+		a.remove(a.size() - 1);
+		List<Integer> b = new ArrayList<>(a);
+		final List<Integer> c = Utils.listFromIntegers(new int[]{1, 2, 3, 4});
+		final List<Integer> d = Utils.listFromIntegers(new int[]{1, 4, 9, 16});
+		final List<Integer> e = new ArrayList<>();
+		List<Integer> f = a;
+
+		b.set(0, 1);
+		b.set(1, 2);
+		f.set(0, 3);
+		System.out.println(Utils.listToString(SA));
+		System.out.println(Utils.listToString(SB));
+		System.out.println(Utils.listToString(SC));
+		System.out.println(Utils.listToString(SD));
+		System.out.println(Utils.listToString(SE));
+
+		System.out.println(Utils.listToString(a));
+		System.out.println(Utils.listToString(b));
+		System.out.println(Utils.listToString(c));
+		System.out.println(Utils.listToString(d));
+		System.out.println(Utils.listToString(e));
+		System.out.println(Utils.listToString(f));
 	}
 }

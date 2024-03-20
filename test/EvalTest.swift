@@ -2,7 +2,7 @@
 import Foundation
 
 func main() -> Void {
-	print("True")
+	print("True Eval")
 	print("2")
 	print("2")
 	print("!2")

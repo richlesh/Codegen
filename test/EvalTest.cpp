@@ -1,10 +1,12 @@
+#undef NDEBUG
+
 #include <iostream>
 #include <string>
 
 using namespace std;
 
 int main(int argc, char **argv) {
-	cout << "True" << endl;
+	cout << "True Eval" << endl;
 	cout << "2" << endl;
 	cout << "2" << endl;
 	cout << "!2" << endl;

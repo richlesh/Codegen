@@ -176,8 +176,26 @@ T elementFormatter(const T& t) {
 }
 
 template<class T>
+T welementFormatter(const T& t) {
+    return t;
+}
+
+template<class T>
 const T* elementFormatter(const T* t) {
     return t;
+}
+
+template<class T>
+const T* welementFormatter(const T* t) {
+    return t;
+}
+
+std::string elementFormatter(bool b) {
+    return b ? "true" : "false";
+}
+
+std::wstring welementFormatter(bool b) {
+    return b ? L"true" : L"false";
 }
 
 std::string elementFormatter(const std::string& t) {
@@ -186,26 +204,58 @@ std::string elementFormatter(const std::string& t) {
     return ss.str();
 }
 
-std::wstring elementFormatter(const std::wstring& t) {
+std::wstring UTF8_to_wstring(const std::string &in);
+
+std::wstring welementFormatter(const std::string& t) {
     std::wstringstream ss;
-    ss << "\"" << t << "\"";
+    ss << L"\"" << UTF8_to_wstring(t) << L"\"";
     return ss.str();
 }
 
-const char * elementFormatter(const char * t) {
-    static std::string result;
+std::string wchar_to_UTF8(const std::wstring &in);
+
+std::string elementFormatter(const std::wstring& t) {
     std::stringstream ss;
-    ss << "\"" << t << "\"";
-    result = ss.str();
-    return result.c_str();
+    ss << "\"" << wchar_to_UTF8(t) << "\"";
+    return ss.str();
 }
 
-const wchar_t * elementFormatter(const wchar_t * t) {
-    static std::wstring result;
+std::wstring welementFormatter(const std::wstring& t) {
     std::wstringstream ss;
-    ss << "\"" << t << "\"";
-    result = ss.str();
-    return result.c_str();
+    ss << L"\"" << t << L"\"";
+    return ss.str();
+}
+
+std::string elementFormatter(const char * t) {
+    return elementFormatter(std::string(t));
+}
+
+std::wstring welementFormatter(const char * t) {
+    return welementFormatter(UTF8_to_wstring(t));
+}
+
+std::string elementFormatter(const wchar_t * t) {
+    return elementFormatter(wchar_to_UTF8(t));
+}
+
+std::wstring welementFormatter(const wchar_t * t) {
+    return welementFormatter(std::wstring(t));
+}
+
+template<class... Args>
+std::string to_string(const std::tuple<Args...>& t) ;
+
+template<class... Args>
+std::wstring to_wstring(const std::tuple<Args...>& t) ;
+
+template<class... Args>
+std::string elementFormatter(const std::tuple<Args...>& t) {
+	return to_string(t);
+}
+
+template<class... Args>
+std::wstring welementFormatter(const std::tuple<Args...>& t) {
+	return to_wstring(t);
 }
 
 template<typename T>
@@ -234,14 +284,14 @@ std::wstring to_wstring(const std::vector<T> &v)
 {
     std::wstringstream ss;
     bool first = true;
-    ss << "[";
+    ss << L"[";
     for (auto iter = v.begin(); iter != v.end(); ++iter) {
         if (!first)
-            ss << ", ";
-        ss << elementFormatter(*iter);
+            ss << L", ";
+        ss << welementFormatter(*iter);
         first = false;
     }
-    ss << "]";
+    ss << L"]";
     return ss.str();
 }
 
@@ -269,7 +319,6 @@ std::wstring join(std::wstring separator, const std::vector<T> &v)
 {
     std::wstringstream ss;
     bool first = true;
-    ss << "[";
     for (auto iter = v.begin(); iter != v.end(); ++iter) {
         if (!first)
             ss << separator;
@@ -305,14 +354,14 @@ std::wstring to_wstring(const std::unordered_map<K,V> & m)
 {
     std::wstringstream ss;
     bool first = true;
-    ss << "{";
+    ss << L"{";
     for (const auto& kvp : m) {
         if (!first)
-            ss << ", ";
-        ss << elementFormatter(kvp.first) << " => " << elementFormatter(kvp.second);
+            ss << L", ";
+        ss << welementFormatter(kvp.first) << L" => " << welementFormatter(kvp.second);
         first = false;
     }
-    ss << "}";
+    ss << L"}";
     return ss.str();
 }
 
@@ -357,7 +406,7 @@ struct TuplePrinter {
     static std::wstring to_wstring(const Tuple& t) {
         std::wstringstream ss;
         ss << TuplePrinter<Tuple, N-1>::to_wstring(t);
-        ss << ", " << elementFormatter(std::get<N-1>(t));
+        ss << L", " << welementFormatter(std::get<N-1>(t));
         return ss.str();
     }
 };
@@ -372,7 +421,7 @@ struct TuplePrinter<Tuple, 1> {
 
     static std::wstring to_wstring(const Tuple& t) {
         std::wstringstream ss;
-        ss << elementFormatter(std::get<0>(t));
+        ss << welementFormatter(std::get<0>(t));
         return ss.str();
     }
 };
@@ -792,7 +841,7 @@ std::string wchar_to_UTF8(const wchar_t * in)
     return out;
 }
 
-std::string wchar_to_UTF8(std::wstring in) {
+std::string wchar_to_UTF8(const std::wstring &in) {
     return wchar_to_UTF8(in.c_str());
 }
 
@@ -831,7 +880,7 @@ std::wstring UTF8_to_wstring(const char * in)
     return out;
 }
 
-std::wstring UTF8_to_wstring(std::string in) {
+std::wstring UTF8_to_wstring(const std::string &in) {
     return UTF8_to_wstring(in.c_str());
 }
 

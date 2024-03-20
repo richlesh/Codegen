@@ -6,17 +6,17 @@ use warnings;
 
 sub testfunc {
 	my ($i) = @_;
-	::assert($i >= 0.0);
-	my $j;
-	$j = sqrt($i);
-	::assert($j >= 0.0);
+	my $j = sqrt($i);
 	return $j;
 }
 MAIN:
 {
 	my $i = 3.0;
-	::assert($i == 3.0);
 	$i = testfunc($i);
-	::assert($i <= 3.0);
 	print $i, "\n";
+	::assert($i > 0.0);
+	::assert($i > 0.0);
+	::assert($i > 0.0);
+	::assert($i > 0.0);
+	::assert($i < 0.0);
 }

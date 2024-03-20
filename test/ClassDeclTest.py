@@ -1,11 +1,12 @@
 #!/usr/bin/env python3;
 from enum import Enum, auto
+import Utils
 
 AN_INT_CONST = 3
 def func1_and_func2(an_int, a_bool) :
 	return an_int if a_bool else 0
 class ColorRedGreenBlue(Enum):
-	RED_GREEN = auto()
+	RED_GREEN = 0
 	GREEN_BLUE = auto()
 	BLUE_GREEN = auto()
 	RED = 10
@@ -23,8 +24,11 @@ class ClassOneTwo :
 
 # Begin Main
 abc_def = func1_and_func2(326, True)
+print(str(abc_def))
 abc_def = func1_and_func2(326, False)
+print(str(abc_def))
 abc_def = AN_INT_CONST
+print(str(abc_def))
 an_object = ClassOneTwo(3, "Hello")
 an_int = an_object.get_int()
 a_string = an_object.get_string()
@@ -33,4 +37,4 @@ print(str(abc_def))
 print(str(an_int))
 print(a_string)
 print(str(color_red_green_blue))
-print(str(ColorRedGreenBlue.BLUE))
+print(str(ColorRedGreenBlue.BLUE.value))

@@ -2,7 +2,7 @@
 import Foundation
 
 func main() -> Void {
-	var i:Int = 10
+	var i:Int
 	for i:Int in 0...10 {
 		print(String(i))
 	}

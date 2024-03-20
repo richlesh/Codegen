@@ -768,24 +768,6 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitTupleSubscript(CodegenParser.TupleSubscriptContext ctx);
 	/**
-	 * Visit a parse tree produced by {@link CodegenParser#list2Subscript}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitList2Subscript(CodegenParser.List2SubscriptContext ctx);
-	/**
-	 * Visit a parse tree produced by {@link CodegenParser#map2Lookup}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitMap2Lookup(CodegenParser.Map2LookupContext ctx);
-	/**
-	 * Visit a parse tree produced by {@link CodegenParser#tuple2Subscript}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitTuple2Subscript(CodegenParser.Tuple2SubscriptContext ctx);
-	/**
 	 * Visit a parse tree produced by {@link CodegenParser#exprList}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
@@ -962,20 +944,6 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitBitwiseAnd(CodegenParser.BitwiseAndContext ctx);
-	/**
-	 * Visit a parse tree produced by the {@code Map2LookupRValue}
-	 * labeled alternative in {@link CodegenParser#expr}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitMap2LookupRValue(CodegenParser.Map2LookupRValueContext ctx);
-	/**
-	 * Visit a parse tree produced by the {@code Tuple2SubscriptRValue}
-	 * labeled alternative in {@link CodegenParser#expr}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitTuple2SubscriptRValue(CodegenParser.Tuple2SubscriptRValueContext ctx);
 	/**
 	 * Visit a parse tree produced by the {@code MapLookupRValue}
 	 * labeled alternative in {@link CodegenParser#expr}.
@@ -1172,13 +1140,6 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitInteger(CodegenParser.IntegerContext ctx);
-	/**
-	 * Visit a parse tree produced by the {@code List2SubscriptRValue}
-	 * labeled alternative in {@link CodegenParser#expr}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitList2SubscriptRValue(CodegenParser.List2SubscriptRValueContext ctx);
 	/**
 	 * Visit a parse tree produced by the {@code ObjectRefRValue}
 	 * labeled alternative in {@link CodegenParser#expr}.

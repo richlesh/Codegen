@@ -5,7 +5,7 @@ use warnings;
 
 MAIN:
 {
-	print "True\n";
+	print "True Eval\n";
 	print "2\n";
 	print "2\n";
 	print "!2\n";

@@ -16,19 +16,42 @@ use Class::Enum (
 }
 
 package DaysOfWeek {
-use Class::Enum qw(
-	MONDAY TUESDAY WEDNESDAY THURSDAY FRIDAY SATURDAY SUNDAY
+use Class::Enum (
+	"MONDAY" => { ordinal => 0 },
+	"TUESDAY",
+	"WEDNESDAY",
+	"THURSDAY",
+	"FRIDAY",
+	"SATURDAY",
+	"SUNDAY"
 );
 }
 
 MAIN:
 {
-	print ColorRedGreenBlue::GREEN_BLUE, "\n";
 	print Utils::enumToString(ColorRedGreenBlue::GREEN_BLUE), "\n";
-	print ColorRedGreenBlue::GREEN_BLUE->ordinal, "\n";
-	print ColorRedGreenBlue::BLUE, "\n";
+	my $value = ColorRedGreenBlue::GREEN_BLUE->ordinal;
+	print $value, "\n";
 	print Utils::enumToString(ColorRedGreenBlue::BLUE), "\n";
-	print ColorRedGreenBlue::BLUE->ordinal, "\n";
-	print DaysOfWeek::TUESDAY, "\n";
-	print Utils::enumToString(DaysOfWeek::THURSDAY), "\n";
+	$value = ColorRedGreenBlue::BLUE->ordinal;
+	print $value, "\n";
+	print Utils::enumToString(DaysOfWeek::TUESDAY), "\n";
+	$value = DaysOfWeek::THURSDAY->ordinal;
+	print $value, "\n";
+	my $dow = DaysOfWeek::WEDNESDAY;
+	print Utils::enumToString($dow), "\n";
+	$value = $dow->ordinal;
+	print $value, "\n";
+	my $color = ColorRedGreenBlue->from_ordinal(12);
+	print Utils::enumToString($color), "\n";
+	$value = $color->ordinal;
+	print $value, "\n";
+	my $dow2 = DaysOfWeek->from_ordinal(3);
+	print Utils::enumToString($dow2), "\n";
+	$value = $dow2->ordinal;
+	print $value, "\n";
+	my $b = $dow == $dow2;
+	print(($b ? "TRUE" : "FALSE"), "\n");
+	$b = $dow == DaysOfWeek::WEDNESDAY;
+	print(($b ? "TRUE" : "FALSE"), "\n");
 }

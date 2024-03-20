@@ -22,7 +22,7 @@ fn main() {
 		Ok(()) => {},
 		Err(ex) => {
 			if let Some(_ex) = utils::isCustomErrorType(ex.clone(), utils::CustomError::InvalidArgumentError("".to_string())){
-				println!("Runtime Exception");
+				println!("Invalid Argument Exception");
 			} else if let Some(_ex) = utils::isCustomErrorType(ex.clone(), utils::CustomError::RuntimeError("".to_string())){
 				println!("Runtime Exception");
 			} else if let Some(_ex) = utils::isCustomErrorType(ex.clone(), utils::CustomError::GenericError("".to_string())){

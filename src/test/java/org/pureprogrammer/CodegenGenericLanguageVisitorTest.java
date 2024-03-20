@@ -755,6 +755,7 @@ class CodegenGenericLanguageVisitorTest {
                 System.out.println("Running script: " + programName);
                 visitor.initialize();
                 RuleContext rc = getParseTree(visitor, source.get(programName));
+                visitor.initialize();  // Have to initialize again because getParseTree visits the tree.
                 String output = rc.accept(visitor);
                 fs.println("<<<<<<<<<<<<<<<<<<<< " + programName);
                 fs.print(output);
@@ -763,6 +764,7 @@ class CodegenGenericLanguageVisitorTest {
                 // Comment out this line to just generate new reference files
 //                assertEquals(expected, output);
             }
+            fs.println("<<<<<<<<<<<<<<<<<<<< finis");
         }
     }
 

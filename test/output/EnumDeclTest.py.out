@@ -1,9 +1,0 @@
-$ python3 EnumDeclTest.py       
-ColorRedGreenBlue.GREEN_BLUE
-ColorRedGreenBlue.GREEN_BLUE
-2
-ColorRedGreenBlue.BLUE
-ColorRedGreenBlue.BLUE
-12
-DaysOfWeek.TUESDAY
-DaysOfWeek.THURSDAY

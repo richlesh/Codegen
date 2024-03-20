@@ -67,6 +67,29 @@ abstract public class Tuple {
         public Object[] toArray() { return new Object[]{a, b, c, d}; }
     }
 
+    public static class T5<T, U, V, W, X> extends Tuple {
+        private T a;
+        private U b;
+        private V c;
+        private W d;
+        private X e;
+        public T5(T t, U u, V v, W w, X x) {
+            a = t;
+            b = u;
+            c = v;
+            d = w;
+            e = x;
+        }
+        public T first() { return a; }
+        public U second() { return b; }
+        public V third() { return c; }
+        public W fourth() { return d; }
+        public X fifth() { return e; }
+
+        @Override
+        public Object[] toArray() { return new Object[]{a, b, c, d, e}; }
+    }
+
     public static <T, U> T2<T, U> makeTuple(T t, U u) {
         return new T2<T, U>(t, u);
     }
@@ -77,5 +100,9 @@ abstract public class Tuple {
     
     public static <T, U, V, W> T4<T, U, V, W> makeTuple(T t, U u, V v, W w) {
         return new T4<T, U, V, W>(t, u, v, w);
+    }
+    
+    public static <T, U, V, W, X> T5<T, U, V, W, X> makeTuple(T t, U u, V v, W w, X x) {
+        return new T5<T, U, V, W, X>(t, u, v, w, x);
     }
 }

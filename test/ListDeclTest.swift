@@ -2,38 +2,50 @@
 import Foundation
 import Utils
 
-var a:[Int] = [1, 2, 3]
-var b:[Int] = a
-var c:[Int] = []
-var d:[Int] = []
-var e:[Int] = []
+let sa:[Int] = [1, 2, 3]
+let sb:[Int] = sa
+let sc:[Int] = [1, 4, 9]
+let sd:[Int] = Array(repeating: 0, count: 10)
+let se:[Int] = []
 
 class Class1 {
-	private var a:[Int] = []
-	private var b:[Int] = []
-	private var c:[Int] = []
-	private var d:[Int] = []
-	private var e:[Int] = []
+	private var ma:[Int] = []
+	private var mb:[Int] = []
+	private var mc:[Int] = []
 	public init() {
-		a = []
-		b = a
-		c = [1, 2, 3, 4]
-		d = [1, 5, 9]
-		e = []
+		ma = []
+		mb = [1, 2, 3, 4]
+		mc = [1, 5, 9]
 	}
 }
 
 func main() -> Void {
-	let ma:[Int] = Array(repeating: 0, count: 32)
-	let mb:[Int] = ma
-	let mc:[Int] = [1, 2, 3, 4]
-	let md:[Int] = [1, 5, 9]
-	let me:[Int] = []
-	print(ma)
-	print(mb)
-	print(mc)
-	print(md)
-	print(me)
+	var a:[Int] = Array(repeating: 0, count: 16)
+	a.append(10)
+	a.append(20)
+	a.append(30)
+	a.removeLast()
+	var b:[Int] = a
+	let c:[Int] = [1, 2, 3, 4]
+	let d:[Int] = [1, 4, 9, 16]
+	let e:[Int] = []
+	var f:[Int] = a
+
+	b[0] = 1
+	b[1] = 2
+	f[0] = 3
+	print(Utils.listToString(sa))
+	print(Utils.listToString(sb))
+	print(Utils.listToString(sc))
+	print(Utils.listToString(sd))
+	print(Utils.listToString(se))
+
+	print(Utils.listToString(a))
+	print(Utils.listToString(b))
+	print(Utils.listToString(c))
+	print(Utils.listToString(d))
+	print(Utils.listToString(e))
+	print(Utils.listToString(f))
 	exit(EXIT_SUCCESS)
 }
 main()

@@ -7,23 +7,24 @@ use warnings;
 
 sub testfunc {
 	my ($i) = @_;
-	::assert($i >= 0.0);
-	my $j;
-	$j = sqrt($i);
-	::assert($j >= 0.0);
+	my $j = sqrt($i);
 	return $j;
 }
 MAIN:
 {
 	my $i = 3.0;
-	::assert($i == 3.0);
 	$i = testfunc($i);
-	::assert($i <= 3.0);
 	print $i, "\n";
+	::assert($i > 0.0);
+	::assert($i > 0.0);
+	::assert($i > 0.0);
+	::assert($i > 0.0);
+	::assert($i < 0.0);
 }
 <<<<<<<<<<<<<<<<<<<< ClassDeclTest
 #!/usr/bin/env perl
 use utf8;
+use Utils;
 use strict;
 use warnings;
 
@@ -72,8 +73,11 @@ MAIN:
 	binmode(STDERR, ":utf8");
 	binmode(STDIN, ":utf8");
 	my $abc_def = func1_and_func2(326, 1);
+	print $abc_def, "\n";
 	$abc_def = func1_and_func2(326, 0);
+	print $abc_def, "\n";
 	$abc_def = $AN_INT_CONST;
+	print $abc_def, "\n";
 	my $an_object = new ClassOneTwo(3, "Hello");
 	my $an_int = $an_object->get_int();
 	my $a_string = $an_object->get_string();
@@ -81,8 +85,8 @@ MAIN:
 	print $abc_def, "\n";
 	print $an_int, "\n";
 	print $a_string, "\n";
-	print $color_red_green_blue, "\n";
-	print ColorRedGreenBlue::BLUE, "\n";
+	print Utils::enumToString($color_red_green_blue), "\n";
+	print ColorRedGreenBlue::BLUE->ordinal, "\n";
 }
 <<<<<<<<<<<<<<<<<<<< CommentsTest
 #!/usr/bin/env perl
@@ -119,21 +123,44 @@ use Class::Enum (
 }
 
 package DaysOfWeek {
-use Class::Enum qw(
-	MONDAY TUESDAY WEDNESDAY THURSDAY FRIDAY SATURDAY SUNDAY
+use Class::Enum (
+	"MONDAY" => { ordinal => 0 },
+	"TUESDAY",
+	"WEDNESDAY",
+	"THURSDAY",
+	"FRIDAY",
+	"SATURDAY",
+	"SUNDAY"
 );
 }
 
 MAIN:
 {
-	print ColorRedGreenBlue::GREEN_BLUE, "\n";
 	print Utils::enumToString(ColorRedGreenBlue::GREEN_BLUE), "\n";
-	print ColorRedGreenBlue::GREEN_BLUE->ordinal, "\n";
-	print ColorRedGreenBlue::BLUE, "\n";
+	my $value = ColorRedGreenBlue::GREEN_BLUE->ordinal;
+	print $value, "\n";
 	print Utils::enumToString(ColorRedGreenBlue::BLUE), "\n";
-	print ColorRedGreenBlue::BLUE->ordinal, "\n";
-	print DaysOfWeek::TUESDAY, "\n";
-	print Utils::enumToString(DaysOfWeek::THURSDAY), "\n";
+	$value = ColorRedGreenBlue::BLUE->ordinal;
+	print $value, "\n";
+	print Utils::enumToString(DaysOfWeek::TUESDAY), "\n";
+	$value = DaysOfWeek::THURSDAY->ordinal;
+	print $value, "\n";
+	my $dow = DaysOfWeek::WEDNESDAY;
+	print Utils::enumToString($dow), "\n";
+	$value = $dow->ordinal;
+	print $value, "\n";
+	my $color = ColorRedGreenBlue->from_ordinal(12);
+	print Utils::enumToString($color), "\n";
+	$value = $color->ordinal;
+	print $value, "\n";
+	my $dow2 = DaysOfWeek->from_ordinal(3);
+	print Utils::enumToString($dow2), "\n";
+	$value = $dow2->ordinal;
+	print $value, "\n";
+	my $b = $dow == $dow2;
+	print(($b ? "TRUE" : "FALSE"), "\n");
+	$b = $dow == DaysOfWeek::WEDNESDAY;
+	print(($b ? "TRUE" : "FALSE"), "\n");
 }
 <<<<<<<<<<<<<<<<<<<< EvalTest
 #!/usr/bin/env perl
@@ -143,7 +170,7 @@ use warnings;
 
 MAIN:
 {
-	print "True\n";
+	print "True Eval\n";
 	print "2\n";
 	print "2\n";
 	print "!2\n";
@@ -187,7 +214,7 @@ use warnings;
 
 MAIN:
 {
-	my $i = 10;
+	my $i;
 	for ($i = 0; $i <= 10; ++$i) {
 		print $i, "\n";
 	}
@@ -220,11 +247,21 @@ sub Func1 {
 	my ($a, $b) = @_;
 	return $b ? $a : 0;
 }
+sub Func2 {
+	my ($s) = @_;
+	return $s . "!";
+}
 MAIN:
 {
 	my $a = Func1(326, 1);
+	print $a, "\n";
 	$a = Func1(326, 0);
 	print $a, "\n";
+	my $s = "Hello";
+	my $s2 = Func2($s);
+	my $s3 = Func2("Goodbye");
+	print $s2, "\n";
+	print $s3, "\n";
 }
 <<<<<<<<<<<<<<<<<<<< IfTest
 #!/usr/bin/env perl
@@ -232,47 +269,54 @@ use utf8;
 use strict;
 use warnings;
 
-MAIN:
-{
-	my $f = 32.0;
-	if ($f < 64) {
+sub Func1 {
+	my ($f) = @_;
+	if ($f < 64.0) {
 		print "Less\n";
 	}
-	if ($f < 64) {
+	if ($f < 64.0) {
 		print "Less\n";
 	} else {
 		print "Equal or More\n";
 	}
-	if ($f < 64) {
+	if ($f < 64.0) {
 		print "Less\n";
-	} elsif ($f > 64) {
+	} elsif ($f > 64.0) {
 		print "More\n";
 	} else {
 		print "Equal\n";
 	}
 }
+MAIN:
+{
+	my $f = 32.0;
+	Func1($f);
+	$f = 64.0;
+	Func1($f);
+	$f = 65.0;
+	Func1($f);
+}
 <<<<<<<<<<<<<<<<<<<< ListDeclTest
 #!/usr/bin/env perl
 use utf8;
+use Clone;
 use Utils;
 use strict;
 use warnings;
 
-our $a = [1, 2, 3];
-our $b = $a;
-our $c = [];
-our $d = [];
-our $e = [];
+our $SA = [1, 2, 3];
+our $SB = [@$SA];
+our $SC = [1, 4, 9];
+our $SD = [(undef) x 10];
+our $SE = [];
 
 package Class1 {
 	sub new {
 		my $class = shift @_;
 		my $self = {};
-		$self->{'a'} = [];
-		$self->{'b'} = $self->{'a'};
-		$self->{'c'} = [1, 2, 3, 4];
-		$self->{'d'} = [1, 5, 9];
-		$self->{'e'} = [];
+		$self->{'ma'} = [];
+		$self->{'mb'} = [1, 2, 3, 4];
+		$self->{'mc'} = [1, 5, 9];
 		bless $self, $class;
 		return $self;
 	}
@@ -280,29 +324,46 @@ package Class1 {
 
 MAIN:
 {
-	my $ma = [];
-	my $mb = $ma;
-	my $mc = [1, 2, 3, 4];
-	my $md = [1, 5, 9];
-	my $me = [];
-	print $ma, "\n";
-	print $mb, "\n";
-	print $mc, "\n";
-	print $md, "\n";
-	print $me, "\n";
+	my $a = [(undef) x 16];
+	push(@{$a}, 10);
+	push(@{$a}, 20);
+	push(@{$a}, 30);
+	pop(@{$a});
+	my $b = Clone::clone($a);
+	my $c = [1, 2, 3, 4];
+	my $d = [1, 4, 9, 16];
+	my $e = [];
+	my $f = [@$a];
+
+	$b->[0] = 1;
+	$b->[1] = 2;
+	$f->[0] = 3;
+	print Utils::listToString($SA), "\n";
+	print Utils::listToString($SB), "\n";
+	print Utils::listToString($SC), "\n";
+	print Utils::listToString($SD), "\n";
+	print Utils::listToString($SE), "\n";
+
+	print Utils::listToString($a), "\n";
+	print Utils::listToString($b), "\n";
+	print Utils::listToString($c), "\n";
+	print Utils::listToString($d), "\n";
+	print Utils::listToString($e), "\n";
+	print Utils::listToString($f), "\n";
 }
 <<<<<<<<<<<<<<<<<<<< MapDeclTest
 #!/usr/bin/env perl
 use utf8;
+use Clone;
 use Utils;
 use strict;
 use warnings;
 
-our $a = {};
-our $b = {};
-our $c = {};
-our $d = {};
-our $e = {};
+our $sa = {};
+our $sb = {};
+our $sc = {};
+our $sd = {};
+our $se = {};
 
 package Class1 {
 	sub new {
@@ -312,11 +373,14 @@ package Class1 {
 			"a" => 1,
 			"b" => 2,
 			"c" => 3};
-		$self->{'b'} = $self->{'a'};
+		$self->{'b'} = {
+			"d" => 1,
+			"e" => 2,
+			"f" => 3};
 		$self->{'c'} = {
-			"a" => 1,
-			"b" => 5,
-			"c" => 9};
+			"g" => 1,
+			"h" => 5,
+			"i" => 9};
 		$self->{'d'} = {};
 		$self->{'e'} = {};
 		bless $self, $class;
@@ -327,21 +391,26 @@ package Class1 {
 MAIN:
 {
 	my $ma = {};
-	my $mb = $ma;
+	$ma->{"red"} = 1;
+	$ma->{"blue"} = 2;
+	my $mb = Clone::clone($ma);
+	$mb->{"yellow"} = 3;
 	my $mc = {
-		"a" => 1,
-		"b" => 2,
-		"c" => 3
+		"g" => 1,
+		"h" => 2,
+		"i" => 3
 	};
 	my $md = {
-		"a" => 1,
-		"b" => 5,
-		"c" => 9
+		"j" => 1,
+		"k" => 5,
+		"l" => 9
 	};
-	print $ma, "\n";
-	print $mb, "\n";
-	print $mc, "\n";
-	print $md, "\n";
+	print Utils::mapToString($ma), "\n";
+	print Utils::mapToString($mb), "\n";
+	print Utils::mapToString($mc), "\n";
+	print Utils::mapToString($md), "\n";
+	print $mb->{"blue"}, "\n";
+	print((exists $mb->{"green"} ? "TRUE" : "FALSE"), "\n");
 }
 <<<<<<<<<<<<<<<<<<<< PrintTest
 #!/usr/bin/env perl
@@ -349,22 +418,25 @@ use utf8;
 use strict;
 use warnings;
 
-our ($i, $j) = (32, -64);
+our $i = 32;
+our $j = -64;
 MAIN:
 {
-	my ($f, $h) = (32.0, -128.0);
+	my $b = 1;
+	my $B = 0;
+	my $f = 32.0;
+	my $h = -128.0;
 	my $s = "Hello";
-	print $i, $j;
-	print $f, $h, "\n";
+	print(($b ? "TRUE" : "FALSE"), " ", ($B ? "TRUE" : "FALSE"), "\n");
+	print $i, " ", $j;
+	print $f, " ", $h, "\n";
 	print $s, "\n";
-	print $i, $s, $f;
+	print $i, " ", $s, " ", $f;
 	print "\n";
-	print $s, $h, $j;
+	print $s, " ", $h, " ", $j;
 	print "\n";
-	$i = 64;
-	$j = 128;
-	print $i, $j, "Goodbye\n";
-	print "Goodbye", $h, $f, "\n";
+	print $i, " ", $j, " ", "Goodbye\n";
+	print "Goodbye", " ", $h, " ", $f, "\n";
 }
 <<<<<<<<<<<<<<<<<<<< ScalarDeclTest
 #!/usr/bin/env perl
@@ -372,18 +444,25 @@ use utf8;
 use strict;
 use warnings;
 
-our ($i, $j, $k) = (32, -64, undef);
+our $i = 32;
+our $j = -64;
+our $k = 60 * 60 * 24;
+our $m = int(326 / 2);
 package Class1 {
-	our $s = "";
-	our $t = "hello";
-	our $u = "bye";
+	our $pi = 3;
+	our $s = 40;
+	our $t = 326;
+	our $u = 3261963;
 }
 
 MAIN:
 {
-	my ($f, $g, $h) = (32.0, 0.0, -128.0);
-	print $i, " ", $j, " ", $k, "\n";
-	print $f, " ", $g, " ", $h, "\n";
+	my $f = 32.0;
+	my $g = 0.0;
+	my $h = -128.0;
+	print $Class1::s, " ", $Class1::t, " ", $Class1::u, "\n";
+	print $i, " ", $j, " ", $k, " ", $m, "\n";
+	print $f, " ", $g, " ", $h, " ", $Class1::pi, "\n";
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 #!/usr/bin/env perl
@@ -391,30 +470,55 @@ use utf8;
 use strict;
 use warnings;
 
+sub Func1 {
+	my ($i) = @_;
+	if ($i == 1) {
+		print 1, "\n";
+	} elsif ($i == 2) {
+		print 2, "\n";
+	}
+}
+sub Func2 {
+	my ($c) = @_;
+	if ($c eq "A" || $c eq "B" || $c eq "C") {
+		print "ABC\n";
+	} elsif ($c eq "D" || $c eq "E" || $c eq "F") {
+		print "DEF\n";
+	} else {
+		print "Default\n";
+	}
+}
+sub Func3 {
+	my ($s) = @_;
+	if ($s eq "Hello") {
+		print "Hello\n";
+	} elsif ($s eq "Goodbye" || $s eq "Adios") {
+		print "Chao\n";
+	} else {
+		print "Default\n";
+	}
+}
 MAIN:
 {
-	my $i = 10;
+	my $i = 1;
+	Func1($i);
+	$i = 2;
+	Func1($i);
 	my $c = "A";
+	Func2($c);
+	$c = "B";
+	Func2($c);
+	$c = "C";
+	Func2($c);
+	Func2("D");
+	Func2("E");
+	Func2("F");
+	Func2("G");
 	my $s = "Hello";
-	if ($i == 1) {
-		++$i;
-	} elsif ($i == 2) {
-		$i += 2;
-	}
-	if ($c eq "A" || $c eq "B" || $c eq "C") {
-		++$i;
-	} elsif ($c eq "D" || $c eq "E" || $c eq "F") {
-		$i += 2;
-	} else {
-		$i += 3;
-	}
-	if ($s eq "Hello") {
-		++$i;
-	} elsif ($s eq "Goodbye" || $s eq "Adios") {
-		$i += 2;
-	} else {
-		$i += 3;
-	}
+	Func3($s);
+	$s = "Adios";
+	Func3($s);
+	Func3("Nothing");
 }
 <<<<<<<<<<<<<<<<<<<< TryCatchTest
 #!/usr/bin/env perl
@@ -427,7 +531,7 @@ use warnings;
 sub testfunc {
 	my ($i) = @_;
 	if ($i < 0.0) {
-		die Error::Simple->new("message");
+		die Error::InvalidArgumentException->new("message");
 	}
 	return sqrt($i);
 }
@@ -437,6 +541,8 @@ MAIN:
 	try {
 		$i = testfunc($i);
 		print $i, "\n";
+	} catch (Error::InvalidArgumentException $ex) {
+		print "Invalid Argument Exception\n";
 	} catch (Error::RuntimeException $ex) {
 		print "Runtime Exception\n";
 	} catch (Error::Simple $ex) {
@@ -448,6 +554,7 @@ MAIN:
 <<<<<<<<<<<<<<<<<<<< TupleDeclTest
 #!/usr/bin/env perl
 use utf8;
+use Clone;
 use Utils;
 use strict;
 use warnings;
@@ -456,21 +563,29 @@ our $SC = [1, 3.1415, "hello"];
 our $SD = [326, 1.618, "goodbye"];
 
 package Class1 {
-	my $c = [1, 3.1415, "hello"];
-	my $d = [326, 1.618, "goodbye"];
+	my $c;
+	my $d;
+	sub new {
+		my $class = shift @_;
+		my $self = {};
+		$self->{'c'} = [1, 3.1415, "hello"];
+		$self->{'d'} = [326, 1.618, "goodbye"];
+		bless $self, $class;
+		return $self;
+	}
 }
 
 MAIN:
 {
-	my $c = [$SC];
+	my $c = Clone::clone($SC);
 	my $d = [326, 1.618, "goodbye"];
 	my $a;
 	my $b;
 	my $s;
-	print $c, "\n";
+	print Utils::tupleToString($c), "\n";
 	($a, $b, $s) = @$c;
 	print $a, " ", $b, " ", $s, "\n";
-	print $d, "\n";
+	print Utils::tupleToString($d), "\n";
 	($a, $b, $s) = @$d;
 	print $a, " ", $b, " ", $s, "\n";
 }
@@ -492,3 +607,4 @@ MAIN:
 		++$i;
 	} while ($i < 10);
 }
+<<<<<<<<<<<<<<<<<<<< finis

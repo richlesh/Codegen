@@ -1,7 +1,0 @@
-$ javac -Xlint ClassDeclTest.java
-$ java -ea ClassDeclTest       
-3
-3
-Hello
-GREEN_BLUE
-BLUE

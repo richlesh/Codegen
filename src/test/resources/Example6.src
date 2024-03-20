@@ -7,7 +7,7 @@ EndComment
 BeginProgram: Example6
 
 BeginMain:
-	ScalarDecl: <string> s = "Four score and seven years ago..."
+	ScalarDecl: const <string> s = "Four score and seven years ago..."
 	ScalarDecl: <regex> reggie = qr/S.*E/i
 	PrintLine: "Match 1: ", match(s, reggie)
 	PrintLine: "Match 2: ", match(s, qr/\bs.*e\b/)

@@ -5,7 +5,7 @@ use warnings;
 
 MAIN:
 {
-	my $i = 10;
+	my $i;
 	for ($i = 0; $i <= 10; ++$i) {
 		print $i, "\n";
 	}

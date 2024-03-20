@@ -28,25 +28,25 @@ ScalarDecl: static const <int> k = 60 * 60 * 24
 ScalarDecl: final <int> m = 326 // 2
 BeginClass: Class1
 Public:
-	ScalarDecl: static final <double> pi = 3.1415926
-	ScalarDecl: static final <string> s = String("")
-	ScalarDecl: static final <string> t = String("hello")
-	ScalarDecl: static final <string> u = String("bye")
+	ScalarDecl: static <int> pi = 3
+	ScalarDecl: static <byte> s = 40
+	ScalarDecl: static <int16> t = 326
+	ScalarDecl: static <int64> u = 3261963
 EndClass
 BeginMain:
 	ScalarDecl: const <double> f = 32.0
 	ScalarDecl: const <double> g = 0.0
 	ScalarDecl: const <double> h = -128.0
-	PrintLine: Class1::s, " ", Class1::t, " ", Class1::u
+	PrintLine: loadAtomic(Class1::s), " ", loadAtomic(Class1::t), " ", loadAtomic(Class1::u)
 	PrintLine: i, " ", j, " ", k, " ", m
-	PrintLine: f, " ", g, " ", h, " ", Class1::pi
+	PrintLine: f, " ", g, " ", h, " ", loadAtomic(Class1::pi)
 EndMain
 EndProgram
 <<<<<<<<<<<<<<<<<<<<
-BeginProgram: ListDeclTest
 Pragma: UseUtils
+BeginProgram: ListDeclTest
 ListDecl: static final [<int>] sa_S := 1, 2, 3
-ListDecl: static final [<int>] sb_S = sa_S
+ListDecl: static final [<int>] sb_S = shallowCopy(sa_S)
 ListDecl: static final [<int>] sc_S := 1,
 									4,
 									9
@@ -67,12 +67,12 @@ Public:
 	EndFunction
 EndClass
 BeginMain:
-	ListDecl: [<int>] a[32]
+	ListDecl: [<int>] a[16]
 	Statement: push(a, 10)
 	Statement: push(a, 20)
 	Statement: push(a, 30)
 	Statement: pop(a)
-	ListDecl: [<int>] b = a
+	ListDecl: [<int>] b = deepCopy(a)
 	ListDecl: const [<int>] c := 1, 2, 3, 4
 	ListDecl: const [<int>] d :=  1,
 							4,
@@ -80,9 +80,11 @@ BeginMain:
 							16
 	EndListDecl
 	ListDecl: const [<int>] e
+	ListDecl: [<int>] f = shallowCopy(a)
 
 	Assign: b[0] = 1
 	Assign: b[1] = 2
+	Assign: f[0] = 3
 	PrintLine: listToString(sa_S)
 	PrintLine: listToString(sb_S)
 	PrintLine: listToString(sc_S)
@@ -94,16 +96,17 @@ BeginMain:
 	PrintLine: listToString(c)
 	PrintLine: listToString(d)
 	PrintLine: listToString(e)
+	PrintLine: listToString(f)
 EndMain
 EndProgram
 <<<<<<<<<<<<<<<<<<<<
-BeginProgram: MapDeclTest
 Pragma: UseUtils
-MapDecl: {<string>|<int>} sa := "sa" => 1, "sb" => 2, "sc" => 3
-MapDecl: {<string>|<int>} sb = sa
-MapDecl: {<string>|<int>} sc
-MapDecl: {<string>|<int>} sd
-MapDecl: {<string>|<int>} se
+BeginProgram: MapDeclTest
+MapDecl: const {<string>|<int>} sa
+MapDecl: const {<string>|<int>} sb
+MapDecl: const {<string>|<int>} sc
+MapDecl: const {<string>|<int>} sd
+MapDecl: const {<string>|<int>} se
 
 BeginClass: Class1
 Private:
@@ -114,66 +117,71 @@ Private:
 	MapDecl: {<string>|<int>} e
 Public:
 	BeginFunction: void __INIT()
-		Assign: a = new Map{<string>|<int>}("a" => 1, "b" => 2, "c" => 3)
-		Assign: b = a
-		Assign: c = new Map{<string>|<int>}("a" => 1,
-							"b" => 5,
-							"c" => 9)
+		Assign: a = new Map{<string>|<int>}(o"a" => 1, o"b" => 2, o"c" => 3)
+		Assign: b = new Map{<string>|<int>}(o"d" => 1, o"e" => 2, o"f" => 3)
+		Assign: c = new Map{<string>|<int>}(o"g" => 1,
+							o"h" => 5,
+							o"i" => 9)
 		Assign: d = new Map{<string>|<int>}()
 		Assign: e = new Map{<string>|<int>}()
 	EndFunction
 EndClass
 BeginMain:
-MapDecl: const {<string>|<int>} ma
-Assign: ma{"red"} = 1
-Assign: ma{"blue"} = 2
-MapDecl: const {<string>|<int>} mb = clone(ma)
-Assign: mb{"yellow"} = 3
-MapDecl: const {<string>|<int>} mc := "a" => 1, "b" => 2, "c" => 3
-MapDecl: const {<string>|<int>} md := "a" => 1,
-								"b" => 5,
-								"c" => 9
+MapDecl: {<string>|<int>} ma
+Assign: ma{o"red"} = 1
+Assign: ma{o"blue"} = 2
+MapDecl: {<string>|<int>} mb = deepCopy(ma)
+Assign: mb{o"yellow"} = 3
+MapDecl: const {<string>|<int>} mc := o"g" => 1, o"h" => 2, o"i" => 3
+MapDecl: const {<string>|<int>} md := o"j" => 1,
+								o"k" => 5,
+								o"l" => 9
 EndMapDecl
-PrintLine: string(ma)
-PrintLine: string(mb)
-PrintLine: string(mc)
-PrintLine: string(md)
+PrintLine: mapToString(ma)
+PrintLine: mapToString(mb)
+PrintLine: mapToString(mc)
+PrintLine: mapToString(md)
 PrintLine: mb{"blue"}
-PrintLine: mb{"green"}
+PrintLine: boolToString(mapContains(mb,"green"))
 EndMain
 EndProgram
 <<<<<<<<<<<<<<<<<<<<
-BeginProgram: TupleDeclTest
 Pragma: UseUtils
-TupleDecl: static const «<int>|<double>|<string>» sc_S := 1, 3.1415, "hello"
+BeginProgram: TupleDeclTest
+TupleDecl: static const «<int>|<double>|<string>» sc_S := 1, 3.1415, o"hello"
 TupleDecl: static const «<int>|<double>|<string>» sd_S :=
 						326,
 						1.618,
-						"goodbye"
+						o"goodbye"
 EndTupleDecl
 
 BeginClass: Class1
-	TupleDecl: «<int>|<double>|<string>» c := 1, 3.1415, "hello"
-	TupleDecl: «<int>|<double>|<string>» d :=
-							326,
-							1.618,
-							"goodbye"
+Private:
+	TupleDecl: «<int>|<double>|<string>» c
+	TupleDecl: «<int>|<double>|<string>» d
 	EndTupleDecl
+Public:
+	BeginFunction: void __INIT()
+		Assign: c = tuple(1, 3.1415, o"hello")
+		Assign: d = tuple(326,
+							1.618,
+							o"goodbye")
+	EndFunction
 EndClass
 BeginMain:
-	TupleDecl: const «<int>|<double>|<string>» c := sc_S
+	TupleDecl: const «<int>|<double>|<string>» c = deepCopy(sc_S)
 	TupleDecl: const «<int>|<double>|<string>» d :=
 							326,
 							1.618,
-							"goodbye"
+							o"goodbye"
 	EndTupleDecl
 	ScalarDecl: <int> a
 	ScalarDecl: <double> b
 	ScalarDecl: <string> s
-	PrintLine: string(c)
+	PrintLine: tupleToString(c)
 	UnpackTuple: c -> a, b, s
 	PrintLine: a, " ", b, " ", s
-	PrintLine: d
+	PrintLine: tupleToString(d)
 	UnpackTuple: d -> a, b, s
 	PrintLine: a, " ", b, " ", s
 EndMain
@@ -181,14 +189,33 @@ EndProgram
 <<<<<<<<<<<<<<<<<<<<
 BeginProgram: EnumDeclTest
 BeginEnum: Color_red_green_blue_C := RED_GREEN_E, green_blue_E, Blue_Green_E, RED_E = 10, GREEN_E, BLUE_E
-BeginEnum: Days_of_Week_C := Monday_E, Tuesday_E, Wednesday_E, Thursday_E, Friday_E, Saturday_E, Sunday_E
+BeginEnum: Days_of_Week_C := Monday_E = 0, Tuesday_E, Wednesday_E, Thursday_E, Friday_E, Saturday_E, Sunday_E
 BeginMain:
 	PrintLine: enumToString(Color_red_green_blue_C::green_blue_E)
-	PrintLine: enumToInt(Color_red_green_blue_C::green_blue_E)
+	ScalarDecl: <int> value = enumToInt(Color_red_green_blue_C::green_blue_E)
+	PrintLine: value
 	PrintLine: enumToString(Color_red_green_blue_C::BLUE_E)
-	PrintLine: enumToInt(Color_red_green_blue_C::BLUE_E)
+	Assign: value = enumToInt(Color_red_green_blue_C::BLUE_E)
+	PrintLine: value
 	PrintLine: enumToString(Days_of_Week_C::Tuesday_E)
-	PrintLine: enumToInt(Days_of_Week_C::Thursday_E)
+	Assign: value = enumToInt(Days_of_Week_C::Thursday_E)
+	PrintLine: value
+	UserTypeDecl: const ≤Days_of_Week_C≥ dow = Days_of_Week_C::Wednesday_E
+	PrintLine: enumToString(dow)
+	Assign: value = enumToInt(dow)
+	PrintLine: value
+	UserTypeDecl: const ≤Color_red_green_blue_C≥ color = intToEnum(Color_red_green_blue_C, 12)
+	PrintLine: enumToString(color)
+	Assign: value = enumToInt(color)
+	PrintLine: value
+	UserTypeDecl: const ≤Days_of_Week_C≥ dow2 = intToEnum(Days_of_Week_C, 3)
+	PrintLine: enumToString(dow2)
+	Assign: value = enumToInt(dow2)
+	PrintLine: value
+	ScalarDecl: <bool> b = dow == dow2
+	PrintLine: boolToString(b)
+	Assign: b = dow == Days_of_Week_C::Wednesday_E
+	PrintLine: boolToString(b)
 EndMain
 EndProgram
 <<<<<<<<<<<<<<<<<<<<
@@ -196,11 +223,19 @@ BeginProgram: FuncDeclTest
 BeginFunction: <int> Func1(<int> a, <bool> b)
 	Return: b ? a : 0
 EndFunction
+BeginFunction: <string> Func2(<string> s)
+	Return: s &&& "!"
+EndFunction
 BeginMain:
 	ScalarDecl: <int> a = Func1(326, true)
 	PrintLine: a
 	Assign: a = Func1(326, false)
 	PrintLine: a
+	ScalarDecl: const <string> s = toOwned("Hello")
+	ScalarDecl: const <string> s2 = Func2(s)
+	ScalarDecl: const <string> s3 = Func2("Goodbye")
+	PrintLine: s2
+	PrintLine: s3
 EndMain
 EndProgram
 <<<<<<<<<<<<<<<<<<<<
@@ -227,7 +262,7 @@ Public:
 		Return: an_int_member_m
 	EndFunction
 	BeginFunction: <string> get_String_M() const
-		Return: clone(a_string_member_m)
+		Return: deepCopy(a_string_member_m)
 	EndFunction
 EndClass
 BeginMain:
@@ -246,7 +281,7 @@ BeginMain:
 	PrintLine: an_int_v
 	PrintLine: a_string_v
 	PrintLine: enumToString(color_Red_GREEN_blue_v)
-	PrintLine: enumToInt(Color_red_green_blue_C::BLUE_E)
+	PrintLine: enumToInt(Color_red_green_blue_C::BLUE_E, Color_red_green_blue_C)
 EndMain
 EndProgram
 <<<<<<<<<<<<<<<<<<<<
@@ -259,7 +294,7 @@ BeginMain:
 	ScalarDecl: const <double> f = 32.0
 	ScalarDecl: const <double> h = -128.0
 	ScalarDecl: const <string> s = "Hello"
-	PrintLine: b, " ", B
+	PrintLine: boolToString(b), " ", boolToString(B)
 	Print: i, " ", j
 	PrintLine: f, " ", h
 	PrintLine: s
@@ -304,7 +339,7 @@ BeginProgram: EvalTest
 BeginMain:
 	Pragma: P1 = 2
 	BeginEval: P1
-		PrintLine: "True"
+		PrintLine: "True Eval"
 	EndEval
 	BeginEval: P1 == 2
 		PrintLine: "2"
@@ -459,7 +494,7 @@ BeginMain:
 		CanThrow: i = testfunc(i)
 		PrintLine: i
 	Catch: <invalid_argument_exception> ex_
-		PrintLine: "Runtime Exception"
+		PrintLine: "Invalid Argument Exception"
 	Catch: <runtime_exception> ex_
 		PrintLine: "Runtime Exception"
 	Catch: <basic_exception> ex_
@@ -484,6 +519,18 @@ BeginMain:
 	Assertion: i <= 3.0
 	PrintLine: i
 	Debug: i < 0.0 : "i is negative: ", i
+	Pragma: DEBUG=undef
+	Debug: i >= 0.0 : "i is non-negative: ", i
+	Assertion: i <= 3.0
+	Invariant: i <= 3.0
+	Precondition: i <= 3.0
+	Postcondition: i <= 3.0
+	Pragma: DEBUG
+	Assertion: i > 0.0
+	Invariant: i > 0.0
+	Precondition: i > 0.0
+	Postcondition: i > 0.0
+	Assertion: i < 0.0 : "i must be negative!"
 EndMain
 EndProgram
 <<<<<<<<<<<<<<<<<<<<

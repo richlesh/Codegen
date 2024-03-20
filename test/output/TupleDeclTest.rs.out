@@ -1,6 +1,0 @@
-$ rustc TupleDeclTest.rs
-   Compiling TupleDeclTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
-    Finished dev [unoptimized + debuginfo] target(s) in 0.10s
-$ ./TupleDeclTest       
-1 3.1415 hello
-326 1.618 goodbye

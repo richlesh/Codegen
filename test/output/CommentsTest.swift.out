@@ -1,3 +1,0 @@
-$ swiftc CommentsTest.swift -I . -L . -lUtils
-$ ./CommentsTest       
-Hello

@@ -1,3 +1,0 @@
-$ swiftc FileTest.swift -I . -L . -lUtils
-$ ./FileTest       
-Hello

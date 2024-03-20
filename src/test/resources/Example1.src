@@ -10,7 +10,7 @@ Pragma: UseUtils
 
 BeginProgram: Example1
 
-ListDecl: const [<string>] globalStringList := "ABC", "DEF", "GHI"
+ListDecl: const [<string>] globalStringList := toOwned("ABC"), toOwned("DEF"), toOwned("GHI")
 ListDecl: const [<int16>] constGlobalInt16List := 1, 2, 3
 ListDecl: const [<bool>] globalBoolList := 
 	true, 
@@ -207,21 +207,21 @@ BeginMain:
 	ListDecl: [<int>] bubbaList = bubbaListFunc(5)
 	PrintLine: listToString(bubbaList)
 
-	Statement: recursiveFunc(bubbaList, 0)
+	Statement: recursiveFunc(ref(bubbaList), 0)
 
 	PrintLine: "bubbaPassListFunc"
-	Assign: doubleList = constGlobalDoubleList
-	PrintLine: bubbaPassListFunc(doubleList)
+	Assign: doubleList = deepCopy(constGlobalDoubleList)
+	PrintLine: bubbaPassListFunc(ref(doubleList))
 
 	PrintLine: "bubbaPassListFunc2"
-	Assign: doubleList = constGlobalDoubleList
+	Assign: doubleList = deepCopy(constGlobalDoubleList)
 	Statement: bubbaPassListFunc2(&doubleList)
 	Assign: size = listsize(doubleList)
 	PrintLine: listToString(doubleList)
 
 	PrintLine: "bubbaPassListFunc3"
-	Assign: doubleList = constGlobalDoubleList
-	Assign: doubleList2 = bubbaPassListFunc3(doubleList)
+	Assign: doubleList = deepCopy(constGlobalDoubleList)
+	Assign: doubleList2 = bubbaPassListFunc3(ref(doubleList))
 	Assign: size = listsize(doubleList)
 	PrintLine: listToString(doubleList)
 	Assign: size = listsize(doubleList2)

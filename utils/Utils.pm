@@ -6,6 +6,7 @@ use POSIX qw(floor ceil);
 use Exporter;
 use vars qw($VERSION @ISA @EXPORT @EXPORT_OK %EXPORT_TAGS);
 use TryCatch;
+use Scalar::Util qw(looks_like_number);
 
 $VERSION     = 1.00;
 @ISA         = qw(Exporter);
@@ -23,9 +24,23 @@ sub debug {
     }
 }
 
+sub elementFormatter {
+    my ($obj) = @_;
+    if (ref($obj) eq "ARRAY") {
+        return listToString($obj);
+    } elsif (ref($obj) eq "HASH") {
+        return mapToString($obj);
+    } elsif (!ref($obj) && !looks_like_number($obj)) {
+        return '"' . $obj . '"';
+    } else {
+        return $obj;
+    }
+}
+
 sub listOrTupleToString {
     my ($list, $isTuple) = @_;
-    return ($isTuple?"<":"[") . join(", ", @$list) . ($isTuple?">":"]");
+    my @formatted = map { elementFormatter($_) } @$list;
+    return ($isTuple?"<":"[") . join(", ", @formatted) . ($isTuple?">":"]");
 }
 
 sub listToString {
@@ -38,11 +53,11 @@ sub tupleToString {
     return listOrTupleToString($tuple, 1);
 }
 
-sub  mapToString {
+sub mapToString {
     my ($result) = "";
     while (my ($key, $value) = each (%{$_[0]})) {
         $result .= ", " if (length $result != 0);
-        $result .= $key . ' => ' . $value;
+        $result .= elementFormatter($key) . ' => ' . elementFormatter($value);
     }
     return "{" . $result . "}";
 }
@@ -414,6 +429,9 @@ sub formatReplacment {
 }
 
 package Error::NumberFormatException;
+use base "Error::Simple";
+
+package Error::InvalidArgumentException;
 use base "Error::Simple";
 
 package Error::IOException;

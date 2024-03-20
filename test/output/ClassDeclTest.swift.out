@@ -1,7 +1,0 @@
-$ swiftc ClassDeclTest.swift -I . -L . -lUtils
-$ ./ClassDeclTest       
-3
-3
-Hello
-greenBlue
-blue

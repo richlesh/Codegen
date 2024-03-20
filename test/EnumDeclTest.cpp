@@ -1,3 +1,5 @@
+#undef NDEBUG
+
 #include <iostream>
 #include <map>
 #include <string>
@@ -27,7 +29,7 @@ ostream &operator<<(ostream& os, ColorRedGreenBlue e ) {
 	return os << to_string(e);
 }
 enum class DaysOfWeek {
-	MONDAY,
+	MONDAY = 0,
 	TUESDAY,
 	WEDNESDAY,
 	THURSDAY,
@@ -51,13 +53,30 @@ ostream &operator<<(ostream& os, DaysOfWeek e ) {
 	return os << to_string(e);
 }
 int main(int argc, char **argv) {
-	cout << ColorRedGreenBlue::GREEN_BLUE << endl;
 	cout << to_string(ColorRedGreenBlue::GREEN_BLUE) << endl;
-	cout << static_cast<int>(ColorRedGreenBlue::GREEN_BLUE) << endl;
-	cout << ColorRedGreenBlue::BLUE << endl;
+	int value = static_cast<int>(ColorRedGreenBlue::GREEN_BLUE);
+	cout << value << endl;
 	cout << to_string(ColorRedGreenBlue::BLUE) << endl;
-	cout << static_cast<int>(ColorRedGreenBlue::BLUE) << endl;
-	cout << DaysOfWeek::TUESDAY << endl;
-	cout << to_string(DaysOfWeek::THURSDAY) << endl;
+	value = static_cast<int>(ColorRedGreenBlue::BLUE);
+	cout << value << endl;
+	cout << to_string(DaysOfWeek::TUESDAY) << endl;
+	value = static_cast<int>(DaysOfWeek::THURSDAY);
+	cout << value << endl;
+	DaysOfWeek const dow = DaysOfWeek::WEDNESDAY;
+	cout << to_string(dow) << endl;
+	value = static_cast<int>(dow);
+	cout << value << endl;
+	ColorRedGreenBlue const color = static_cast<ColorRedGreenBlue>(12);
+	cout << to_string(color) << endl;
+	value = static_cast<int>(color);
+	cout << value << endl;
+	DaysOfWeek const dow2 = static_cast<DaysOfWeek>(3);
+	cout << to_string(dow2) << endl;
+	value = static_cast<int>(dow2);
+	cout << value << endl;
+	bool b = dow == dow2;
+	cout << (b ? "TRUE" : "FALSE") << endl;
+	b = dow == DaysOfWeek::WEDNESDAY;
+	cout << (b ? "TRUE" : "FALSE") << endl;
 	return 0;
 }

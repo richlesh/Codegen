@@ -13,12 +13,28 @@ Private:
 BeginComment:
 Internal representation for Temperature is in Celsius
 EndComment
-	ScalarDecl: <double> temperatureInCelsius = 0.0
-	ScalarDecl: static final <double> CELSIUS_TO_KELVIN = 273.15
-	ScalarDecl: static final <double> FAHRENHEIT_TO_RANKINE = 459.67
+	ScalarDecl: <double> temperatureInCelsius
+	ScalarDecl: static const <double> CELSIUS_TO_KELVIN = 273.15
+	ScalarDecl: static const <double> FAHRENHEIT_TO_RANKINE = 459.67
+
+Private:
+	ScalarDecl: <int> privateInt
+	ScalarDecl: static <int> privateStaticInt = 2
+#	ScalarDecl: final <int> privateFinalInt = 3
+	ScalarDecl: static final <int> privateStaticFinalInt = 4
+Protected:
+	ScalarDecl: <int> protectedInt
+	ScalarDecl: static <int> protectedStaticInt = 2
+#	ScalarDecl: final <int> protectedFinalInt = 3
+	ScalarDecl: static final <int> protectedStaticFinalInt = 4
+Public:
+	ScalarDecl: <int> publicInt
+	ScalarDecl: static <int> publicStaticInt = 2
+#	ScalarDecl: final <int> publicFinalInt = 3
+	ScalarDecl: static final <int> publicStaticFinalInt = 4
 
 Public:
-	ScalarDecl: static final <double> KELVIN_TO_RANKINE = 1.8
+	ScalarDecl: static const <double> KELVIN_TO_RANKINE = 1.8
 
 	BeginFunction: static <double> ratioROverK()
 		Return: Temperature_::KELVIN_TO_RANKINE
@@ -26,12 +42,15 @@ Public:
 
 Comment: Constructor
 	BeginFunction: void __INIT(<double> tempInCelsius)
-		Assign: temperatureInCelsius = tempInCelsius
+		Assign: this.temperatureInCelsius = tempInCelsius
+		Assign: privateInt = 5
+		Assign: protectedInt = 6
+		Assign: publicInt = 7
 	EndFunction
 
 Comment: Celsius getter
 	BeginFunction: <double> getCelsius()
-		Return: temperatureInCelsius
+		Return: this.temperatureInCelsius
 	EndFunction
 
 Comment: Celsius setter
@@ -69,27 +88,12 @@ Comment: Fahrenheit setter
 		Statement: setRankine(f + Temperature_::FAHRENHEIT_TO_RANKINE)
 	EndFunction
 
-Private:
-	ScalarDecl: <int> privateInt = 1
-	ScalarDecl: static <int> privateStaticInt = 2
-#	ScalarDecl: final <int> privateFinalInt = 3
-	ScalarDecl: static final <int> privateStaticFinalInt = 4
-Protected:
-	ScalarDecl: <int> protectedInt = 1
-	ScalarDecl: static <int> protectedStaticInt = 2
-#	ScalarDecl: final <int> protectedFinalInt = 3
-	ScalarDecl: static final <int> protectedStaticFinalInt = 4
-Public:
-	ScalarDecl: <int> publicInt = 1
-	ScalarDecl: static <int> publicStaticInt = 2
-#	ScalarDecl: final <int> publicFinalInt = 3
-	ScalarDecl: static final <int> publicStaticFinalInt = 4
 EndClass
 
 BeginClass: Stack
 Private:
 	ListDecl: [<int>] stack
-	ListDecl: static [<int>] classStack
+	ListDecl: static const [<int>] classStack = list()
 
 Public:
 #Comment: Constructor
@@ -99,30 +103,32 @@ Public:
 
 	BeginFunction: void push(<int> i)
 		Statement: push(stack, i)
-		Statement: push(classStack, i)
 	EndFunction
 
 	BeginFunction: <int> pop()
-		Statement: pop(classStack)
 		Return: pop(stack)
 	EndFunction
 	
-	BeginFunction: <int> size()
+	BeginFunction: <int> peek()
+		Return: deref(peek(stack))
+	EndFunction
+	
+	BeginFunction: <uint> size()
 		Return: listsize(stack)
 	EndFunction
 	
-	BeginFunction: static <int> classSize()
+	BeginFunction: static <uint> classSize()
 		Return: listsize(classStack)
 	EndFunction
 	
-	BeginFunction: void setStack(<int> i, <int> v)
-		BeginIf: (listsize(stack) > i)
+	BeginFunction: void setStack(<uint> i, <int> v)
+		BeginIf: listsize(stack) > i
 			Assign: stack[i] = v
 		EndIf
 	EndFunction
 	
-	BeginFunction: <int> getStack(<int> i)
-		BeginIf: (listsize(stack) > i)
+	BeginFunction: <int> getStack(<uint> i)
+		BeginIf: listsize(stack) > i
 			Return: stack[i]
 		Else:
 			Return: 0
@@ -133,7 +139,7 @@ EndClass
 BeginClass: Dictionary
 Private:
 	MapDecl: {<string>|<string>} dictionary
-	MapDecl: static {<string>|<string>} publicDictionary
+	MapDecl: static const {<string>|<string>} publicDictionary = map()
 
 Public:
 	BeginFunction: void __INIT()
@@ -141,11 +147,11 @@ Public:
 	EndFunction
 
 	BeginFunction: void add(<string> name, <string> phone)
-		Assign: dictionary{name} = phone
+		Assign: dictionary{toOwned(name)} = toOwned(phone)
 	EndFunction
 	
 	BeginFunction: <string> find(<string> name)
-		Return: dictionary{name}
+		Return: toOwned(dictionary{name})
 	EndFunction
 EndClass
 
@@ -154,21 +160,21 @@ BeginEnum: Rank := Private, Captain, General
 BeginClass: NameAndRank
 Private:
 	TupleDecl: «<string>|≤Rank≥»! data
-	TupleDecl: static «<string>|≤Rank≥»! staticData
+	TupleDecl: static const «<string>|≤Rank≥»! staticData := o"Bubba", Rank::General
 	UserTypeDecl: ≤Rank≥ rank
 	UserTypeDecl: ≤Dictionary≥ dict
 
 Public:
 	BeginFunction: void __INIT(<string> name, ≤Rank≥ rank)
-		Assign: data = tupleRef(name, rank)
-		Assign: staticData = data
+		UserTypeDecl: ≤Dictionary≥ d = new Dictionary()
+		Statement: d.add(name, "555-5555")
+		Assign: data = tupleRef(toOwned(name), rank)
 		Assign: this.rank = rank
-		Assign: dict = new Dictionary()
-		Statement: dict.add(name, "555-5555")
+		Assign: dict = d
 	EndFunction
 	
 	BeginFunction: «<string>|≤Rank≥» get()
-		Return: data
+		Return: deepCopy(data)
 	EndFunction
 	
 	BeginFunction: ≤Rank≥ getRank()
@@ -185,7 +191,7 @@ Public:
 			Case: Rank::General
 				Assign: result = "General "
 		EndSwitch
-		Return: result &&& data«1»
+		Return: toOwned(result) &&& data«1»
 	EndFunction
 EndClass
 
@@ -201,7 +207,7 @@ BeginFunction: <string> passColorFunction(≤Color≥ c)
 		Case: Color::blue
 			Assign: result = "blue"
 	EndSwitch
-	Return: result
+	Return: toOwned(result)
 EndFunction
 
 BeginFunction: ≤Color≥ returnColorFunction(<int> i)
@@ -218,15 +224,15 @@ BeginFunction: ≤Color≥ returnColorFunction(<int> i)
 EndFunction
 
 BeginMain:
-	UserTypeDecl: ≤Temperature≥ t = new Temperature(0.)
+	UserTypeDecl: ≤Temperature≥ t = new Temperature(0.0)
 
-	Statement: t.setFahrenheit(-40.)
-	PrintLine: format("Celcius: {0:.2f}", t.getCelsius())
-	PrintLine: format("Kelvin: {0:.2f}", t.getKelvin())
-	PrintLine: format("Fahrenheit: {0:.2f}", t.getFahrenheit())
-	PrintLine: format("Rankine: {0:.2f}", t.getRankine())
-	PrintLine: format("KELVIN_TO_RANKINE: {0:.2f}", Temperature::KELVIN_TO_RANKINE)
-	PrintLine: format("Rankine/Kelvin: {0:.2f}", Temperature::ratioROverK())
+	Statement: t.setFahrenheit(-40.0)
+	PrintLine: format("Celcius: {0}", t.getCelsius())
+	PrintLine: format("Kelvin: {0}", t.getKelvin())
+	PrintLine: format("Fahrenheit: {0}", t.getFahrenheit())
+	PrintLine: format("Rankine: {0}", t.getRankine())
+	PrintLine: format("KELVIN_TO_RANKINE: {0}", Temperature::KELVIN_TO_RANKINE)
+	PrintLine: format("Rankine/Kelvin: {0}", Temperature::ratioROverK())
 	PrintLine:
 	
 	UserTypeDecl: ≤Stack≥ stack = new Stack()

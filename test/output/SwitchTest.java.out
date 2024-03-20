@@ -1,2 +1,0 @@
-$ javac -Xlint SwitchTest.java
-$ java -ea SwitchTest       

@@ -1,16 +1,16 @@
 public class AssertionsTest {
 	static double testfunc(double i) {
-		assert i >= 0.0 : "Sqrt arg must be non-negative!";
-		double j;
-		j = Math.sqrt(i);
-		assert j >= 0.0 : "Sqrt result must be non-negative!";
+		final double j = Math.sqrt(i);
 		return j;
 	}
 	public static void main(String[] args) {
 		double i = 3.0;
-		assert i == 3.0 : "i == 3.0";
 		i = testfunc(i);
-		assert i <= 3.0 : "i <= 3.0";
 		System.out.println(i);
+		assert i > 0.0 : "i > 0.0";
+		assert i > 0.0 : "i > 0.0";
+		assert i > 0.0 : "i > 0.0";
+		assert i > 0.0 : "i > 0.0";
+		assert i < 0.0 : "i must be negative!";
 	}
 }

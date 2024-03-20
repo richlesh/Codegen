@@ -37,7 +37,7 @@ BeginFunction: void thrower1_F() throws <number_format_exception>
 	Throw: <number_format_exception> : "Test Throw 1"
 EndFunction
 
-BeginFunction: void thrower2_F() throws <basic_exception>
+BeginFunction: void thrower2_F() throws <runtime_exception>
 	Throw: <runtime_exception> : "Test Throw 2"
 EndFunction
 
@@ -576,10 +576,11 @@ EndEval
 		PrintLine: ch
 		Assign: lastChar = ch
 	EndForEach
-	PrintLine: "lastChar: ", lastChar
+	Print: "lastChar: "
+	PrintLine: lastChar
 	Assertion: lastChar eq 'o'
 
-	Assign: loop_str_v = "Hello, world! 🥰🇺🇸"
+	Assign: loop_str_v = "Hello, wørld! 🥰🇺🇸"
 	BeginForEach: auto ch in loop_str_v
 		PrintLine: ch
 	EndForEach
@@ -772,8 +773,10 @@ EndEval
 	PrintLine: "Exec Expression Test"
 	ScalarDecl: <string> exec_value_v = `date -u`
 	PrintLine: "Date: ", exec_value_v
-	Assign: exec_value_v = `bash test.sh`
-	PrintLine: "Source Files: ", exec_value_v
+	Assign: exec_value_v = `pwd`
+	PrintLine: "pwd: ", exec_value_v
+	Assign: exec_value_v = `./test.sh`
+	PrintLine: "Script: ", exec_value_v
 
 BeginEval: false
 	Assertion: true : "This eval shouldn't be here!"
@@ -782,20 +785,28 @@ EndEval
 	BeginTry:
 		PrintLine: "Try 1"
 		CanThrow: thrower1_F()
-	Catch: <number_format_exception> ex
-		PrintLine: "Caught ", exception_msg(ex)
-	Catch: <basic_exception> ex
-		PrintLine: "CatchAll", exception_msg(ex)
+	Catch: <number_format_exception> ex1
+		PrintLine: "Caught ", exception_msg(ex1)
+	Catch: ... ex2
+BeginEval: language =~ m/cpp|swift/
+		PrintLine: "Catch..."
+ElseEval:
+		PrintLine: "Catch...", exception_msg(ex2)
+EndEval
 	EndTry
 	PrintLine: "End Try 1"
 
 	BeginTry:
 		PrintLine: "Try 2"
 		CanThrow: thrower2_F()
-	Catch: <number_format_exception> ex
-		PrintLine: "Caught ", exception_msg(ex)
-	Catch: <basic_exception> ex
-		PrintLine: "CatchAll ", exception_msg(ex)
+	Catch: <runtime_exception> ex3
+		PrintLine: "Caught ", exception_msg(ex3)
+	Catch: ... ex4
+BeginEval: language =~ m/cpp|swift/
+		PrintLine: "Catch..."
+ElseEval:
+		PrintLine: "Catch...", exception_msg(ex4)
+EndEval
 	EndTry
 	PrintLine: "End Try 2"
 
@@ -805,10 +816,14 @@ EndEval
 		EndFinally
 		PrintLine: "Try 3"
 		CanThrow: thrower2_F()
-	Catch: <number_format_exception> ex
-		PrintLine: "Caught ", exception_msg(ex)
+	Catch: <runtime_exception> ex5
+		PrintLine: "Caught ", exception_msg(ex5)
 	Catch: ...
+BeginEval: language =~ m/cpp|swift/
 		PrintLine: "Catch..."
+ElseEval:
+		PrintLine: "Catch...", exception_msg(ex)
+EndEval
 	EndTry
 	PrintLine: "End Try 3"
 

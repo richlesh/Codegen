@@ -13,22 +13,22 @@ cp utils/Utils.jar ../java/examples
 cp utils/Utils.jar ../java/projects
 cp utils/Utils.jar test
 cp utils/Utils.jar lib
-cp utils/Utils.jar Codegen/src/test/Resources/UnitTestScripts
+cp utils/Utils.jar src/test/Resources/UnitTestScripts
 
 cp utils/Utils.js ../js/examples
 cp utils/Utils.js ../js/projects
 cp utils/Utils.js test
-cp utils/Utils.js Codegen/src/test/Resources/UnitTestScripts
+cp utils/Utils.js src/test/Resources/UnitTestScripts
 
 cp utils/Utils.pm ../pl/examples
 cp utils/Utils.pm ../pl/projects
 cp utils/Utils.pm test
-cp utils/Utils.pm Codegen/src/test/Resources/UnitTestScripts
+cp utils/Utils.pm src/test/Resources/UnitTestScripts
 
 cp utils/Utils.py ../py/examples
 cp utils/Utils.py ../py/projects
 cp utils/Utils.py test
-cp utils/Utils.py Codegen/src/test/Resources/UnitTestScripts
+cp utils/Utils.py src/test/Resources/UnitTestScripts
 
 cp utils/utils.rs ../rs/examples
 cp utils/utils.rs ../rs/projects
@@ -43,7 +43,7 @@ cp libUtils.dylib ../swift/projects
 cp Utils.swift?* ../swift/projects
 cp libUtils.dylib test
 cp Utils.swift?* test
-cp libUtils.dylib Codegen/src/test/Resources/UnitTestScripts
-cp Utils.swift?* Codegen/src/test/Resources/UnitTestScripts
+cp libUtils.dylib src/test/Resources/UnitTestScripts
+cp Utils.swift?* src/test/Resources/UnitTestScripts
 mv libUtils.dylib utils
 mv Utils.swift?* utils

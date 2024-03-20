@@ -10,8 +10,8 @@ Pragma: UseUtils
 
 BeginProgram: Example3
 
-TupleDecl: «<string>|<string>» TwoStrings := "Hello", "Goodbye"
-TupleDecl: «<int>|<double>» TwoNumbers := 326, 3.14159267
+TupleDecl: const «<string>|<string>» TwoStrings := o"Hello", o"Goodbye"
+TupleDecl: const «<int>|<double>» TwoNumbers := 326, 3.14159267
 
 BeginFunction: «<int>|<int>|<int>» bubbaTupleFunc(<int> x)
     TupleDecl: final «<int>|<int>|<int>» t := x, x * x, x * x * x
@@ -23,7 +23,7 @@ BeginFunction: <int> bubbaPassTupleFunc(«<int>|<int>|<int>» t)
 EndFunction
 
 BeginFunction: «<double>|<string>» bubbaPassTupleFunc3(«<string>|<double>» t)
-	TupleDecl: final «<double>|<string>» newT := t«2», t«1»
+	TupleDecl: final «<double>|<string>» newT := t«2», deepCopy(t«1»)
 	Return: newT
 EndFunction
 
@@ -51,10 +51,10 @@ PrintLine: "Foursome: ", tupleToString(Foursome)
 
 TupleDecl: «<int>|<int>|<int>» bubba1 = bubbaTupleFunc(5)
 PrintLine: "bubbaTupleFunc(5): ", tupleToString(bubba1)
-PrintLine: "bubbaPassTupleFunc(): ", bubbaPassTupleFunc(bubba1)
-TupleDecl: «<string>|<double>» bubba2 := "PI", 3.14159267
-TupleDecl: «<double>|<string>» bubba3 = bubbaPassTupleFunc3(bubba2)
-PrintLine: "bubbaPassTupleFunc3(): ", tupleToString(bubba2)
+PrintLine: "bubbaPassTupleFunc(): ", bubbaPassTupleFunc(ref(bubba1))
+TupleDecl: «<string>|<double>» bubba2 := o"PI", 3.14159267
+TupleDecl: «<double>|<string>» bubba3 = bubbaPassTupleFunc3(ref(bubba2))
+PrintLine: "bubbaPassTupleFunc3(): ", tupleToString(ref(bubba2))
 
 ScalarDecl: <int> a, b, c
 TupleDecl: «<int>|<int>|<int>» obilisk

@@ -20,7 +20,7 @@ BeginMain:
 	ScalarDecl: const <double> fp2 = 2.99792458e9
 	ScalarDecl: const <double> fp3 = -1.234e-4
 	ScalarDecl: <int> x = 500
-	ListDecl: [<int>] testArray := 100, 200, 300
+	ListDecl: const [<int>] testArray := 100, 200, 300
 
 	ScalarDecl: <string> s = format("{2}, {0} {1}", first, middle, lastname)
 	PrintLine: s
@@ -28,13 +28,13 @@ BeginMain:
 	PrintLine: s
 	PrintLine: format("Favorite number is {0}", i1)
 	
-	BeginFor: x in IRANGE(0, 1500, 500)
-		BeginIf: x > 1000
-			PrintLine: x, " Greater than 1000"
-		ElseIf: x > 100
-			PrintLine: x," Greater than 100 but less than or equal to 1000"
+	BeginFor: <int> i in IRANGE(0, 1500, 500)
+		BeginIf: i > 1000
+			PrintLine: i, " Greater than 1000"
+		ElseIf: i > 100
+			PrintLine: i," Greater than 100 but less than or equal to 1000"
 		Else:
-			PrintLine: x, " Less than or equal to 100"
+			PrintLine: i, " Less than or equal to 100"
 		EndIf
 	EndFor
 

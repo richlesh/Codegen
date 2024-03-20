@@ -2,7 +2,6 @@
 import numpy
 
 # Begin Main
-i = 10
 for i in range(0, 10 + 1) :
 	print(str(i))
 for j in range(0, 10, 2) :

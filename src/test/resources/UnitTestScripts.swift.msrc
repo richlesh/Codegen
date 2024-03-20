@@ -3,25 +3,26 @@
 import Foundation
 
 func testfunc(_ i:Double) -> Double {
-	assert(i >= 0.0, "Sqrt arg must be non-negative!")
-	var j:Double
-	j = sqrt(i)
-	assert(j >= 0.0, "Sqrt result must be non-negative!")
+	let j:Double = sqrt(i)
 	return j
 }
 
 func main() -> Void {
 	var i:Double = 3.0
-	assert(i == 3.0, "i == 3.0")
 	i = testfunc(i)
-	assert(i <= 3.0, "i <= 3.0")
 	print(String(i))
+	assert(i > 0.0, "i > 0.0")
+	assert(i > 0.0, "i > 0.0")
+	assert(i > 0.0, "i > 0.0")
+	assert(i > 0.0, "i > 0.0")
+	assert(i < 0.0, "i must be negative!")
 	exit(EXIT_SUCCESS)
 }
 main()
 <<<<<<<<<<<<<<<<<<<< ClassDeclTest
 #!/usr/bin/env swift;
 import Foundation
+import Utils
 
 let AN_INT_CONST:Int = 3
 func func1AndFunc2(_ anInt:Int, _ aBool:Bool) -> Int {
@@ -53,8 +54,11 @@ class ClassOneTwo {
 
 func main() -> Void {
 	var abcDef:Int = func1AndFunc2(326, true)
+	print(String(abcDef))
 	abcDef = func1AndFunc2(326, false)
+	print(String(abcDef))
 	abcDef = AN_INT_CONST
+	print(String(abcDef))
 	let anObject:ClassOneTwo = ClassOneTwo(3, "Hello")
 	let anInt:Int = anObject.getInt()
 	let aString:String = anObject.getString()
@@ -62,8 +66,8 @@ func main() -> Void {
 	print(String(abcDef))
 	print(String(anInt))
 	print(aString)
-	print(colorRedGreenBlue)
-	print(ColorRedGreenBlue.blue)
+	print(String(describing: colorRedGreenBlue))
+	print(String(ColorRedGreenBlue.blue.rawValue))
 	exit(EXIT_SUCCESS)
 }
 main()
@@ -96,7 +100,7 @@ enum ColorRedGreenBlue : Int {
 	case blue
 }
 enum DaysOfWeek : Int {
-	case monday
+	case monday = 0
 	case tuesday
 	case wednesday
 	case thursday
@@ -106,14 +110,31 @@ enum DaysOfWeek : Int {
 }
 
 func main() -> Void {
-	print(ColorRedGreenBlue.greenBlue)
 	print(String(describing: ColorRedGreenBlue.greenBlue))
-	print(String(ColorRedGreenBlue.greenBlue.rawValue))
-	print(ColorRedGreenBlue.blue)
+	var value:Int = ColorRedGreenBlue.greenBlue.rawValue
+	print(String(value))
 	print(String(describing: ColorRedGreenBlue.blue))
-	print(String(ColorRedGreenBlue.blue.rawValue))
-	print(DaysOfWeek.tuesday)
-	print(String(describing: DaysOfWeek.thursday))
+	value = ColorRedGreenBlue.blue.rawValue
+	print(String(value))
+	print(String(describing: DaysOfWeek.tuesday))
+	value = DaysOfWeek.thursday.rawValue
+	print(String(value))
+	let dow:DaysOfWeek = DaysOfWeek.wednesday
+	print(String(describing: dow))
+	value = dow.rawValue
+	print(String(value))
+	let color:ColorRedGreenBlue = ColorRedGreenBlue(rawValue: 12)!
+	print(String(describing: color))
+	value = color.rawValue
+	print(String(value))
+	let dow2:DaysOfWeek = DaysOfWeek(rawValue: 3)!
+	print(String(describing: dow2))
+	value = dow2.rawValue
+	print(String(value))
+	var b:Bool = dow == dow2
+	print((b ? "TRUE" : "FALSE"))
+	b = dow == DaysOfWeek.wednesday
+	print((b ? "TRUE" : "FALSE"))
 	exit(EXIT_SUCCESS)
 }
 main()
@@ -122,7 +143,7 @@ main()
 import Foundation
 
 func main() -> Void {
-	print("True")
+	print("True Eval")
 	print("2")
 	print("2")
 	print("!2")
@@ -163,7 +184,7 @@ main()
 import Foundation
 
 func main() -> Void {
-	var i:Int = 10
+	var i:Int
 	for i:Int in 0...10 {
 		print(String(i))
 	}
@@ -200,11 +221,20 @@ import Foundation
 func Func1(_ a:Int, _ b:Bool) -> Int {
 	return b ? a : 0
 }
+func Func2(_ s:String) -> String {
+	return s + "!"
+}
 
 func main() -> Void {
 	var a:Int = Func1(326, true)
+	print(String(a))
 	a = Func1(326, false)
 	print(String(a))
+	let s:String = "Hello"
+	let s2:String = Func2(s)
+	let s3:String = Func2("Goodbye")
+	print(s2)
+	print(s3)
 	exit(EXIT_SUCCESS)
 }
 main()
@@ -212,23 +242,31 @@ main()
 #!/usr/bin/env swift;
 import Foundation
 
-func main() -> Void {
-	let f:Double = 32.0
-	if f < 64 {
+func Func1(_ f:Double) -> Void {
+	if f < 64.0 {
 		print("Less")
 	}
-	if f < 64 {
+	if f < 64.0 {
 		print("Less")
 	} else {
 		print("Equal or More")
 	}
-	if f < 64 {
+	if f < 64.0 {
 		print("Less")
-	} else if f > 64 {
+	} else if f > 64.0 {
 		print("More")
 	} else {
 		print("Equal")
 	}
+}
+
+func main() -> Void {
+	var f:Double = 32.0
+	Func1(f)
+	f = 64.0
+	Func1(f)
+	f = 65.0
+	Func1(f)
 	exit(EXIT_SUCCESS)
 }
 main()
@@ -237,38 +275,50 @@ main()
 import Foundation
 import Utils
 
-var a:[Int] = [1, 2, 3]
-var b:[Int] = a
-var c:[Int] = []
-var d:[Int] = []
-var e:[Int] = []
+let sa:[Int] = [1, 2, 3]
+let sb:[Int] = sa
+let sc:[Int] = [1, 4, 9]
+let sd:[Int] = Array(repeating: 0, count: 10)
+let se:[Int] = []
 
 class Class1 {
-	private var a:[Int] = []
-	private var b:[Int] = []
-	private var c:[Int] = []
-	private var d:[Int] = []
-	private var e:[Int] = []
+	private var ma:[Int] = []
+	private var mb:[Int] = []
+	private var mc:[Int] = []
 	public init() {
-		a = []
-		b = a
-		c = [1, 2, 3, 4]
-		d = [1, 5, 9]
-		e = []
+		ma = []
+		mb = [1, 2, 3, 4]
+		mc = [1, 5, 9]
 	}
 }
 
 func main() -> Void {
-	let ma:[Int] = Array(repeating: 0, count: 32)
-	let mb:[Int] = ma
-	let mc:[Int] = [1, 2, 3, 4]
-	let md:[Int] = [1, 5, 9]
-	let me:[Int] = []
-	print(ma)
-	print(mb)
-	print(mc)
-	print(md)
-	print(me)
+	var a:[Int] = Array(repeating: 0, count: 16)
+	a.append(10)
+	a.append(20)
+	a.append(30)
+	a.removeLast()
+	var b:[Int] = a
+	let c:[Int] = [1, 2, 3, 4]
+	let d:[Int] = [1, 4, 9, 16]
+	let e:[Int] = []
+	var f:[Int] = a
+
+	b[0] = 1
+	b[1] = 2
+	f[0] = 3
+	print(Utils.listToString(sa))
+	print(Utils.listToString(sb))
+	print(Utils.listToString(sc))
+	print(Utils.listToString(sd))
+	print(Utils.listToString(se))
+
+	print(Utils.listToString(a))
+	print(Utils.listToString(b))
+	print(Utils.listToString(c))
+	print(Utils.listToString(d))
+	print(Utils.listToString(e))
+	print(Utils.listToString(f))
 	exit(EXIT_SUCCESS)
 }
 main()
@@ -277,11 +327,11 @@ main()
 import Foundation
 import Utils
 
-var a:[String: Int] = [:]
-var b:[String: Int] = [:]
-var c:[String: Int] = [:]
-var d:[String: Int] = [:]
-var e:[String: Int] = [:]
+let sa:[String: Int] = [:]
+let sb:[String: Int] = [:]
+let sc:[String: Int] = [:]
+let sd:[String: Int] = [:]
+let se:[String: Int] = [:]
 
 class Class1 {
 	private var a:[String: Int] = [:]
@@ -294,33 +344,41 @@ class Class1 {
 			"a": 1,
 			"b": 2,
 			"c": 3]
-		b = a
+		b = [
+			"d": 1,
+			"e": 2,
+			"f": 3]
 		c = [
-			"a": 1,
-			"b": 5,
-			"c": 9]
+			"g": 1,
+			"h": 5,
+			"i": 9]
 		d = [:]
 		e = [:]
 	}
 }
 
 func main() -> Void {
-	let ma:[String: Int] = [:]
-	let mb:[String: Int] = ma
+	var ma:[String: Int] = [:]
+	ma["red"] = 1
+	ma["blue"] = 2
+	var mb:[String: Int] = ma
+	mb["yellow"] = 3
 	let mc:[String: Int] = [
-		"a": 1,
-		"b": 2,
-		"c": 3
+		"g": 1,
+		"h": 2,
+		"i": 3
 	]
 	let md:[String: Int] = [
-		"a": 1,
-		"b": 5,
-		"c": 9
+		"j": 1,
+		"k": 5,
+		"l": 9
 	]
-	print(ma)
-	print(mb)
-	print(mc)
-	print(md)
+	print(Utils.mapToString(ma))
+	print(Utils.mapToString(mb))
+	print(Utils.mapToString(mc))
+	print(Utils.mapToString(md))
+	print(String(mb["blue"]!))
+	print((mb.keys.contains("green") ? "TRUE" : "FALSE"))
 	exit(EXIT_SUCCESS)
 }
 main()
@@ -328,22 +386,25 @@ main()
 #!/usr/bin/env swift;
 import Foundation
 
-var i:Int = 32, j:Int = -64
+let i:Int = 32
+let j:Int = -64
 
 func main() -> Void {
-	let f:Double = 32.0, h:Double = -128.0
+	let b:Bool = true
+	let B:Bool = false
+	let f:Double = 32.0
+	let h:Double = -128.0
 	let s:String = "Hello"
-	print(String(i) + String(j), terminator: "")
-	print(String(f) + String(h))
+	print((b ? "TRUE" : "FALSE") + " " + (B ? "TRUE" : "FALSE"))
+	print(String(i) + " " + String(j), terminator: "")
+	print(String(f) + " " + String(h))
 	print(s)
-	print(String(i) + s + String(f), terminator: "")
+	print(String(i) + " " + s + " " + String(f), terminator: "")
 	print()
-	print(s + String(h) + String(j), terminator: "")
+	print(s + " " + String(h) + " " + String(j), terminator: "")
 	print()
-	i = 64
-	j = 128
-	print(String(i) + String(j) + "Goodbye")
-	print("Goodbye" + String(h) + String(f))
+	print(String(i) + " " + String(j) + " " + "Goodbye")
+	print("Goodbye" + " " + String(h) + " " + String(f))
 	exit(EXIT_SUCCESS)
 }
 main()
@@ -351,17 +412,24 @@ main()
 #!/usr/bin/env swift;
 import Foundation
 
-var i:Int = 32, j:Int = -64, k:Int
+let i:Int = 32
+let j:Int = -64
+let k:Int = 60 * 60 * 24
+let m:Int = Int(326 / 2)
 class Class1 {
-	public static let s:String = ""
-	public static let t:String = "hello"
-	public static let u:String = "bye"
+	public static var pi:Int = 3
+	public static var s:UInt8 = 40
+	public static var t:Int16 = 326
+	public static var u:Int64 = 3261963
 }
 
 func main() -> Void {
-	let f:Double = 32.0, g:Double = 0.0, h:Double = -128.0
-	print(String(i) + " " + String(j) + " " + String(k))
-	print(String(f) + " " + String(g) + " " + String(h))
+	let f:Double = 32.0
+	let g:Double = 0.0
+	let h:Double = -128.0
+	print(String(Class1.s) + " " + String(Class1.t) + " " + String(Class1.u))
+	print(String(i) + " " + String(j) + " " + String(k) + " " + String(m))
+	print(String(f) + " " + String(g) + " " + String(h) + " " + String(Class1.pi))
 	exit(EXIT_SUCCESS)
 }
 main()
@@ -369,33 +437,56 @@ main()
 #!/usr/bin/env swift;
 import Foundation
 
-func main() -> Void {
-	var i:Int = 10
-	let c:String = "A"
-	let s:String = "Hello"
+func Func1(_ i:Int) -> Void {
 	switch i {
 		case 1:
-			i += 1
+			print(String(1))
 		case 2:
-			i += 2
+			print(String(2))
 		default:
 			break
 	}
+}
+func Func2(_ c:String) -> Void {
 	switch c {
 		case "A", "B", "C":
-			i += 1
+			print("ABC")
 		case "D", "E", "F":
-			i += 2
+			print("DEF")
 		default:
-			i += 3
+			print("Default")
 	}
+}
+func Func3(_ s:String) -> Void {
 	if (s == "Hello") {
-		i += 1
+		print("Hello")
 	} else if (s == "Goodbye" || s == "Adios") {
-		i += 2
+		print("Chao")
 	} else {
-		i += 3
+		print("Default")
 	}
+}
+
+func main() -> Void {
+	var i:Int = 1
+	Func1(i)
+	i = 2
+	Func1(i)
+	var c:String = "A"
+	Func2(c)
+	c = "B"
+	Func2(c)
+	c = "C"
+	Func2(c)
+	Func2("D")
+	Func2("E")
+	Func2("F")
+	Func2("G")
+	var s:String = "Hello"
+	Func3(s)
+	s = "Adios"
+	Func3(s)
+	Func3("Nothing")
 	exit(EXIT_SUCCESS)
 }
 main()
@@ -406,7 +497,7 @@ import Utils
 
 func testfunc(_ i:Double) throws -> Double {
 	if i < 0.0 {
-		throw BaseError("message")
+		throw InvalidArgumentError("message")
 	}
 	return sqrt(i)
 }
@@ -416,6 +507,8 @@ func main() -> Void {
 	do {
 		try i = testfunc(i)
 		print(String(i))
+	} catch _ as InvalidArgumentError {
+		print("Invalid Argument Exception")
 	} catch _ as RuntimeError {
 		print("Runtime Exception")
 	} catch _ as BaseError {
@@ -435,20 +528,24 @@ let sc = (1, 3.1415, "hello")
 let sd = (326, 1.618, "goodbye")
 
 class Class1 {
-	public var c = (1, 3.1415, "hello")
-	public var d = (326, 1.618, "goodbye")
+	private var c:(Int, Double, String)
+	private var d:(Int, Double, String)
+	public init() {
+		c = (1, 3.1415, "hello")
+		d = (326, 1.618, "goodbye")
+	}
 }
 
 func main() -> Void {
-	let c = (sc)
+	let c = sc
 	let d = (326, 1.618, "goodbye")
 	var a:Int
 	var b:Double
 	var s:String
-	print(c)
+	print(Utils.tupleToString(c))
 	(a, b, s) = c
 	print(String(a) + " " + String(b) + " " + s)
-	print(d)
+	print(Utils.tupleToString(d))
 	(a, b, s) = d
 	print(String(a) + " " + String(b) + " " + s)
 	exit(EXIT_SUCCESS)
@@ -471,3 +568,4 @@ func main() -> Void {
 	exit(EXIT_SUCCESS)
 }
 main()
+<<<<<<<<<<<<<<<<<<<< finis

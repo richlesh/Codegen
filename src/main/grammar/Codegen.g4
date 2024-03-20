@@ -102,7 +102,7 @@ forexpr:       initExpr=assignExpr? ';' condExpr=expr ';' incrExpr=assignExpr? ;
 forexpr2:      initExpr=expr? ';' condExpr=expr ';' incrExpr=expr? ;
 foreachType:   (scalarType | userType | AUTO) ;
 
-assignExpr:    <assoc=right> (lvalue|listSubscript|mapLookup|list2Subscript|map2Lookup)
+assignExpr:    <assoc=right> (lvalue|listSubscript|mapLookup)
                ('='|'*='|'/='|'%='|'+='|'-='|'<<='|'>>='|'>>>='|'&='|'^='|'|='|'&&&=')
                expr
                ;
@@ -132,15 +132,11 @@ object: variable|listSubscript|mapLookup|tupleSubscript ;
 
 staticMethodAccess: isAwait=AWAIT? isTry=TRY? id ('::' id)* '::' functionCall ;
 staticMemberAccess: id ('::' id)+ ;
-functionCall:  isAwait=AWAIT? isTry=TRY? id '(' expr0List ')' ;
+functionCall:  isAwait=AWAIT? isTry=TRY? id '(' expr0List ')' forceUnwrap='!'? ;
 
 listSubscript: variable '[' expr ']' forceUnwrap='!'? ;
 mapLookup:     variable '{' expr '}' forceUnwrap='!'? ;
 tupleSubscript: variable '«' expr '»' forceUnwrap='!'? ;
-
-list2Subscript: object '[' expr ']' forceUnwrap='!'? ;
-map2Lookup:     object '{' expr '}' forceUnwrap='!'? ;
-tuple2Subscript: object '«' expr '»' forceUnwrap='!'? ;
 
 exprList:      NL? expr (',' INLINECOMMENT? NL? expr)* INLINECOMMENT? ; 
 expr0List:     NL? expr? (',' INLINECOMMENT? NL? expr)* INLINECOMMENT? ; 
@@ -174,9 +170,6 @@ expr:          'format(' expr (',' expr)* ')'           # Format
                | listSubscript                          # ListSubscriptRValue
                | mapLookup                              # MapLookupRValue
                | tupleSubscript                         # TupleSubscriptRValue
-               | list2Subscript                         # List2SubscriptRValue
-               | map2Lookup                             # Map2LookupRValue
-               | tuple2Subscript                        # Tuple2SubscriptRValue
                | <assoc=right> expr '**' expr           # Exponentiation
                | <assoc=right> ('-'|'!'|'~'|'&') expr   # UnaryOps
                | expr ('*'|'//'|'/'|'%') expr           # MultOps
@@ -249,7 +242,7 @@ INT          : ('-'? [1-9] | '-'? [1-9][0-9,]*[0-9] | '0') 'L'? ;
 REGEX        : ('qr/' | 'm/') (ESC | '\\/' | ~[/\r\n])* '/' 'g'? 'i'?;
 PASSTHROUGH  : '@@@' (.*?) '@@@' ;
 BACKTICK_STRING : '`' (ESC | ~[`\r\n])* '`' ;
-STRING       : 'f'? ["] (ESC | ~["\r\n])* ["] ;
+STRING       : ('f' | 'o')? ["] (ESC | ~["\r\n])* ["] ;
 CHAR         : '\'' (ESC | ~['\r\n]) '\'' ;
 ESC          : '\\\\' | '\\"' | '\\\'' | '\\' [0bNnrt] | UNICODE ;
 UNICODE      : '\\u{' [0-9A-Fa-f]+ '}' ;

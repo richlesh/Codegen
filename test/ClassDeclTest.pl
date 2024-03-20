@@ -1,5 +1,6 @@
 #!/usr/bin/env perl
 use utf8;
+use Utils;
 use strict;
 use warnings;
 
@@ -48,8 +49,11 @@ MAIN:
 	binmode(STDERR, ":utf8");
 	binmode(STDIN, ":utf8");
 	my $abc_def = func1_and_func2(326, 1);
+	print $abc_def, "\n";
 	$abc_def = func1_and_func2(326, 0);
+	print $abc_def, "\n";
 	$abc_def = $AN_INT_CONST;
+	print $abc_def, "\n";
 	my $an_object = new ClassOneTwo(3, "Hello");
 	my $an_int = $an_object->get_int();
 	my $a_string = $an_object->get_string();
@@ -57,6 +61,6 @@ MAIN:
 	print $abc_def, "\n";
 	print $an_int, "\n";
 	print $a_string, "\n";
-	print $color_red_green_blue, "\n";
-	print ColorRedGreenBlue::BLUE, "\n";
+	print Utils::enumToString($color_red_green_blue), "\n";
+	print ColorRedGreenBlue::BLUE->ordinal, "\n";
 }

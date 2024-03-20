@@ -1,5 +1,0 @@
-$ node MapDeclTest.js       
-[object Map]
-Map(0) {}
-Map(3) { 'a' => 1, 'b' => 2, 'c' => 3 }
-Map(3) { 'a' => 1, 'b' => 5, 'c' => 9 }

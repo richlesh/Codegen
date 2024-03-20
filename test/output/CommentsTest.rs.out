@@ -1,5 +1,0 @@
-$ rustc CommentsTest.rs
-   Compiling CommentsTest v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/Example_rs_proj)
-    Finished dev [unoptimized + debuginfo] target(s) in 0.15s
-$ ./CommentsTest       
-Hello

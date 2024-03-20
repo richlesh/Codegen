@@ -72,7 +72,8 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
             { "codepoint_t", "" }, 
             { "basic_exception", "Exception" },
             { "runtime_exception", "RuntimeError" },
-            { "number_format_exception", "ValueError" }, 
+            { "number_format_exception", "ValueError" },
+            { "invalid_argument_exception", "InvalidArgumentError" },
             { "io_exception", "OSError" },
             { "regex", "" },
             { "filehandle", "" },
@@ -492,7 +493,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
             addLocalSymbol(scalarInitType, name, isEnumDefScope(), null);
             result.append(" = ");
             if (ctx.scalarInit(i).expr() == null)
-                result.append("auto()");
+                result.append(i == 0 ? "0" : "auto()");
             else
                 result.append(ctx.scalarInit(i).expr().accept(this));
             isFirst = false;
@@ -864,7 +865,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         StringBuffer labels = new StringBuffer();
         for (int i = 0; i < numCases; ++i) {
             String labelValue = ctx.expr(i).accept(this);
-            if (i != 0) labels.append(",");
+            if (i != 0) labels.append("|");
             labels.append(labelValue);
         }
         result.append(indent + "case " + labels.toString() + " :\n");
@@ -961,53 +962,60 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
     }
 
     @Override public String visitAssertion(CodegenParser.AssertionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert " + expr + ", " + msg);
-        } else {
-            return simpleStatement("assert " + expr + ", \"" + escapeQuotes(expr) + "\"");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert " + expr + ", " + msg);
+            } else {
+                return simpleStatement("assert " + expr + ", \"" + escapeQuotes(expr) + "\"");
+            }
         }
+        return "";
     }
 
     @Override public String visitInvariant(CodegenParser.InvariantContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert " + expr + ", " + msg);
-        } else {
-            return simpleStatement("assert " + expr + ", \"" + escapeQuotes(expr) + "\"");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert " + expr + ", " + msg);
+            } else {
+                return simpleStatement("assert " + expr + ", \"" + escapeQuotes(expr) + "\"");
+            }
         }
+        return "";
     }
 
     @Override public String visitPrecondition(CodegenParser.PreconditionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert " + expr + ", " + msg);
-        } else {
-            return simpleStatement("assert " + expr + ", \"" + escapeQuotes(expr) + "\"");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert " + expr + ", " + msg);
+            } else {
+                return simpleStatement("assert " + expr + ", \"" + escapeQuotes(expr) + "\"");
+            }
         }
+        return "";
     }
 
     @Override public String visitPostcondition(CodegenParser.PostconditionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert " + expr + ", " + msg);
-        } else {
-            return simpleStatement("assert " + expr + ", \"" + escapeQuotes(expr) + "\"");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert " + expr + ", " + msg);
+            } else {
+                return simpleStatement("assert " + expr + ", \"" + escapeQuotes(expr) + "\"");
+            }
         }
+        return "";
     }
 
     @Override
     public String visitDebug(CodegenParser.DebugContext ctx) {
         if (pragmaDefined(DEBUG_PRAGMA)) {
-            setDebugModePreambleInfo();
             String condExpr = "True, ";
             List<ExprContext> list = ctx.expr();
             if (ctx.condExpr != null) {
@@ -1144,8 +1152,14 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
 
     @Override public String visitStringCast(CodegenParser.StringCastContext ctx) {
         setCurrentContext(ctx);
-        setNodeType(ctx, "<string>");
-        return "str(" + ctx.expr().accept(this) + ")";
+        setNodeType(ctx, stringType);
+        String expr = ctx.expr().accept(this);
+        TypeData type = getNodeType(ctx.expr());
+        if (type.isStringType()) {
+            return expr;
+        } else {
+            return "str(" + expr + ")";
+        }
     }
 
     @Override public String visitCharCast(CodegenParser.CharCastContext ctx) {

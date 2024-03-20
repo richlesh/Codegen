@@ -3,15 +3,23 @@ use utf8;
 use strict;
 use warnings;
 
-our ($i, $j, $k) = (32, -64, undef);
+our $i = 32;
+our $j = -64;
+our $k = 60 * 60 * 24;
+our $m = int(326 / 2);
 package Class1 {
-	our $s = "";
-	our $t = "hello";
-	our $u = "bye";
+	our $pi = 3;
+	our $s = 40;
+	our $t = 326;
+	our $u = 3261963;
 }
 
 MAIN:
 {
-	my ($f, $g, $h) = (32.0, 0, -128.0);
-	print $f, " ", $g, " ", $h, "\n";
+	my $f = 32.0;
+	my $g = 0.0;
+	my $h = -128.0;
+	print $Class1::s, " ", $Class1::t, " ", $Class1::u, "\n";
+	print $i, " ", $j, " ", $k, " ", $m, "\n";
+	print $f, " ", $g, " ", $h, " ", $Class1::pi, "\n";
 }

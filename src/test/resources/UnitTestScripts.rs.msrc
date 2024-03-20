@@ -2,6 +2,8 @@
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#[macro_use]
+mod utils;
 
 fn testfunc(i:f64) -> f64 {
 	assert!(i >= 0.0, "Sqrt arg must be non-negative!");
@@ -15,25 +17,29 @@ fn main() {
 	i = testfunc(i);
 	assert!(i <= 3.0, "i <= 3.0");
 	println!("{}", i);
+	utils::debug(i < 0.0, String::from("i is negative: ") + &i.to_string(), file!(), line!());
+	assert!(i > 0.0, "i > 0.0");
+	assert!(i > 0.0, "i > 0.0");
+	assert!(i > 0.0, "i > 0.0");
+	assert!(i > 0.0, "i > 0.0");
+	assert!(i < 0.0, "i must be negative!");
 }
 <<<<<<<<<<<<<<<<<<<< ClassDeclTest
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
 #[macro_use]
-extern crate lazy_static;
-#[macro_use]
 mod utils;
+use num_enum::IntoPrimitive;
+use num_enum::TryFromPrimitive;
+use std::sync::atomic::AtomicIsize;
 
-lazy_static! {
-	static ref ClassOneTwo_a_class_member:isize = 326;
-}
+static ClassOneTwo_a_class_member:AtomicIsize = AtomicIsize::new(326);
 
 const AN_INT_CONST:isize = 3;
 fn func1_and_func2(an_int:isize, a_bool:bool) -> isize {
 	return if a_bool { an_int } else { 0 };
 }
-
 enum_str! {
 enum ColorRedGreenBlue {
 	RedGreen = 0,
@@ -44,7 +50,6 @@ enum ColorRedGreenBlue {
 	Blue = 12,
 }
 }
-
 struct ClassOneTwo {
 	a_string_member:String,
 	an_int_member:isize,
@@ -78,7 +83,7 @@ fn main() {
 	println!("{}", an_int);
 	println!("{}", a_string);
 	println!("{}", color_red_green_blue.name());
-	println!("{}", ColorRedGreenBlue::Blue as isize);
+	println!("{}", <ColorRedGreenBlue as Into<isize>>::into(ColorRedGreenBlue::Blue));
 }
 <<<<<<<<<<<<<<<<<<<< CommentsTest
 #![allow(dead_code)]
@@ -100,6 +105,8 @@ fn main() {
 #![allow(non_upper_case_globals)]
 #[macro_use]
 mod utils;
+use num_enum::IntoPrimitive;
+use num_enum::TryFromPrimitive;
 
 enum_str! {
 enum ColorRedGreenBlue {
@@ -124,11 +131,30 @@ enum DaysOfWeek {
 }
 fn main() {
 	println!("{}", ColorRedGreenBlue::GreenBlue.name());
-	println!("{}", ColorRedGreenBlue::GreenBlue as isize);
+	let mut value:isize = ColorRedGreenBlue::GreenBlue.into();
+	println!("{}", value);
 	println!("{}", ColorRedGreenBlue::Blue.name());
-	println!("{}", ColorRedGreenBlue::Blue as isize);
+	value = ColorRedGreenBlue::Blue.into();
+	println!("{}", value);
 	println!("{}", DaysOfWeek::Tuesday.name());
-	println!("{}", DaysOfWeek::Thursday as isize);
+	value = DaysOfWeek::Thursday.into();
+	println!("{}", value);
+	let dow:DaysOfWeek = DaysOfWeek::Wednesday;
+	println!("{}", dow.name());
+	value = dow.into();
+	println!("{}", value);
+	let color:ColorRedGreenBlue = ColorRedGreenBlue::try_from(12).unwrap();
+	println!("{}", color.name());
+	value = color.into();
+	println!("{}", value);
+	let dow2:DaysOfWeek = DaysOfWeek::try_from(3).unwrap();
+	println!("{}", dow2.name());
+	value = dow2.into();
+	println!("{}", value);
+	let mut b:bool = dow == dow2;
+	println!("{}", if b {"TRUE"} else {"FALSE"});
+	b = dow == DaysOfWeek::Wednesday;
+	println!("{}", if b {"TRUE"} else {"FALSE"});
 }
 <<<<<<<<<<<<<<<<<<<< EvalTest
 #![allow(dead_code)]
@@ -136,7 +162,7 @@ fn main() {
 #![allow(non_upper_case_globals)]
 
 fn main() {
-	println!("True");
+	println!("True Eval");
 	println!("2");
 	println!("2");
 	println!("!2");
@@ -222,11 +248,19 @@ fn main() {
 fn Func1(a:isize, b:bool) -> isize {
 	return if b { a } else { 0 };
 }
+fn Func2(s:&str) -> String {
+	return String::from(s) + "!";
+}
 fn main() {
 	let mut a:isize = Func1(326, true);
 	println!("{}", a);
 	a = Func1(326, false);
 	println!("{}", a);
+	let s:String = "Hello".to_string();
+	let s2:String = Func2(&s);
+	let s3:String = Func2("Goodbye");
+	println!("{}", s2);
+	println!("{}", s3);
 }
 <<<<<<<<<<<<<<<<<<<< IfTest
 #![allow(dead_code)]
@@ -269,9 +303,9 @@ mod utils;
 
 lazy_static! {
 	static ref SA:Vec<isize> = vec![1, 2, 3];
-	static ref SB:Vec<isize> = SA.clone();
+	static ref SB:Vec<isize> = SA[..].to_vec();
 	static ref SC:Vec<isize> = vec![1, 4, 9];
-	static ref SD:Vec<isize> = Vec::with_capacity(10);
+	static ref SD:Vec<isize> = vec![0; 10];
 	static ref SE:Vec<isize> = Vec::new();
 }
 
@@ -290,7 +324,7 @@ impl Class1 {
 	}
 }
 fn main() {
-	let mut a:Vec<isize> = Vec::with_capacity(32);
+	let mut a:Vec<isize> = vec![0; 16];
 	a.push(10);
 	a.push(20);
 	a.push(30);
@@ -299,20 +333,23 @@ fn main() {
 	let c:Vec<isize> = vec![1, 2, 3, 4];
 	let d:Vec<isize> = vec![1, 4, 9, 16];
 	let e:Vec<isize> = Vec::new();
+	let mut f:Vec<isize> = a[..].to_vec();
 
 	b[0] = 1;
 	b[1] = 2;
+	f[0] = 3;
 	println!("{}", list_to_string!(SA));
 	println!("{}", list_to_string!(SB));
 	println!("{}", list_to_string!(SC));
 	println!("{}", list_to_string!(SD));
 	println!("{}", list_to_string!(SE));
-	println!("{}", list_to_string!(SA));
+
 	println!("{}", list_to_string!(a));
 	println!("{}", list_to_string!(b));
 	println!("{}", list_to_string!(c));
 	println!("{}", list_to_string!(d));
 	println!("{}", list_to_string!(e));
+	println!("{}", list_to_string!(f));
 }
 <<<<<<<<<<<<<<<<<<<< MapDeclTest
 #![allow(dead_code)]
@@ -325,11 +362,11 @@ mod utils;
 use std::collections::HashMap;
 
 lazy_static! {
-	static ref a:HashMap<String, isize> = HashMap::new();
-	static ref b:HashMap<String, isize> = HashMap::new();
-	static ref c:HashMap<String, isize> = HashMap::new();
-	static ref d:HashMap<String, isize> = HashMap::new();
-	static ref e:HashMap<String, isize> = HashMap::new();
+	static ref sa:HashMap<String, isize> = HashMap::new();
+	static ref sb:HashMap<String, isize> = HashMap::new();
+	static ref sc:HashMap<String, isize> = HashMap::new();
+	static ref sd:HashMap<String, isize> = HashMap::new();
+	static ref se:HashMap<String, isize> = HashMap::new();
 }
 
 struct Class1 {
@@ -342,17 +379,26 @@ struct Class1 {
 impl Class1 {
 	fn new() -> Class1 {
 		Class1 {
-			a: HashMap::new(),
-			b: HashMap::new(),
-			c: HashMap::new(),
+			a: [
+			("a".to_string(), 1),
+			("b".to_string(), 2),
+			("c".to_string(), 3)].into(),
+			b: [
+			("d".to_string(), 1),
+			("e".to_string(), 2),
+			("f".to_string(), 3)].into(),
+			c: [
+			("g".to_string(), 1),
+			("h".to_string(), 5),
+			("i".to_string(), 9)].into(),
 			d: HashMap::new(),
-			e: HashMap::new(),
+			e: HashMap::new()
 		}
 	}
 }
 fn main() {
 	let mut ma:HashMap<String, isize> = HashMap::new();
-	ma.insert("red".to_string(),  1);
+	ma.insert("red".to_string(), 1);
 	ma.insert("blue".to_string(), 2);
 	let mut mb:HashMap<String, isize> = ma.clone();
 	mb.insert("yellow".to_string(), 3);
@@ -370,8 +416,8 @@ fn main() {
 	println!("{}", map_to_string!(mb));
 	println!("{}", map_to_string!(mc));
 	println!("{}", map_to_string!(md));
-	println!("{}", mb.get("blue").copied().unwrap_or(0));
-	println!("{}", mb.get("green").copied().unwrap_or(0));
+	println!("{}", mb.get("blue").unwrap());
+	println!("{}", if mb.contains_key("green") {"TRUE"} else {"FALSE"});
 }
 <<<<<<<<<<<<<<<<<<<< PrintTest
 #![allow(dead_code)]
@@ -386,7 +432,7 @@ fn main() {
 	let f:f64 = 32.0;
 	let h:f64 = -128.0;
 	let s:&str = "Hello";
-	println!("{} {}", b, B);
+	println!("{} {}", if b {"TRUE"} else {"FALSE"}, if B {"TRUE"} else {"FALSE"});
 	print!("{} {}", i, j);
 	println!("{} {}", f, h);
 	println!("{}", s);
@@ -401,15 +447,16 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#[macro_use]
-extern crate lazy_static;
+use std::sync::atomic::AtomicI16;
+use std::sync::atomic::AtomicI64;
+use std::sync::atomic::AtomicIsize;
+use std::sync::atomic::AtomicU8;
+use std::sync::atomic::Ordering;
 
-lazy_static! {
-	static ref Class1_pi:f64 = 3.1415926;
-	static ref Class1_s:String = String::from("");
-	static ref Class1_t:String = String::from("hello");
-	static ref Class1_u:String = String::from("bye");
-}
+static Class1_pi:AtomicIsize = AtomicIsize::new(3);
+static Class1_s:AtomicU8 = AtomicU8::new(40);
+static Class1_t:AtomicI16 = AtomicI16::new(326);
+static Class1_u:AtomicI64 = AtomicI64::new(3261963);
 
 const i:isize = 32;
 const j:isize = -64;
@@ -423,9 +470,9 @@ fn main() {
 	let f:f64 = 32.0;
 	let g:f64 = 0.0;
 	let h:f64 = -128.0;
-	println!("{} {} {}", *Class1_s, *Class1_t, *Class1_u);
+	println!("{} {} {}", Class1_s.load(Ordering::Relaxed), Class1_t.load(Ordering::Relaxed), Class1_u.load(Ordering::Relaxed));
 	println!("{} {} {} {}", i, j, k, m);
-	println!("{} {} {} {}", f, g, h, *Class1_pi);
+	println!("{} {} {} {}", f, g, h, Class1_pi.load(Ordering::Relaxed));
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 #![allow(dead_code)]
@@ -515,7 +562,7 @@ fn main() {
 		Ok(()) => {},
 		Err(ex) => {
 			if let Some(_ex) = utils::isCustomErrorType(ex.clone(), utils::CustomError::InvalidArgumentError("".to_string())){
-				println!("Runtime Exception");
+				println!("Invalid Argument Exception");
 			} else if let Some(_ex) = utils::isCustomErrorType(ex.clone(), utils::CustomError::RuntimeError("".to_string())){
 				println!("Runtime Exception");
 			} else if let Some(_ex) = utils::isCustomErrorType(ex.clone(), utils::CustomError::GenericError("".to_string())){
@@ -532,34 +579,36 @@ fn main() {
 #![allow(non_upper_case_globals)]
 #[macro_use]
 extern crate lazy_static;
+#[macro_use]
+mod utils;
 
 lazy_static! {
-static ref SC:(isize, f64, &'static str) = (1, 3.1415, "hello");
-static ref SD:(isize, f64, &'static str) = (326, 1.618, "goodbye");
+	static ref SC:(isize, f64, String) = (1, 3.1415, "hello".to_string());
+	static ref SD:(isize, f64, String) = (326, 1.618, "goodbye".to_string());
 }
 
-#[allow(dead_code)]
 struct Class1 {
 	c:(isize, f64, String),
-	d:(isize, f64, String)
+	d:(isize, f64, String),
 }
 impl Class1 {
-	fn default_build() -> Class1 {
-		return Class1 {
-			c: (1, 3.1415f64, String::from("hello")),
-			d: (326, 1.618f64, String::from("goodbye"))
-		};
+	fn new() -> Class1 {
+		Class1 {
+			c: (1, 3.1415, "hello".to_string()),
+			d: (326, 1.618, "goodbye".to_string())
+		}
 	}
 }
 fn main() {
-	let _a:Class1 = Class1::default_build();
-	let c:(isize, f64, &str) = ((*SC).0,(*SC).1,(*SC).2);
-	let d = (326, 1.618, "goodbye");
+	let c = SC.clone();
+	let d = (326, 1.618, "goodbye".to_string());
 	let mut a:isize;
 	let mut b:f64;
-	let mut s:&str;
+	let mut s:String;
+	println!("{}", tuple_to_string!(c));
 	(a, b, s) = c;
 	println!("{} {} {}", a, b, s);
+	println!("{}", tuple_to_string!(d));
 	(a, b, s) = d;
 	println!("{} {} {}", a, b, s);
 }
@@ -580,3 +629,4 @@ fn main() {
 		if !(i < 10) { break; }
 	}
 }
+<<<<<<<<<<<<<<<<<<<< finis

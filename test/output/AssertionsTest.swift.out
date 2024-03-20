@@ -1,3 +1,0 @@
-$ swiftc AssertionsTest.swift -I . -L . -lUtils
-$ ./AssertionsTest       
-1.7320508075688772

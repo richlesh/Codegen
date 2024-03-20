@@ -1,9 +1,0 @@
-$ javac -Xlint Example0.java
-Example0.java:765: error: unreported exception IOException; must be caught or declared to be thrown
-		String execValue = Utils.exec("date -u");
-		                             ^
-Example0.java:767: error: unreported exception IOException; must be caught or declared to be thrown
-		execValue = Utils.exec("bash test.sh");
-		                      ^
-2 errors
-Example0.class is missing!

@@ -1,5 +1,0 @@
-$ swiftc IfTest.swift -I . -L . -lUtils
-$ ./IfTest       
-Less
-Less
-Less

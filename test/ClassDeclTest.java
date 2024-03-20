@@ -1,5 +1,6 @@
 import java.util.HashMap;
 import java.util.Map;
+import org.pureprogrammer.Utils;
 
 public class ClassDeclTest {
 	static final int AN_INT_CONST = 3;
@@ -45,8 +46,11 @@ public class ClassDeclTest {
 	}
 	public static void main(String[] args) {
 		int abcDef = func1AndFunc2(326, true);
+		System.out.println(abcDef);
 		abcDef = func1AndFunc2(326, false);
+		System.out.println(abcDef);
 		abcDef = AN_INT_CONST;
+		System.out.println(abcDef);
 		final ClassOneTwo anObject = new ClassOneTwo(3, "Hello");
 		final int anInt = anObject.getInt();
 		final String aString = anObject.getString();
@@ -55,6 +59,6 @@ public class ClassDeclTest {
 		System.out.println(anInt);
 		System.out.println(aString);
 		System.out.println(colorRedGreenBlue);
-		System.out.println(ColorRedGreenBlue.BLUE);
+		System.out.println(ColorRedGreenBlue.BLUE.value());
 	}
 }

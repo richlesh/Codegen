@@ -1,42 +1,64 @@
 public class SwitchTest {
-	public static void main(String[] args) {
-		int i = 10;
-		final String c = "A";
-		final String s = "Hello";
+	static void Func1(int i) {
 		switch (i) {
 			case 1:
-				++i;
+				System.out.println(1);
 				break;
 			case 2:
-				i += 2;
+				System.out.println(2);
 				break;
 		}
+	}
+	static void Func2(String c) {
 		switch (c) {
 			case "A":
 			case "B":
 			case "C":
-				++i;
+				System.out.println("ABC");
 				break;
 			case "D":
 			case "E":
 			case "F":
-				i += 2;
+				System.out.println("DEF");
 				break;
 			default:
-				i += 3;
+				System.out.println("Default");
 				break;
 		}
+	}
+	static void Func3(String s) {
 		switch (s) {
 			case "Hello":
-				++i;
+				System.out.println("Hello");
 				break;
 			case "Goodbye":
 			case "Adios":
-				i += 2;
+				System.out.println("Chao");
 				break;
 			default:
-				i += 3;
+				System.out.println("Default");
 				break;
 		}
+	}
+	public static void main(String[] args) {
+		int i = 1;
+		Func1(i);
+		i = 2;
+		Func1(i);
+		String c = "A";
+		Func2(c);
+		c = "B";
+		Func2(c);
+		c = "C";
+		Func2(c);
+		Func2("D");
+		Func2("E");
+		Func2("F");
+		Func2("G");
+		String s = "Hello";
+		Func3(s);
+		s = "Adios";
+		Func3(s);
+		Func3("Nothing");
 	}
 }

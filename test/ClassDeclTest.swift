@@ -1,5 +1,6 @@
 #!/usr/bin/env swift;
 import Foundation
+import Utils
 
 let AN_INT_CONST:Int = 3
 func func1AndFunc2(_ anInt:Int, _ aBool:Bool) -> Int {
@@ -31,8 +32,11 @@ class ClassOneTwo {
 
 func main() -> Void {
 	var abcDef:Int = func1AndFunc2(326, true)
+	print(String(abcDef))
 	abcDef = func1AndFunc2(326, false)
+	print(String(abcDef))
 	abcDef = AN_INT_CONST
+	print(String(abcDef))
 	let anObject:ClassOneTwo = ClassOneTwo(3, "Hello")
 	let anInt:Int = anObject.getInt()
 	let aString:String = anObject.getString()
@@ -40,8 +44,8 @@ func main() -> Void {
 	print(String(abcDef))
 	print(String(anInt))
 	print(aString)
-	print(colorRedGreenBlue)
-	print(ColorRedGreenBlue.blue)
+	print(String(describing: colorRedGreenBlue))
+	print(String(ColorRedGreenBlue.blue.rawValue))
 	exit(EXIT_SUCCESS)
 }
 main()

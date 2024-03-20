@@ -1,20 +1,31 @@
+#undef NDEBUG
+
 #include <iostream>
 #include <string>
 
 using namespace std;
 
-int i = 32, j = -64, k;
+static int const i = 32;
+static int const j = -64;
+static int const k = 60 * 60 * 24;
+static int const m = 326 / 2;
 class Class1 {
 public:
-	static string const s;
-	static string const t;
-	static string const u;
+	static int pi;
+	static unsigned char s;
+	static short t;
+	static long u;
 };
-const string Class1::s = "";
-const string Class1::t = "hello";
-const string Class1::u = "bye";
+int Class1::pi = 3;
+unsigned char Class1::s = 40;
+short Class1::t = 326;
+long Class1::u = 3261963;
 int main(int argc, char **argv) {
-	double const f = 32.0, g = 0, h = -128.0;
-	cout << f << " " << g << " " << h << endl;
+	double const f = 32.0;
+	double const g = 0.0;
+	double const h = -128.0;
+	cout << Class1::s << " " << Class1::t << " " << Class1::u << endl;
+	cout << i << " " << j << " " << k << " " << m << endl;
+	cout << f << " " << g << " " << h << " " << Class1::pi << endl;
 	return 0;
 }

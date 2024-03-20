@@ -58,12 +58,16 @@ public class Utils {
 	}
 
     public static String elementFormatter(Object o) {
-        if (o instanceof String) {
+    	if (o == null) {
+    		return "null";
+    	} else if (o instanceof String) {
             return "\"" + o + "\"";
-        } else if (o != null) {
-            return o.toString();
+        } else if (o instanceof List) {
+        	return Utils.listToString((List)o);
+        } else if (o instanceof Map) {
+        	return Utils.mapToString((Map)o);
         } else {
-            return "null";
+            return o.toString();
         }
     }
 
@@ -697,16 +701,20 @@ public class Utils {
         return result;
     }
     
-    public static String exec(String command) throws IOException {
+    public static String exec(String command)  {
         StringBuilder result = new StringBuilder();
-        Process process = Runtime.getRuntime().exec(command);
-        BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-        String line;
-        while ((line = reader.readLine()) != null) {
-            result.append(line);
-            result.append('\n');
+        try {
+			Process process = Runtime.getRuntime().exec(command);
+			BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+			String line;
+			while ((line = reader.readLine()) != null) {
+				result.append(line);
+				result.append('\n');
+			}
+			reader.close();
+        } catch (Exception ex) {
+        	result.append(ex.getMessage());
         }
-        reader.close();
         return result.toString();
     }
     

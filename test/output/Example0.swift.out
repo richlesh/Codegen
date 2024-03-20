@@ -1,5 +1,0 @@
-$ swiftc Example0.swift -I . -L . -lUtils
-Example0.swift:501:13: error: cannot assign value of type 'Character' to type 'String'
-        lastChar = ch
-                   ^~
-error: fatalError

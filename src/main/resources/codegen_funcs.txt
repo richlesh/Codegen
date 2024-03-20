@@ -9,6 +9,10 @@
 #	py:		pyFunc({-1})	# varargs in ...
 #	swift:	swiftFunc({1} as Int32, {2} as Character)
 
+# \{1} removes first character of replacement used to remove Perl type chars
+#	or remove quotes if quoted string
+# &{1} takes a reference of the replacement
+
 #build_header(title)
 build_header(<string>) => <string>
 	default:	Utils.buildHeader({1})
@@ -66,6 +70,7 @@ defined(<any>) => <bool>
 	js:			Utils.defined({1})
 	pl:			defined({1})
 	py:			Utils.defined({1})
+	rs:			{1} != None
 	swift:		Utils.defined({1})
 
 # isfinite(x)
@@ -157,11 +162,11 @@ Double(<any>) => <double>
 	rs:			({1}) as f64
 	swift:		Double({1})
 
-#String(<any>)	Typecast to string (rust & swift only)
+#String(<any>)	Typecast string literal to string (rust & swift only)
 String(<any>) => <string>
-	default:	{1}
 	rs:			String::from({1})
 	swift:		String({1})
+	default:	{1}
 
 #global(<any>)	Declare variable in global scope inside functions for Python
 global(<any>) => void
@@ -286,6 +291,7 @@ simple_message_format(<string>,...) => <string>
 	default:	Utils.simpleMessageFormat({0})
 	cpp:		Utils::simpleMessageFormat({0})
 	pl:			Utils::simpleMessageFormat({0})
+	rs:			format!({0})
 
 # ... will be in {-1}
 # All args will be in {0}
@@ -443,15 +449,15 @@ compareto(<string>, <string>) => <int>
 	swift:		Utils.compareTo({1}, {2})
 
 # regex(string)
-regex(<string>) => <regex>
-	cpp:		regex({1})
-	cppU:		wregex({1})
-	java:		new Pattern({1})
-	js:			{1}
-	pl:			
-	py:			re.compile({1})
-	swift:		
-	default:	REGEX({1})
+#regex(<string>) => <regex>
+#	cpp:		regex({1})
+#	cppU:		wregex({1})
+#	java:		new Pattern({1})
+#	js:			{1}
+#	pl:
+#	py:			re.compile({1})
+#	swift:
+#	default:	REGEX({1})
 
 # qr/m replaces qr with m if found at beginning of match variable
 # match(string, regex)
@@ -465,10 +471,12 @@ match(<string>, <regex>) => <bool>
 	plRequire:	use English;
 	py:			Utils.defined({2}.search({1}))
 	pyRequire:	import re
+	rs:			utils::regex_search({2}, {1})
 	swift:		{1}.match({2})
 
 # Regex to find first occurance in a string
 # returning an array of all groups in the match.
+# Group 0 is the entire match, Group 1.. are submatches
 # findFirst(string, regex)
 findFirst(<string>, <regex>) => [string]
 	cpp:		Utils::regex_findfirst({2}, {1})
@@ -479,6 +487,7 @@ findFirst(<string>, <regex>) => [string]
 	plRequire:	use English;
 	py:			Utils.findFirst({2}, {1})
 	pyRequire:	import re
+	rs:			utils::regex_find_first({2}, {1})
 	swift:		{1}.findFirst({2})
 
 # Regex to find all occurance in a string
@@ -494,6 +503,7 @@ findAll(<string>, <regex>) => [string]
 	plRequire:	use English;
 	py:			{2}.findall({1})
 	pyRequire:	import re
+	rs:			utils::regex_find_all({2}, {1})
 	swift:		{1}.findAll({2})
 
 # replaceFirst(string, regex, replacement)
@@ -505,6 +515,7 @@ replaceFirst(<string>, <regex>, <string>) => <string>
 	pl:			{1} =~ s/{2}/\{3}/r
 	py:			{2}.sub({3}, {1}, 1)
 	pyRequire:	import re
+	rs:			utils::regex_replace_first({2}, {1}, {3})
 	swift:		{1}.replaceFirst({2}, {3})
 
 # replaceAll(string, regex, replacement)
@@ -517,6 +528,7 @@ replaceAll(<string>, <regex>, <string>) => <string>
 	pl:			{1} =~ s/{2}/\{3}/gr
 	py:			{2}.sub({3}, {1})
 	pyRequire:	import re
+	rs:			utils::regex_replace_all({2}, {1}, {3})
 	swift:		{1}.replaceAll({2}, {3})
 
 # split(string, regex)
@@ -528,6 +540,7 @@ split(<string>, <regex>) => [string]
 	pl:			[split({2}, {1})]
 	py:			{2}.split({1})
 	pyRequire:	import re
+	rs:			utils::regex_split({2}, {1})
 #	swift:		{1}.split(separator: {2}, omittingEmptySubsequences: false).map(String.init)
 	swift:		{1}.splitRegex({2})
 
@@ -803,7 +816,7 @@ ord(<char>) => <codepoint_t>
 	js:			{1}.codePointAt(0)
 	pl:			ord({1})
 	py:			ord({1}[0])
-	rs:			u32({1})
+	rs:			{1} as u32
 #	swift:		{1}.unicodeScalarCodePoint()
 	swift:		Utils.ord({1})
 
@@ -1551,10 +1564,6 @@ trunc(<double>) => <double>
 	pyRequire:	import math
 	swift:		trunc({1})
 
-# \{1} removes first character of replacement used to remove Perl type chars
-#	or remove quotes if quoted string
-# &{1} takes a reference of the replacement
-
 #list() Typecast to empty list
 list@0() => [any]
 	cpp:		{}
@@ -1627,8 +1636,21 @@ pop([any]) => <any>
 pop[any]*([any]*) => <any>
 	pl:			pop(@{{1}})
 
+# peek(list)
+peek([any]) => any
+	cpp:		Utils::peek({1})
+	java:		{1}.get({1}.size() - 1)
+	js:			{1}[{1}.length - 1]
+	pl:			$\{1}[-1]
+	py:			{1}[-1]
+	rs:			{1}.last().unwrap()
+	swift:		{1}.last!
+
+peek[any]*([any]*) => any
+	pl:			{1}->[-1]
+
 # shift(list)
-shift([any]) => void
+shift([any]) => <any>
 	cpp:		Utils::shift({1})
 	java:		{1}.remove(0)
 	js:			{1}.shift()
@@ -1652,6 +1674,19 @@ unshift([any], <any>) => <any>
 
 unshift[any]*<any>([any]*, <any>) => <any>
 	pl:			unshift(@{1}, {2})
+
+# peek_front(list)
+peek_front([any]) => any
+	cpp:		Utils::peek_front({1})
+	java:		{1}.get(0)
+	js:			{1}[0]
+	pl:			$\{1}[0]
+	py:			{1}[0]
+	rs:			{1}.first().unwrap()
+	swift:		{1}.first!
+
+front[any]*([any]*) => any
+	pl:			{1}->[0]
 
 # front(list)
 front([any]) => any
@@ -1710,6 +1745,12 @@ sortNumeric([any]) => [any]
 	py:			sorted({1}, key = float)
 	swift:		{1}.sorted()
 
+# boolToString(b)
+boolToString(<any>) => <string>
+	py:			("TRUE" if {1} else "FALSE")
+	rs:			if {1} {"TRUE"} else {"FALSE"}
+	default:	({1} ? "TRUE" : "FALSE")
+
 # listToString(list)
 listToString([any]) => <string>
 	cpp:		Utils::to_string({1})
@@ -1728,6 +1769,7 @@ map@0() => {any}
 	js:			new Map()
 	pl:			{}
 	py:			{}
+	rs:			HashMap::new()
 	swift:		[:]
 
 #map(...) Typecast to map	#not complete
@@ -1735,6 +1777,7 @@ map(...) => {any}
 	cpp:		{{0}}
 	java:		Utils.map(Object[][]{{0}})
 	pl:			{{0}}
+	rs:			HashMap::new({0})
 	default:	{{0}}
 
 # isEmptyMap(map)
@@ -1744,6 +1787,7 @@ isEmptyMap({any}) => <bool>
 	js:			Utils.isEmpty({1})
 	pl:			!scalar({1})
 	py:			not {1}
+	rs:			{1}.is_empty()
 	swift:		{1}.isEmpty
 
 isEmptyMap{any}*({any}*) => <bool>
@@ -1756,6 +1800,7 @@ mapContains({any}, <any>) => <bool>
 	js:			{1}.has({2})
 	pl:			exists $\{1}{{2}}
 	py:			({2} in {1}.keys())
+	rs:			{1}.contains_key({2})
 	swift:		{1}.keys.contains({2})
 
 mapContains{any}*<any>({any}*, <any>) => <bool>
@@ -1768,6 +1813,7 @@ mapRemove({any}, <any>) => void
 	js:			{1}.delete({2})
 	pl:			delete($\{1}{{2}})
 	py:			Utils.mapRemove({1}, {2})
+	rs:			{1}.remove({2})
 	swift:		{1}.removeValue(forKey: {2})
 
 mapRemove{any}*<any>({any}*, <any>) => void
@@ -1801,6 +1847,9 @@ sortedKeys({any}) => {any}
 	pl:			[sort keys({1})]
 	py:			sorted({1}.keys())
 #	py:			Utils.sortList(list({1}.keys()))
+# sort() not working in Rust
+#	rs:			{1}.keys().cloned().collect().sort()
+	rs:			{1}.keys().cloned().collect()
 	swift:		{1}.keys.sorted()
 
 sortedKeys{any}*({any}*) => {any}*
@@ -1813,6 +1862,7 @@ sortedNumericKeys({any}) => {any}
 	js:			Array.from({1}.keys()).sort((a,b) => a-b)
 	pl:			[sort { $a <=> $b } keys({1})]
 	py:			sorted({1}.keys(), key = int)
+	rs:			{1}.keys().cloned().sorted().collect()
 	swift:		{1}.keys.sorted()
 
 sortedNumericKeys{any}*({any}*) => {any}*
@@ -1822,23 +1872,23 @@ sortedNumericKeys{any}*({any}*) => {any}*
 tuple(...) => «any»
 	cpp:		make_tuple({0})
 	java:		Tuple.makeTuple({0})
-	pl:			[{0}]
-	swift:		({0})
-	default:	[{0}]
+	js:			[{0}]
+	default:	({0})
 
 #tupleRef(...) Typecast to tuple reference
 tupleRef(...) => «any»*
 	cpp:		make_tuple({0})
 	java:		Tuple.makeTuple({0})
+	js:			[{0}]
 	pl:			[{0}]
-	swift:		({0})
-	default:	[{0}]
+	default:	({0})
 
 # tupleToString(tuple)
 tupleToString(«any») => <string>
 	cpp:		Utils::to_string({1})
 	cppU:		Utils::to_wstring({1})
 	pl:			Utils::tupleToString({1})
+	rs:			tuple_to_string!({1})
 	default:	Utils.tupleToString({1})
 
 tupleToString«any»*(«any»*) => <string>
@@ -1848,6 +1898,7 @@ tupleToString«any»*(«any»*) => <string>
 enumToString(≤any≥) => <string>
 	cpp:		to_string({1})
 	cppU:		to_wstring({1})
+	js:			Utils.intToEnum(†{1}, {1})
 	pl:			Utils::enumToString({1})
 	py:			str({1})
 	rs:			{1}.name()
@@ -1855,13 +1906,24 @@ enumToString(≤any≥) => <string>
 	default:	{1}
 
 # enumToInt(≤any≥)	Convert enumeration constant to integer
-enumToInt(≤any≥) => <int>
+enumToInt@1(≤any≥) => <int>
 	cpp:		static_cast<int>({1})
 	java:		{1}.value()
 	js:			{1}
 	pl:			{1}->ordinal
 	py:			{1}.value
-	rs:			{1} as isize
+	rs:			{1}.into()
+	swift:		{1}.rawValue
+
+# enumToInt(≤any≥, any)	Convert enumeration constant to integer
+# first arg is enum value, second is enum class
+enumToInt@2(≤any≥, any) => <int>
+	cpp:		static_cast<int>({1})
+	java:		{1}.value()
+	js:			{1}
+	pl:			{1}->ordinal
+	py:			{1}.value
+	rs:			<{2} as Into<isize>>::into({1})
 	swift:		{1}.rawValue
 
 # intToEnum(≤any≥)	Convert integer to enumeration constant
@@ -1869,10 +1931,11 @@ enumToInt(≤any≥) => <int>
 intToEnum(<enumname>, <int>) => ≤any≥
 	cpp:		static_cast<\{1}>({2})
 	java:		\{1}.valueOf({2})
-	js:			Utils.intToEnum(\{1}, {2})
+	js:			{2}
 	pl:			\{1}->from_ordinal({2})
 	py:			\{1}({2})
-	swift:		\{1}(rawValue: {2})
+	rs:			\{1}::try_from({2}).unwrap()
+	swift:		\{1}(rawValue: {2})!
 
 # imbue UTF-8
 imbue(<filehandle>) => void
@@ -1984,10 +2047,81 @@ close(<filehandle>) => void
 	py:			{1}.close()
 	swift:		{1}.close()
 
-# clone(string)
-clone(<string>) => <string>
+#deepCopy(<string>) => <string>
+deepCopy<string>(<string>) => <string>
 	rs:			{1}.clone()
 	default:	{1}
+
+# deepCopy([any])
+deepCopy[any]([any]) => [any]
+	java:		new ArrayList<>({1})
+	js:			Utils.deepCopy({1})
+	py:			copy.deepcopy({1})
+	pyRequire:	import copy
+	rs:			{1}.clone()
+	default:	{1}
+
+# deepCopy([any]*)
+deepCopy[any]*([any]*) => [any]*
+	pl:			Clone::clone({1})
+	plRequire:	use Clone;
+
+# shallowCopy([any])
+shallowCopy[any]([any]) => [any]
+	js:			{1}.slice()
+	py:			{1}[:]
+	rs:			{1}[..].to_vec()
+	default:	{1}
+
+# shallowCopy([any]*)
+shallowCopy[any]*([any]*) => [any]*
+	pl:			[@{1}]
+
+# deepCopy({any})
+deepCopy{any}({any}) => {any}
+	java:		new HashMap<>({1})
+	js:			Utils.deepCopy({1})
+	py:			copy.deepcopy({1})
+	pyRequire:	import copy
+	rs:			{1}.clone()
+	default:	{1}
+
+# deepCopy({any}*)
+deepCopy{any}*({any}*) => {any}*
+	pl:			Clone::clone({1})
+	plRequire:	use Clone;
+
+# shallowCopy({any})
+shallowCopy{any}({any}) => {any}
+	default:	{1}
+
+# shallowCopy({any}*)
+shallowCopy{any}*({any}*) => {any}*
+	pl:			{%{1}}
+
+# deepCopy(«any»)
+deepCopy«any»(«any») => «any»
+	js:			Utils.deepCopy({1})
+	py:			copy.deepcopy({1})
+	pyRequire:	import copy
+	rs:			{1}.clone()
+	default:	{1}
+
+# deepCopy(«any»*)
+deepCopy«any»*(«any»*) => «any»*
+	pl:			Clone::clone({1})
+	plRequire:	use Clone;
+
+# shallowCopy(«any»)
+shallowCopy«any»(«any») => «any»
+	js:			{1}.slice()
+	py:			{1}[:]
+	rs:			{1}[..].to_vec()
+	default:	{1}
+
+# shallowCopy(«any»*)
+shallowCopy«any»*(«any»*) => «any»*
+	pl:			[@{1}]
 
 # toOwned(string slice)
 toOwned(<char*>) => <string>
@@ -1999,8 +2133,54 @@ toSlice(<string>) => <char*>
 	rs:			{1}.as_str()
 	default:	{1}
 
-# derefStatic(<any>)
-derefStatic(<any>) => <any>
+# ref(<any>)
+ref(<any>) => <any>
+	rs:			&{1}
+	default:	{1}
+
+# mutref(<any>)
+mutref(<any>) => <any>
+	rs:			&mut {1}
+	default:	{1}
+
+# deref(<any>)
+deref(<any>) => <any>
 	rs:			*{1}
 	default:	{1}
 
+# unwrap(any)
+unwrap(<any>) => <any>
+	rs:			{1}.unwrap()
+	swift:		{1}!
+	default:	{1}
+
+# loadAtomic(<any>) => <any>
+loadAtomic(<any>) => <any>
+	rs: 		{1}.load(Ordering::Relaxed)
+	rsRequire:	use std::sync::atomic::Ordering;
+	default:	{1}
+
+# storeAtomic(<any>, <any>) => old
+storeAtomic(<any>, <any>) => <any>
+	rs: 		{1}.store({2}, Ordering::Relaxed)
+	rsRequire:	use std::sync::atomic::Ordering;
+	default:	{1} = {2}
+
+# addAtomic(<any>, <any>) => old
+addAtomic(<any>, <any>) => <any>
+	rs: 		{1}.fetch_add({2}, Ordering::Relaxed)
+	rsRequire:	use std::sync::atomic::Ordering;
+	default:	{1} = {1} + {2}
+
+# subAtomic(<any>, <any>) => old
+subAtomic(<any>, <any>) => <any>
+	rs: 		{1}.fetch_sub({2}, Ordering::Relaxed)
+	rsRequire:	use std::sync::atomic::Ordering;
+	default:	{1} = {1} - {2}
+
+# cmpAndSwapAtomic(<any>, old, new) => old
+cmpAndSwapAtomic(<any>, <any>, <any>) => <any>
+	rs: 		{1}.compare_and_swap({2}, {3}, Ordering::Relaxed)
+	rsRequire:	use std::sync::atomic::Ordering;
+# this return the wrong value
+	default:	{1} = {2}

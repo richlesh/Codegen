@@ -1,7 +1,0 @@
-$ javac -Xlint EvalTest.java
-$ java -ea EvalTest       
-True
-2
-2
-!2
-3

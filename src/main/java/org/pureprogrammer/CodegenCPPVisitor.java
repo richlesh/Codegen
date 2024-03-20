@@ -64,8 +64,9 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
             { "codepoint_t", "int" }, 
             { "basic_exception", "exception" },
             { "runtime_exception", "runtime_error" },
-            { "number_format_exception", "invalid_argument" }, 
-            { "io_exception", "ios_base::failure" }, 
+            { "number_format_exception", "invalid_argument" },
+            { "invalid_argument_exception", "invalid_argument" },
+            { "io_exception", "ios_base::failure" },
             { "regex", "regex" },
             { "filehandle", "fstream" },
             { "ifilehandle", "ifstream" },
@@ -131,19 +132,6 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
                 type = type.replaceAll("([io]?)fstream", "w$1fstream");
         }
         return type;
-    }
-
-    /** 
-     * Perform setup actions based on debug setting.
-     */
-    @Override
-    public void setDebugModePreambleInfo() {
-        requires.add(UTILS_IMPORT);
-        if (pragmaDefined(DEBUG_PRAGMA)) {
-            defines.add("#undef NDEBUG");
-        } else {
-            defines.add("#define NDEBUG");
-        }
     }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -362,6 +350,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
 
     @Override
     public String visitProgram(CodegenParser.ProgramContext ctx) {
+        defines.add("#undef NDEBUG");
         requires.add("#include <iostream>");
         requires.add("#include <string>");
         if (pragmaDefined(UNICODE_PRAGMA)) {
@@ -522,7 +511,9 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         result.append("\n");
         decrIndentLevel();
         appendBlockStatementEnd(result);
-        result.append(indent + string_t + " to_string(" + enumName + " e ) {\n");
+        result.append(indent + string_t +
+                (getPragma(UNICODE_PRAGMA) != null ? " to_wstring(" : " to_string(")
+                + enumName + " e ) {\n");
         incrIndentLevel();
         result.append(indent + "static const map<int, " + string_t + "> m = {\n");
         incrIndentLevel();
@@ -548,7 +539,8 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
 
         result.append(indent + stream_t + " &operator<<(" + stream_t + "& os, " + enumName + " e ) {\n");
         incrIndentLevel();
-        result.append(simpleStatement("return os << to_string(e)"));
+        result.append(simpleStatement("return os << " +
+                (getPragma(UNICODE_PRAGMA) != null ? "to_wstring" : "to_string") + "(e)"));
         decrIndentLevel();
         appendBlockEnd(result);
 
@@ -575,16 +567,17 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
     public String visitPrintLineStat(CodegenParser.PrintLineStatContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-            result.append(pragmaDefined(UNICODE_PRAGMA) ? "wcout" : "cout");
-            for (int i = 0; i < ctx.expr().size(); ++i) {
-                result.append(" << ");
-                result.append(ctx.expr(i).accept(this));            
-            }
-            result.append(" << endl");
-            appendStatementEnd(result);
+        result.append(pragmaDefined(UNICODE_PRAGMA) ? "wcout" : "cout");
+        for (int i = 0; i < ctx.expr().size(); ++i) {
+            result.append(" << ");
+            result.append(ctx.expr(i).accept(this));
+        }
+        result.append(" << endl");
+        appendStatementEnd(result);
 
         return indent + result.toString();
     }
+
 
     @Override
     public String visitDoForRange(CodegenParser.DoForRangeContext ctx) {
@@ -749,56 +742,68 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
 
     @Override
     public String visitAssertion(CodegenParser.AssertionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assertion(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("assertion(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(UTILS_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assertion(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("assertion(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
     @Override
     public String visitInvariant(CodegenParser.InvariantContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("invariant(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("invariant(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(UTILS_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("invariant(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("invariant(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
     @Override
     public String visitPrecondition(CodegenParser.PreconditionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("precondition(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("precondition(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(UTILS_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("precondition(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("precondition(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
     @Override
     public String visitPostcondition(CodegenParser.PostconditionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("postcondition(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("postcondition(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(UTILS_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("postcondition(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("postcondition(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
     @Override
     public String visitDebug(CodegenParser.DebugContext ctx) {
         if (pragmaDefined(DEBUG_PRAGMA)) {
-            setDebugModePreambleInfo();
+            requires.add(UTILS_IMPORT);
             String condExpr = "true, ";
             List<ExprContext> list = ctx.expr();
             if (ctx.condExpr != null) {
@@ -937,10 +942,17 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         String expr = ctx.expr().accept(this);
         TypeData type = getNodeType(ctx.expr());
         if (type.isCharType()) {
-            if (pragmaDefined(UNICODE_PRAGMA)) 
+            if (pragmaDefined(UNICODE_PRAGMA))
                 return "wstring(1, " + expr + ")";
             else
                 return "string(1, " + expr + ")";
+        } else if (type.isStringType() && type.isReferenceType()) {
+            if (pragmaDefined(UNICODE_PRAGMA))
+                return "wstring(" + expr + ")";
+            else
+                return "string(" + expr + ")";
+        } else if (type.isStringType()) {
+            return expr;
         } else {
             if (pragmaDefined(UNICODE_PRAGMA)) 
                 return "to_wstring(" + expr + ")";
@@ -1072,6 +1084,9 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
             if (type.isCharType()) {
                 String typecast = getPragma(UNICODE_PRAGMA) != null ? "wstring" : "string";
                 s = typecast + "(1, " + s + ")";
+            } else if (type.isStringType() && type.isReferenceType()) {
+                String typecast = getPragma(UNICODE_PRAGMA) != null ? "wstring" : "string";
+                s = typecast + "(" + s + ")";
             } else if (!type.isStringType()) {
                 String typecast = getPragma(UNICODE_PRAGMA) != null ? "to_wstring" : "to_string";
                 s = typecast + "(" + s + ")";
@@ -1125,7 +1140,9 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
     public String visitString(CodegenParser.StringContext ctx) {
         setCurrentContext(ctx);
         setNodeType(ctx, "<char*>");
-        String s = processEscapes(ctx.STRING().getText());
+        String s = ctx.STRING().getText();
+        s = s.charAt(0) == '"' ? s : s.substring(1);
+        s = processEscapes(s);
         return pragmaDefined(UNICODE_PRAGMA) ? "L" + s : s;
     }
 

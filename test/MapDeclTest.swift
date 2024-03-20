@@ -2,11 +2,11 @@
 import Foundation
 import Utils
 
-var a:[String: Int] = [:]
-var b:[String: Int] = [:]
-var c:[String: Int] = [:]
-var d:[String: Int] = [:]
-var e:[String: Int] = [:]
+let sa:[String: Int] = [:]
+let sb:[String: Int] = [:]
+let sc:[String: Int] = [:]
+let sd:[String: Int] = [:]
+let se:[String: Int] = [:]
 
 class Class1 {
 	private var a:[String: Int] = [:]
@@ -19,33 +19,41 @@ class Class1 {
 			"a": 1,
 			"b": 2,
 			"c": 3]
-		b = a
+		b = [
+			"d": 1,
+			"e": 2,
+			"f": 3]
 		c = [
-			"a": 1,
-			"b": 5,
-			"c": 9]
+			"g": 1,
+			"h": 5,
+			"i": 9]
 		d = [:]
 		e = [:]
 	}
 }
 
 func main() -> Void {
-	let ma:[String: Int] = [:]
-	let mb:[String: Int] = ma
+	var ma:[String: Int] = [:]
+	ma["red"] = 1
+	ma["blue"] = 2
+	var mb:[String: Int] = ma
+	mb["yellow"] = 3
 	let mc:[String: Int] = [
-		"a": 1,
-		"b": 2,
-		"c": 3
+		"g": 1,
+		"h": 2,
+		"i": 3
 	]
 	let md:[String: Int] = [
-		"a": 1,
-		"b": 5,
-		"c": 9
+		"j": 1,
+		"k": 5,
+		"l": 9
 	]
-	print(ma)
-	print(mb)
-	print(mc)
-	print(md)
+	print(Utils.mapToString(ma))
+	print(Utils.mapToString(mb))
+	print(Utils.mapToString(mc))
+	print(Utils.mapToString(md))
+	print(String(mb["blue"]!))
+	print((mb.keys.contains("green") ? "TRUE" : "FALSE"))
 	exit(EXIT_SUCCESS)
 }
 main()

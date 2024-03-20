@@ -1,3 +1,0 @@
-$ javac -Xlint CommentsTest.java
-$ java -ea CommentsTest       
-Hello

@@ -1,33 +1,46 @@
 #!/usr/bin/env python3;
 import Utils
+import copy
 
-a = [1, 2, 3]
-b = a
-c = []
-d = []
-e = []
+SA = [1, 2, 3]
+SB = SA[:]
+SC = [1, 4, 9]
+SD = [None] * 10
+SE = []
 
 class Class1 :
-	a = []
-	b = []
-	c = []
-	d = []
-	e = []
+	ma = []
+	mb = []
+	mc = []
 	def __init__(self) :
-		self.a = []
-		self.b = self.a
-		self.c = [1, 2, 3, 4]
-		self.d = [1, 5, 9]
-		self.e = []
+		self.ma = []
+		self.mb = [1, 2, 3, 4]
+		self.mc = [1, 5, 9]
 
 # Begin Main
-ma = [None] * 32
-mb = ma
-mc = [1, 2, 3, 4]
-md = [1, 5, 9]
-me = []
-print(str(ma))
-print(str(mb))
-print(str(mc))
-print(str(md))
-print(str(me))
+a = [None] * 16
+a.append(10)
+a.append(20)
+a.append(30)
+a.pop()
+b = copy.deepcopy(a)
+c = [1, 2, 3, 4]
+d = [1, 4, 9, 16]
+e = []
+f = a[:]
+
+b[0] = 1
+b[1] = 2
+f[0] = 3
+print(Utils.listToString(SA))
+print(Utils.listToString(SB))
+print(Utils.listToString(SC))
+print(Utils.listToString(SD))
+print(Utils.listToString(SE))
+
+print(Utils.listToString(a))
+print(Utils.listToString(b))
+print(Utils.listToString(c))
+print(Utils.listToString(d))
+print(Utils.listToString(e))
+print(Utils.listToString(f))

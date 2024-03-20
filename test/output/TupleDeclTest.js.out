@@ -1,5 +1,0 @@
-$ node TupleDeclTest.js       
-1,3.1415,hello
-1 3.1415 hello
-[ 326, 1.618, 'goodbye' ]
-326 1.618 goodbye

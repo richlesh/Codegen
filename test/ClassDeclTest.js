@@ -1,4 +1,6 @@
 #!/usr/bin/env node;
+const Utils = require('./Utils');
+
 const AN_INT_CONST = 3;
 function func1AndFunc2(anInt, aBool) {
 	return aBool ? anInt : 0;
@@ -28,8 +30,11 @@ class ClassOneTwo {
 }
 const main = async () => {
 	let abcDef = func1AndFunc2(326, true);
+	console.log(abcDef);
 	abcDef = func1AndFunc2(326, false);
+	console.log(abcDef);
 	abcDef = AN_INT_CONST;
+	console.log(abcDef);
 	const anObject = new ClassOneTwo(3, "Hello");
 	const anInt = anObject.getInt();
 	const aString = anObject.getString();
@@ -37,7 +42,7 @@ const main = async () => {
 	console.log(abcDef);
 	console.log(anInt);
 	console.log(aString);
-	console.log(colorRedGreenBlue);
+	console.log(Utils.intToEnum(ColorRedGreenBlue, colorRedGreenBlue));
 	console.log(ColorRedGreenBlue.BLUE);
 }
 main().catch( e => { console.error(e) } );

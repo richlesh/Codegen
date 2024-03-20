@@ -31,6 +31,14 @@ public class NumberFormatError: BaseError
     }
 }
 
+public class InvalidArgumentError: BaseError
+{
+    override public var errorDescription: String?
+    {
+        return "IllegalArgumentError " + message
+    }
+}
+
 public class Utils : NSObject {
     public static func debug(_ b:Bool, _ msg:String, filePath: String = #file, line: Int = #line) {
         if (b) { print("debug: " + filePath + "(" + String(line) + ") " + msg); }
@@ -73,8 +81,15 @@ public class Utils : NSObject {
     private static func elementFormatter(_ value:Any?) -> String {
         if let nonNil = value {
             var result = String(describing: nonNil) // "Optional(12)"
+            let mirror = Mirror(reflecting: nonNil)
             if let _ = nonNil as? String {
                 result = "\"" + result + "\"";
+            } else if let list = nonNil as? [Any] {
+                result = listToString(list);
+            } else if let map = nonNil as? [AnyHashable:Any] {
+                result = mapToString(map);
+            } else if mirror.displayStyle == .tuple {
+                result = tupleToString(nonNil);
             }
             return result;
         }

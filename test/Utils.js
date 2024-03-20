@@ -20,6 +20,20 @@ module.exports = {
       }
     },
 
+    InvalidArgumentError: class extends Error {
+      constructor(message) {
+        super(message);
+        this.name = "InvalidArgumentError";
+      }
+    },
+
+    IOError: class extends Error {
+      constructor(message) {
+        super(message);
+        this.name = "IOError";
+      }
+    },
+
     assert: function(condition, message) {
         if (!condition)
             throw Error('Assert failed: ' + (message || ''));
@@ -40,6 +54,24 @@ module.exports = {
     elementFormatter: function(obj) {
         if (typeof obj === "string") {
             return "\"" + obj + "\"";
+        } else if (Array.isArray(obj)) {
+            var result = "[";
+            for (let i = 0; i < obj.length; i++) {
+                if (result.length > 1)
+                    result += ", ";
+                result += module.exports.elementFormatter(obj[i]);
+            }
+            result += "]";
+            return result;
+        } else if (obj instanceof Map) {
+            var result = "{";
+            for (const [key, value] of obj) {
+                if (result.length > 1)
+                    result += ", ";
+                result += module.exports.elementFormatter(key) + " => " + module.exports.elementFormatter(value);
+            }
+            result += "}";
+            return result;
         }
         return String(obj);
     },
@@ -79,6 +111,34 @@ module.exports = {
                 return key;
         }
         return null;
+    },
+
+    deepCopy: function(obj) {
+        if (obj === null) {
+           return null;
+        } else if (obj instanceof Array) {
+            return obj.map(item => module.exports.deepCopy(item));
+        } else if (obj instanceof Map) {
+            const newMap = new Map();
+            for (const [key, value] of obj.entries()) {
+                newMap.set(key, module.exports.deepCopy(value));
+            }
+            return newMap;
+        } else if (obj instanceof Set) {
+            const newSet = new Set();
+            for (const value of set) {
+                newSet.add(module.exports.deepCopy(value));
+            }
+            return newSet;
+        } else if (obj instanceof Object) {
+            const newObj = {};
+            for (const key in obj) {
+                newObj[key] = module.exports.deepCopy(obj[key]);
+            }
+            return newObj;
+        } else {
+            return obj;
+        }
     },
 
     isEmpty: function(s) {

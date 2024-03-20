@@ -1,6 +1,0 @@
-$ javac -Xlint MapDeclTest.java
-$ java -ea MapDeclTest       
-{}
-{}
-{a=1, b=2, c=3}
-{a=1, b=5, c=9}

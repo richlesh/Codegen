@@ -1,6 +1,0 @@
-$ python3 ListDeclTest.py       
-[None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
-[None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
-[1, 2, 3, 4]
-[1, 5, 9]
-[]

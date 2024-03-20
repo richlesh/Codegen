@@ -3,6 +3,8 @@
 #![allow(non_upper_case_globals)]
 #[macro_use]
 mod utils;
+use num_enum::IntoPrimitive;
+use num_enum::TryFromPrimitive;
 
 enum_str! {
 enum ColorRedGreenBlue {
@@ -27,9 +29,28 @@ enum DaysOfWeek {
 }
 fn main() {
 	println!("{}", ColorRedGreenBlue::GreenBlue.name());
-	println!("{}", ColorRedGreenBlue::GreenBlue as isize);
+	let mut value:isize = ColorRedGreenBlue::GreenBlue.into();
+	println!("{}", value);
 	println!("{}", ColorRedGreenBlue::Blue.name());
-	println!("{}", ColorRedGreenBlue::Blue as isize);
+	value = ColorRedGreenBlue::Blue.into();
+	println!("{}", value);
 	println!("{}", DaysOfWeek::Tuesday.name());
-	println!("{}", DaysOfWeek::Thursday as isize);
+	value = DaysOfWeek::Thursday.into();
+	println!("{}", value);
+	let dow:DaysOfWeek = DaysOfWeek::Wednesday;
+	println!("{}", dow.name());
+	value = dow.into();
+	println!("{}", value);
+	let color:ColorRedGreenBlue = ColorRedGreenBlue::try_from(12).unwrap();
+	println!("{}", color.name());
+	value = color.into();
+	println!("{}", value);
+	let dow2:DaysOfWeek = DaysOfWeek::try_from(3).unwrap();
+	println!("{}", dow2.name());
+	value = dow2.into();
+	println!("{}", value);
+	let mut b:bool = dow == dow2;
+	println!("{}", if b {"TRUE"} else {"FALSE"});
+	b = dow == DaysOfWeek::Wednesday;
+	println!("{}", if b {"TRUE"} else {"FALSE"});
 }

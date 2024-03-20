@@ -1,14 +1,15 @@
 #!/usr/bin/env perl
 use utf8;
+use Clone;
 use Utils;
 use strict;
 use warnings;
 
-our $a = {};
-our $b = {};
-our $c = {};
-our $d = {};
-our $e = {};
+our $sa = {};
+our $sb = {};
+our $sc = {};
+our $sd = {};
+our $se = {};
 
 package Class1 {
 	sub new {
@@ -18,11 +19,14 @@ package Class1 {
 			"a" => 1,
 			"b" => 2,
 			"c" => 3};
-		$self->{'b'} = $self->{'a'};
+		$self->{'b'} = {
+			"d" => 1,
+			"e" => 2,
+			"f" => 3};
 		$self->{'c'} = {
-			"a" => 1,
-			"b" => 5,
-			"c" => 9};
+			"g" => 1,
+			"h" => 5,
+			"i" => 9};
 		$self->{'d'} = {};
 		$self->{'e'} = {};
 		bless $self, $class;
@@ -33,19 +37,24 @@ package Class1 {
 MAIN:
 {
 	my $ma = {};
-	my $mb = $ma;
+	$ma->{"red"} = 1;
+	$ma->{"blue"} = 2;
+	my $mb = Clone::clone($ma);
+	$mb->{"yellow"} = 3;
 	my $mc = {
-		"a" => 1,
-		"b" => 2,
-		"c" => 3
+		"g" => 1,
+		"h" => 2,
+		"i" => 3
 	};
 	my $md = {
-		"a" => 1,
-		"b" => 5,
-		"c" => 9
+		"j" => 1,
+		"k" => 5,
+		"l" => 9
 	};
-	print $ma, "\n";
-	print $mb, "\n";
-	print $mc, "\n";
-	print $md, "\n";
+	print Utils::mapToString($ma), "\n";
+	print Utils::mapToString($mb), "\n";
+	print Utils::mapToString($mc), "\n";
+	print Utils::mapToString($md), "\n";
+	print $mb->{"blue"}, "\n";
+	print((exists $mb->{"green"} ? "TRUE" : "FALSE"), "\n");
 }

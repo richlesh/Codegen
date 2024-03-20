@@ -1,23 +1,24 @@
 <<<<<<<<<<<<<<<<<<<< AssertionsTest
 public class AssertionsTest {
 	static double testfunc(double i) {
-		assert i >= 0.0 : "Sqrt arg must be non-negative!";
-		double j;
-		j = Math.sqrt(i);
-		assert j >= 0.0 : "Sqrt result must be non-negative!";
+		final double j = Math.sqrt(i);
 		return j;
 	}
 	public static void main(String[] args) {
 		double i = 3.0;
-		assert i == 3.0 : "i == 3.0";
 		i = testfunc(i);
-		assert i <= 3.0 : "i <= 3.0";
 		System.out.println(i);
+		assert i > 0.0 : "i > 0.0";
+		assert i > 0.0 : "i > 0.0";
+		assert i > 0.0 : "i > 0.0";
+		assert i > 0.0 : "i > 0.0";
+		assert i < 0.0 : "i must be negative!";
 	}
 }
 <<<<<<<<<<<<<<<<<<<< ClassDeclTest
 import java.util.HashMap;
 import java.util.Map;
+import org.pureprogrammer.Utils;
 
 public class ClassDeclTest {
 	static final int AN_INT_CONST = 3;
@@ -63,8 +64,11 @@ public class ClassDeclTest {
 	}
 	public static void main(String[] args) {
 		int abcDef = func1AndFunc2(326, true);
+		System.out.println(abcDef);
 		abcDef = func1AndFunc2(326, false);
+		System.out.println(abcDef);
 		abcDef = AN_INT_CONST;
+		System.out.println(abcDef);
 		final ClassOneTwo anObject = new ClassOneTwo(3, "Hello");
 		final int anInt = anObject.getInt();
 		final String aString = anObject.getString();
@@ -73,7 +77,7 @@ public class ClassDeclTest {
 		System.out.println(anInt);
 		System.out.println(aString);
 		System.out.println(colorRedGreenBlue);
-		System.out.println(ColorRedGreenBlue.BLUE);
+		System.out.println(ColorRedGreenBlue.BLUE.value());
 	}
 }
 <<<<<<<<<<<<<<<<<<<< CommentsTest
@@ -116,23 +120,60 @@ public class EnumDeclTest {
 		}
 	}
 	enum DaysOfWeek {
-		MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY
+		MONDAY(0),
+		TUESDAY(1),
+		WEDNESDAY(2),
+		THURSDAY(3),
+		FRIDAY(4),
+		SATURDAY(5),
+		SUNDAY(6);
+
+		private static Map<Integer, DaysOfWeek> byValue = new HashMap<>();
+		static {
+		    for (DaysOfWeek e: values()) {
+		        byValue.put(e.value, e);
+		    }
+		}
+		public final int value;
+		private DaysOfWeek(int v) { value = v; }
+		public int value() { return value; }
+		public static DaysOfWeek valueOf(int i) {
+		    DaysOfWeek result = byValue.get(i);
+		    return result;
+		}
 	}
 	public static void main(String[] args) {
 		System.out.println(ColorRedGreenBlue.GREEN_BLUE);
-		System.out.println(ColorRedGreenBlue.GREEN_BLUE);
-		System.out.println(ColorRedGreenBlue.GREEN_BLUE.value());
+		int value = ColorRedGreenBlue.GREEN_BLUE.value();
+		System.out.println(value);
 		System.out.println(ColorRedGreenBlue.BLUE);
-		System.out.println(ColorRedGreenBlue.BLUE);
-		System.out.println(ColorRedGreenBlue.BLUE.value());
+		value = ColorRedGreenBlue.BLUE.value();
+		System.out.println(value);
 		System.out.println(DaysOfWeek.TUESDAY);
-		System.out.println(DaysOfWeek.THURSDAY);
+		value = DaysOfWeek.THURSDAY.value();
+		System.out.println(value);
+		final DaysOfWeek dow = DaysOfWeek.WEDNESDAY;
+		System.out.println(dow);
+		value = dow.value();
+		System.out.println(value);
+		final ColorRedGreenBlue color = ColorRedGreenBlue.valueOf(12);
+		System.out.println(color);
+		value = color.value();
+		System.out.println(value);
+		final DaysOfWeek dow2 = DaysOfWeek.valueOf(3);
+		System.out.println(dow2);
+		value = dow2.value();
+		System.out.println(value);
+		boolean b = dow == dow2;
+		System.out.println((b ? "TRUE" : "FALSE"));
+		b = dow == DaysOfWeek.WEDNESDAY;
+		System.out.println((b ? "TRUE" : "FALSE"));
 	}
 }
 <<<<<<<<<<<<<<<<<<<< EvalTest
 public class EvalTest {
 	public static void main(String[] args) {
-		System.out.println("True");
+		System.out.println("True Eval");
 		System.out.println("2");
 		System.out.println("2");
 		System.out.println("!2");
@@ -170,7 +211,7 @@ public class ForEachTest {
 <<<<<<<<<<<<<<<<<<<< ForTest
 public class ForTest {
 	public static void main(String[] args) {
-		int i = 10;
+		int i;
 		for (i = 0; i <= 10; ++i) {
 			System.out.println(i);
 		}
@@ -195,35 +236,53 @@ public class ForTest {
 	}
 }
 <<<<<<<<<<<<<<<<<<<< FuncDeclTest
+import org.pureprogrammer.Utils;
+
 public class FuncDeclTest {
 	static int Func1(int a, boolean b) {
 		return b ? a : 0;
 	}
+	static String Func2(String s) {
+		return Utils.join("", s, "!");
+	}
 	public static void main(String[] args) {
 		int a = Func1(326, true);
+		System.out.println(a);
 		a = Func1(326, false);
 		System.out.println(a);
+		final String s = "Hello";
+		final String s2 = Func2(s);
+		final String s3 = Func2("Goodbye");
+		System.out.println(s2);
+		System.out.println(s3);
 	}
 }
 <<<<<<<<<<<<<<<<<<<< IfTest
 public class IfTest {
-	public static void main(String[] args) {
-		final double f = 32.0;
-		if (f < 64) {
+	static void Func1(double f) {
+		if (f < 64.0) {
 			System.out.println("Less");
 		}
-		if (f < 64) {
+		if (f < 64.0) {
 			System.out.println("Less");
 		} else {
 			System.out.println("Equal or More");
 		}
-		if (f < 64) {
+		if (f < 64.0) {
 			System.out.println("Less");
-		} else if (f > 64) {
+		} else if (f > 64.0) {
 			System.out.println("More");
 		} else {
 			System.out.println("Equal");
 		}
+	}
+	public static void main(String[] args) {
+		double f = 32.0;
+		Func1(f);
+		f = 64.0;
+		Func1(f);
+		f = 65.0;
+		Func1(f);
 	}
 }
 <<<<<<<<<<<<<<<<<<<< ListDeclTest
@@ -234,37 +293,49 @@ import java.util.List;
 import org.pureprogrammer.Utils;
 
 public class ListDeclTest {
-	static List<Integer> a = Utils.listFromIntegers(new int[]{1, 2, 3});
-	static List<Integer> b = a;
-	static List<Integer> c = new ArrayList<>();
-	static List<Integer> d = new ArrayList<>();
-	static List<Integer> e = new ArrayList<>();
+	static final List<Integer> SA = Utils.listFromIntegers(new int[]{1, 2, 3});
+	static final List<Integer> SB = SA;
+	static final List<Integer> SC = Utils.listFromIntegers(new int[]{1, 4, 9});
+	static final List<Integer> SD = new ArrayList<>(Collections.nCopies(10, null));
+	static final List<Integer> SE = new ArrayList<>();
 
 	static class Class1 {
-		private List<Integer> a = new ArrayList<>();
-		private List<Integer> b = new ArrayList<>();
-		private List<Integer> c = new ArrayList<>();
-		private List<Integer> d = new ArrayList<>();
-		private List<Integer> e = new ArrayList<>();
+		private List<Integer> ma = new ArrayList<>();
+		private List<Integer> mb = new ArrayList<>();
+		private List<Integer> mc = new ArrayList<>();
 		public Class1() {
-			a = new ArrayList<Integer>();
-			b = a;
-			c = Utils.listFromIntegers(new int[]{1, 2, 3, 4});
-			d = Utils.listFromIntegers(new int[]{1, 5, 9});
-			e = new ArrayList<Integer>();
+			ma = new ArrayList<Integer>();
+			mb = Utils.listFromIntegers(new int[]{1, 2, 3, 4});
+			mc = Utils.listFromIntegers(new int[]{1, 5, 9});
 		}
 	}
 	public static void main(String[] args) {
-		final List<Integer> ma = new ArrayList<>(Collections.nCopies(32, null));
-		final List<Integer> mb = ma;
-		final List<Integer> mc = Utils.listFromIntegers(new int[]{1, 2, 3, 4});
-		final List<Integer> md = Utils.listFromIntegers(new int[]{1, 5, 9});
-		final List<Integer> me = new ArrayList<>();
-		System.out.println(String.valueOf(ma));
-		System.out.println(mb);
-		System.out.println(mc);
-		System.out.println(md);
-		System.out.println(me);
+		List<Integer> a = new ArrayList<>(Collections.nCopies(16, null));
+		a.add(10);
+		a.add(20);
+		a.add(30);
+		a.remove(a.size() - 1);
+		List<Integer> b = new ArrayList<>(a);
+		final List<Integer> c = Utils.listFromIntegers(new int[]{1, 2, 3, 4});
+		final List<Integer> d = Utils.listFromIntegers(new int[]{1, 4, 9, 16});
+		final List<Integer> e = new ArrayList<>();
+		List<Integer> f = a;
+
+		b.set(0, 1);
+		b.set(1, 2);
+		f.set(0, 3);
+		System.out.println(Utils.listToString(SA));
+		System.out.println(Utils.listToString(SB));
+		System.out.println(Utils.listToString(SC));
+		System.out.println(Utils.listToString(SD));
+		System.out.println(Utils.listToString(SE));
+
+		System.out.println(Utils.listToString(a));
+		System.out.println(Utils.listToString(b));
+		System.out.println(Utils.listToString(c));
+		System.out.println(Utils.listToString(d));
+		System.out.println(Utils.listToString(e));
+		System.out.println(Utils.listToString(f));
 	}
 }
 <<<<<<<<<<<<<<<<<<<< MapDeclTest
@@ -273,11 +344,11 @@ import java.util.Map;
 import org.pureprogrammer.Utils;
 
 public class MapDeclTest {
-	static Map<String, Integer> a = new HashMap<>();
-	static Map<String, Integer> b = new HashMap<>();
-	static Map<String, Integer> c = new HashMap<>();
-	static Map<String, Integer> d = new HashMap<>();
-	static Map<String, Integer> e = new HashMap<>();
+	static final Map<String, Integer> sa = new HashMap<>();
+	static final Map<String, Integer> sb = new HashMap<>();
+	static final Map<String, Integer> sc = new HashMap<>();
+	static final Map<String, Integer> sd = new HashMap<>();
+	static final Map<String, Integer> se = new HashMap<>();
 
 	static class Class1 {
 		private Map<String, Integer> a = new HashMap<>();
@@ -290,119 +361,159 @@ public class MapDeclTest {
 				{"a", 1},
 				{"b", 2},
 				{"c", 3}});
-			b = a;
+			b = Utils.map(new Object[][] {
+				{"d", 1},
+				{"e", 2},
+				{"f", 3}});
 			c = Utils.map(new Object[][] {
-				{"a", 1},
-				{"b", 5},
-				{"c", 9}});
+				{"g", 1},
+				{"h", 5},
+				{"i", 9}});
 			d = new HashMap<String, Integer>();
 			e = new HashMap<String, Integer>();
 		}
 	}
 	public static void main(String[] args) {
-		final Map<String, Integer> ma = new HashMap<>();
-		final Map<String, Integer> mb = ma;
+		Map<String, Integer> ma = new HashMap<>();
+		ma.put("red", 1);
+		ma.put("blue", 2);
+		Map<String, Integer> mb = new HashMap<>(ma);
+		mb.put("yellow", 3);
 		final Map<String, Integer> mc = Utils.map(new Object[][] {
-			{"a", 1},
-			{"b", 2},
-			{"c", 3}
+			{"g", 1},
+			{"h", 2},
+			{"i", 3}
 		});
 		final Map<String, Integer> md = Utils.map(new Object[][] {
-			{"a", 1},
-			{"b", 5},
-			{"c", 9}
+			{"j", 1},
+			{"k", 5},
+			{"l", 9}
 		});
-		System.out.println(String.valueOf(ma));
-		System.out.println(mb);
-		System.out.println(mc);
-		System.out.println(md);
+		System.out.println(Utils.mapToString(ma));
+		System.out.println(Utils.mapToString(mb));
+		System.out.println(Utils.mapToString(mc));
+		System.out.println(Utils.mapToString(md));
+		System.out.println(mb.get("blue"));
+		System.out.println((mb.containsKey("green") ? "TRUE" : "FALSE"));
 	}
 }
 <<<<<<<<<<<<<<<<<<<< PrintTest
 import org.pureprogrammer.Utils;
 
 public class PrintTest {
-	static int i = 32, j = -64;
+	static final int i = 32;
+	static final int j = -64;
 	public static void main(String[] args) {
-		final double f = 32.0, h = -128.0;
+		final boolean b = true;
+		final boolean B = false;
+		final double f = 32.0;
+		final double h = -128.0;
 		final String s = "Hello";
-		System.out.print(Utils.join("", i, j));
-		System.out.println(Utils.join("", f, h));
+		System.out.println(Utils.join("", (b ? "TRUE" : "FALSE"), " ", (B ? "TRUE" : "FALSE")));
+		System.out.print(Utils.join("", i, " ", j));
+		System.out.println(Utils.join("", f, " ", h));
 		System.out.println(s);
-		System.out.print(Utils.join("", i, s, f));
+		System.out.print(Utils.join("", i, " ", s, " ", f));
 		System.out.println();
-		System.out.print(Utils.join("", s, h, j));
+		System.out.print(Utils.join("", s, " ", h, " ", j));
 		System.out.println();
-		i = 64;
-		j = 128;
-		System.out.println(Utils.join("", i, j, "Goodbye"));
-		System.out.println(Utils.join("", "Goodbye", h, f));
+		System.out.println(Utils.join("", i, " ", j, " ", "Goodbye"));
+		System.out.println(Utils.join("", "Goodbye", " ", h, " ", f));
 	}
 }
 <<<<<<<<<<<<<<<<<<<< ScalarDeclTest
 import org.pureprogrammer.Utils;
 
 public class ScalarDeclTest {
-	static int i = 32, j = -64, k;
+	static final int i = 32;
+	static final int j = -64;
+	static final int k = 60 * 60 * 24;
+	static final int m = 326 / 2;
 	static class Class1 {
-		public static final String s = "";
-		public static final String t = "hello";
-		public static final String u = "bye";
+		public static int pi = 3;
+		public static byte s = 40;
+		public static short t = 326;
+		public static long u = 3261963;
 	}
 	public static void main(String[] args) {
-		final double f = 32.0, g = 0.0, h = -128.0;
-		System.out.println(Utils.join("", i, " ", j, " ", k));
-		System.out.println(Utils.join("", f, " ", g, " ", h));
+		final double f = 32.0;
+		final double g = 0.0;
+		final double h = -128.0;
+		System.out.println(Utils.join("", Class1.s, " ", Class1.t, " ", Class1.u));
+		System.out.println(Utils.join("", i, " ", j, " ", k, " ", m));
+		System.out.println(Utils.join("", f, " ", g, " ", h, " ", Class1.pi));
 	}
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 public class SwitchTest {
-	public static void main(String[] args) {
-		int i = 10;
-		final String c = "A";
-		final String s = "Hello";
+	static void Func1(int i) {
 		switch (i) {
 			case 1:
-				++i;
+				System.out.println(1);
 				break;
 			case 2:
-				i += 2;
+				System.out.println(2);
 				break;
 		}
+	}
+	static void Func2(String c) {
 		switch (c) {
 			case "A":
 			case "B":
 			case "C":
-				++i;
+				System.out.println("ABC");
 				break;
 			case "D":
 			case "E":
 			case "F":
-				i += 2;
+				System.out.println("DEF");
 				break;
 			default:
-				i += 3;
+				System.out.println("Default");
 				break;
 		}
+	}
+	static void Func3(String s) {
 		switch (s) {
 			case "Hello":
-				++i;
+				System.out.println("Hello");
 				break;
 			case "Goodbye":
 			case "Adios":
-				i += 2;
+				System.out.println("Chao");
 				break;
 			default:
-				i += 3;
+				System.out.println("Default");
 				break;
 		}
+	}
+	public static void main(String[] args) {
+		int i = 1;
+		Func1(i);
+		i = 2;
+		Func1(i);
+		String c = "A";
+		Func2(c);
+		c = "B";
+		Func2(c);
+		c = "C";
+		Func2(c);
+		Func2("D");
+		Func2("E");
+		Func2("F");
+		Func2("G");
+		String s = "Hello";
+		Func3(s);
+		s = "Adios";
+		Func3(s);
+		Func3("Nothing");
 	}
 }
 <<<<<<<<<<<<<<<<<<<< TryCatchTest
 public class TryCatchTest {
-	static double testfunc(double i) throws Exception {
+	static double testfunc(double i) throws IllegalArgumentException {
 		if (i < 0.0) {
-			throw new Exception("message");
+			throw new IllegalArgumentException("message");
 		}
 		return Math.sqrt(i);
 	}
@@ -411,6 +522,8 @@ public class TryCatchTest {
 		try {
 			i = testfunc(i);
 			System.out.println(i);
+		} catch (IllegalArgumentException ex) {
+			System.out.println("Invalid Argument Exception");
 		} catch (RuntimeException ex) {
 			System.out.println("Runtime Exception");
 		} catch (Exception ex) {
@@ -427,21 +540,25 @@ public class TupleDeclTest {
 	static final Tuple.T3<Integer, Double, String> SD = Tuple.makeTuple(326, 1.618, "goodbye");
 
 	static class Class1 {
-		public Tuple.T3<Integer, Double, String> c = Tuple.makeTuple(1, 3.1415, "hello");
-		public Tuple.T3<Integer, Double, String> d = Tuple.makeTuple(326, 1.618, "goodbye");
+		private Tuple.T3<Integer, Double, String> c;
+		private Tuple.T3<Integer, Double, String> d;
+		public Class1() {
+			c = Tuple.makeTuple(1, 3.1415, "hello");
+			d = Tuple.makeTuple(326, 1.618, "goodbye");
+		}
 	}
 	public static void main(String[] args) {
-		final Tuple.T3<Integer, Double, String> c = Tuple.makeTuple(SC);
+		final Tuple.T3<Integer, Double, String> c = SC;
 		final Tuple.T3<Integer, Double, String> d = Tuple.makeTuple(326, 1.618, "goodbye");
 		int a;
 		double b;
 		String s;
-		System.out.println(String.valueOf(c));
+		System.out.println(Utils.tupleToString(c));
 		a = c.first();
 		b = c.second();
 		s = c.third();
 		System.out.println(Utils.join("", a, " ", b, " ", s));
-		System.out.println(d);
+		System.out.println(Utils.tupleToString(d));
 		a = d.first();
 		b = d.second();
 		s = d.third();
@@ -462,3 +579,4 @@ public class WhileTest {
 		} while (i < 10);
 	}
 }
+<<<<<<<<<<<<<<<<<<<< finis

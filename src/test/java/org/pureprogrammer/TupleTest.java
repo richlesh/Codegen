@@ -8,7 +8,7 @@ class TupleTest {
 
 	@Test
 	void testTuple2() {
-		Tuple.T2 t2 = Tuple.makeTuple("Hello", 326);
+		Tuple.T2<String, Integer> t2 = Tuple.makeTuple("Hello", 326);
 		assertEquals("Hello", t2.first());
 		assertEquals(326, t2.second());
 		assertEquals("<\"Hello\", 326>", t2.toString());
@@ -16,7 +16,7 @@ class TupleTest {
 
 	@Test
 	void testTuple3() {
-		Tuple.T3 t3 = Tuple.makeTuple(3.1415,"Hello", 326);
+		Tuple.T3<Double, String, Integer> t3 = Tuple.makeTuple(3.1415,"Hello", 326);
 		assertEquals(3.1415, t3.first());
 		assertEquals("Hello", t3.second());
 		assertEquals(326, t3.third());

@@ -1,3 +1,0 @@
-$ javac -Xlint FileTest.java
-$ java -ea FileTest       
-Hello

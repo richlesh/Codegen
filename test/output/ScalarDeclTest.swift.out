@@ -1,3 +1,0 @@
-$ swiftc ScalarDeclTest.swift -I . -L . -lUtils
-$ ./ScalarDeclTest       
-32.0 0.0 -128.0

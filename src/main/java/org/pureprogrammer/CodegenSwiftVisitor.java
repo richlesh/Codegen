@@ -46,7 +46,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
             { "void", "Void"}, 
             { "bool", "Bool" }, 
             { "byte", "UInt8" }, 
-            { "char", "String" },
+            { "char", "Character" },
             { "short", "Int16" }, 
             { "int16", "Int16" }, 
             { "int", "Int" }, 
@@ -61,7 +61,8 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
             { "codepoint_t", "Int" }, 
             { "basic_exception", "BaseError" },
             { "runtime_exception", "RuntimeError" },
-            { "number_format_exception", "NumberFormatError" }, 
+            { "number_format_exception", "NumberFormatError" },
+            { "invalid_argument_exception", "InvalidArgumentError" },
             { "io_exception", "RuntimeError" },
             { "regex", "NSRegularExpression" },
             { "filehandle", "FileHandle" },
@@ -928,7 +929,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitCatchClause(CodegenParser.CatchClauseContext ctx) {
         setCurrentContext(ctx);
         TypeData type = new TypeData("basic_exception", this);
-        String id = ctx.id() == null ? "_" : ctx.id().accept(this);
+        String id = ctx.id() == null ? "ex" : ctx.id().accept(this);
         StringBuilder result = new StringBuilder();
         if (ctx.scalarType() != null) {
             ctx.scalarType().accept(this);
@@ -940,11 +941,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         result.append(indent + blockClose + " catch ");
         if (ctx.catchAll == null) {
             id = tempName(id);
-            result.append("_".equals(id) ? "" : "let ");
-            result.append(id);
-            result.append(" as ");
-            result.append(type.getActualTypeName());
-            result.append(" ");
+            result.append("let ").append(id).append(" as ").append(type.getActualTypeName()).append(" ");
         }
         appendBlockBegin(result);
         newScope("Catch", type.getGenericTypeName());
@@ -985,47 +982,55 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
     }
 
     @Override public String visitAssertion(CodegenParser.AssertionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
     @Override public String visitInvariant(CodegenParser.InvariantContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
     @Override public String visitPrecondition(CodegenParser.PreconditionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
     @Override public String visitPostcondition(CodegenParser.PostconditionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("assert(" + expr + ", " + msg + ")");
-        } else {
-            return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("assert(" + expr + ", " + msg + ")");
+            } else {
+                return simpleStatement("assert(" + expr + ", \"" + escapeQuotes(expr) + "\")");
+            }
         }
+        return "";
     }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -1125,51 +1130,6 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         return result.toString(); 
     }
 
-    @Override public String visitList2Subscript(CodegenParser.List2SubscriptContext ctx) {
-        String result = super.visitList2Subscript(ctx);
-        if (ctx.forceUnwrap != null)
-            result += "!";
-        return result; 
-    }
-    
-    @Override public String visitMap2Lookup(CodegenParser.Map2LookupContext ctx) {
-        setCurrentContext(ctx);
-        String name = ctx.object().accept(this);
-        TypeData lvalueType = getNodeType(ctx.object());
-        if (lvalueType != null) {
-            setNodeType(ctx, lvalueType.getSubtype(2));
-        } else {
-            setNodeType(ctx, undefinedType);
-        }
-        StringBuilder result = new StringBuilder();
-        result.append(decorateMember(name));
-        result.append('[');
-        result.append(ctx.expr().accept(this));
-        result.append(']');
-        if (ctx.forceUnwrap != null)
-            result.append("!");
-        return result.toString(); 
-    }
-
-    @Override public String visitTuple2Subscript(CodegenParser.Tuple2SubscriptContext ctx) {
-        setCurrentContext(ctx);
-        String name = ctx.object().accept(this);
-        int which = Integer.valueOf(ctx.expr().accept(this));
-        TypeData lvalueType = getNodeType(ctx.object());
-        if (lvalueType != null) {
-            setNodeType(ctx, lvalueType.getSubtype(which));
-        } else {
-            setNodeType(ctx, undefinedType);
-        }
-        StringBuilder result = new StringBuilder();
-        result.append(decorateMember(name));
-        result.append(".");
-        result.append(which - 1);
-        if (ctx.forceUnwrap != null)
-            result.append("!");
-        return result.toString(); 
-    }
-
     @Override public String visitMapItem(CodegenParser.MapItemContext ctx) {
         setCurrentContext(ctx);
         return ctx.expr(0).accept(this) + ": " + ctx.expr(1).accept(this);
@@ -1180,13 +1140,15 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
 //////////////////////////////////////////////////////////////////////////////
     @Override
     public String visitStringCast(CodegenParser.StringCastContext ctx) {
+        setCurrentContext(ctx);
+        setNodeType(ctx, stringType);
         String expr = ctx.expr().accept(this);
-        TypeData type = getNodeType(ctx);
-        if (type != null && (type.isStringType() || type.isCompoundType())) {
-            setNodeType(ctx, "<string>");
-            return ctx.expr().accept(this);
+        TypeData type = getNodeType(ctx.expr());
+        if (type.isStringType()) {
+            return expr;
+        } else {
+            return super.visitStringCast(ctx);
         }
-        return super.visitStringCast(ctx);
     }
 
     @Override public String visitAssignExpr(CodegenParser.AssignExprContext ctx) {
@@ -1195,17 +1157,17 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         String op1 = "";
         if (ctx.lvalue() != null) op1 = ctx.lvalue().accept(this);
         if (ctx.listSubscript() != null) op1 = ctx.listSubscript().accept(this);
-        if (ctx.list2Subscript() != null) op1 = ctx.list2Subscript().accept(this);
         if (ctx.mapLookup() != null) {
             op1 = ctx.mapLookup().accept(this);
             if (!op.equals("=")) op1 += "!";
         }
-        if (ctx.map2Lookup() != null) {
-            op1 = ctx.map2Lookup().accept(this);
-            if (!op.equals("=")) op1 += "!";
-        }
         setNodeType(ctx, getNodeType(ctx.getChild(0)));
         String op2 = ctx.expr().accept(this);
+/*        if (getNodeType(ctx).isCharType() && getNodeType(ctx.expr()).isCharType() &&
+            op2.charAt(0) != '\"') {
+            op2 = "String(" + op2 + ")";
+        }
+*/
         StringBuilder result = new StringBuilder();
         if (op.equals("&&&=")) {    // String append
             fatal(!getNodeType(ctx.lvalue()).isStringType(), "String append not on string type");
@@ -1403,7 +1365,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         for (int i = 0; i < expr.size(); ++i) {
         	String s = expr.get(i).accept(this);
             TypeData type = getNodeType(expr.get(i));
-            if (type.isNumberType())
+            if (type.isNumberType() || type.isBooleanType())
                 s = "String(" + s + ")";
             if (i != 0)
             	result.append(" + ");

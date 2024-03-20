@@ -1,19 +1,21 @@
 #!/usr/bin/env python3;
 import Utils
+import copy
 
-c = (1, 3.1415, "hello")
-d = (1, 3.1415, "hello")
+SC = (1, 3.1415, "hello")
+SD = (326, 1.618, "goodbye")
 
 class Class1 :
-	c = (1, 3.1415, "hello")
-	d = (326, 1.618, "goodbye")
+	def __init__(self) :
+		self.c = (1, 3.1415, "hello")
+		self.d = (326, 1.618, "goodbye")
 
 # Begin Main
-c = (1, 3.1415, "hello")
+c = copy.deepcopy(SC)
 d = (326, 1.618, "goodbye")
-print(str(c))
+print(Utils.tupleToString(c))
 (a, b, s) = c
 print(str(a) + " " + str(b) + " " + s)
-print(str(d))
+print(Utils.tupleToString(d))
 (a, b, s) = d
 print(str(a) + " " + str(b) + " " + s)

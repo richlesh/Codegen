@@ -3,26 +3,28 @@
 import math
 
 def testfunc(i) :
-	assert i >= 0.0, "Sqrt arg must be non-negative!"
 	j = math.sqrt(i)
-	assert j >= 0.0, "Sqrt result must be non-negative!"
 	return j
 
 # Begin Main
 i = 3.0
-assert i == 3.0, "i == 3.0"
 i = testfunc(i)
-assert i <= 3.0, "i <= 3.0"
 print(str(i))
+assert i > 0.0, "i > 0.0"
+assert i > 0.0, "i > 0.0"
+assert i > 0.0, "i > 0.0"
+assert i > 0.0, "i > 0.0"
+assert i < 0.0, "i must be negative!"
 <<<<<<<<<<<<<<<<<<<< ClassDeclTest
 #!/usr/bin/env python3;
 from enum import Enum, auto
+import Utils
 
 AN_INT_CONST = 3
 def func1_and_func2(an_int, a_bool) :
 	return an_int if a_bool else 0
 class ColorRedGreenBlue(Enum):
-	RED_GREEN = auto()
+	RED_GREEN = 0
 	GREEN_BLUE = auto()
 	BLUE_GREEN = auto()
 	RED = 10
@@ -40,8 +42,11 @@ class ClassOneTwo :
 
 # Begin Main
 abc_def = func1_and_func2(326, True)
+print(str(abc_def))
 abc_def = func1_and_func2(326, False)
+print(str(abc_def))
 abc_def = AN_INT_CONST
+print(str(abc_def))
 an_object = ClassOneTwo(3, "Hello")
 an_int = an_object.get_int()
 a_string = an_object.get_string()
@@ -50,7 +55,7 @@ print(str(abc_def))
 print(str(an_int))
 print(a_string)
 print(str(color_red_green_blue))
-print(str(ColorRedGreenBlue.BLUE))
+print(str(ColorRedGreenBlue.BLUE.value))
 <<<<<<<<<<<<<<<<<<<< CommentsTest
 #!/usr/bin/env python3;
 # This is a comment
@@ -67,14 +72,14 @@ print("Hello")
 from enum import Enum, auto
 
 class ColorRedGreenBlue(Enum):
-	RED_GREEN = auto()
+	RED_GREEN = 0
 	GREEN_BLUE = auto()
 	BLUE_GREEN = auto()
 	RED = 10
 	GREEN = auto()
 	BLUE = auto()
 class DaysOfWeek(Enum):
-	MONDAY = auto()
+	MONDAY = 0
 	TUESDAY = auto()
 	WEDNESDAY = auto()
 	THURSDAY = auto()
@@ -84,17 +89,34 @@ class DaysOfWeek(Enum):
 
 # Begin Main
 print(str(ColorRedGreenBlue.GREEN_BLUE))
-print(str(ColorRedGreenBlue.GREEN_BLUE))
-print(str(ColorRedGreenBlue.GREEN_BLUE.value))
+value = ColorRedGreenBlue.GREEN_BLUE.value
+print(str(value))
 print(str(ColorRedGreenBlue.BLUE))
-print(str(ColorRedGreenBlue.BLUE))
-print(str(ColorRedGreenBlue.BLUE.value))
+value = ColorRedGreenBlue.BLUE.value
+print(str(value))
 print(str(DaysOfWeek.TUESDAY))
-print(str(DaysOfWeek.THURSDAY))
+value = DaysOfWeek.THURSDAY.value
+print(str(value))
+dow = DaysOfWeek.WEDNESDAY
+print(str(dow))
+value = dow.value
+print(str(value))
+color = ColorRedGreenBlue(12)
+print(str(color))
+value = color.value
+print(str(value))
+dow2 = DaysOfWeek(3)
+print(str(dow2))
+value = dow2.value
+print(str(value))
+b = dow == dow2
+print(("TRUE" if b else "FALSE"))
+b = dow == DaysOfWeek.WEDNESDAY
+print(("TRUE" if b else "FALSE"))
 <<<<<<<<<<<<<<<<<<<< EvalTest
 #!/usr/bin/env python3;
 # Begin Main
-print("True")
+print("True Eval")
 print("2")
 print("2")
 print("!2")
@@ -119,7 +141,6 @@ for c in s :
 import numpy
 
 # Begin Main
-i = 10
 for i in range(0, 10 + 1) :
 	print(str(i))
 for j in range(0, 10, 2) :
@@ -143,70 +164,99 @@ while j > 0 :
 #!/usr/bin/env python3;
 def Func1(a, b) :
 	return a if b else 0
+def Func2(s) :
+	return s + "!"
 
 # Begin Main
 a = Func1(326, True)
+print(str(a))
 a = Func1(326, False)
 print(str(a))
+s = "Hello"
+s2 = Func2(s)
+s3 = Func2("Goodbye")
+print(s2)
+print(s3)
 <<<<<<<<<<<<<<<<<<<< IfTest
 #!/usr/bin/env python3;
+def Func1(f) :
+	if (f < 64.0) :
+		print("Less")
+	if (f < 64.0) :
+		print("Less")
+	else :
+		print("Equal or More")
+	if (f < 64.0) :
+		print("Less")
+	elif (f > 64.0) :
+		print("More")
+	else :
+		print("Equal")
+
 # Begin Main
 f = 32.0
-if (f < 64) :
-	print("Less")
-if (f < 64) :
-	print("Less")
-else :
-	print("Equal or More")
-if (f < 64) :
-	print("Less")
-elif (f > 64) :
-	print("More")
-else :
-	print("Equal")
+Func1(f)
+f = 64.0
+Func1(f)
+f = 65.0
+Func1(f)
 <<<<<<<<<<<<<<<<<<<< ListDeclTest
 #!/usr/bin/env python3;
 import Utils
+import copy
 
-a = [1, 2, 3]
-b = a
-c = []
-d = []
-e = []
+SA = [1, 2, 3]
+SB = SA[:]
+SC = [1, 4, 9]
+SD = [None] * 10
+SE = []
 
 class Class1 :
-	a = []
-	b = []
-	c = []
-	d = []
-	e = []
+	ma = []
+	mb = []
+	mc = []
 	def __init__(self) :
-		self.a = []
-		self.b = self.a
-		self.c = [1, 2, 3, 4]
-		self.d = [1, 5, 9]
-		self.e = []
+		self.ma = []
+		self.mb = [1, 2, 3, 4]
+		self.mc = [1, 5, 9]
 
 # Begin Main
-ma = [None] * 32
-mb = ma
-mc = [1, 2, 3, 4]
-md = [1, 5, 9]
-me = []
-print(str(ma))
-print(str(mb))
-print(str(mc))
-print(str(md))
-print(str(me))
+a = [None] * 16
+a.append(10)
+a.append(20)
+a.append(30)
+a.pop()
+b = copy.deepcopy(a)
+c = [1, 2, 3, 4]
+d = [1, 4, 9, 16]
+e = []
+f = a[:]
+
+b[0] = 1
+b[1] = 2
+f[0] = 3
+print(Utils.listToString(SA))
+print(Utils.listToString(SB))
+print(Utils.listToString(SC))
+print(Utils.listToString(SD))
+print(Utils.listToString(SE))
+
+print(Utils.listToString(a))
+print(Utils.listToString(b))
+print(Utils.listToString(c))
+print(Utils.listToString(d))
+print(Utils.listToString(e))
+print(Utils.listToString(f))
 <<<<<<<<<<<<<<<<<<<< MapDeclTest
 #!/usr/bin/env python3;
 import Utils
+import copy
 
-a = {}
-b = {}
-c = {}
-d = {}
-e = {}
+sa = {}
+sb = {}
+sc = {}
+sd = {}
+se = {}
 
 class Class1 :
 	a = {}
@@ -219,95 +269,133 @@ class Class1 :
 			"a": 1,
 			"b": 2,
 			"c": 3}
-		self.b = self.a
+		self.b = {
+			"d": 1,
+			"e": 2,
+			"f": 3}
 		self.c = {
-			"a": 1,
-			"b": 5,
-			"c": 9}
+			"g": 1,
+			"h": 5,
+			"i": 9}
 		self.d = {}
 		self.e = {}
 
 # Begin Main
 ma = {}
-mb = ma
+ma["red"] = 1
+ma["blue"] = 2
+mb = copy.deepcopy(ma)
+mb["yellow"] = 3
 mc = {
-	"a": 1,
-	"b": 2,
-	"c": 3
+	"g": 1,
+	"h": 2,
+	"i": 3
 }
 md = {
-	"a": 1,
-	"b": 5,
-	"c": 9
+	"j": 1,
+	"k": 5,
+	"l": 9
 }
-print(str(ma))
-print(str(mb))
-print(str(mc))
-print(str(md))
+print(Utils.mapToString(ma))
+print(Utils.mapToString(mb))
+print(Utils.mapToString(mc))
+print(Utils.mapToString(md))
+print(str(mb["blue"]))
+print(("TRUE" if ("green" in mb.keys()) else "FALSE"))
 <<<<<<<<<<<<<<<<<<<< PrintTest
 #!/usr/bin/env python3;
-i, j = 32, -64
+i = 32
+j = -64
 
 # Begin Main
-f, h = 32.0, -128.0
+b = True
+B = False
+f = 32.0
+h = -128.0
 s = "Hello"
-print(str(i) + str(j), end="")
-print(str(f) + str(h))
+print(("TRUE" if b else "FALSE") + " " + ("TRUE" if B else "FALSE"))
+print(str(i) + " " + str(j), end="")
+print(str(f) + " " + str(h))
 print(s)
-print(str(i) + s + str(f), end="")
+print(str(i) + " " + s + " " + str(f), end="")
 print()
-print(s + str(h) + str(j), end="")
+print(s + " " + str(h) + " " + str(j), end="")
 print()
-i = 64
-j = 128
-print(str(i) + str(j) + "Goodbye")
-print("Goodbye" + str(h) + str(f))
+print(str(i) + " " + str(j) + " " + "Goodbye")
+print("Goodbye" + " " + str(h) + " " + str(f))
 <<<<<<<<<<<<<<<<<<<< ScalarDeclTest
 #!/usr/bin/env python3;
-i, j = 32, -64
+i = 32
+j = -64
+k = 60 * 60 * 24
+m = int(326 / 2)
 class Class1 :
-	s = ""
-	t = "hello"
-	u = "bye"
+	pi = 3
+	s = 40
+	t = 326
+	u = 3261963
 
 # Begin Main
-f, g, h = 32.0, 0.0, -128.0
-print(str(i) + " " + str(j) + " " + str(k))
-print(str(f) + " " + str(g) + " " + str(h))
+f = 32.0
+g = 0.0
+h = -128.0
+print(str(Class1.s) + " " + str(Class1.t) + " " + str(Class1.u))
+print(str(i) + " " + str(j) + " " + str(k) + " " + str(m))
+print(str(f) + " " + str(g) + " " + str(h) + " " + str(Class1.pi))
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 #!/usr/bin/env python3;
 import Utils
 
+def Func1(i) :
+	match i :
+		case 1 :
+			print(str(1))
+		case 2 :
+			print(str(2))
+def Func2(c) :
+	match c :
+		case "A"|"B"|"C" :
+			print("ABC")
+		case "D"|"E"|"F" :
+			print("DEF")
+		case _ :
+			print("Default")
+def Func3(s) :
+	match s :
+		case "Hello" :
+			print("Hello")
+		case "Goodbye"|"Adios" :
+			print("Chao")
+		case _ :
+			print("Default")
+
 # Begin Main
-i = 10
+i = 1
+Func1(i)
+i = 2
+Func1(i)
 c = "A"
+Func2(c)
+c = "B"
+Func2(c)
+c = "C"
+Func2(c)
+Func2("D")
+Func2("E")
+Func2("F")
+Func2("G")
 s = "Hello"
-match i :
-	case 1 :
-		i += 1
-	case 2 :
-		i += 2
-match c :
-	case "A","B","C" :
-		i += 1
-	case "D","E","F" :
-		i += 2
-	case _ :
-		i += 3
-match s :
-	case "Hello" :
-		i += 1
-	case "Goodbye","Adios" :
-		i += 2
-	case _ :
-		i += 3
+Func3(s)
+s = "Adios"
+Func3(s)
+Func3("Nothing")
 <<<<<<<<<<<<<<<<<<<< TryCatchTest
 #!/usr/bin/env python3;
 import math
 
 def testfunc(i) :
 	if (i < 0.0) :
-		raise Exception("message")
+		raise InvalidArgumentError("message")
 	return math.sqrt(i)
 
 # Begin Main
@@ -315,6 +403,8 @@ i = 3.0
 try :
 	i = testfunc(i)
 	print(str(i))
+except InvalidArgumentError as ex :
+	print("Invalid Argument Exception")
 except RuntimeError as ex :
 	print("Runtime Exception")
 except Exception as ex :
@@ -324,21 +414,23 @@ except Exception as ex :
 <<<<<<<<<<<<<<<<<<<< TupleDeclTest
 #!/usr/bin/env python3;
 import Utils
+import copy
 
 SC = (1, 3.1415, "hello")
 SD = (326, 1.618, "goodbye")
 
 class Class1 :
-	c = (1, 3.1415, "hello")
-	d = (326, 1.618, "goodbye")
+	def __init__(self) :
+		self.c = (1, 3.1415, "hello")
+		self.d = (326, 1.618, "goodbye")
 
 # Begin Main
-c = (SC)
+c = copy.deepcopy(SC)
 d = (326, 1.618, "goodbye")
-print(str(c))
+print(Utils.tupleToString(c))
 (a, b, s) = c
 print(str(a) + " " + str(b) + " " + s)
-print(str(d))
+print(Utils.tupleToString(d))
 (a, b, s) = d
 print(str(a) + " " + str(b) + " " + s)
 <<<<<<<<<<<<<<<<<<<< WhileTest
@@ -352,3 +444,4 @@ while True :
 	print(str(i))
 	i += 1
 	if not(i < 10) : break
+<<<<<<<<<<<<<<<<<<<< finis

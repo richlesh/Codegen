@@ -7,17 +7,19 @@ use warnings;
 
 sub testfunc {
 	my ($i) = @_;
-	if ($i < 0) {
-		die Error::Simple->new("message");
+	if ($i < 0.0) {
+		die Error::InvalidArgumentException->new("message");
 	}
 	return sqrt($i);
 }
 MAIN:
 {
-	my $i = 3;
+	my $i = 3.0;
 	try {
 		$i = testfunc($i);
 		print $i, "\n";
+	} catch (Error::InvalidArgumentException $ex) {
+		print "Invalid Argument Exception\n";
 	} catch (Error::RuntimeException $ex) {
 		print "Runtime Exception\n";
 	} catch (Error::Simple $ex) {

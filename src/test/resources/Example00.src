@@ -12,15 +12,15 @@ Pragma: UseUtils
 BeginProgram: Example00
 ScalarDecl: <bool> global_bool_S
 ScalarDecl: <byte> global_byte_S
-ScalarDecl: <char> global_char_S
+#ScalarDecl: <char> global_char_S
 ScalarDecl: <short> global_short_S
 ScalarDecl: <int16> global_int16_S
 ScalarDecl: <int> global_int_S
 ScalarDecl: <int32> global_int32_S
 ScalarDecl: <long> global_long_S
 ScalarDecl: <int64> global_int64_S
-ScalarDecl: <double> global_double_S
-ScalarDecl: <string> global_string_S
+#ScalarDecl: <double> global_double_S
+#ScalarDecl: <string> global_string_S
 ScalarDecl: <getbyte_t> global_get_byte_S
 ScalarDecl: <codepoint_t> global_codepoint_S
 ScalarDecl: const <bool> global_bool_const_K = FALSE
@@ -48,12 +48,8 @@ Private:
 
 Public:
 	BeginFunction: void __INIT(<double> temp_in_celsius_V)
-	Statement: temperature_C::incr_count_M()
-	BeginEval: language eq "rs"
-		Return: @@@ Temperature{temperature_in_celsius: temp_in_celsius} @@@
-	ElseEval:
+		Statement: temperature_C::incr_count_M()
 		Assign: temperature_in_celsius_m = temp_in_celsius_V
-	EndEval
 	EndFunction
 	
 	BeginFunction: <double> get_celsius_M() const
@@ -73,50 +69,70 @@ Public:
 	EndFunction
 	
 	BeginFunction: static <int> get_count_M() const
-		Return: count_m
+		Return: loadAtomic(count_m)
 	EndFunction
 	
 	BeginFunction: static void incr_count_M()
-		Assign: count_m = count_m + 1
+		Statement: addAtomic(count_m, 1)
 	EndFunction
 EndClass
 
 BeginEval: language eq "rs"
-@@@#[allow(dead_code)]@@@
+@@@#[allow(unused_variables)]@@@
 EndEval
 
 BeginMain:
 	ScalarDecl: <bool> local_bool_v = true
-	ScalarDecl: <int32> local_int_v
+	ScalarDecl: <int32> local_int_v = 0
 	ScalarDecl: <double> local_double_v = 1.23
 	ScalarDecl: <string> local_string_v = "Hello"
-	ScalarDecl: <basic_exception> local_exception_v
+#	ScalarDecl: <basic_exception> local_exception_v
 	ScalarDecl: final <int32> const_int32_v = 326
 	ScalarDecl: final <int64> const_int64_v = 3261963L
 	ScalarDecl: final <double> const_double_v = 3.1415926
 	ScalarDecl: final <string> const_string_v = "Goodbye"
-	ListDecl: [<bool>] bool_list_v
-	ListDecl: [<int>] int_list_v
-	ListDecl: [<codepoint_t>] codepoint_list_v
-	ListDecl: [<basic_exception>] exception_list_v
-	MapDecl: {<string>|<int>} int_map_v
-	MapDecl: {<string>|<basic_exception>} exception_map_v
-	TupleDecl: «<int>|<string>» two_tuple_v
-	TupleDecl: «<string>|<double>|<basic_exception>» three_tuple_v
-	ScalarDecl: <regex> reggie_v = qr/^.*x$/gi
-	UserTypeDecl: ≤color_C≥ c_v = color_C::red_E
-	UserTypeDecl: ≤temperature_C≥ t_v = new temperature_C(0.0)
+	ListDecl: [<bool>] bool_list_v := true, false
+	ListDecl: [<int>] int_list_v := 1, 2, 3
+	ListDecl: [<codepoint_t>] codepoint_list_v := 100, 200, 300
+	ListDecl: [<string>] string_list_v := toOwned("abc"), toOwned("def")
+#	ListDecl: [<basic_exception>] exception_list_v
+	MapDecl: {<string>|<int>} int_map_v := 
+		toOwned("Hello") => 326,
+		toOwned("Goodbye") => 623
+#	MapDecl: {<string>|<basic_exception>} exception_map_v
+	TupleDecl: final «<int>|<string>» two_tuple_v := 326, "Chao"
+	TupleDecl: final «<string>|<double>|<int>» three_tuple_v := toOwned("Hello"), 3.1415, 326
+	ScalarDecl: final <regex> reggie_v = qr/^.*x$/gi
+	UserTypeDecl: final ≤color_C≥ c_v = color_C::red_E
+	UserTypeDecl: final ≤temperature_C≥ t_v = new temperature_C(0.0)
 	PrintLine: "Temperature Count: ", temperature_C::get_count_M()
-	ListDecl: [[<int>]] int_2D_list_v
-	ListDecl: [{<string>|≤color_C≥}] map_list_v
-	ListDecl: [«<string>|<int>|<double>»] tuple_list_v
-	MapDecl: {<string>|[<int>]}  list_map_v
-	MapDecl: {<string>|{<string>|<double>}} map_map_v
-	MapDecl: {<string>|«<string>|<int>»} tuple_map_v
-	TupleDecl: «[<int>]|{<string>|≤temperature_C≥}|«<string>|<int>|<double>»» fancy_tuple_v
+	ListDecl: final [[<int>]] int_2D_list_v
+	ListDecl: final [{<string>|≤color_C≥}] map_list_v
+	ListDecl: final [«<string>|<int>|<double>»] tuple_list_v
+	MapDecl: final {<string>|[<int>]}  list_map_v
+	MapDecl: final {<string>|{<string>|<double>}} map_map_v
+	MapDecl: final {<string>|«<string>|<int>»} tuple_map_v
+	TupleDecl: final «<int>|[<int>]» list_tuple_v := 326, deepCopy(int_list_v)
+	TupleDecl: final «<int>|{<string>|<int>}» map_tuple_v := 326, deepCopy(int_map_v)
+	TupleDecl: final «<int>|«<int>|<string>»» tuple_tuple_v := 326, deepCopy(two_tuple_v)
+	TupleDecl: final «[<int>]|[<string>]|{<string>|<int>}|«<string>|<int>|<double>»» fancy_tuple_v :=
+		deepCopy(int_list_v),
+		deepCopy(string_list_v),
+		deepCopy(int_map_v),
+		tuple(toOwned("Goodbye"), 1963, 3.1415926)
 
+	PrintLine: "localBool: ", local_bool_v
+	Assign: local_bool_v = false
+	PrintLine: "localBool: ", local_bool_v
+	PrintLine: "localInt: ", local_int_v
 	Assign: local_int_v = 0x7fffffff
 	PrintLine: "localInt: ", local_int_v
+	PrintLine: "localDouble: ", local_double_v
+	Assign: local_double_v = 4.56
+	PrintLine: "localDouble: ", local_double_v
+	PrintLine: "localString: ", local_string_v
+	Assign: local_string_v = "Goodbye"
+	PrintLine: "localString: ", local_string_v
 	Assign: local_int_v = -0x7fffffff
 	PrintLine: "localInt: ", local_int_v
 	Assign: local_int_v = 0x80000000
@@ -138,11 +154,49 @@ BeginMain:
 	PrintLine: "constInt64: ", const_int64_v
 	PrintLine: "constDouble: ", const_double_v
 	PrintLine: "constString: ", const_string_v
-	PrintLine: "boolList: ", listsize(bool_list_v)
-	PrintLine: "intList: ", listsize(int_list_v)
-	PrintLine: "codepointList: ", listsize(codepoint_list_v)
-	PrintLine: "exceptionList: ", listsize(exception_list_v)
-	PrintLine: "intMap: ", mapsize(int_map_v)
-	PrintLine: "exceptionMap: ", mapsize(exception_map_v)
+
+#	PrintLine: "exceptionList: ", listsize(exception_list_v)
+#	PrintLine: "exceptionMap: ", mapsize(exception_map_v)
+
+	PrintLine: "boolList size: ", listsize(bool_list_v)
+	Statement: push(bool_list_v, false)
+	Statement: push(bool_list_v, true)
+	PrintLine: "boolList size: ", listsize(bool_list_v)
+	PrintLine: "boolList: ", listToString(bool_list_v)
+	
+	PrintLine: "intList size: ", listsize(int_list_v)
+	Statement: push(int_list_v, 4)
+	Statement: push(int_list_v, 5)
+	Statement: push(int_list_v, 6)
+	PrintLine: "intList size: ", listsize(int_list_v)
+	PrintLine: "intList: ", listToString(int_list_v)
+
+	PrintLine: "codepointList size: ", listsize(codepoint_list_v)
+	Statement: push(codepoint_list_v, ord('1'))
+	Statement: push(codepoint_list_v, ord('2'))
+	Statement: push(codepoint_list_v, ord('3'))
+	PrintLine: "codepointList size: ", listsize(codepoint_list_v)
+	PrintLine: "codepointList: ", listToString(codepoint_list_v)
+
+	PrintLine: "stringList size: ", listsize(string_list_v)
+	Statement: push(string_list_v, string("ghi"))
+	PrintLine: "stringList size: ", listsize(string_list_v)
+	PrintLine: "stringList: ", listToString(string_list_v)
+
+	PrintLine: "intMap size: ", mapsize(int_map_v)
+	Assign: int_map_v{toOwned("red")} = 1
+	Assign: int_map_v{toOwned("blue")} = 2
+	Assign: int_map_v{toOwned("blue")} = 3
+	PrintLine: "intMap size: ", mapsize(int_map_v)
+	PrintLine: "intMap: ", mapToString(int_map_v)
+
+	PrintLine: tupleToString(two_tuple_v)
+	PrintLine: tupleToString(three_tuple_v)
+	PrintLine: tupleToString(list_tuple_v)
+	PrintLine: tupleToString(map_tuple_v)
+	PrintLine: tupleToString(tuple_tuple_v)
+
+	PrintLine: tupleToString(fancy_tuple_v)
+
 EndMain
 EndProgram

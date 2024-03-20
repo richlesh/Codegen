@@ -77,7 +77,8 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
             { "codepoint_t", "" }, 
             { "basic_exception", "Error::Simple" },
             { "runtime_exception", "Error::RuntimeException" },
-            { "number_format_exception", "Error::NumberFormatException" }, 
+            { "number_format_exception", "Error::NumberFormatException" },
+            { "invalid_argument_exception", "Error::InvalidArgumentException" },
             { "io_exception", "Error::IOException" },
             { "regex", "" },
             { "filehandle", "" },
@@ -212,18 +213,6 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
-    /** 
-     * Perform setup actions based on debug setting.
-     */
-    @Override
-    public void setDebugModePreambleInfo() {
-//        if (debug) {
-            requires.add(ASSERT_IMPORT);
-//        } else {
-//            requires.add(ASSERT_IMPORT.replaceFirst("use", "no"));
-//        }
-    }
-
 //////////////////////////////////////////////////////////////////////////////
 // Parser Rules
 //////////////////////////////////////////////////////////////////////////////
@@ -347,7 +336,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
         boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
-        String init = "[]";
+        String init = "[(undef) x " + ctx.expr().accept(this) + "]";
         ctx.listType().accept(this);
         result.append(composeVarDecl(ctx.id().accept(this), getNodeType(ctx.listType()), false, false, ctx.isFinal != null, isStatic, false, null, init));
         return result.toString();
@@ -707,7 +696,7 @@ sub setFirstName {
                 '"' + ctx.scalarInit(i).id().accept(this) + '"':
                 ctx.scalarInit(i).id().accept(this);
             result.append(name);
-            addLocalSymbol(scalarInitType, name, isEnumDefScope(), null);
+            addLocalSymbol(scalarInitType, ctx.scalarInit(i).id().accept(this), isEnumDefScope(), null);
             if (ctx.scalarInit(i).expr() != null) {
                 result.append(" => { ordinal => ");
                 result.append(ctx.scalarInit(i).expr().accept(this));
@@ -749,7 +738,6 @@ sub setFirstName {
     @Override public String visitPrintLineStat(CodegenParser.PrintLineStatContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        result.append("print ");
         if (ctx.expr().size() > 0) {
             boolean first = true;
             for (int i = 0; i < ctx.expr().size(); ++i) {
@@ -764,15 +752,21 @@ sub setFirstName {
             }
         }
         int lastCharPos = result.length() - 1;
-        if (result.charAt(lastCharPos) == '"') {
+        if (lastCharPos > 0 && result.charAt(lastCharPos) == '"') {
             result.deleteCharAt(lastCharPos);
             result.append("\\n\"");
         } else {
             if (ctx.expr().size() > 0) result.append(", ");
             result.append("\"\\n\"");
         }
-        appendStatementEnd(result);
-        return indent + result.toString();
+        if (result.charAt(0) == '('){
+            result.append(')');
+            appendStatementEnd(result);
+            return indent + "print(" + result.toString();
+        } else {
+            appendStatementEnd(result);
+            return indent + "print " + result.toString();
+        }
     }
 
     @Override public String visitElseIfClause(CodegenParser.ElseIfClauseContext ctx) {
@@ -990,7 +984,7 @@ sub setFirstName {
     @Override public String visitCatchClause(CodegenParser.CatchClauseContext ctx) {
         requires.add("use Nice::Try;");
         setCurrentContext(ctx);
-        TypeData type = new TypeData("basic_exception", this);
+        TypeData type = new TypeData("<basic_exception>", this);
         String id = ctx.id() == null ? "ex" : ctx.id().accept(this);
         if (ctx.scalarType() != null) {
             ctx.scalarType().accept(this);
@@ -1000,9 +994,9 @@ sub setFirstName {
             type = getNodeType(ctx.userType());
         }
         StringBuilder result = new StringBuilder();
-        result.append(indent + blockClose + " catch (");
+        result.append(indent).append(blockClose).append(" catch (");
         result.append(type.getActualTypeName());
-        result.append(" $" + tempName(id) + ") "); 
+        result.append(" $").append(tempName(id)).append(") ");
         appendBlockBegin(result);
         newScope("Catch", type.getGenericTypeName());
         addLocalSymbol(type, id, false, null);
@@ -1044,54 +1038,65 @@ sub setFirstName {
     }
 
     @Override public String visitAssertion(CodegenParser.AssertionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("::assert(" + expr + ")");
-        } else {
-            return simpleStatement("::assert(" + expr + ")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(ASSERT_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("::assert(" + expr + ")");
+            } else {
+                return simpleStatement("::assert(" + expr + ")");
+            }
         }
+        return "";
     }
 
     @Override public String visitInvariant(CodegenParser.InvariantContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("::assert(" + expr + ")");
-        } else {
-            return simpleStatement("::assert(" + expr + ")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(ASSERT_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("::assert(" + expr + ")");
+            } else {
+                return simpleStatement("::assert(" + expr + ")");
+            }
         }
+        return "";
     }
 
     @Override public String visitPrecondition(CodegenParser.PreconditionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("::assert(" + expr + ")");
-        } else {
-            return simpleStatement("::assert(" + expr + ")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(ASSERT_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("::assert(" + expr + ")");
+            } else {
+                return simpleStatement("::assert(" + expr + ")");
+            }
         }
+        return "";
     }
 
     @Override public String visitPostcondition(CodegenParser.PostconditionContext ctx) {
-        setDebugModePreambleInfo();
-        String expr = ctx.expr(0).accept(this);
-        if (ctx.expr().size() == 2) {
-            String msg = ctx.expr(1).accept(this);
-            return simpleStatement("::assert(" + expr + ")");
-        } else {
-            return simpleStatement("::assert(" + expr + ")");
+        if (pragmaDefined(DEBUG_PRAGMA)) {
+            requires.add(ASSERT_IMPORT);
+            String expr = ctx.expr(0).accept(this);
+            if (ctx.expr().size() == 2) {
+                String msg = ctx.expr(1).accept(this);
+                return simpleStatement("::assert(" + expr + ")");
+            } else {
+                return simpleStatement("::assert(" + expr + ")");
+            }
         }
+        return "";
     }
 
     @Override
     public String visitDebug(CodegenParser.DebugContext ctx) {
         if (pragmaDefined(DEBUG_PRAGMA)) {
-            requires.add(CARP_IMPORT);
-            setDebugModePreambleInfo();
+            requires.add(UTILS_IMPORT);
             String condExpr = "1, ";
             List<ExprContext> list = ctx.expr();
             if (ctx.condExpr != null) {
@@ -1173,7 +1178,7 @@ sub setFirstName {
             result.append(decoration);
         }
         result.append("{'").append(member).append("'}");
-//        setNodeType(ctx, type);
+        setNodeType(ctx, type);
         return result.toString();
     }
 
@@ -1208,7 +1213,7 @@ sub setFirstName {
         SymbolInfo info = getSymbolInfoByFullyQualifiedName(result.split("[:\\.]+"));
         if (getNodeType(ctx).isEnumType() || (info != null && info.getParent().isEnumDef())) 
             return getFullyQualifiedName(result);
-        else return result;
+        else return decorateMember(result);
     }
 
     @Override public String visitStaticMethodAccess(CodegenParser.StaticMethodAccessContext ctx) {
@@ -1759,6 +1764,7 @@ sub setFirstName {
         setCurrentContext(ctx);
         setNodeType(ctx, "<string>");
         String s = ctx.STRING().getText();
+        s = s.charAt(0) == '"' ? s : s.substring(1);
         int len = s.length();
         String result = s.substring(1, len - 1);
         result = result.replaceAll("\\$(?![0-9]\\b)", "\\\\\\$");

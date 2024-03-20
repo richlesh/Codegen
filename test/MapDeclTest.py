@@ -1,11 +1,12 @@
 #!/usr/bin/env python3;
 import Utils
+import copy
 
-a = {}
-b = {}
-c = {}
-d = {}
-e = {}
+sa = {}
+sb = {}
+sc = {}
+sd = {}
+se = {}
 
 class Class1 :
 	a = {}
@@ -18,28 +19,36 @@ class Class1 :
 			"a": 1,
 			"b": 2,
 			"c": 3}
-		self.b = self.a
+		self.b = {
+			"d": 1,
+			"e": 2,
+			"f": 3}
 		self.c = {
-			"a": 1,
-			"b": 5,
-			"c": 9}
+			"g": 1,
+			"h": 5,
+			"i": 9}
 		self.d = {}
 		self.e = {}
 
 # Begin Main
 ma = {}
-mb = ma
+ma["red"] = 1
+ma["blue"] = 2
+mb = copy.deepcopy(ma)
+mb["yellow"] = 3
 mc = {
-	"a": 1,
-	"b": 2,
-	"c": 3
+	"g": 1,
+	"h": 2,
+	"i": 3
 }
 md = {
-	"a": 1,
-	"b": 5,
-	"c": 9
+	"j": 1,
+	"k": 5,
+	"l": 9
 }
-print(str(ma))
-print(str(mb))
-print(str(mc))
-print(str(md))
+print(Utils.mapToString(ma))
+print(Utils.mapToString(mb))
+print(Utils.mapToString(mc))
+print(Utils.mapToString(md))
+print(str(mb["blue"]))
+print(("TRUE" if ("green" in mb.keys()) else "FALSE"))
