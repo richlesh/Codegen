@@ -8,24 +8,29 @@
  * Copyright © 2020 Richard Lesh.  All rights reserved.
  *****************************************************************************/
 
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#[macro_use]
 mod utils;
+use std::env;
 use std::error;
 use std::process::Command;
 use std::sync::Arc;
 
-static global_bool_const_k:bool = true;
-static global_byte_const_k:u8 = 0x7F;
-static global_char_const_k:char = 'a';
-static global_short_const_k:i16 = 32767;
-static global_int16_const_k:i16 = 0x7FFF;
-static global_int_const_k:isize = 2147483647;
-static global_int32_const_k:i32 = 0x7FFFFFFF;
-static global_long_const_k:i64 = 9223372036854775807_i64;
-static global_int64_const_k:i64 = 0x7FFFFFFF;
-static global_double_const_k:f64 = 3.141593f64;
-static global_string_const_k:&str = "Hello, World!";
-static global_getbyte_t_const_k:u8 = 65;
-static global_codepoint_t_const_k:i32 = 65536;
+const global_bool_const_k:bool = true;
+const global_byte_const_k:u8 = 0x7F;
+const global_char_const_k:char = 'a';
+const global_short_const_k:i16 = 32767;
+const global_int16_const_k:i16 = 0x7FFF;
+const global_int_const_k:isize = 2147483647;
+const global_int32_const_k:i32 = 0x7FFFFFFF;
+const global_long_const_k:i64 = 9223372036854775807_i64;
+const global_int64_const_k:i64 = 0x7FFFFFFF;
+const global_double_const_k:f64 = 3.141593f64;
+const global_string_const_k:&str = "Hello, World!";
+const global_getbyte_t_const_k:u8 = 65;
+const global_codepoint_t_const_k:u32 = 65536;
 
 fn bubba_func(a:&str, b:&str, c:f64, d:isize) -> String {
 	return String::from(a) + b + &c.to_string() + &d.to_string();
@@ -41,25 +46,28 @@ fn thrower2() -> Result<(), Arc<dyn error::Error>> {
 
 // One line comment
 fn main() {
+	let args: Vec<String> = env::args().collect();
 	println!("Debug Test");
+	utils::debug(global_bool_const_k, String::from("Should see this debug statement."), file!(), line!());
+	utils::debug(!global_bool_const_k, String::from("Should not see this debug statement."), file!(), line!());
+	utils::debug(true, String::from("Should see this debug statement also."), file!(), line!());
+	utils::debug(true, 123.to_string() + &456.to_string() + &768.to_string() + " Concat debug.", file!(), line!());
 
 	println!("UseUnicode Test");
-	println!("No Unicode");
-	assert!(false, "Unicode is not available!");
+	println!("Unicode");
 
 	println!("Utils Test");
-	println!("No Utils");
-	assert!(false, "Utils is not available!");
+	println!("Utils");
 
 	println!("Language Pragma eq Test");
-	let sourceLang:&str = "Source Language: ";
-	println!("{}swift", sourceLang);
+	const sourceLang:&str = "Source Language: ";
+	println!("{}rs", sourceLang);
 
 	println!("Language Pragma Regex Test");
-	println!("{}swift", sourceLang);
+	println!("{}py or rs", sourceLang);
 
 	println!("UseCmdArgs Integer Test");
-	println!("UseCmdArgs != 1");
+	println!("UseCmdArgs == 1");
 
 	println!("UseCmdArgs Test");
 	println!("Program: {}", utils::program_name().expect("program name should not be empty!"));
@@ -78,7 +86,7 @@ fn main() {
 		println!("Command Arg 2: {}", args[2]);
 	}
 
-	let mut a:String = ("C-3PO").to_string();
+	let mut a:String = String::from("C-3PO");
 	let mut b:i32 = 32;
 	let mut c:f64 = 3.1415f64;
 	let mut d:bool = true;
@@ -125,8 +133,8 @@ fn main() {
 	print!("{}{}{}{}", '"', '\t', '\'', '\n');
 	print!("'\t\"\t$fred[$x]\t@barney\t$wilma{{$x}}\t%betty\n");
 
-	let four:i32 = 4;
-	b = (2 + b.pow3 * four) as i32;
+	const four:i32 = 4;
+	b = (2 + b.pow(3) * four) as i32;
 	println!("{}", b);
 	assert!(b == 138583906, "b == 138583906");
 	println!("{}", 2_i64.pow(50));
@@ -199,7 +207,7 @@ fn main() {
 	assert!(b == 1, "b == 1");
 
 	println!("Test Bit Shift Operators");
-	let INITIAL:i32 = 0x12345678;
+	const INITIAL:i32 = 0x12345678;
 	b = INITIAL;
 	println!("Initial: {} = 0x{}", b, format!("{:x}", b));
 	b = b << 4;
@@ -316,7 +324,7 @@ fn main() {
 
 	println!("If Statement Test");
 	b = 42;
-	let mut result:isize = 0;
+	let mut result:isize;
 	if b > 10 {
 		result = 1;
 	} else if b > 0 {
@@ -554,16 +562,17 @@ fn main() {
 	assert!(last_value == 2, "last_value == 2");
 
 	println!("ForEach Statement Test");
-	let mut loop_str:String = ("Hello").to_string();
+	let mut loop_str:String = String::from("Hello");
 	let mut lastChar:char = ' ';
 	for ch in loop_str.chars() {
 		println!("{}", ch);
 		lastChar = ch;
 	}
-	println!("lastChar: {}", lastChar);
+	print!("lastChar: ");
+	println!("{}", lastChar);
 	assert!(lastChar == 'o', "lastChar == 'o'");
 
-	loop_str = String::from("Hello, world! 🥰🇺🇸");
+	loop_str = String::from("Hello, wørld! 🥰🇺🇸");
 	for ch in loop_str.chars() {
 		println!("{}", ch);
 	}
@@ -574,10 +583,10 @@ fn main() {
 
 	println!("Test Result: Hello, \u{52}\u{ed}\u{E7}\u{125}3.141593326");
 	a = String::from("Hello, ");
-	println!("{}", bubba_func(a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326));
+	println!("{}", bubba_func(&a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326));
 
 	println!("Test Result: Same as above but one letter per row.");
-	loop_str = bubba_func(a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326);
+	loop_str = bubba_func(&a, "\u{52}\u{ed}\u{E7}\u{125}", global_double_const_k, 326);
 	for ch in loop_str.chars() {
 		println!("{}", ch);
 	}
@@ -588,7 +597,7 @@ fn main() {
 	}
 
 	println!("Switch Statement Test");
-	let mut f:isize = 0;
+	let mut f:isize;
 	f = 1;
 	match f {
 		1 => {
@@ -751,7 +760,7 @@ fn main() {
 	println!("{}", result);
 	assert!(result == 4, "result == 4");
 
-	let s:&str = "bubba";
+	const s:&str = "bubba";
 	match s {
 		"not bubba" => {
 			result = 1;
@@ -770,12 +779,15 @@ fn main() {
 	assert!(result == 3, "result == 3");
 
 	println!("Passthrough Statement Test");
+	println!("Passthrough code");
 
 	println!("Exec Expression Test");
 	let mut exec_value:String = String::from_utf8(Command::new("sh").arg("-c").arg("date").arg("-u").output().expect("failed to execute process").stdout).unwrap();
 	println!("Date: {}", exec_value);
-	exec_value = String::from_utf8(Command::new("sh").arg("-c").arg("bash").arg("test.sh").output().expect("failed to execute process").stdout).unwrap();
-	println!("Source Files: {}", exec_value);
+	exec_value = String::from_utf8(Command::new("sh").arg("-c").arg("pwd").arg("{1}").output().expect("failed to execute process").stdout).unwrap();
+	println!("pwd: {}", exec_value);
+	exec_value = String::from_utf8(Command::new("sh").arg("-c").arg("./test.sh").arg("{1}").output().expect("failed to execute process").stdout).unwrap();
+	println!("Script: {}", exec_value);
 
 	match (|| -> Result<(), Arc<dyn error::Error>>{
 		println!("Try 1");
@@ -784,10 +796,11 @@ fn main() {
 	})() {
 		Ok(()) => {},
 		Err(ex) => {
-			if let Some(ex) = utils::isCustomErrorType(ex.clone(), utils::CustomError::NumberFormatError("".to_string())){
-				println!("Caught {}", format!("{}", ex));
+			if let Some(ex1) = utils::isCustomErrorType(ex.clone(), utils::CustomError::NumberFormatError("".to_string())){
+				println!("Caught {}", format!("{}", ex1));
 			} else {
-				println!("CatchAll{}", format!("{}", ex));
+				let ex2 = ex;
+				println!("Catch...{}", format!("{}", ex2));
 			}
 		}
 	};
@@ -800,10 +813,11 @@ fn main() {
 	})() {
 		Ok(()) => {},
 		Err(ex) => {
-			if let Some(ex) = utils::isCustomErrorType(ex.clone(), utils::CustomError::NumberFormatError("".to_string())){
-				println!("Caught {}", format!("{}", ex));
+			if let Some(ex3) = utils::isCustomErrorType(ex.clone(), utils::CustomError::RuntimeError("".to_string())){
+				println!("Caught {}", format!("{}", ex3));
 			} else {
-				println!("CatchAll {}", format!("{}", ex));
+				let ex4 = ex;
+				println!("Catch...{}", format!("{}", ex4));
 			}
 		}
 	};
@@ -816,10 +830,11 @@ fn main() {
 	})() {
 		Ok(()) => {},
 		Err(ex) => {
-			if let Some(ex) = utils::isCustomErrorType(ex.clone(), utils::CustomError::NumberFormatError("".to_string())){
-				println!("Caught {}", format!("{}", ex));
+			if let Some(ex5) = utils::isCustomErrorType(ex.clone(), utils::CustomError::RuntimeError("".to_string())){
+				println!("Caught {}", format!("{}", ex5));
 			} else {
-				println!("Catch...");
+				let ex = ex;
+				println!("Catch...{}", format!("{}", ex));
 			}
 		}
 	};

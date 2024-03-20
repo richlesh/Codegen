@@ -2,19 +2,17 @@
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
 #[macro_use]
-extern crate lazy_static;
-#[macro_use]
 mod utils;
+use num_enum::IntoPrimitive;
+use num_enum::TryFromPrimitive;
+use std::sync::atomic::AtomicIsize;
 
-lazy_static! {
-	static ref ClassOneTwo_a_class_member:isize = 326;
-}
+static ClassOneTwo_a_class_member:AtomicIsize = AtomicIsize::new(326);
 
 const AN_INT_CONST:isize = 3;
 fn func1_and_func2(an_int:isize, a_bool:bool) -> isize {
 	return if a_bool { an_int } else { 0 };
 }
-
 enum_str! {
 enum ColorRedGreenBlue {
 	RedGreen = 0,
@@ -25,7 +23,6 @@ enum ColorRedGreenBlue {
 	Blue = 12,
 }
 }
-
 struct ClassOneTwo {
 	a_string_member:String,
 	an_int_member:isize,
@@ -59,5 +56,5 @@ fn main() {
 	println!("{}", an_int);
 	println!("{}", a_string);
 	println!("{}", color_red_green_blue.name());
-	println!("{}", ColorRedGreenBlue::Blue as isize);
+	println!("{}", <ColorRedGreenBlue as Into<isize>>::into(ColorRedGreenBlue::Blue));
 }

@@ -8,11 +8,11 @@ mod utils;
 use std::collections::HashMap;
 
 lazy_static! {
-	static ref a:HashMap<String, isize> = HashMap::new();
-	static ref b:HashMap<String, isize> = HashMap::new();
-	static ref c:HashMap<String, isize> = HashMap::new();
-	static ref d:HashMap<String, isize> = HashMap::new();
-	static ref e:HashMap<String, isize> = HashMap::new();
+	static ref sa:HashMap<String, isize> = HashMap::new();
+	static ref sb:HashMap<String, isize> = HashMap::new();
+	static ref sc:HashMap<String, isize> = HashMap::new();
+	static ref sd:HashMap<String, isize> = HashMap::new();
+	static ref se:HashMap<String, isize> = HashMap::new();
 }
 
 struct Class1 {
@@ -25,17 +25,26 @@ struct Class1 {
 impl Class1 {
 	fn new() -> Class1 {
 		Class1 {
-			a: HashMap::new(),
-			b: HashMap::new(),
-			c: HashMap::new(),
+			a: [
+			("a".to_string(), 1),
+			("b".to_string(), 2),
+			("c".to_string(), 3)].into(),
+			b: [
+			("d".to_string(), 1),
+			("e".to_string(), 2),
+			("f".to_string(), 3)].into(),
+			c: [
+			("g".to_string(), 1),
+			("h".to_string(), 5),
+			("i".to_string(), 9)].into(),
 			d: HashMap::new(),
-			e: HashMap::new(),
+			e: HashMap::new()
 		}
 	}
 }
 fn main() {
 	let mut ma:HashMap<String, isize> = HashMap::new();
-	ma.insert("red".to_string(),  1);
+	ma.insert("red".to_string(), 1);
 	ma.insert("blue".to_string(), 2);
 	let mut mb:HashMap<String, isize> = ma.clone();
 	mb.insert("yellow".to_string(), 3);
@@ -53,6 +62,6 @@ fn main() {
 	println!("{}", map_to_string!(mb));
 	println!("{}", map_to_string!(mc));
 	println!("{}", map_to_string!(md));
-	println!("{}", mb.get("blue").copied().unwrap_or(0));
-	println!("{}", mb.get("green").copied().unwrap_or(0));
+	println!("{}", mb.get("blue").unwrap());
+	println!("{}", if mb.contains_key("green") {"TRUE"} else {"FALSE"});
 }
