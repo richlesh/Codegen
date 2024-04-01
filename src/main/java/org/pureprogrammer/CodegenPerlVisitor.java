@@ -61,8 +61,9 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
        actualTypes = Utils.map(new Object[][] { 
             { "void", ""}, 
             { "bool", "" }, 
-            { "byte", "" }, 
-            { "char", "" }, 
+            { "byte", "" },
+            { "byte_buffer", "" },
+            { "char", "" },
             { "short", "" }, 
             { "int16", "" }, 
             { "int", "" }, 
@@ -622,13 +623,19 @@ sub setFirstName {
         return result.toString();
     }
 
-    @Override public String visitNewObject(CodegenParser.NewObjectContext ctx) {
+    @Override
+    public String visitNewObject(CodegenParser.NewObjectContext ctx) {
         setCurrentContext(ctx);
-        String type = ctx.id().accept(this);
-        String result = "new " + ctx.id().accept(this) +
-                "(" + ctx.expr0List().accept(this) + ")";
-        setNodeType(ctx, ctx.id().accept(this));
-        return result.toString();
+        String result = "";
+        if (ctx.id().accept(this).equals("byte_buffer")) {
+            result = "\"\"";
+            setNodeType(ctx, "<" + ctx.id().accept(this) + ">");
+        } else {
+            result = "new " + ctx.id().accept(this) +
+                    "(" + ctx.expr0List().accept(this) + ")";
+            setNodeType(ctx, "≤" + ctx.id().accept(this) + "≥");
+        }
+        return result;
     }
 
     public String visitNewList(CodegenParser.NewListContext ctx) {

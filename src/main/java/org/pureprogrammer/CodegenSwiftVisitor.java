@@ -45,7 +45,8 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         actualTypes = Utils.map(new Object[][] { 
             { "void", "Void"}, 
             { "bool", "Bool" }, 
-            { "byte", "UInt8" }, 
+            { "byte", "UInt8" },
+            { "byte_buffer", "[UInt8]" },
             { "char", "Character" },
             { "short", "Int16" }, 
             { "int16", "Int16" }, 
@@ -474,13 +475,18 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitNewObject(CodegenParser.NewObjectContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        if (ctx.isTry != null)
-            result.append("try ");
-        result.append(ctx.id().accept(this));
-        result.append("(");
-        result.append(ctx.expr0List().accept(this));
-        result.append(")");
-        setNodeType(ctx, ctx.id().accept(this));
+        if (ctx.id().accept(this).equals("byte_buffer")) {
+            result.append("[UInt8](repeating: 0, count: " + ctx.expr0List().accept(this) + ")");
+            setNodeType(ctx, "<" + ctx.id().accept(this) + ">");
+        } else {
+            if (ctx.isTry != null)
+                result.append("try ");
+            result.append(ctx.id().accept(this));
+            result.append("(");
+            result.append(ctx.expr0List().accept(this));
+            result.append(")");
+            setNodeType(ctx, ctx.id().accept(this));
+        }
         return result.toString();
     }
 

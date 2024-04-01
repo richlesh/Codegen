@@ -48,8 +48,9 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         actualTypes = Stream.of(new Object[][] { 
             { "void", "void"}, 
             { "bool", "bool" }, 
-            { "byte", "unsigned char" }, 
-            { "char", "char" }, 
+            { "byte", "unsigned char" },
+            { "byte_buffer", "shared_ptr<unsigned char[]>" },
+            { "char", "char" },
             { "short", "short" }, 
             { "int16", "short" }, 
             { "int", "int" }, 
@@ -438,18 +439,25 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         boolean isDecl = ctx.getParent().getParent() instanceof CodegenParser.UserTypeDeclContext;
         StringBuilder result = new StringBuilder();
-        if (!isDecl) {
-            result.append("shared_ptr<");
+        if (ctx.id().accept(this).equals("byte_buffer")) {
+            result.append("shared_ptr<unsigned char[]>(");
+            result.append("new unsigned char[");
+            result.append(ctx.expr0List().accept(this));
+            result.append("])");
+        } else {
+            if (!isDecl) {
+                result.append("shared_ptr<");
+                result.append(ctx.id().accept(this));
+                result.append(">(");
+            }
+            result.append("new ");
             result.append(ctx.id().accept(this));
-            result.append(">(");
-        }
-        result.append("new ");
-        result.append(ctx.id().accept(this));
-        result.append("(");
-        result.append(ctx.expr0List().accept(this));
-        result.append(")");
-        if (!isDecl) {
+            result.append("(");
+            result.append(ctx.expr0List().accept(this));
             result.append(")");
+            if (!isDecl) {
+                result.append(")");
+            }
         }
         setNodeType(ctx, ctx.id().accept(this));
         return result.toString();

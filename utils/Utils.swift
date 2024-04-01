@@ -44,39 +44,39 @@ public class Utils : NSObject {
         if (b) { print("debug: " + filePath + "(" + String(line) + ") " + msg); }
     }
 
-	public static func ipow(_ base:Int32, _ exponent:Int32) -> Int32 {
-		assert(exponent >= 0, "ipow() exponent must be >=0 but was " + toString(exponent));
-		var exp:Int32 = exponent;
-		var result:Int32 = 1;
-		var pow:Int32 = base;
-		while (exp != 0) {
-			if ((exp & 1) == 1) {
-				result *= pow;
-			}
-			exp >>= 1;
-			if (exp != 0) {
-				pow *= pow;
-			}
-		}
-		return result;
-	}
+    public static func ipow(_ base:Int32, _ exponent:Int32) -> Int32 {
+        assert(exponent >= 0, "ipow() exponent must be >=0 but was " + toString(exponent));
+        var exp:Int32 = exponent;
+        var result:Int32 = 1;
+        var pow:Int32 = base;
+        while (exp != 0) {
+            if ((exp & 1) == 1) {
+                result *= pow;
+            }
+            exp >>= 1;
+            if (exp != 0) {
+                pow *= pow;
+            }
+        }
+        return result;
+    }
 
-	public static func lpow(_ base:Int64, _ exponent:Int32) -> Int64 {
-		assert(exponent >= 0, "lpow() exponent must be >=0 but was " + toString(exponent));
-		var exp:Int32 = exponent;
-		var result:Int64 = 1;
-		var pow:Int64 = base;
-		while (exp != 0) {
-			if ((exp & 1) == 1) {
-				result *= pow;
-			}
-			exp >>= 1;
-			if (exp != 0) {
-				pow *= pow;
-			}
-		}
-		return result;
-	}
+    public static func lpow(_ base:Int64, _ exponent:Int32) -> Int64 {
+        assert(exponent >= 0, "lpow() exponent must be >=0 but was " + toString(exponent));
+        var exp:Int32 = exponent;
+        var result:Int64 = 1;
+        var pow:Int64 = base;
+        while (exp != 0) {
+            if ((exp & 1) == 1) {
+                result *= pow;
+            }
+            exp >>= 1;
+            if (exp != 0) {
+                pow *= pow;
+            }
+        }
+        return result;
+    }
 
     private static func elementFormatter(_ value:Any?) -> String {
         if let nonNil = value {
@@ -221,6 +221,43 @@ public class Utils : NSObject {
             }
         }
         return nil;
+    }
+
+     public static func fread(_ list:inout [UInt8], _ count:Int, _ fh:FileHandle) -> Int {
+        let new_count = min(list.count, count);
+        do {
+            guard let data = try fh.read(upToCount: new_count) else { return 0; }
+            try data.withUnsafeBytes<UInt8> { (pointer: UnsafePointer<UInt8>) in
+                let buffer = UnsafeBufferPointer(start: pointer, count: data.count)
+                buffer.copyBytes(to: UnsafeMutableBufferPointer(start: &list, count: data.count))
+            }
+            return data.count;
+        } catch {
+            return 0;
+        }
+    }
+
+    public static func filesize(_ fh:FileHandle) -> Int64 {
+        var fileSize: UInt64 = 0
+        do {
+            let curPos = try fh.offset()
+            fileSize = try fh.seekToEnd()
+            try fh.seek(toOffset: curPos)
+        } catch {
+            return -1
+        }
+        return Int64(fileSize)
+    }
+
+    public static func filesize(_ filepath: String) -> Int64 {
+        var filesize: UInt64 = 0
+        do {
+            let attributes = try FileManager.default.attributesOfItem(atPath: filepath)
+            filesize = (attributes[.size] as? NSNumber)!.uint64Value
+        } catch {
+            return -1
+        }
+        return Int64(filesize)
     }
 
     public static func substr(_ s:String, _ startArg:Int, _ stopArg:Int = -1) -> String {

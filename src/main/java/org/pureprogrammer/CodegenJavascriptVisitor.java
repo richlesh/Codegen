@@ -52,8 +52,9 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
        actualTypes = Stream.of(new Object[][] { 
             { "void", ""}, 
             { "bool", "" }, 
-            { "byte", "" }, 
-            { "char", "" }, 
+            { "byte", "" },
+            { "byte_buffer", "" },
+            { "char", "" },
             { "short", "" }, 
             { "int16", "" }, 
             { "int", "" }, 
@@ -394,6 +395,21 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         appendBlockEnd(result);
         result.append(simpleStatement("main().catch( e => { console.error(e) } )"));
         return result.toString();
+    }
+
+    @Override
+    public String visitNewObject(CodegenParser.NewObjectContext ctx) {
+        setCurrentContext(ctx);
+        String result = "";
+        if (ctx.id().accept(this).equals("byte_buffer")) {
+            result = "new Uint8Array(" + ctx.expr0List().accept(this) + ")";
+            setNodeType(ctx, "<" + ctx.id().accept(this) + ">");
+        } else {
+            result = "new " + ctx.id().accept(this) +
+                    "(" + ctx.expr0List().accept(this) + ")";
+            setNodeType(ctx, "≤" + ctx.id().accept(this) + "≥");
+        }
+        return result;
     }
 
     // const DaysEnum = Object.freeze({"monday":1, "tuesday":2, "wednesday":3, ...})

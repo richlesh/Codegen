@@ -53,8 +53,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         actualTypes = Stream.of(new Object[][] { 
             { "void", "()"}, 
             { "bool", "bool" }, 
-            { "byte", "u8" }, 
-            { "char", "char" }, 
+            { "byte", "u8" },
+            { "byte_buffer", "[u8; %s]" },
+            { "char", "char" },
             { "short", "i16" }, 
             { "int16", "i16" }, 
             { "int", "isize" }, 
@@ -71,13 +72,13 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             { "runtime_exception", "utils::CustomError::RuntimeError" },
             { "number_format_exception", "utils::CustomError::NumberFormatError" },
             { "invalid_argument_exception", "utils::CustomError::InvalidArgumentError" },
-            { "io_exception", "io::Error" },
+            { "io_exception", "utils::CustomError::IOError" },
             { "regex", "Regex" },
-            { "filehandle", "fstream" },
-            { "ifilehandle", "ifstream" },
-            { "ofilehandle", "ofstream" },
-            { "ifilehandleBinary", "ifstream" },
-            { "ofilehandleBinary", "ofstream" },
+            { "filehandle", "fs::File" },
+            { "ifilehandle", "fs::File" },
+            { "ofilehandle", "fs::File" },
+            { "ifilehandleBinary", "fs::File" },
+            { "ofilehandleBinary", "fs::File" },
        }).collect(Collectors.toMap(data -> (String) data[0], data -> (String) data[1]));
         
         literals = Stream.of(new Object[][] {
@@ -117,7 +118,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         stdRequires = Stream.of(new Object[][] { 
             { "utils::", UTILS_IMPORT},
             { "RegexBuilder::", "use regex::RegexBuilder;"},
-            { "error::", "use std::error;"}
+            { "error::", "use std::error;"},
+            { "io::", "use std::io;"}
         }).collect(Collectors.toMap(data -> (String) data[0], data -> (String) data[1]));
 
         varReplacements = Stream.of(new Object[][] {
@@ -471,7 +473,16 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         }
         result.setLength(result.length() - (isClass ? 2 : statementEnd.length()));      // remove last statementEnd
         scalarInitType = null;
-        return result.toString();
+        String r = result.toString();
+        // See if we have [u8; %d] = [0; 240] expansion of byte_buffer type
+        if (r.contains("[u8; %s]")) {
+            Pattern p = Pattern.compile("(\\w+)\\]$");
+            Matcher m = p.matcher(r);
+            if (m.find()) {
+                r = String.format(r, m.group(1));
+            }
+        }
+        return r;
     }
 
     @Override
@@ -828,6 +839,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     private boolean functionThrows = false;
     // 'BeginFunction:' returnType ID '(' argDeclClause? (',' (argDeclClause | '...'))* ')' NL stat+ 'EndFunction' # FunctionDef
     @Override public String visitSharedFunctionDef(CodegenParser.SharedFunctionDefContext ctx) {
+        boolean addVoidReturn = false;
 	    setCurrentContext(ctx);
         functionThrows = false;
         String classname = getScope().name;
@@ -838,6 +850,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 	        returnType = new TypeData(getAnyType(ctx.returnType().anyType()), this);
 	    } else {
 	        returnType = new TypeData(ctx.returnType().getText(), this);
+            addVoidReturn = true;
 	    }
 	    String name = ctx.id().accept(this);
 	    boolean isStatic = ctx.isStatic != null && !isGlobalScope();
@@ -872,8 +885,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 functionThrows = true;
 		        result.append("Result<");
 		    	result.append(returnType.getActualTypeName());
-		        result.append(", Arc<dyn error::Error>>");
-		        requires.add("use std::sync::Arc;");
+                result.append(", utils::CustomError>");
+//                result.append(", Arc<dyn error::Error>>");
+//		        requires.add("use std::sync::Arc;");
 		    } else {
 		    	result.append(returnType.getActualTypeName());
 		    }
@@ -920,6 +934,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             for (CodegenParser.StatContext s : ctx.stat()) {
                 result.append(s.accept(this));
             }
+        }
+        if (addVoidReturn && hasFunctionDefThrows && ctx.exceptionTypes != null) {
+            result.append(indent + "return Ok(());\n");
         }
 	    decrIndentLevel();
 	    appendBlockEnd(result);
@@ -1013,19 +1030,16 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     public String visitNewObject(CodegenParser.NewObjectContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        result.append(ctx.id().accept(this));
-        result.append("::new(");
-        result.append(ctx.expr0List().accept(this));
-/*
-        for (int i = 0; i < ctx.expr0List().expr().size(); ++i) {
-        	if (i > 0) {
-        		result.append(",\n");
-        	}
-        	result.append(ctx.expr0List().expr(i).accept(this));
+        if (ctx.id().accept(this).equals("byte_buffer")) {
+            result.append("[0; " + ctx.expr0List().accept(this) + "]");
+            setNodeType(ctx, "<" + ctx.id().accept(this) + ">");
+        } else {
+            result.append(ctx.id().accept(this));
+            result.append("::new(");
+            result.append(ctx.expr0List().accept(this));
+            result.append(")");
+            setNodeType(ctx, "≤" + ctx.id().accept(this) + "≥");
         }
-*/
-        result.append(")");
-        setNodeType(ctx, ctx.id().accept(this));
         return result.toString();
     }
 
@@ -1540,15 +1554,15 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
-    private static Stack<Boolean> catchHandlerIsFirst = new Stack<>();
     // https://fettblog.eu/rust-error-handling/
     // 'BeginTry:' NL finallyClause? stat+ catchClause+ 'EndTry' NL
     @Override
     public String visitTryCatch(CodegenParser.TryCatchContext ctx) {
         setCurrentContext(ctx);
-        requires.add("use std::sync::Arc;");
+//        requires.add("use std::sync::Arc;");
         StringBuilder result = new StringBuilder();
-        result.append(indent + "match (|| -> Result<(), Arc<dyn error::Error>>");
+//        result.append(indent + "match (|| -> Result<(), Arc<dyn error::Error>>");
+        result.append(indent + "match (|| -> Result<(), utils::CustomError>");
         appendBlockBegin(result);
         incrIndentLevel();
         for (CodegenParser.StatContext s : ctx.stat()) {
@@ -1563,11 +1577,13 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         result.append(indent + "Err(ex) => ");
         appendBlockBegin(result);
         incrIndentLevel();
-        catchHandlerIsFirst.push(true);
+        result.append(indent + "match ex ");
+        appendBlockBegin(result);
+        incrIndentLevel();
         for (CodegenParser.CatchClauseContext s : ctx.catchClause()) {
             result.append(s.accept(this));
         }
-        catchHandlerIsFirst.pop();
+        decrIndentLevel();
         appendBlockEnd(result);
         decrIndentLevel();
         appendBlockEnd(result);
@@ -1592,30 +1608,21 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         }
         StringBuilder result = new StringBuilder();
         result.append(indent);
-        if (!catchHandlerIsFirst.peek()) {
-        	result.append("} else ");
-        } else {
-        	catchHandlerIsFirst.pop();
-            catchHandlerIsFirst.push(false);
-        }
         if (ctx.catchAll == null) {
-	        result.append("if let Some(");
-	        result.append(id);
-	        result.append(") = utils::isCustomErrorType(ex.clone(), ");
-	        result.append(type.getActualTypeName());
-	        result.append("(\"\".to_string()))");
-	        requires.add(UTILS_IMPORT);
+            result.append(type.getActualTypeName());
+            result.append("(ex) => ");
+        } else {
+            result.append("_ => ");
         }
         appendBlockBegin(result);
+        incrIndentLevel();
         newScope("Catch", type.getGenericTypeName());
         addLocalSymbol(type, id, false, null);
-        incrIndentLevel();
         for (CodegenParser.StatContext s : ctx.stat()) {
-            if (ctx.catchAll != null)
-                result.append(simpleStatement("let " + id + " = ex"));
             result.append(s.accept(this));
         }
         decrIndentLevel();
+        appendBlockEnd(result);
         deleteScope();
         return result.toString();
     }
@@ -1641,23 +1648,30 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 
     @Override public String visitCanThrow(CodegenParser.CanThrowContext ctx) {
         setCurrentContext(ctx);
-        return simpleStatement(visitChildren(ctx) + "?");
+        String result = visitChildren(ctx);
+        if (result.trim().length() == 0) {
+            return "";
+        }
+        return simpleStatement(result + "?");
     }
 
     @Override
     public String visitThrow(CodegenParser.ThrowContext ctx) {
-        requires.add("use std::sync::Arc;");
+//        requires.add("use std::sync::Arc;");
         String type = ctx.getChild(1).accept(this);
         StringBuilder result = new StringBuilder(indent);
-        result.append("return Err(Arc::new(");
+//        result.append("return Err(Arc::new(");
+        result.append("return Err(");
         result.append(type);
         String msg = ctx.expr() != null ? ctx.expr().accept(this) : "";
         result.append("(" + msg);
         if (ctx.expr() == null || !getNodeType(ctx.expr()).isOwnedStringType()) {
-        	result.append(".to_string())))");
+        	result.append(".to_string())");
         } else {
-        	result.append(")))");
+        	result.append(")");
         }
+//        result.append("))");
+        result.append(")");
         result.append(statementEnd);
         return result.toString();
     }

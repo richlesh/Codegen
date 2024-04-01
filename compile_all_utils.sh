@@ -30,9 +30,9 @@ cp utils/Utils.py ../py/projects
 cp utils/Utils.py test
 cp utils/Utils.py src/test/Resources/UnitTestScripts
 
-cp utils/utils.rs ../rs/examples
-cp utils/utils.rs ../rs/projects
-cp utils/utils.rs test
+cp utils/utils.rs ../rs/examples/rs_proj/src/bin/
+cp utils/utils.rs ../rs/projects/rs_proj/src/bin/
+cp utils/utils.rs test/rs_proj/src/bin/
 
 swiftc -emit-library -emit-module -parse-as-library Utils/Utils.swift
 cp libUtils.dylib test

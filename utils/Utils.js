@@ -178,6 +178,19 @@ module.exports = {
         });
     },
 
+    getbyteSync: function(fd) {
+        var byte_buffer = new Uint8Array(1);
+        var bytes_read = module.exports.fs.readSync(fd, byte_buffer);
+        return bytes_read == 0 ? -1 : byte_buffer[0];
+    },
+
+    putbyteSync: function(byte, fd) {
+        var byte_buffer = new Uint8Array(1);
+        byte_buffer[0] = byte;
+        var bytes_written = module.exports.fs.writeSync(fd, byte_buffer);
+        return bytes_written;
+    },
+
     getbyte: async function(istream) {
         var fd = await module.exports.getFD(istream);
         var bytesRead = 0;
@@ -249,6 +262,15 @@ module.exports = {
         const rl = module.exports.readline.createInterface(stream);
         for await (const line of rl) {
             yield line;
+        }
+    },
+
+    filesize: function(filepath) {
+        try {
+            return module.exports.fs.statSync(filepath).size;
+        } catch (err) {
+        console.log(err);
+            return -1;
         }
     },
 

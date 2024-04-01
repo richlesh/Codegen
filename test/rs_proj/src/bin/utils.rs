@@ -4,8 +4,9 @@
 use std::any::Any;
 use std::error::Error;
 use std::fmt::Display;
-use std::sync::Arc;
+use std::fs;
 use std::collections::HashMap;
+use std::io::{Seek, SeekFrom};
 use regex::Regex;
 
 pub fn debug(b:bool, msg:String, file:&str, line:u32) {
@@ -19,6 +20,7 @@ pub enum CustomError {
     RuntimeError(String),
     NumberFormatError(String),
     InvalidArgumentError(String),
+    IOError(String)
 }
 
 impl Display for CustomError {
@@ -32,26 +34,22 @@ impl Display for CustomError {
                 write!(f, "NumberFormatError {}", msg),
             CustomError::InvalidArgumentError(msg) => 
                 write!(f, "InvalidArgumentError {}", msg),
+            CustomError::IOError(msg) => 
+                write!(f, "IOError {}", msg),
         }
     }
 }
 
 impl Error for CustomError {}
 
-pub fn variant_eq<T>(a: &T, b: &T) -> bool {
-    std::mem::discriminant(a) == std::mem::discriminant(b)
+impl From<std::io::Error> for CustomError {
+    fn from(err: std::io::Error) -> Self {
+        CustomError::IOError(err.to_string())
+    }
 }
 
-pub fn isCustomErrorType(ex:Arc<dyn std::error::Error>, which:CustomError) -> Option<Arc<dyn std::error::Error>> {
-    if let Some(cError) = ex.downcast_ref::<CustomError>() {
-        if variant_eq(cError, &which) {
-            return Some(ex);
-        } else {
-            return None;
-        }
-    } else {
-        return None;
-    }
+pub fn variant_eq<T>(a: &T, b: &T) -> bool {
+    std::mem::discriminant(a) == std::mem::discriminant(b)
 }
 
 pub fn log_mod() {
@@ -359,4 +357,18 @@ pub fn regex_replace_all(pattern: Regex, text: &str, replace_with: &str) -> Stri
 
 pub fn regex_split(pattern: Regex, text: &str) -> Vec<String> {
     pattern.split(text).map(|s| s.to_string()).collect()
+}
+
+pub fn filesize(fh: &mut fs::File) -> i64 {
+    let cur_pos = fh.stream_position();
+    let file_size = fh.seek(SeekFrom::End(0)).expect("Can't seek to end of file");
+    fh.seek(SeekFrom::Start(cur_pos.unwrap())).expect("Can't seek to last position of file");
+    file_size as i64
+}
+
+pub fn getbyte(fh: &mut fs::File) -> i16 {
+  let mut buffer = [0u8; 1]; // Allocate a buffer for a single byte
+
+  let count = fh.read(&mut buffer)?; // Read 1 byte into the buffer
+  if count == 0 { -1 } else { buffer[0].into() } // Return the first element (the read byte)
 }

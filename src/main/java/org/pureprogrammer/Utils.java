@@ -2,6 +2,7 @@ package org.pureprogrammer;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -17,7 +18,7 @@ public class Utils {
         StackTraceElement ste = Thread.currentThread().getStackTrace()[2];
         String filename = ste.getFileName();
         if (filename.endsWith(".java")) 
-        	filename = filename.substring(0, filename.length() - 5);
+            filename = filename.substring(0, filename.length() - 5);
         if (b) System.out.println("debug: " + filename + "(" + ste.getLineNumber() + ") " + msg);
     }
     
@@ -25,59 +26,59 @@ public class Utils {
         StackTraceElement ste = Thread.currentThread().getStackTrace()[2];
         String filename = ste.getFileName();
         if (filename.endsWith(".java")) 
-        	filename = filename.substring(0, filename.length() - 5);
+            filename = filename.substring(0, filename.length() - 5);
         System.out.println("debug: " + filename + "(" + ste.getLineNumber() + ") " + msg);
     }
 
-	public static int ipow(int base, int exp) {
-		assert exp >= 0: "ipow() exponent must be >=0 but was " + exp;
-		int result = 1;
-		int pow = base;
-		while (exp != 0) {
-			if ((exp & 1) == 1) {
-				result *= pow;
-			}
-			exp >>= 1;
-			pow *= pow;
-		}
-		return result;
-	}
+    public static int ipow(int base, int exp) {
+        assert exp >= 0: "ipow() exponent must be >=0 but was " + exp;
+        int result = 1;
+        int pow = base;
+        while (exp != 0) {
+            if ((exp & 1) == 1) {
+                result *= pow;
+            }
+            exp >>= 1;
+            pow *= pow;
+        }
+        return result;
+    }
 
-	public static long lpow(long base, long exp) {
-		assert exp >= 0: "lpow() exponent must be >=0 but was " + exp;
-		long result = 1;
-		long pow = base;
-		while (exp != 0) {
-			if ((exp & 1) == 1) {
-				result *= pow;
-			}
-			exp >>= 1;
-			pow *= pow;
-		}
-		return result;
-	}
+    public static long lpow(long base, long exp) {
+        assert exp >= 0: "lpow() exponent must be >=0 but was " + exp;
+        long result = 1;
+        long pow = base;
+        while (exp != 0) {
+            if ((exp & 1) == 1) {
+                result *= pow;
+            }
+            exp >>= 1;
+            pow *= pow;
+        }
+        return result;
+    }
 
     public static String elementFormatter(Object o) {
-    	if (o == null) {
-    		return "null";
-    	} else if (o instanceof String) {
+        if (o == null) {
+            return "null";
+        } else if (o instanceof String) {
             return "\"" + o + "\"";
         } else if (o instanceof List) {
-        	return Utils.listToString((List)o);
+            return Utils.listToString((List)o);
         } else if (o instanceof Map) {
-        	return Utils.mapToString((Map)o);
+            return Utils.mapToString((Map)o);
         } else {
             return o.toString();
         }
     }
 
-	public static String join(String delim, Object... args) {
-		String[] s_args = new String[args.length];
-		for (int i = 0; i < args.length; ++i) {
-			s_args[i] = args[i].toString();
-		}
-		return String.join(delim, s_args);
-	}
+    public static String join(String delim, Object... args) {
+        String[] s_args = new String[args.length];
+        for (int i = 0; i < args.length; ++i) {
+            s_args[i] = args[i].toString();
+        }
+        return String.join(delim, s_args);
+    }
 
     public static <T> String listToString(List<T> list) {
         List<String> strList = new ArrayList<String>();
@@ -258,11 +259,21 @@ public class Utils {
     public static String getline() {
         return getline(cin_reader);
     }
+
     public static String getline(BufferedReader reader) {
         try {
             return reader.readLine();
         } catch (IOException ex) {
             return null;
+        }
+    }
+
+    public static long filesize(String filepath) {
+        File file = new File(filepath);
+        if (file.exists()) {
+            return file.length();
+        } else {
+            return -1;
         }
     }
 
@@ -704,16 +715,16 @@ public class Utils {
     public static String exec(String command)  {
         StringBuilder result = new StringBuilder();
         try {
-			Process process = Runtime.getRuntime().exec(command);
-			BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-			String line;
-			while ((line = reader.readLine()) != null) {
-				result.append(line);
-				result.append('\n');
-			}
-			reader.close();
+            Process process = Runtime.getRuntime().exec(command);
+            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+            String line;
+            while ((line = reader.readLine()) != null) {
+                result.append(line);
+                result.append('\n');
+            }
+            reader.close();
         } catch (Exception ex) {
-        	result.append(ex.getMessage());
+            result.append(ex.getMessage());
         }
         return result.toString();
     }

@@ -251,9 +251,10 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         initialize();
         actualTypes = Utils.map(new Object[][] { 
             { "void", "VOID"}, 
-            { "bool", "BOOLEAN" }, 
-            { "byte", "BYTE" }, 
-            { "char", "CHAR" }, 
+            { "bool", "BOOLEAN" },
+            { "byte", "BYTE" },
+            { "byte_buffer", "BYTE_BUFFER" },
+            { "char", "CHAR" },
             { "short", "SHORT" }, 
             { "int16", "INT16" }, 
             { "int", "INT" }, 
@@ -1903,9 +1904,15 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     @Override
     public String visitNewObject(CodegenParser.NewObjectContext ctx) {
         setCurrentContext(ctx);
-        String result = "new " + ctx.id().accept(this) +
-                "(" + ctx.expr0List().accept(this) + ")";
-        setNodeType(ctx, "≤" + ctx.id().accept(this) + "≥");
+        String result = "";
+        if (ctx.id().accept(this).equals("byte_buffer")) {
+            result = "new byte[" + ctx.expr0List().accept(this) + "]";
+            setNodeType(ctx, "<" + ctx.id().accept(this) + ">");
+        } else {
+            result = "new " + ctx.id().accept(this) +
+                    "(" + ctx.expr0List().accept(this) + ")";
+            setNodeType(ctx, "≤" + ctx.id().accept(this) + "≥");
+        }
         return result;
     }
 
@@ -2992,9 +2999,11 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             String require = macroDef.macros.get(language + "Require" + (pragmaDefined(UNICODE_PRAGMA) ? "U" : ""));
             if (require == null)
                 require = macroDef.macros.get(language + "Require");
-            if (require != null)
-                requires.add(require);
-
+            if (require != null) {
+                String[] reqs = require.split("\\\\n");
+                for (String req : reqs)
+                    requires.add(req);
+            }
             String replacementText = macroDef.macros.get(language + (pragmaDefined(UNICODE_PRAGMA) ? "U" : ""));
             if (replacementText ==  null)
                 replacementText = macroDef.macros.get(language);
@@ -3689,7 +3698,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
 
         TypeData opType1 = getNodeType(ctx.expr(0));
         TypeData opType2 = getNodeType(ctx.expr(1));
-        precondition(opType1.isIntegerType() && opType2.isIntegerType(), "Bitwise AND operands must be integers not " + opType1 + " and " + opType2);
+  //      precondition(opType1.isIntegerType() && opType2.isIntegerType(), "Bitwise AND operands must be integers not " + opType1 + " and " + opType2);
         setNodeType(ctx, opType1, opType2);
 
         return result;
@@ -4385,6 +4394,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
 
         public TypeData getSubtype(int which) {
             if (isStringType()) return new TypeData("<char>", visitor);
+            if (genericTypeName.equals("<byte_buffer>")) return new TypeData("<byte>", visitor);
             if (type == null)
                 return getSubtypeFromString(genericTypeName, which);
             return getSubtype(type, which);

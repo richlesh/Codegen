@@ -46,8 +46,9 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
        actualTypes = Utils.map(new Object[][] { 
             { "void", "void"}, 
             { "bool", "boolean" }, 
-            { "byte", "byte" }, 
-            { "char", "String" }, 
+            { "byte", "byte" },
+            { "byte_buffer", "byte[]" },
+            { "char", "String" },
             { "short", "short" }, 
             { "int16", "short" }, 
             { "int", "int" }, 

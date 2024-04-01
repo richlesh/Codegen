@@ -3,8 +3,10 @@
 #include <cmath>
 #include <cstdio>
 #include <cwchar>
+#include <filesystem>
 #include <ostream>
 #include <string>
+#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <unordered_map>
@@ -917,11 +919,6 @@ void push(std::vector<T> &v, T val) {
 }
 
 template<class T>
-T peek(std::vector<T> &v) {
-    return v.back();
-}
-
-template<class T>
 T pop(std::vector<T> &v) {
     T temp = v.back();
     v.pop_back();
@@ -931,11 +928,6 @@ T pop(std::vector<T> &v) {
 template<class T>
 void unshift(std::vector<T> &v, T val) {
     v.insert(v.begin(), val);
-}
-
-template<class T>
-T peek_front(std::vector<T> &v) {
-    return v.front();
 }
 
 template<class T>
@@ -1018,5 +1010,35 @@ std::vector<std::wstring> regex_findall(const std::wregex re, const std::wstring
         remaining = m.suffix().str();
     }
     return results;
+}
+
+long filesize(std::istream &fs) {
+	long cur_pos = fs.tellg();
+    fs.seekg(0L, std::ios_base::seekdir::end);
+    long file_size = fs.tellg();
+    fs.seekg(cur_pos, std::ios_base::seekdir::beg);
+	return file_size;
+}
+
+long filesize(std::string filepath){
+  std::error_code ec;  // To store potential errors
+  // Get file size with error handling
+  auto filesize = std::filesystem::file_size(filepath, ec);
+  if (!ec) {
+    return filesize;
+  } else {
+    return -1;
+  }
+}
+
+long filesize(std::wstring filepath){
+  std::error_code ec;  // To store potential errors
+  // Get file size with error handling
+  auto filesize = std::filesystem::file_size(filepath, ec);
+  if (!ec) {
+    return filesize;
+  } else {
+    return -1;
+  }
 }
 }

@@ -56,8 +56,9 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         actualTypes = Stream.of(new Object[][] { 
             { "void", ""}, 
             { "bool", "" }, 
-            { "byte", "" }, 
-            { "char", "" }, 
+            { "byte", "" },
+            { "byte_buffer", "" },
+            { "char", "" },
             { "short", "" }, 
             { "int16", "" }, 
             { "int", "" }, 
@@ -436,14 +437,21 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
-    @Override public String visitNewObject(CodegenParser.NewObjectContext ctx) {
+    @Override
+    public String visitNewObject(CodegenParser.NewObjectContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        result.append(ctx.id().accept(this));
-        result.append("(");
-        result.append(ctx.expr0List().accept(this));
-        result.append(")");
-        setNodeType(ctx, ctx.id().accept(this));
+        if (ctx.id().accept(this).equals("byte_buffer")) {
+            result.append("bytearray(" + ctx.expr0List().accept(this) + ")");
+            setNodeType(ctx, "<" + ctx.id().accept(this) + ">");
+        } else {
+            result.append(ctx.id().accept(this));
+            result.append("(");
+            result.append(ctx.expr0List().accept(this));
+            result.append(")");
+            setNodeType(ctx, ctx.id().accept(this));
+            setNodeType(ctx, "≤" + ctx.id().accept(this) + "≥");
+        }
         return result.toString();
     }
 

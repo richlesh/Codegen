@@ -1,13 +1,7 @@
 #!/bin/bash
 # filename lang [arg1] [arg2] [...]
 
-src_path=src/test/resources/
 dest_path=test/
-
-if [[ ! -d $src_path ]]; then 
-	echo Can\'t find source dir $src_path
-	exit 1
-fi
 
 if [[ ! -d $dest_path ]]; then 
 	echo Can\'t find output dir $dest_path
@@ -100,18 +94,19 @@ elif [[ $2 == "rs" ]]; then
 	echo ============================================================
 	if [[ -e /opt/local/bin/rustc ]]; then
 		if [[ -e $1.rs ]]; then
-			cp "$1.$2" Example_rs_proj/src/bin
+			cp "$1.$2" rs_proj/src/bin
 			echo -e "$ \x01rustc $1.rs\x01" > output/$1.$2.out
-			if [[ -e "$1" ]]; then rm $1; fi
+			if [[ -e "rs_proj/target/debug/$1" ]]; then rm "rs_proj/target/debug/$1"; fi
 #			rustc $1.rs 2>&1 >> output/$1.$2.out
-			pushd Example_rs_proj > /dev/null
+			pushd rs_proj > /dev/null
 			sed -i .bak "s/name = \".*\"/name = \"$1\"/" Cargo.toml
 			cargo build --bin $1 2>&1 | tee -a ../output/$1.$2.out 2>&1
-			if [[ -e "target/debug/$1" ]]; then
-				echo -e "$ \x01./$1 $3 $4 $5 $6 $7 $8 $9\x01" >> ../output/$1.$2.out
-				target/debug/$1 $3 $4 $5 $6 $7 $8 $9 2>&1 | tee -a ../output/$1.$2.out
-			fi
 			popd > /dev/null
+			if [[ -e "rs_proj/target/debug/$1" ]]; then
+				mv "rs_proj/target/debug/$1" .
+				echo -e "$ \x01./$1 $3 $4 $5 $6 $7 $8 $9\x01" >> output/$1.$2.out
+				./$1 $3 $4 $5 $6 $7 $8 $9 2>&1 | tee -a output/$1.$2.out
+			fi
 		else
 			echo $1.rs not found! | tee -a output/$1.$2.out
 		fi
