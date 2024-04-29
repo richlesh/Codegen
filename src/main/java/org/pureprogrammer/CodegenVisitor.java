@@ -624,6 +624,20 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitVariableLValue(CodegenParser.VariableLValueContext ctx);
 	/**
+	 * Visit a parse tree produced by the {@code StaticMemberAccessLValue}
+	 * labeled alternative in {@link CodegenParser#lvalue}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitStaticMemberAccessLValue(CodegenParser.StaticMemberAccessLValueContext ctx);
+	/**
+	 * Visit a parse tree produced by the {@code MapLookupLValue}
+	 * labeled alternative in {@link CodegenParser#lvalue}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitMapLookupLValue(CodegenParser.MapLookupLValueContext ctx);
+	/**
 	 * Visit a parse tree produced by the {@code ObjectRefLValue}
 	 * labeled alternative in {@link CodegenParser#lvalue}.
 	 * @param ctx the parse tree
@@ -631,12 +645,12 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitObjectRefLValue(CodegenParser.ObjectRefLValueContext ctx);
 	/**
-	 * Visit a parse tree produced by the {@code StaticMemberAccessLValue}
+	 * Visit a parse tree produced by the {@code ListSubscriptLValue}
 	 * labeled alternative in {@link CodegenParser#lvalue}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
-	T visitStaticMemberAccessLValue(CodegenParser.StaticMemberAccessLValueContext ctx);
+	T visitListSubscriptLValue(CodegenParser.ListSubscriptLValueContext ctx);
 	/**
 	 * Visit a parse tree produced by {@link CodegenParser#scalarInit}.
 	 * @param ctx the parse tree
@@ -980,6 +994,13 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitNewObject(CodegenParser.NewObjectContext ctx);
 	/**
+	 * Visit a parse tree produced by the {@code StringCatOps}
+	 * labeled alternative in {@link CodegenParser#expr}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitStringCatOps(CodegenParser.StringCatOpsContext ctx);
+	/**
 	 * Visit a parse tree produced by the {@code MapSize}
 	 * labeled alternative in {@link CodegenParser#expr}.
 	 * @param ctx the parse tree
@@ -1007,13 +1028,6 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitMultOps(CodegenParser.MultOpsContext ctx);
-	/**
-	 * Visit a parse tree produced by the {@code StringCat}
-	 * labeled alternative in {@link CodegenParser#expr}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitStringCat(CodegenParser.StringCatContext ctx);
 	/**
 	 * Visit a parse tree produced by the {@code LogicalOr}
 	 * labeled alternative in {@link CodegenParser#expr}.
@@ -1265,4 +1279,16 @@ public interface CodegenVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitId(CodegenParser.IdContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link CodegenParser#newID}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitNewID(CodegenParser.NewIDContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link CodegenParser#existingID}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitExistingID(CodegenParser.ExistingIDContext ctx);
 }

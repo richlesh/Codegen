@@ -27,7 +27,7 @@ const global_getbyte_t_const_k = 65;
 const global_codepoint_t_const_k = 65536;
 
 function bubbaFunc(a, b, c, d) {
-	return [[[a, b].join(''), c].join(''), d].join('');
+	return [a, b, c, d].join('');
 }
 
 function thrower1() {
@@ -53,11 +53,11 @@ const main = async () => {
 	console.log("Utils");
 
 	console.log("Language Pragma eq Test");
-	const sourceLang = "Source Language: ";
-	console.log([sourceLang, "js"].join(''));
+	const SOURCE_LANG = "Source Language: ";
+	console.log([SOURCE_LANG, "js"].join(''));
 
 	console.log("Language Pragma Regex Test");
-	console.log([sourceLang, "js or pl"].join(''));
+	console.log([SOURCE_LANG, "js or pl"].join(''));
 
 	console.log("UseCmdArgs Integer Test");
 	console.log("UseCmdArgs == 1");
@@ -126,8 +126,8 @@ const main = async () => {
 	process.stdout.write(["\"", "\t", "'", "\n"].join(''));
 	process.stdout.write("'\t\"\t$fred[$x]\t@barney\t$wilma{$x}\t%betty\n");
 
-	const four = 4;
-	b = 2 + Math.pow(b, 3) * four;
+	const FOUR = 4;
+	b = 2 + Math.pow(b, 3) * FOUR;
 	console.log(b);
 	assert(b === 138583906, "b === 138583906");
 	console.log(Math.pow(2, 50));
@@ -137,7 +137,7 @@ const main = async () => {
 	assert(Math.trunc(c * 10000.0) === 256, "Math.trunc(c * 10000.0) === 256");
 	d = a === "C-3PO" ? false : true;
 	assert(d, "d");
-	a = [[a, " R2-D2 "].join(''), 42].join('');
+	a = [a, " R2-D2 ", 42].join('');
 	console.log(a);
 	assert(a === "Goodbye R2-D2 42", "a === \"Goodbye R2-D2 42\"");
 	d = a === "R2-D2" ? true : false;
@@ -779,8 +779,8 @@ const main = async () => {
 			let ex1 = ex;
 			console.log(["Caught ", String(ex1)].join(''));
 		} else if (ex instanceof Error) {
-			let ex2 = ex;
-			console.log(["Catch...", String(ex2)].join(''));
+			let ex = ex;
+			console.log(["Catch...", String(ex)].join(''));
 		}
 	}
 	console.log("End Try 1");
@@ -793,8 +793,8 @@ const main = async () => {
 			let ex3 = ex;
 			console.log(["Caught ", String(ex3)].join(''));
 		} else if (ex instanceof Error) {
-			let ex4 = ex;
-			console.log(["Catch...", String(ex4)].join(''));
+			let ex = ex;
+			console.log(["Catch...", String(ex)].join(''));
 		}
 	}
 	console.log("End Try 2");

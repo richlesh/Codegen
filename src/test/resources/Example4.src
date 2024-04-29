@@ -36,8 +36,8 @@ Public:
 Public:
 	ScalarDecl: static const <double> KELVIN_TO_RANKINE = 1.8
 
-	BeginFunction: static <double> ratioROverK()
-		Return: Temperature_::KELVIN_TO_RANKINE
+	BeginFunction: static <double> ratio_Rankine_over_Kelvin()
+		Return: Temperature::KELVIN_TO_RANKINE
 	EndFunction
 
 Comment: Constructor
@@ -70,12 +70,12 @@ Comment: Kelvin setter
 
 Comment: Rankine getter
 	BeginFunction: <double> getRankine()
-		Return: this_.getKelvin() * Temperature_::KELVIN_TO_RANKINE
+		Return: this.getKelvin() * Temperature::KELVIN_TO_RANKINE
 	EndFunction
 
 Comment: Rankine setter
 	BeginFunction: void setRankine(<double> r)
-		Statement: setKelvin(r / ratioROverK())
+		Statement: setKelvin(r / ratio_Rankine_over_Kelvin())
 	EndFunction
 
 Comment: Fahrenheit getter
@@ -85,7 +85,7 @@ Comment: Fahrenheit getter
 
 Comment: Fahrenheit setter
 	BeginFunction: void setFahrenheit(<double> f)
-		Statement: setRankine(f + Temperature_::FAHRENHEIT_TO_RANKINE)
+		Statement: setRankine(f + Temperature::FAHRENHEIT_TO_RANKINE)
 	EndFunction
 
 EndClass
@@ -151,7 +151,7 @@ Public:
 	EndFunction
 	
 	BeginFunction: <string> find(<string> name)
-		Return: toOwned(dictionary{name})
+		Return: toOwned(dictionary{name}!)
 	EndFunction
 EndClass
 
@@ -232,7 +232,7 @@ BeginMain:
 	PrintLine: format("Fahrenheit: {0}", t.getFahrenheit())
 	PrintLine: format("Rankine: {0}", t.getRankine())
 	PrintLine: format("KELVIN_TO_RANKINE: {0}", Temperature::KELVIN_TO_RANKINE)
-	PrintLine: format("Rankine/Kelvin: {0}", Temperature::ratioROverK())
+	PrintLine: format("Rankine/Kelvin: {0}", Temperature::ratio_Rankine_over_Kelvin())
 	PrintLine:
 	
 	UserTypeDecl: ≤Stack≥ stack = new Stack()

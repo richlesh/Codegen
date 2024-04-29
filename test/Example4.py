@@ -16,60 +16,60 @@ class Temperature :
 	CELSIUS_TO_KELVIN = 273.15
 	FAHRENHEIT_TO_RANKINE = 459.67
 
-	privateStaticInt = 2
-	privateStaticFinalInt = 4
-	protectedStaticInt = 2
-	protectedStaticFinalInt = 4
-	publicStaticInt = 2
-	publicStaticFinalInt = 4
+	PRIVATE_STATIC_INT = 2
+	PRIVATE_STATIC_FINAL_INT = 4
+	PROTECTED_STATIC_INT = 2
+	PROTECTED_STATIC_FINAL_INT = 4
+	PUBLIC_STATIC_INT = 2
+	PUBLIC_STATIC_FINAL_INT = 4
 
 	KELVIN_TO_RANKINE = 1.8
 
-	def ratioROverK() :
+	def ratio_rankine_over_kelvin() :
 		return Temperature.KELVIN_TO_RANKINE
 
 # Constructor
-	def __init__(self, tempInCelsius) :
-		self.temperatureInCelsius = tempInCelsius
-		self.privateInt = 5
-		self.protectedInt = 6
-		self.publicInt = 7
+	def __init__(self, temp_in_celsius) :
+		self.temperature_in_celsius = temp_in_celsius
+		self.private_int = 5
+		self.protected_int = 6
+		self.public_int = 7
 
 # Celsius getter
-	def getCelsius(self) :
-		return self.temperatureInCelsius
+	def get_celsius(self) :
+		return self.temperature_in_celsius
 
 # Celsius setter
-	def setCelsius(self, temperatureInCelsius) :
-		self.temperatureInCelsius = temperatureInCelsius
+	def set_celsius(self, temperature_in_celsius) :
+		self.temperature_in_celsius = temperature_in_celsius
 
 # Kelvin getter
-	def getKelvin(self) :
-		return self.getCelsius() + Temperature.CELSIUS_TO_KELVIN
+	def get_kelvin(self) :
+		return self.get_celsius() + Temperature.CELSIUS_TO_KELVIN
 
 # Kelvin setter
-	def setKelvin(self, k) :
-		self.setCelsius(k - Temperature.CELSIUS_TO_KELVIN)
+	def set_kelvin(self, k) :
+		self.set_celsius(k - Temperature.CELSIUS_TO_KELVIN)
 
 # Rankine getter
-	def getRankine(self) :
-		return self.getKelvin() * Temperature.KELVIN_TO_RANKINE
+	def get_rankine(self) :
+		return self.get_kelvin() * Temperature.KELVIN_TO_RANKINE
 
 # Rankine setter
-	def setRankine(self, r) :
-		self.setKelvin(r / Temperature.ratioROverK())
+	def set_rankine(self, r) :
+		self.set_kelvin(r / Temperature.ratio_rankine_over_kelvin())
 
 # Fahrenheit getter
-	def getFahrenheit(self) :
-		return self.getRankine() - Temperature.FAHRENHEIT_TO_RANKINE
+	def get_fahrenheit(self) :
+		return self.get_rankine() - Temperature.FAHRENHEIT_TO_RANKINE
 
 # Fahrenheit setter
-	def setFahrenheit(self, f) :
-		self.setRankine(f + Temperature.FAHRENHEIT_TO_RANKINE)
+	def set_fahrenheit(self, f) :
+		self.set_rankine(f + Temperature.FAHRENHEIT_TO_RANKINE)
 
 class Stack :
 	stack = []
-	classStack = []
+	CLASS_STACK = []
 
 	def __init__(self) :
 		self.stack = []
@@ -86,14 +86,14 @@ class Stack :
 	def size(self) :
 		return len(self.stack)
 
-	def classSize() :
-		return len(Stack.classStack)
+	def class_size() :
+		return len(Stack.CLASS_STACK)
 
-	def setStack(self, i, v) :
+	def set_stack(self, i, v) :
 		if (len(self.stack) > i) :
 			self.stack[i] = v
 
-	def getStack(self, i) :
+	def get_stack(self, i) :
 		if (len(self.stack) > i) :
 			return self.stack[i]
 		else :
@@ -101,7 +101,7 @@ class Stack :
 
 class Dictionary :
 	dictionary = {}
-	publicDictionary = {}
+	PUBLIC_DICTIONARY = {}
 
 	def __init__(self) :
 		self.dictionary = {}
@@ -113,12 +113,12 @@ class Dictionary :
 		return self.dictionary[name]
 
 class Rank(Enum):
-	Private = 0
-	Captain = auto()
-	General = auto()
+	PRIVATE = 0
+	CAPTAIN = auto()
+	GENERAL = auto()
 
 class NameAndRank :
-	staticData = ("Bubba", Rank.General)
+	STATIC_DATA = ("Bubba", Rank.GENERAL)
 
 	def __init__(self, name, rank) :
 		d = Dictionary()
@@ -130,56 +130,56 @@ class NameAndRank :
 	def get(self) :
 		return copy.deepcopy(self.data)
 
-	def getRank(self) :
+	def get_rank(self) :
 		return self.rank
 
-	def toString(self) :
+	def to_string(self) :
 		result = ""
 		match self.data[1] :
-			case Rank.Private :
+			case Rank.PRIVATE :
 				result = "Private "
-			case Rank.Captain :
+			case Rank.CAPTAIN :
 				result = "Captain "
-			case Rank.General :
+			case Rank.GENERAL :
 				result = "General "
 		return result + self.data[0]
 
 class Color(Enum):
-	red = 0
-	green = auto()
-	blue = auto()
+	RED = 0
+	GREEN = auto()
+	BLUE = auto()
 
-def passColorFunction(c) :
+def pass_color_function(c) :
 	result = ""
 	match c :
-		case Color.red :
+		case Color.RED :
 			result = "red"
-		case Color.green :
+		case Color.GREEN :
 			result = "green"
-		case Color.blue :
+		case Color.BLUE :
 			result = "blue"
 	return result
 
-def returnColorFunction(i) :
+def return_color_function(i) :
 	match i :
 		case 10 :
-			result = Color.green
+			result = Color.GREEN
 		case 20 :
-			result = Color.blue
+			result = Color.BLUE
 		case _ :
-			result = Color.red
+			result = Color.RED
 	return result
 
 # Begin Main
 t = Temperature(0.0)
 
-t.setFahrenheit(-40.0)
-print("Celcius: {0}".format(t.getCelsius()))
-print("Kelvin: {0}".format(t.getKelvin()))
-print("Fahrenheit: {0}".format(t.getFahrenheit()))
-print("Rankine: {0}".format(t.getRankine()))
+t.set_fahrenheit(-40.0)
+print("Celcius: {0}".format(t.get_celsius()))
+print("Kelvin: {0}".format(t.get_kelvin()))
+print("Fahrenheit: {0}".format(t.get_fahrenheit()))
+print("Rankine: {0}".format(t.get_rankine()))
 print("KELVIN_TO_RANKINE: {0}".format(Temperature.KELVIN_TO_RANKINE))
-print("Rankine/Kelvin: {0}".format(Temperature.ratioROverK()))
+print("Rankine/Kelvin: {0}".format(Temperature.ratio_rankine_over_kelvin()))
 print()
 
 stack = Stack()
@@ -194,24 +194,24 @@ dict = Dictionary()
 dict.add("Rich", "555-5555")
 print(dict.find("Rich"))
 
-nar = NameAndRank("Rich", Rank.General)
-narTuple = nar.get()
-print(nar.toString())
+nar = NameAndRank("Rich", Rank.GENERAL)
+nar_tuple = nar.get()
+print(nar.to_string())
 
-c = Color.red
-if (c == Color.red) :
+c = Color.RED
+if (c == Color.RED) :
 	print("RED")
 
-c = Color.blue
-if (c == Color.red) :
+c = Color.BLUE
+if (c == Color.RED) :
 	print("RED")
-elif (c == Color.green) :
+elif (c == Color.GREEN) :
 	print("GREEN")
-elif (c == Color.blue) :
+elif (c == Color.BLUE) :
 	print("BLUE")
 
-print(passColorFunction(c))
-print(passColorFunction(Color.green))
-print(str(returnColorFunction(10)))
-print(str(returnColorFunction(5)))
+print(pass_color_function(c))
+print(pass_color_function(Color.GREEN))
+print(str(return_color_function(10)))
+print(str(return_color_function(5)))
 

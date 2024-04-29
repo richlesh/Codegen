@@ -94,6 +94,11 @@ public class Example00 {
 		public static void incrCount() {
 			count = count + 1;
 		}
+
+		public String toString() {
+			final String s = Utils.join("", "Temperature(", String.valueOf(temperatureInCelsius), ")");
+			return s;
+		}
 	}
 
 	public static void main(String[] args) {
@@ -115,9 +120,9 @@ public class Example00 {
 		});
 		final Tuple.T2<Integer, String> twoTuple = Tuple.makeTuple(326, "Chao");
 		final Tuple.T3<String, Double, Integer> threeTuple = Tuple.makeTuple("Hello", 3.1415, 326);
-		final Pattern reggie = Pattern.compile("^.*x$", Pattern.UNICODE_CASE | Pattern.CASE_INSENSITIVE);
+		final Pattern REGGIE = Pattern.compile("^.*x$", Pattern.UNICODE_CASE | Pattern.CASE_INSENSITIVE);
 		final Color c = Color.RED;
-		final Temperature t = new Temperature(0.0);
+		Temperature t = new Temperature(0.0);
 		System.out.println(Utils.join("", "Temperature Count: ", Temperature.getCount()));
 		final List<List<Integer>> int2dList = new ArrayList<>();
 		final List<Map<String, Color>> mapList = new ArrayList<>();
@@ -163,6 +168,9 @@ public class Example00 {
 		System.out.println(Utils.join("", "constInt64: ", constInt64));
 		System.out.println(Utils.join("", "constDouble: ", constDouble));
 		System.out.println(Utils.join("", "constString: ", constString));
+		System.out.println(Utils.join("", "c: ", c));
+		System.out.println(Utils.join("", "reggie: ", REGGIE.pattern()));
+		System.out.println(Utils.join("", "t: ", t.toString()));
 
 		System.out.println(Utils.join("", "boolList size: ", boolList.size()));
 		boolList.add(false);
@@ -185,7 +193,7 @@ public class Example00 {
 		System.out.println(Utils.join("", "codepointList: ", Utils.listToString(codepointList)));
 
 		System.out.println(Utils.join("", "stringList size: ", stringList.size()));
-		stringList.add(String.valueOf("ghi"));
+		stringList.add("ghi");
 		System.out.println(Utils.join("", "stringList size: ", stringList.size()));
 		System.out.println(Utils.join("", "stringList: ", Utils.listToString(stringList)));
 
@@ -201,8 +209,14 @@ public class Example00 {
 		System.out.println(Utils.tupleToString(listTuple));
 		System.out.println(Utils.tupleToString(mapTuple));
 		System.out.println(Utils.tupleToString(tupleTuple));
-
 		System.out.println(Utils.tupleToString(fancyTuple));
+
+		System.out.println(Utils.listToString(int2dList));
+		System.out.println(Utils.listToString(mapList));
+		System.out.println(Utils.listToString(tupleList));
+		System.out.println(Utils.mapToString(listMap));
+		System.out.println(Utils.mapToString(mapMap));
+		System.out.println(Utils.mapToString(tupleMap));
 
 	}
 }

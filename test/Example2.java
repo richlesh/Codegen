@@ -13,26 +13,26 @@ import org.pureprogrammer.Utils;
 
 public class Example2 {
 
-	static final Map<String, String> globalStringMap = Utils.map(new Object[][] {
+	static final Map<String, String> GLOBAL_STRING_MAP = Utils.map(new Object[][] {
 		{"first", "ABC"},
 		{"second", "DEF"},
 		{"third", "GHI"}
 	});
-	static final Map<Integer, String> constGlobalInt32Map = Utils.map(new Object[][] {
+	static final Map<Integer, String> CONST_GLOBAL_INT32_MAP = Utils.map(new Object[][] {
 		{1, "first"},
 		{2, "second"},
 		{3, "third"}
 	});
-	static final Map<String, Boolean> globalBoolMap = Utils.map(new Object[][] {
+	static final Map<String, Boolean> GLOBAL_BOOL_MAP = Utils.map(new Object[][] {
 		{"true", true},
 		{"false", false}
 	});
-	static final Map<String, Long> constGlobalInt64Map = Utils.map(new Object[][] {
+	static final Map<String, Long> CONST_GLOBAL_INT64_MAP = Utils.map(new Object[][] {
 		{"small", 1111L},
 		{"medium", 22222222L},
 		{"large", 333333333333L}
 	});
-	static final Map<String, Double> constGlobalDoubleMap = Utils.map(new Object[][] {
+	static final Map<String, Double> CONST_GLOBAL_DOUBLE_MAP = Utils.map(new Object[][] {
 		{"pi", 3.1415926535},
 		{"e", 2.7182818284},
 		{"root2", 1.4142135623},
@@ -97,38 +97,38 @@ public class Example2 {
 			{"three", 3}
 		});
 
-		List<String> keys = List.copyOf(globalStringMap.keySet());
+		List<String> keys = List.copyOf(GLOBAL_STRING_MAP.keySet());
 		System.out.println(Utils.join("", "globalStringMap size: ", keys.size()));
 		System.out.println(Utils.join("", "globalStringMap keys: ", Utils.listToString(keys)));
-		for (String x : globalStringMap.keySet()) {
-			System.out.println(Utils.join("", x, " => ", globalStringMap.get(x)));
+		for (String x : GLOBAL_STRING_MAP.keySet()) {
+			System.out.println(Utils.join("", x, " => ", GLOBAL_STRING_MAP.get(x)));
 		}
 		System.out.println();
 
-		List<Integer> keys2 = List.copyOf(constGlobalInt32Map.keySet());
-		System.out.println(Utils.join("", "constGlobalInt32Map size: ", constGlobalInt32Map.size()));
+		List<Integer> keys2 = List.copyOf(CONST_GLOBAL_INT32_MAP.keySet());
+		System.out.println(Utils.join("", "constGlobalInt32Map size: ", CONST_GLOBAL_INT32_MAP.size()));
 		System.out.println(Utils.join("", "constGlobalInt32Map key size: ", keys2.size()));
 		System.out.println(Utils.join("", "constGlobalInt32Map keys: ", Utils.listToString(keys2)));
-		for (int x : constGlobalInt32Map.keySet()) {
-			System.out.println(Utils.join("", x, " => ", constGlobalInt32Map.get(x)));
+		for (int x : CONST_GLOBAL_INT32_MAP.keySet()) {
+			System.out.println(Utils.join("", x, " => ", CONST_GLOBAL_INT32_MAP.get(x)));
 		}
 		System.out.println();
 
-		System.out.println(Utils.join("", "globalBoolMap size: ", globalBoolMap.size()));
-		for (String x : globalBoolMap.keySet()) {
-			System.out.println(Utils.join("", x, " => ", globalBoolMap.get(x)));
+		System.out.println(Utils.join("", "globalBoolMap size: ", GLOBAL_BOOL_MAP.size()));
+		for (String x : GLOBAL_BOOL_MAP.keySet()) {
+			System.out.println(Utils.join("", x, " => ", GLOBAL_BOOL_MAP.get(x)));
 		}
 		System.out.println();
 
-		System.out.println(Utils.join("", "constGlobalInt64Map size: ", constGlobalInt64Map.size()));
-		for (String x : constGlobalInt64Map.keySet()) {
-			System.out.println(Utils.join("", x, " => ", constGlobalInt64Map.get(x)));
+		System.out.println(Utils.join("", "constGlobalInt64Map size: ", CONST_GLOBAL_INT64_MAP.size()));
+		for (String x : CONST_GLOBAL_INT64_MAP.keySet()) {
+			System.out.println(Utils.join("", x, " => ", CONST_GLOBAL_INT64_MAP.get(x)));
 		}
 		System.out.println();
 
-		System.out.println(Utils.join("", "constGlobalDoubleMap size: ", constGlobalDoubleMap.size()));
-		for (String x : constGlobalDoubleMap.keySet()) {
-			System.out.println(Utils.join("", x, " => ", constGlobalDoubleMap.get(x)));
+		System.out.println(Utils.join("", "constGlobalDoubleMap size: ", CONST_GLOBAL_DOUBLE_MAP.size()));
+		for (String x : CONST_GLOBAL_DOUBLE_MAP.keySet()) {
+			System.out.println(Utils.join("", x, " => ", CONST_GLOBAL_DOUBLE_MAP.get(x)));
 		}
 		System.out.println();
 
@@ -170,11 +170,11 @@ public class Example2 {
 		System.out.println(Utils.mapToString(bubbaMap));
 
 		System.out.println("bubbaPassMapFunc");
-		doubleMap = new HashMap<>(constGlobalDoubleMap);
+		doubleMap = new HashMap<>(CONST_GLOBAL_DOUBLE_MAP);
 		System.out.println(bubbaPassMapFunc(doubleMap));
 
 		System.out.println("bubbaPassMapFunc2");
-		doubleMap = new HashMap<>(constGlobalDoubleMap);
+		doubleMap = new HashMap<>(CONST_GLOBAL_DOUBLE_MAP);
 		bubbaPassMapFunc2(doubleMap);
 		int size = doubleMap.size();
 		System.out.println(Utils.mapToString(doubleMap));
@@ -182,7 +182,7 @@ public class Example2 {
 		System.out.println(Utils.mapToString(doubleMap2));
 
 		System.out.println("bubbaPassMapFunc3");
-		doubleMap = new HashMap<>(constGlobalDoubleMap);
+		doubleMap = new HashMap<>(CONST_GLOBAL_DOUBLE_MAP);
 		doubleMap2 = bubbaPassMapFunc3(doubleMap);
 		size = doubleMap.size();
 		System.out.println(Utils.join("", "doubleMap size: ", size));

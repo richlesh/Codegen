@@ -9,8 +9,8 @@ import org.pureprogrammer.Utils;
 
 public class Example3 {
 
-	static final Tuple.T2<String, String> TwoStrings = Tuple.makeTuple("Hello", "Goodbye");
-	static final Tuple.T2<Integer, Double> TwoNumbers = Tuple.makeTuple(326, 3.14159267);
+	static final Tuple.T2<String, String> TWO_STRINGS = Tuple.makeTuple("Hello", "Goodbye");
+	static final Tuple.T2<Integer, Double> TWO_NUMBERS = Tuple.makeTuple(326, 3.14159267);
 
 	static Tuple.T3<Integer, Integer, Integer> bubbaTupleFunc(int x) {
 		final Tuple.T3<Integer, Integer, Integer> t = Tuple.makeTuple(x, x * x, x * x * x);
@@ -29,24 +29,24 @@ public class Example3 {
 // This is main
 
 	public static void main(String[] args) {
-		Tuple.T3<String, Boolean, Long> Threesome = Tuple.makeTuple("Aloha", true, 123456789L);
-		Tuple.T4<Double, String, Boolean, Integer> Foursome = Tuple.makeTuple(3.14, "Goodbye", false, 326);
+		Tuple.T3<String, Boolean, Long> threesome = Tuple.makeTuple("Aloha", true, 123456789L);
+		Tuple.T4<Double, String, Boolean, Integer> foursome = Tuple.makeTuple(3.14, "Goodbye", false, 326);
 
-		System.out.println(Utils.join("", "TwoStrings.first: ", TwoStrings.first()));
-		System.out.println(Utils.join("", "TwoStrings.second: ", TwoStrings.second()));
-		System.out.println(Utils.join("", "TwoNumbers.first: ", TwoNumbers.first()));
-		System.out.println(Utils.join("", "TwoNumbers.second: ", TwoNumbers.second()));
-		System.out.println(Utils.join("", "Threesome.first: ", Threesome.first()));
-		System.out.println(Utils.join("", "Threesome.second: ", Threesome.second()));
-		System.out.println(Utils.join("", "Threesome.third: ", Threesome.third()));
-		System.out.println(Utils.join("", "Foursome.first: ", Foursome.first()));
-		System.out.println(Utils.join("", "Foursome.second: ", Foursome.second()));
-		System.out.println(Utils.join("", "Foursome.third: ", Foursome.third()));
-		System.out.println(Utils.join("", "Foursome.fourth: ", Foursome.fourth()));
-		System.out.println(Utils.join("", "TwoStrings: ", Utils.tupleToString(TwoStrings)));
-		System.out.println(Utils.join("", "TwoNumbers: ", Utils.tupleToString(TwoNumbers)));
-		System.out.println(Utils.join("", "Threesome: ", Utils.tupleToString(Threesome)));
-		System.out.println(Utils.join("", "Foursome: ", Utils.tupleToString(Foursome)));
+		System.out.println(Utils.join("", "TwoStrings.first: ", TWO_STRINGS.first()));
+		System.out.println(Utils.join("", "TwoStrings.second: ", TWO_STRINGS.second()));
+		System.out.println(Utils.join("", "TwoNumbers.first: ", TWO_NUMBERS.first()));
+		System.out.println(Utils.join("", "TwoNumbers.second: ", TWO_NUMBERS.second()));
+		System.out.println(Utils.join("", "Threesome.first: ", threesome.first()));
+		System.out.println(Utils.join("", "Threesome.second: ", threesome.second()));
+		System.out.println(Utils.join("", "Threesome.third: ", threesome.third()));
+		System.out.println(Utils.join("", "Foursome.first: ", foursome.first()));
+		System.out.println(Utils.join("", "Foursome.second: ", foursome.second()));
+		System.out.println(Utils.join("", "Foursome.third: ", foursome.third()));
+		System.out.println(Utils.join("", "Foursome.fourth: ", foursome.fourth()));
+		System.out.println(Utils.join("", "TwoStrings: ", Utils.tupleToString(TWO_STRINGS)));
+		System.out.println(Utils.join("", "TwoNumbers: ", Utils.tupleToString(TWO_NUMBERS)));
+		System.out.println(Utils.join("", "Threesome: ", Utils.tupleToString(threesome)));
+		System.out.println(Utils.join("", "Foursome: ", Utils.tupleToString(foursome)));
 
 		Tuple.T3<Integer, Integer, Integer> bubba1 = bubbaTupleFunc(5);
 		System.out.println(Utils.join("", "bubbaTupleFunc(5): ", Utils.tupleToString(bubba1)));

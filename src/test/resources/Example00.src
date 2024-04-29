@@ -33,7 +33,7 @@ ScalarDecl: const <int32> global_int32_const_K = 0x7fffffff
 ScalarDecl: const <long> global_long_const_K = 9,223,372,036,854,775,807
 ScalarDecl: const <int64> global_int64_const_K = 0x7fffffff
 ScalarDecl: const <double> global_double_const_K = 3.141593
-ScalarDecl: const <string> global_string_const_K = "Hello, World"
+ScalarDecl: const <char*> global_string_const_K = "Hello, World"
 ScalarDecl: const <getbyte_t> global_get_byte_const_K = 65
 ScalarDecl: const <codepoint_t> global_codepoint_const_K= 65
 
@@ -75,6 +75,11 @@ Public:
 	BeginFunction: static void incr_count_M()
 		Statement: addAtomic(count_m, 1)
 	EndFunction
+	
+	BeginFunction: <string> to_string()
+		ScalarDecl: final <string> s = String("Temperature(") &&& string(temperature_in_celsius_m) &&& ")"
+		Return: s
+	EndFunction
 EndClass
 
 BeginEval: language eq "rs"
@@ -90,21 +95,21 @@ BeginMain:
 	ScalarDecl: final <int32> const_int32_v = 326
 	ScalarDecl: final <int64> const_int64_v = 3261963L
 	ScalarDecl: final <double> const_double_v = 3.1415926
-	ScalarDecl: final <string> const_string_v = "Goodbye"
+	ScalarDecl: final <char*> const_string_v = "Goodbye"
 	ListDecl: [<bool>] bool_list_v := true, false
 	ListDecl: [<int>] int_list_v := 1, 2, 3
 	ListDecl: [<codepoint_t>] codepoint_list_v := 100, 200, 300
-	ListDecl: [<string>] string_list_v := toOwned("abc"), toOwned("def")
+	ListDecl: [<string>] string_list_v := o"abc", o"def"
 #	ListDecl: [<basic_exception>] exception_list_v
 	MapDecl: {<string>|<int>} int_map_v := 
 		toOwned("Hello") => 326,
 		toOwned("Goodbye") => 623
 #	MapDecl: {<string>|<basic_exception>} exception_map_v
-	TupleDecl: final «<int>|<string>» two_tuple_v := 326, "Chao"
-	TupleDecl: final «<string>|<double>|<int>» three_tuple_v := toOwned("Hello"), 3.1415, 326
-	ScalarDecl: final <regex> reggie_v = qr/^.*x$/gi
+	TupleDecl: final «<int>|<string>» two_tuple_v := 326, o"Chao"
+	TupleDecl: final «<string>|<double>|<int>» three_tuple_v := o"Hello", 3.1415, 326
+	ScalarDecl: final <regex> reggie_ = qr/^.*x$/gi
 	UserTypeDecl: final ≤color_C≥ c_v = color_C::red_E
-	UserTypeDecl: final ≤temperature_C≥ t_v = new temperature_C(0.0)
+	UserTypeDecl: ≤temperature_C≥ t_v = new temperature_C(0.0)
 	PrintLine: "Temperature Count: ", temperature_C::get_count_M()
 	ListDecl: final [[<int>]] int_2D_list_v
 	ListDecl: final [{<string>|≤color_C≥}] map_list_v
@@ -154,6 +159,9 @@ BeginMain:
 	PrintLine: "constInt64: ", const_int64_v
 	PrintLine: "constDouble: ", const_double_v
 	PrintLine: "constString: ", const_string_v
+	PrintLine: "c: ", enumToString(c_v)
+	PrintLine: "reggie: ", regexToString(reggie_)
+	PrintLine: "t: ", t_v.to_string()
 
 #	PrintLine: "exceptionList: ", listsize(exception_list_v)
 #	PrintLine: "exceptionMap: ", mapsize(exception_map_v)
@@ -195,8 +203,14 @@ BeginMain:
 	PrintLine: tupleToString(list_tuple_v)
 	PrintLine: tupleToString(map_tuple_v)
 	PrintLine: tupleToString(tuple_tuple_v)
-
 	PrintLine: tupleToString(fancy_tuple_v)
-
+	
+	PrintLine: listToString(int_2D_list_v)
+	PrintLine: listToString(map_list_v)
+	PrintLine: listToString(tuple_list_v)
+	PrintLine: mapToString(list_map_v)
+	PrintLine: mapToString(map_map_v)
+	PrintLine: mapToString(tuple_map_v)
+	
 EndMain
 EndProgram

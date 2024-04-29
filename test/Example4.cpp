@@ -24,90 +24,90 @@ private:
 /******************************************************************************
  * Internal representation for Temperature is in Celsius
  *****************************************************************************/
-	double temperatureInCelsius;
+	double temperature_in_celsius;
 	static constexpr double CELSIUS_TO_KELVIN = 273.15;
 	static constexpr double FAHRENHEIT_TO_RANKINE = 459.67;
 
 private:
-	int privateInt;
-	static int privateStaticInt;
-	static constexpr int privateStaticFinalInt = 4;
+	int private_int;
+	static int PRIVATE_STATIC_INT;
+	static constexpr int PRIVATE_STATIC_FINAL_INT = 4;
 protected:
-	int protectedInt;
-	static int protectedStaticInt;
-	static int const protectedStaticFinalInt;
+	int protected_int;
+	static int PROTECTED_STATIC_INT;
+	static int const PROTECTED_STATIC_FINAL_INT;
 public:
-	int publicInt;
-	static int publicStaticInt;
-	static int const publicStaticFinalInt;
+	int public_int;
+	static int PUBLIC_STATIC_INT;
+	static int const PUBLIC_STATIC_FINAL_INT;
 
 public:
 	static double const KELVIN_TO_RANKINE;
 
-	static double ratioROverK() noexcept {
-		return KELVIN_TO_RANKINE;
+	static double ratio_rankine_over_kelvin() noexcept {
+		return Temperature::KELVIN_TO_RANKINE;
 	}
 
 // Constructor
-	Temperature(double tempInCelsius) noexcept {
-		this->temperatureInCelsius = tempInCelsius;
-		privateInt = 5;
-		protectedInt = 6;
-		publicInt = 7;
+	Temperature(double temp_in_celsius) noexcept {
+		this->temperature_in_celsius = temp_in_celsius;
+		private_int = 5;
+		protected_int = 6;
+		public_int = 7;
 	}
 
 // Celsius getter
-	double getCelsius() noexcept {
-		return this->temperatureInCelsius;
+	double get_celsius() noexcept {
+		return this->temperature_in_celsius;
 	}
 
 // Celsius setter
-	void setCelsius(double temperatureInCelsius) noexcept {
-		this->temperatureInCelsius = temperatureInCelsius;
+	void set_celsius(double temperature_in_celsius) noexcept {
+		this->temperature_in_celsius = temperature_in_celsius;
 	}
 
 // Kelvin getter
-	double getKelvin() noexcept {
-		return getCelsius() + CELSIUS_TO_KELVIN;
+	double get_kelvin() noexcept {
+		return get_celsius() + CELSIUS_TO_KELVIN;
 	}
 
 // Kelvin setter
-	void setKelvin(double k) noexcept {
-		setCelsius(k - Temperature::CELSIUS_TO_KELVIN);
+	void set_kelvin(double k) noexcept {
+		set_celsius(k - Temperature::CELSIUS_TO_KELVIN);
 	}
 
 // Rankine getter
-	double getRankine() noexcept {
-		return getKelvin() * KELVIN_TO_RANKINE;
+	double get_rankine() noexcept {
+		return this->get_kelvin() * Temperature::KELVIN_TO_RANKINE;
 	}
 
 // Rankine setter
-	void setRankine(double r) noexcept {
-		setKelvin(r / ratioROverK());
+	void set_rankine(double r) noexcept {
+		set_kelvin(r / ratio_rankine_over_kelvin());
 	}
 
 // Fahrenheit getter
-	double getFahrenheit() noexcept {
-		return this->getRankine() - FAHRENHEIT_TO_RANKINE;
+	double get_fahrenheit() noexcept {
+		return this->get_rankine() - FAHRENHEIT_TO_RANKINE;
 	}
 
 // Fahrenheit setter
-	void setFahrenheit(double f) noexcept {
-		setRankine(f + FAHRENHEIT_TO_RANKINE);
+	void set_fahrenheit(double f) noexcept {
+		set_rankine(f + Temperature::FAHRENHEIT_TO_RANKINE);
 	}
 
 };
-int Temperature::privateStaticInt = 2;
-int Temperature::protectedStaticInt = 2;
-const int Temperature::protectedStaticFinalInt = 4;
-int Temperature::publicStaticInt = 2;
-const int Temperature::publicStaticFinalInt = 4;
+int Temperature::PRIVATE_STATIC_INT = 2;
+int Temperature::PROTECTED_STATIC_INT = 2;
+const int Temperature::PROTECTED_STATIC_FINAL_INT = 4;
+int Temperature::PUBLIC_STATIC_INT = 2;
+const int Temperature::PUBLIC_STATIC_FINAL_INT = 4;
 const double Temperature::KELVIN_TO_RANKINE = 1.8;
 
 class Stack {
 private:
 	vector<int> stack = {};
-	static const vector<int> classStack;
+	static const vector<int> CLASS_STACK;
 
 public:
 	Stack() noexcept {
@@ -130,17 +130,17 @@ public:
 		return stack.size();
 	}
 
-	static unsigned int classSize() noexcept {
-		return classStack.size();
+	static unsigned int class_size() noexcept {
+		return CLASS_STACK.size();
 	}
 
-	void setStack(unsigned int i, int v) noexcept {
+	void set_stack(unsigned int i, int v) noexcept {
 		if (stack.size() > i) {
 			stack[i] = v;
 		}
 	}
 
-	int getStack(unsigned int i) noexcept {
+	int get_stack(unsigned int i) noexcept {
 		if (stack.size() > i) {
 			return stack[i];
 		} else {
@@ -148,12 +148,12 @@ public:
 		}
 	}
 };
-const vector<int> Stack::classStack = {};
+const vector<int> Stack::CLASS_STACK = {};
 
 class Dictionary {
 private:
 	unordered_map<string, string> dictionary = {};
-	static const unordered_map<string, string> publicDictionary;
+	static const unordered_map<string, string> PUBLIC_DICTIONARY;
 
 public:
 	Dictionary() noexcept {
@@ -168,18 +168,18 @@ public:
 		return dictionary.at(name);
 	}
 };
-const unordered_map<string, string> Dictionary::publicDictionary = {};
+const unordered_map<string, string> Dictionary::PUBLIC_DICTIONARY = {};
 
 enum class Rank {
-	Private,
-	Captain,
-	General
+	PRIVATE,
+	CAPTAIN,
+	GENERAL
 };
 string to_string(Rank e ) {
 	static const map<int, string> m = {
-		{0, "Private"},
-		{1, "Captain"},
-		{2, "General"}
+		{0, "PRIVATE"},
+		{1, "CAPTAIN"},
+		{2, "GENERAL"}
 	};
 	return m.at(static_cast<int>(e));
 }
@@ -190,7 +190,7 @@ ostream &operator<<(ostream& os, Rank e ) {
 class NameAndRank {
 private:
 	tuple<string, Rank> data;
-	static const tuple<string, Rank> staticData;
+	static const tuple<string, Rank> STATIC_DATA;
 	Rank rank;
 	shared_ptr<Dictionary> dict;
 
@@ -207,38 +207,38 @@ public:
 		return data;
 	}
 
-	Rank getRank() noexcept {
+	Rank get_rank() noexcept {
 		return rank;
 	}
 
-	string toString() noexcept {
+	string to_string() noexcept {
 		string result = "";
 		switch (std::get<1>(data)) {
-			case Rank::Private:
+			case Rank::PRIVATE:
 				result = "Private ";
 				break;
-			case Rank::Captain:
+			case Rank::CAPTAIN:
 				result = "Captain ";
 				break;
-			case Rank::General:
+			case Rank::GENERAL:
 				result = "General ";
 				break;
 		}
 		return result + std::get<0>(data);
 	}
 };
-const tuple<string, Rank> NameAndRank::staticData = make_tuple("Bubba", Rank::General);
+const tuple<string, Rank> NameAndRank::STATIC_DATA = make_tuple("Bubba", Rank::GENERAL);
 
 enum class Color {
-	red,
-	green,
-	blue
+	RED,
+	GREEN,
+	BLUE
 };
 string to_string(Color e ) {
 	static const map<int, string> m = {
-		{0, "red"},
-		{1, "green"},
-		{2, "blue"}
+		{0, "RED"},
+		{1, "GREEN"},
+		{2, "BLUE"}
 	};
 	return m.at(static_cast<int>(e));
 }
@@ -246,33 +246,33 @@ ostream &operator<<(ostream& os, Color e ) {
 	return os << to_string(e);
 }
 
-string passColorFunction(Color const c) noexcept {
+string pass_color_function(Color const c) noexcept {
 	string result = "";
 	switch (c) {
-		case Color::red:
+		case Color::RED:
 			result = "red";
 			break;
-		case Color::green:
+		case Color::GREEN:
 			result = "green";
 			break;
-		case Color::blue:
+		case Color::BLUE:
 			result = "blue";
 			break;
 	}
 	return result;
 }
 
-Color returnColorFunction(int i) noexcept {
+Color return_color_function(int i) noexcept {
 	Color result;
 	switch (i) {
 		case 10:
-			result = Color::green;
+			result = Color::GREEN;
 			break;
 		case 20:
-			result = Color::blue;
+			result = Color::BLUE;
 			break;
 		default:
-			result = Color::red;
+			result = Color::RED;
 			break;
 	}
 	return result;
@@ -281,13 +281,13 @@ Color returnColorFunction(int i) noexcept {
 int main(int argc, char **argv) {
 	shared_ptr<Temperature> t(new Temperature(0.0));
 
-	t->setFahrenheit(-40.0);
-	cout << fmt::format("Celcius: {0}", t->getCelsius()) << endl;
-	cout << fmt::format("Kelvin: {0}", t->getKelvin()) << endl;
-	cout << fmt::format("Fahrenheit: {0}", t->getFahrenheit()) << endl;
-	cout << fmt::format("Rankine: {0}", t->getRankine()) << endl;
+	t->set_fahrenheit(-40.0);
+	cout << fmt::format("Celcius: {0}", t->get_celsius()) << endl;
+	cout << fmt::format("Kelvin: {0}", t->get_kelvin()) << endl;
+	cout << fmt::format("Fahrenheit: {0}", t->get_fahrenheit()) << endl;
+	cout << fmt::format("Rankine: {0}", t->get_rankine()) << endl;
 	cout << fmt::format("KELVIN_TO_RANKINE: {0}", Temperature::KELVIN_TO_RANKINE) << endl;
-	cout << fmt::format("Rankine/Kelvin: {0}", Temperature::ratioROverK()) << endl;
+	cout << fmt::format("Rankine/Kelvin: {0}", Temperature::ratio_rankine_over_kelvin()) << endl;
 	cout << endl;
 
 	shared_ptr<Stack> stack(new Stack());
@@ -302,28 +302,28 @@ int main(int argc, char **argv) {
 	dict->add("Rich", "555-5555");
 	cout << dict->find("Rich") << endl;
 
-	shared_ptr<NameAndRank> nar(new NameAndRank("Rich", Rank::General));
-	tuple<string, Rank> narTuple = nar->get();
-	cout << nar->toString() << endl;
+	shared_ptr<NameAndRank> nar(new NameAndRank("Rich", Rank::GENERAL));
+	tuple<string, Rank> nar_tuple = nar->get();
+	cout << nar->to_string() << endl;
 
-	Color c = Color::red;
-	if (c == Color::red) {
+	Color c = Color::RED;
+	if (c == Color::RED) {
 		cout << "RED" << endl;
 	}
 
-	c = Color::blue;
-	if (c == Color::red) {
+	c = Color::BLUE;
+	if (c == Color::RED) {
 		cout << "RED" << endl;
-	} else if (c == Color::green) {
+	} else if (c == Color::GREEN) {
 		cout << "GREEN" << endl;
-	} else if (c == Color::blue) {
+	} else if (c == Color::BLUE) {
 		cout << "BLUE" << endl;
 	}
 
-	cout << passColorFunction(c) << endl;
-	cout << passColorFunction(Color::green) << endl;
-	cout << to_string(returnColorFunction(10)) << endl;
-	cout << to_string(returnColorFunction(5)) << endl;
+	cout << pass_color_function(c) << endl;
+	cout << pass_color_function(Color::GREEN) << endl;
+	cout << to_string(return_color_function(10)) << endl;
+	cout << to_string(return_color_function(5)) << endl;
 	return 0;
 }
 

@@ -20,7 +20,7 @@ var globalGetByte:UInt8
 var globalCodepoint:Int
 let GLOBAL_BOOL_CONST:Bool = false
 let GLOBAL_BYTE_CONST:UInt8 = 0x7F
-let GLOBAL_CHAR_CONST:String = "a"
+let GLOBAL_CHAR_CONST:Character = "a"
 let GLOBAL_SHORT_CONST:Int16 = 32767
 let GLOBAL_INT16_CONST:Int16 = 0x7FFF
 let GLOBAL_INT_CONST:Int = 2147483647
@@ -33,15 +33,15 @@ let GLOBAL_GET_BYTE_CONST:UInt8 = 65
 let GLOBAL_CODEPOINT_CONST:Int = 65
 
 enum Color : Int {
-	case red
-	case green
-	case blue
+	case Red
+	case Green
+	case Blue
 }
 
 enum Days : Int {
-	case mon = 1
-	case tue = 2
-	case wed = 3
+	case Mon = 1
+	case Tue = 2
+	case Wed = 3
 }
 
 class Temperature {
@@ -76,6 +76,11 @@ class Temperature {
 	public static func incrCount() -> Void {
 		Temperature.count = Temperature.count + 1
 	}
+
+	public func toString() -> String {
+		let s:String = String("Temperature(") + String(temperatureInCelsius) + ")"
+		return s
+	}
 }
 
 func main() -> Void {
@@ -97,9 +102,9 @@ func main() -> Void {
 	]
 	let twoTuple = (326, "Chao")
 	let threeTuple = ("Hello", 3.1415, 326)
-	let reggie:NSRegularExpression = NSRegularExpression(##"^.*x$"##, options: [.caseInsensitive])
-	let c:Color = Color.red
-	let t:Temperature = Temperature(0.0)
+	let _:NSRegularExpression = NSRegularExpression(##"^.*x$"##, options: [.caseInsensitive])
+	let c:Color = Color.Red
+	var t:Temperature = Temperature(0.0)
 	print("Temperature Count: " + String(Temperature.getCount()))
 	let int2dList:[[Int]] = []
 	let mapList:[[String: Color]] = []
@@ -145,6 +150,9 @@ func main() -> Void {
 	print("constInt64: " + String(constInt64))
 	print("constDouble: " + String(constDouble))
 	print("constString: " + constString)
+	print("c: " + String(describing: c))
+	print("reggie: " + "regex")
+	print("t: " + t.toString())
 
 	print("boolList size: " + String(boolList.count))
 	boolList.append(false)
@@ -167,7 +175,7 @@ func main() -> Void {
 	print("codepointList: " + Utils.listToString(codepointList))
 
 	print("stringList size: " + String(stringList.count))
-	stringList.append(String("ghi"))
+	stringList.append("ghi")
 	print("stringList size: " + String(stringList.count))
 	print("stringList: " + Utils.listToString(stringList))
 
@@ -183,8 +191,14 @@ func main() -> Void {
 	print(Utils.tupleToString(listTuple))
 	print(Utils.tupleToString(mapTuple))
 	print(Utils.tupleToString(tupleTuple))
-
 	print(Utils.tupleToString(fancyTuple))
+
+	print(Utils.listToString(int2dList))
+	print(Utils.listToString(mapList))
+	print(Utils.listToString(tupleList))
+	print(Utils.mapToString(listMap))
+	print(Utils.mapToString(mapMap))
+	print(Utils.mapToString(tupleMap))
 
 	exit(EXIT_SUCCESS)
 }

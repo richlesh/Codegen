@@ -13,8 +13,8 @@ class Temperature {
  * Internal representation for Temperature is in Celsius
  *****************************************************************************/
 	private var temperatureInCelsius:Double
-	private static let CELSIUS_TO_KELVIN:Double = 273.15
-	private static let FAHRENHEIT_TO_RANKINE:Double = 459.67
+	private static let celsiusToKelvin:Double = 273.15
+	private static let fahrenheitToRankine:Double = 459.67
 
 	private var privateInt:Int
 	private static var privateStaticInt:Int = 2
@@ -26,10 +26,10 @@ class Temperature {
 	public static var publicStaticInt:Int = 2
 	public static let publicStaticFinalInt:Int = 4
 
-	public static let KELVIN_TO_RANKINE:Double = 1.8
+	public static let kelvinToRankine:Double = 1.8
 
-	public static func ratioROverK() -> Double {
-		return Temperature.KELVIN_TO_RANKINE
+	public static func ratioRankineOverKelvin() -> Double {
+		return Temperature.kelvinToRankine
 	}
 
 // Constructor
@@ -52,32 +52,32 @@ class Temperature {
 
 // Kelvin getter
 	public func getKelvin() -> Double {
-		return getCelsius() + Temperature.CELSIUS_TO_KELVIN
+		return getCelsius() + Temperature.celsiusToKelvin
 	}
 
 // Kelvin setter
 	public func setKelvin(_ k:Double) -> Void {
-		setCelsius(k - Temperature.CELSIUS_TO_KELVIN)
+		setCelsius(k - Temperature.celsiusToKelvin)
 	}
 
 // Rankine getter
 	public func getRankine() -> Double {
-		return getKelvin() * Temperature.KELVIN_TO_RANKINE
+		return self.getKelvin() * Temperature.kelvinToRankine
 	}
 
 // Rankine setter
 	public func setRankine(_ r:Double) -> Void {
-		setKelvin(r / Temperature.ratioROverK())
+		setKelvin(r / Temperature.ratioRankineOverKelvin())
 	}
 
 // Fahrenheit getter
 	public func getFahrenheit() -> Double {
-		return self.getRankine() - Temperature.FAHRENHEIT_TO_RANKINE
+		return self.getRankine() - Temperature.fahrenheitToRankine
 	}
 
 // Fahrenheit setter
 	public func setFahrenheit(_ f:Double) -> Void {
-		setRankine(f + Temperature.FAHRENHEIT_TO_RANKINE)
+		setRankine(f + Temperature.fahrenheitToRankine)
 	}
 
 }
@@ -185,19 +185,19 @@ class NameAndRank {
 }
 
 enum Color : Int {
-	case red
-	case green
-	case blue
+	case Red
+	case Green
+	case Blue
 }
 
 func passColorFunction(_ c:Color) -> String {
 	var result:String = ""
 	switch c {
-		case Color.red:
+		case Color.Red:
 			result = "red"
-		case Color.green:
+		case Color.Green:
 			result = "green"
-		case Color.blue:
+		case Color.Blue:
 			result = "blue"
 	}
 	return result
@@ -207,11 +207,11 @@ func returnColorFunction(_ i:Int) -> Color {
 	var result:Color
 	switch i {
 		case 10:
-			result = Color.green
+			result = Color.Green
 		case 20:
-			result = Color.blue
+			result = Color.Blue
 		default:
-			result = Color.red
+			result = Color.Red
 	}
 	return result
 }
@@ -224,8 +224,8 @@ func main() -> Void {
 	print(Utils.format("Kelvin: {0}", t.getKelvin()))
 	print(Utils.format("Fahrenheit: {0}", t.getFahrenheit()))
 	print(Utils.format("Rankine: {0}", t.getRankine()))
-	print(Utils.format("KELVIN_TO_RANKINE: {0}", Temperature.KELVIN_TO_RANKINE))
-	print(Utils.format("Rankine/Kelvin: {0}", Temperature.ratioROverK()))
+	print(Utils.format("KELVIN_TO_RANKINE: {0}", Temperature.kelvinToRankine))
+	print(Utils.format("Rankine/Kelvin: {0}", Temperature.ratioRankineOverKelvin()))
 	print()
 
 	var stack:Stack = Stack()
@@ -244,22 +244,22 @@ func main() -> Void {
 	var narTuple = nar.get()
 	print(nar.toString())
 
-	var c:Color = Color.red
-	if c == Color.red {
+	var c:Color = Color.Red
+	if c == Color.Red {
 		print("RED")
 	}
 
-	c = Color.blue
-	if c == Color.red {
+	c = Color.Blue
+	if c == Color.Red {
 		print("RED")
-	} else if c == Color.green {
+	} else if c == Color.Green {
 		print("GREEN")
-	} else if c == Color.blue {
+	} else if c == Color.Blue {
 		print("BLUE")
 	}
 
 	print(passColorFunction(c))
-	print(passColorFunction(Color.green))
+	print(passColorFunction(Color.Green))
 	print(String(describing: returnColorFunction(10)))
 	print(String(describing: returnColorFunction(5)))
 	exit(EXIT_SUCCESS)

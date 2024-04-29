@@ -59,6 +59,10 @@ class Temperature :
 	def incr_count() :
 		Temperature.count = Temperature.count + 1
 
+	def to_string(self) :
+		s = "Temperature(" + str(self.temperature_in_celsius) + ")"
+		return s
+
 # Begin Main
 local_bool = True
 local_int = 0
@@ -78,7 +82,7 @@ int_map = {
 }
 two_tuple = (326, "Chao")
 three_tuple = ("Hello", 3.1415, 326)
-reggie = re.compile(r'^.*x$', re.IGNORECASE)
+REGGIE = re.compile(r'^.*x$', re.IGNORECASE)
 c = Color.RED
 t = Temperature(0.0)
 print("Temperature Count: " + str(Temperature.get_count()))
@@ -126,6 +130,9 @@ print("constInt32: " + str(const_int32))
 print("constInt64: " + str(const_int64))
 print("constDouble: " + str(const_double))
 print("constString: " + const_string)
+print("c: " + str(c))
+print("reggie: " + REGGIE.pattern)
+print("t: " + t.to_string())
 
 print("boolList size: " + str(len(bool_list)))
 bool_list.append(False)
@@ -148,7 +155,7 @@ print("codepointList size: " + str(len(codepoint_list)))
 print("codepointList: " + Utils.listToString(codepoint_list))
 
 print("stringList size: " + str(len(string_list)))
-string_list.append(str("ghi"))
+string_list.append("ghi")
 print("stringList size: " + str(len(string_list)))
 print("stringList: " + Utils.listToString(string_list))
 
@@ -164,7 +171,13 @@ print(Utils.tupleToString(three_tuple))
 print(Utils.tupleToString(list_tuple))
 print(Utils.tupleToString(map_tuple))
 print(Utils.tupleToString(tuple_tuple))
-
 print(Utils.tupleToString(fancy_tuple))
+
+print(Utils.listToString(int_2d_list))
+print(Utils.listToString(map_list))
+print(Utils.listToString(tuple_list))
+print(Utils.mapToString(list_map))
+print(Utils.mapToString(map_map))
+print(Utils.mapToString(tuple_map))
 
 

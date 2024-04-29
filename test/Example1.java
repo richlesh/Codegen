@@ -12,11 +12,11 @@ import org.pureprogrammer.Utils;
 
 public class Example1 {
 
-	static final List<String> globalStringList = Utils.listFromStrings(new String[]{"ABC", "DEF", "GHI"});
-	static final List<Short> constGlobalInt16List = Utils.listFromShorts(new short[]{1, 2, 3});
-	static final List<Boolean> globalBoolList = Utils.listFromBooleans(new boolean[]{true, false});
-	static final List<Long> constGlobalInt64List = Utils.listFromLongs(new long[]{1, 2, 3});
-	static final List<Double> constGlobalDoubleList = Utils.listFromDoubles(new double[]{1.1, 2.2, 3.3, 4.4});
+	static final List<String> GLOBAL_STRING_LIST = Utils.listFromStrings(new String[]{"ABC", "DEF", "GHI"});
+	static final List<Short> CONST_GLOBAL_INT16_LIST = Utils.listFromShorts(new short[]{1, 2, 3});
+	static final List<Boolean> GLOBAL_BOOL_LIST = Utils.listFromBooleans(new boolean[]{true, false});
+	static final List<Long> CONST_GLOBAL_INT64_LIST = Utils.listFromLongs(new long[]{1, 2, 3});
+	static final List<Double> CONST_GLOBAL_DOUBLE_LIST = Utils.listFromDoubles(new double[]{1.1, 2.2, 3.3, 4.4});
 
 	static List<Integer> bubbaListFunc(int x) {
 		List<Integer> list = new ArrayList<>();
@@ -31,25 +31,25 @@ public class Example1 {
 	}
 
 	static void bubbaPassListFunc2(List<Double> list) {
-		final int size = list.size();
-		for (int x = 0; x < size; ++x) {
-			list.set(x, list.get(x) * 2.0);
+		final int SIZE = list.size();
+		for (int x = 0; x < SIZE; ++x) {
+			list.set(x, list[x] * 2.0);
 		}
 	}
 
 	static List<Double> bubbaPassListFunc3(final List<Double> list) {
-		final int size = list.size();
-		List<Double> newList = new ArrayList<>(Collections.nCopies(size, null));
-		for (int x = 0; x < size; ++x) {
-			newList.set(x, list.get(x) * 3.0);
+		final int SIZE = list.size();
+		List<Double> newList = new ArrayList<>(Collections.nCopies(SIZE, null));
+		for (int x = 0; x < SIZE; ++x) {
+			newList.set(x, list[x] * 3.0);
 		}
 		return newList;
 	}
 
 	static void recursiveFunc(final List<Integer> list, int which) {
-		final int size = list.size();
-		if (which < size) {
-			System.out.println(list.get(which));
+		final int SIZE = list.size();
+		if (which < SIZE) {
+			System.out.println(list[which]);
 			recursiveFunc(list, which + 1);
 		}
 	}
@@ -99,26 +99,26 @@ public class Example1 {
 		List<Integer> int32List = Utils.listFromIntegers(new int[]{10, 9, 8});
 		List<Short> int16List = Utils.listFromShorts(new short[]{1, 2, 3});
 
-		System.out.println(Utils.join("", "globalStringList size: ", globalStringList.size()));
-		for (String x : globalStringList) {
+		System.out.println(Utils.join("", "globalStringList size: ", GLOBAL_STRING_LIST.size()));
+		for (String x : GLOBAL_STRING_LIST) {
 			System.out.print(Utils.join("", " ", x));
 		}
 		System.out.println();
 
-		System.out.println(Utils.join("", "constGlobalInt16List size: ", constGlobalInt16List.size()));
-		for (short x : constGlobalInt16List) {
+		System.out.println(Utils.join("", "constGlobalInt16List size: ", CONST_GLOBAL_INT16_LIST.size()));
+		for (short x : CONST_GLOBAL_INT16_LIST) {
 			System.out.print(Utils.join("", " ", x));
 		}
 		System.out.println();
 
-		System.out.println(Utils.join("", "globalBoolList size: ", globalBoolList.size()));
-		for (boolean x : globalBoolList) {
+		System.out.println(Utils.join("", "globalBoolList size: ", GLOBAL_BOOL_LIST.size()));
+		for (boolean x : GLOBAL_BOOL_LIST) {
 			System.out.print(Utils.join("", " ", x));
 		}
 		System.out.println();
 
-		System.out.println(Utils.join("", "constGlobalInt64List size: ", constGlobalInt64List.size()));
-		for (long x : constGlobalInt64List) {
+		System.out.println(Utils.join("", "constGlobalInt64List size: ", CONST_GLOBAL_INT64_LIST.size()));
+		for (long x : CONST_GLOBAL_INT64_LIST) {
 			System.out.print(Utils.join("", " ", x));
 		}
 		System.out.println();
@@ -146,7 +146,7 @@ public class Example1 {
 
 		System.out.println("Double everything");
 		for (int x = 0; x < doubleList.size(); ++x) {
-			doubleList.set(x, doubleList.get(x) * 2.0);
+			doubleList.set(x, doubleList[x] * 2.0);
 		}
 		System.out.println(Utils.listToString(doubleList));
 		System.out.println();
@@ -195,17 +195,17 @@ public class Example1 {
 		recursiveFunc(bubbaList, 0);
 
 		System.out.println("bubbaPassListFunc");
-		doubleList = new ArrayList<>(constGlobalDoubleList);
+		doubleList = new ArrayList<>(CONST_GLOBAL_DOUBLE_LIST);
 		System.out.println(bubbaPassListFunc(doubleList));
 
 		System.out.println("bubbaPassListFunc2");
-		doubleList = new ArrayList<>(constGlobalDoubleList);
+		doubleList = new ArrayList<>(CONST_GLOBAL_DOUBLE_LIST);
 		bubbaPassListFunc2(doubleList);
 		size = doubleList.size();
 		System.out.println(Utils.listToString(doubleList));
 
 		System.out.println("bubbaPassListFunc3");
-		doubleList = new ArrayList<>(constGlobalDoubleList);
+		doubleList = new ArrayList<>(CONST_GLOBAL_DOUBLE_LIST);
 		doubleList2 = bubbaPassListFunc3(doubleList);
 		size = doubleList.size();
 		System.out.println(Utils.listToString(doubleList));

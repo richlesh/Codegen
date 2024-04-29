@@ -54,11 +54,11 @@ print("Utils Test")
 print("Utils")
 
 print("Language Pragma eq Test")
-sourceLang = "Source Language: "
-print(sourceLang + "py")
+SOURCE_LANG = "Source Language: "
+print(SOURCE_LANG + "py")
 
 print("Language Pragma Regex Test")
-print(sourceLang + "py or rs")
+print(SOURCE_LANG + "py or rs")
 
 print("UseCmdArgs Integer Test")
 print("UseCmdArgs == 1")
@@ -125,8 +125,8 @@ print("Hello, \x52\u00ed\u00E7\u0125 \u263A😎 \U0001F648\U0001F649\U0001F64a")
 print(str("\"") + str("\t") + str("'") + str("\n"), end="")
 print("'\t\"\t$fred[$x]\t@barney\t$wilma{$x}\t%betty\n", end="")
 
-four = 4
-b = 2 + Utils.ipow(b, 3) * four
+FOUR = 4
+b = 2 + Utils.ipow(b, 3) * FOUR
 print(str(b))
 assert b == 138583906, "b == 138583906"
 print(str(Utils.ipow(2, 50)))
@@ -470,13 +470,13 @@ assert last_double == 1.0, "last_double == 1.0"
 
 print("ForEach Statement Test")
 loop_str = "Hello"
-lastChar = " "
+last_char = " "
 for ch in loop_str :
 	print(str(ch))
-	lastChar = ch
+	last_char = ch
 print("lastChar: ", end="")
-print(str(lastChar))
-assert lastChar == "o", "lastChar == \"o\""
+print(str(last_char))
+assert last_char == "o", "last_char == \"o\""
 
 loop_str = "Hello, wørld! 🥰🇺🇸"
 for ch in loop_str :
@@ -645,8 +645,8 @@ try :
 	thrower1()
 except ValueError as ex1 :
 	print("Caught " + str(ex1))
-except Exception as ex2 :
-	print("Catch..." + str(ex2))
+except Exception as ex :
+	print("Catch..." + str(ex))
 print("End Try 1")
 
 try :
@@ -654,8 +654,8 @@ try :
 	thrower2()
 except RuntimeError as ex3 :
 	print("Caught " + str(ex3))
-except Exception as ex4 :
-	print("Catch..." + str(ex4))
+except Exception as ex :
+	print("Catch..." + str(ex))
 print("End Try 2")
 
 try :

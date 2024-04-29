@@ -26,7 +26,7 @@ public class Example0 {
 	static final int global_codepoint_t_const_k = 65536;
 
 	static String bubbaFunc(String a, String b, double c, int d) {
-		return Utils.join("", Utils.join("", Utils.join("", a, b), c), d);
+		return Utils.join("", a, b, c, d);
 	}
 
 	static void thrower1() throws NumberFormatException {
@@ -52,11 +52,11 @@ public class Example0 {
 		System.out.println("Utils");
 
 		System.out.println("Language Pragma eq Test");
-		final String sourceLang = "Source Language: ";
-		System.out.println(Utils.join("", sourceLang, "java"));
+		final String SOURCE_LANG = "Source Language: ";
+		System.out.println(Utils.join("", SOURCE_LANG, "java"));
 
 		System.out.println("Language Pragma Regex Test");
-		System.out.println(Utils.join("", sourceLang, "cpp or java"));
+		System.out.println(Utils.join("", SOURCE_LANG, "cpp or java"));
 
 		System.out.println("UseCmdArgs Integer Test");
 		System.out.println("UseCmdArgs == 1");
@@ -125,8 +125,8 @@ public class Example0 {
 		System.out.print(Utils.join("", "\"", "\t", "'", "\n"));
 		System.out.print("'\t\"\t$fred[$x]\t@barney\t$wilma{$x}\t%betty\n");
 
-		final int four = 4;
-		b = 2 + Utils.ipow(b, 3) * four;
+		final int FOUR = 4;
+		b = 2 + Utils.ipow(b, 3) * FOUR;
 		System.out.println(b);
 		assert b == 138583906 : "b == 138583906";
 		System.out.println(Utils.lpow(2L, 50));
@@ -136,7 +136,7 @@ public class Example0 {
 		assert (int)(c * 10000.0) == 256 : "(int)(c * 10000.0) == 256";
 		d = a.equals("C-3PO")  ? false : true;
 		assert d : "d";
-		a = Utils.join("", Utils.join("", a, " R2-D2 "), 42);
+		a = Utils.join("", a, " R2-D2 ", 42);
 		System.out.println(a);
 		assert a.equals("Goodbye R2-D2 42")  : "a.equals(\"Goodbye R2-D2 42\") ";
 		d = a.equals("R2-D2")  ? true : false;
@@ -775,8 +775,8 @@ public class Example0 {
 			thrower1();
 		} catch (NumberFormatException ex1) {
 			System.out.println(Utils.join("", "Caught ", Utils.exceptionMessage(ex1)));
-		} catch (Exception ex2) {
-			System.out.println(Utils.join("", "Catch...", Utils.exceptionMessage(ex2)));
+		} catch (Exception ex) {
+			System.out.println(Utils.join("", "Catch...", Utils.exceptionMessage(ex)));
 		}
 		System.out.println("End Try 1");
 
@@ -785,8 +785,8 @@ public class Example0 {
 			thrower2();
 		} catch (RuntimeException ex3) {
 			System.out.println(Utils.join("", "Caught ", Utils.exceptionMessage(ex3)));
-		} catch (Exception ex4) {
-			System.out.println(Utils.join("", "Catch...", Utils.exceptionMessage(ex4)));
+		} catch (Exception ex) {
+			System.out.println(Utils.join("", "Catch...", Utils.exceptionMessage(ex)));
 		}
 		System.out.println("End Try 2");
 

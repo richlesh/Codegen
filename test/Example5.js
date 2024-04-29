@@ -8,24 +8,24 @@
 const Utils = require('./Utils');
 
 const main = async () => {
-	const first = "First";
-	const middle = "Middle";
-	const lastname = "Last";
-	const left = "Left";
-	const center = "Center";
-	const right = "Right";
-	const favorite = "kerfuffle";
+	const FIRST = "First";
+	const MIDDLE = "Middle";
+	const LASTNAME = "Last";
+	const LEFT = "Left";
+	const CENTER = "Center";
+	const RIGHT = "Right";
+	const FAVORITE = "kerfuffle";
 	const i1 = 3261963;
 	const i2 = -42;
-	const fp1 = 3.1415926;
-	const fp2 = 2.99792458e9;
-	const fp3 = -1.234e-4;
+	const FP1 = 3.1415926;
+	const FP2 = 2.99792458e9;
+	const FP3 = -1.234e-4;
 	let x = 500;
 	const testArray = [100, 200, 300];
 
-	let s = Utils.format("{2}, {0} {1}", first, middle, lastname);
+	let s = Utils.format("{2}, {0} {1}", FIRST, MIDDLE, LASTNAME);
 	console.log(s);
-	s = Utils.format("{0} {1} {2}", left, center, right);
+	s = Utils.format("{0} {1} {2}", LEFT, CENTER, RIGHT);
 	console.log(s);
 	console.log(Utils.format("Favorite number is {0}", i1));
 
@@ -39,7 +39,7 @@ const main = async () => {
 		}
 	}
 
-	console.log(Utils.format("Favorite FP is {0}", fp1));
+	console.log(Utils.format("Favorite FP is {0}", FP1));
 
 	while (x < 505) {
 		console.log(x);
@@ -91,16 +91,16 @@ const main = async () => {
 		}
 	}
 
-	console.log(Utils.format("Favorite s is {0:s}", favorite));
-	console.log(Utils.format("Favorite .2s is {0:.2s}", favorite));
-	console.log(Utils.format("Favorite 11s is     |{0:11s}|", favorite));
-	console.log(Utils.format("Favorite 11.2s is   |{0:11.2s}|", favorite));
-	console.log(Utils.format("Favorite 11.2s is  |{0:<11.2s}|", favorite));
-	console.log(Utils.format("Favorite ^11.2s is  |{0:^11.2s}|", favorite));
-	console.log(Utils.format("Favorite >11.2s is  |{0:>11.2s}|", favorite));
-	console.log(Utils.format("Favorite .11.2s is |{0:.<11.2s}|", favorite));
-	console.log(Utils.format("Favorite *^11.2s is |{0:*^11.2s}|", favorite));
-	console.log(Utils.format("Favorite ->11.2s is |{0:->11.2s}|", favorite));
+	console.log(Utils.format("Favorite s is {0:s}", FAVORITE));
+	console.log(Utils.format("Favorite .2s is {0:.2s}", FAVORITE));
+	console.log(Utils.format("Favorite 11s is     |{0:11s}|", FAVORITE));
+	console.log(Utils.format("Favorite 11.2s is   |{0:11.2s}|", FAVORITE));
+	console.log(Utils.format("Favorite 11.2s is  |{0:<11.2s}|", FAVORITE));
+	console.log(Utils.format("Favorite ^11.2s is  |{0:^11.2s}|", FAVORITE));
+	console.log(Utils.format("Favorite >11.2s is  |{0:>11.2s}|", FAVORITE));
+	console.log(Utils.format("Favorite .11.2s is |{0:.<11.2s}|", FAVORITE));
+	console.log(Utils.format("Favorite *^11.2s is |{0:*^11.2s}|", FAVORITE));
+	console.log(Utils.format("Favorite ->11.2s is |{0:->11.2s}|", FAVORITE));
 
 	console.log(Utils.format("Favorite d is {0:d}", i1));
 	console.log(Utils.format("Another d is {0:d}", i2));
@@ -122,27 +122,27 @@ const main = async () => {
 	console.log(Utils.format("Favorite 011x is  |{0:011x}|", i1));
 	console.log(Utils.format("Favorite #011x is |{0:#011x}|", i1));
 
-	console.log(Utils.format("Favorite f is {0:f}", fp1));
-	console.log(Utils.format("Another f is {0:f}", fp2));
-	console.log(Utils.format("One more f is {0:f}", fp3));
-	console.log(Utils.format("Favorite e is {0:e}", fp1));
-	console.log(Utils.format("Another e is {0:e}", fp2));
-	console.log(Utils.format("One more e is {0:e}", fp3));
-	console.log(Utils.format("Favorite g is {0:g}", fp1));
-	console.log(Utils.format("Another g is {0:g}", fp2));
-	console.log(Utils.format("One more g is {0:g}", fp3));
-	console.log(Utils.format("Favorite .2f is {0:.2f}", fp1));
-	console.log(Utils.format("Another .2f is {0:.2f}", fp2));
-	console.log(Utils.format("One more .2f is {0:.2f}", fp3));
-	console.log(Utils.format("Favorite .2e is {0:.2e}", fp1));
-	console.log(Utils.format("Another .2e is {0:.2e}", fp2));
-	console.log(Utils.format("One more .2e is {0:.2e}", fp3));
-	console.log(Utils.format("Favorite .2g is {0:.2g}", fp1));
-	console.log(Utils.format("Another .2g is {0:.2g}", fp2));
-	console.log(Utils.format("One more .2g is {0:.2g}", fp3));
-	console.log(Utils.format("Favorite 15.2f is |{0:15.2f}|", fp1));
-	console.log(Utils.format("Another 15.2e is  |{0:15.2e}|", fp2));
-	console.log(Utils.format("One more 15.2g is |{0:15.2g}|", fp3));
+	console.log(Utils.format("Favorite f is {0:f}", FP1));
+	console.log(Utils.format("Another f is {0:f}", FP2));
+	console.log(Utils.format("One more f is {0:f}", FP3));
+	console.log(Utils.format("Favorite e is {0:e}", FP1));
+	console.log(Utils.format("Another e is {0:e}", FP2));
+	console.log(Utils.format("One more e is {0:e}", FP3));
+	console.log(Utils.format("Favorite g is {0:g}", FP1));
+	console.log(Utils.format("Another g is {0:g}", FP2));
+	console.log(Utils.format("One more g is {0:g}", FP3));
+	console.log(Utils.format("Favorite .2f is {0:.2f}", FP1));
+	console.log(Utils.format("Another .2f is {0:.2f}", FP2));
+	console.log(Utils.format("One more .2f is {0:.2f}", FP3));
+	console.log(Utils.format("Favorite .2e is {0:.2e}", FP1));
+	console.log(Utils.format("Another .2e is {0:.2e}", FP2));
+	console.log(Utils.format("One more .2e is {0:.2e}", FP3));
+	console.log(Utils.format("Favorite .2g is {0:.2g}", FP1));
+	console.log(Utils.format("Another .2g is {0:.2g}", FP2));
+	console.log(Utils.format("One more .2g is {0:.2g}", FP3));
+	console.log(Utils.format("Favorite 15.2f is |{0:15.2f}|", FP1));
+	console.log(Utils.format("Another 15.2e is  |{0:15.2e}|", FP2));
+	console.log(Utils.format("One more 15.2g is |{0:15.2g}|", FP3));
 }
 main().catch( e => { console.error(e) } );
 

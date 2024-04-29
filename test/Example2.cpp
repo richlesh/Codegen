@@ -18,26 +18,26 @@ std::locale utf8loc(std::locale(), new std::codecvt_utf8<wchar_t>);
 using namespace Utils;
 using namespace std;
 
-static const unordered_map<wstring, wstring> globalStringMap = {
+static const unordered_map<wstring, wstring> GLOBAL_STRING_MAP = {
 	{L"first", L"ABC"},
 	{L"second", L"DEF"},
 	{L"third", L"GHI"}
 };
-static const unordered_map<int, wstring> constGlobalInt32Map = {
+static const unordered_map<int, wstring> CONST_GLOBAL_INT32_MAP = {
 	{1, L"first"},
 	{2, L"second"},
 	{3, L"third"}
 };
-static const unordered_map<wstring, bool> globalBoolMap = {
+static const unordered_map<wstring, bool> GLOBAL_BOOL_MAP = {
 	{L"true", true},
 	{L"false", false}
 };
-static const unordered_map<wstring, long> constGlobalInt64Map = {
+static const unordered_map<wstring, long> CONST_GLOBAL_INT64_MAP = {
 	{L"small", 1111L},
 	{L"medium", 22222222L},
 	{L"large", 333333333333L}
 };
-static const unordered_map<wstring, double> constGlobalDoubleMap = {
+static const unordered_map<wstring, double> CONST_GLOBAL_DOUBLE_MAP = {
 	{L"pi", 3.1415926535},
 	{L"e", 2.7182818284},
 	{L"root2", 1.4142135623},
@@ -45,7 +45,7 @@ static const unordered_map<wstring, double> constGlobalDoubleMap = {
 	{L"ln2", 0.6931471805}
 };
 
-unordered_map<int, wstring> bubbaMapFunc(int x) noexcept {
+unordered_map<int, wstring> bubba_map_func(int x) noexcept {
 	unordered_map<int, wstring> map = {};
 	wstring s = L"X";
 	for (int i = 1; i <= x; ++i) {
@@ -55,11 +55,11 @@ unordered_map<int, wstring> bubbaMapFunc(int x) noexcept {
 	return map;
 }
 
-unsigned int bubbaPassMapFunc(const unordered_map<wstring, double> &map) noexcept {
+unsigned int bubba_pass_map_func(const unordered_map<wstring, double> map) noexcept {
 	return map.size();
 }
 
-void bubbaPassMapFunc2(unordered_map<wstring, double> &map) noexcept {
+void bubba_pass_map_func2(unordered_map<wstring, double> map) noexcept {
 	const vector<wstring> keys = Utils::keys(map);
 	for (wstring s : keys) {
 		double const y = map.at(s) * 2.0;
@@ -67,14 +67,14 @@ void bubbaPassMapFunc2(unordered_map<wstring, double> &map) noexcept {
 	}
 }
 
-unordered_map<wstring, double> bubbaPassMapFunc3(const unordered_map<wstring, double> &map) noexcept {
-	unordered_map<wstring, double> newMap = {};
+unordered_map<wstring, double> bubba_pass_map_func3(const unordered_map<wstring, double> map) noexcept {
+	unordered_map<wstring, double> new_map = {};
 	const vector<wstring> keys = Utils::keys(map);
 	for (wstring s : keys) {
 		double const y = map.at(s) * 3.0;
-		newMap[s] = y;
+		new_map[s] = y;
 	}
-	return newMap;
+	return new_map;
 }
 
 // This is main
@@ -84,135 +84,135 @@ int main(int argc, char **argv) {
 	wcout.imbue(utf8loc);
 	wcin.imbue(utf8loc);
 
-	const unordered_map<int, wstring> intMap = {};
-	unordered_map<wstring, double> doubleMap = {
+	const unordered_map<int, wstring> int_map = {};
+	unordered_map<wstring, double> double_map = {
 		{L"threepointone", 3.1},
 		{L"threepointtwo", 3.2},
 		{L"threepointthree", 3.3}
 	};
-	const unordered_map<wstring, long> constInt64Map = {
+	const unordered_map<wstring, long> const_int64_map = {
 		{L"ten", 10L},
 		{L"twenty", 20L},
 		{L"thirty", 30L}
 	};
-	const unordered_map<int, wstring> int32Map = {
+	const unordered_map<int, wstring> int32_map = {
 		{10, L"ten"},
 		{9, L"nine"},
 		{8, L"eight"}
 	};
-	const unordered_map<wstring, int> int16Map = {
+	const unordered_map<wstring, int> int16_map = {
 		{L"one", 1},
 		{L"two", 2},
 		{L"three", 3}
 	};
 
-	vector<wstring> keys = Utils::keys(globalStringMap);
+	vector<wstring> keys = Utils::keys(GLOBAL_STRING_MAP);
 	wcout << L"globalStringMap size: " << keys.size() << endl;
 	wcout << L"globalStringMap keys: " << Utils::to_wstring(keys) << endl;
-	for (auto x : Utils::keys(globalStringMap)) {
-		wcout << x << L" => " << globalStringMap.at(x) << endl;
+	for (auto x : Utils::keys(GLOBAL_STRING_MAP)) {
+		wcout << x << L" => " << GLOBAL_STRING_MAP.at(x) << endl;
 	}
 	wcout << endl;
 
-	vector<int> keys2 = Utils::keys(constGlobalInt32Map);
-	wcout << L"constGlobalInt32Map size: " << constGlobalInt32Map.size() << endl;
+	vector<int> keys2 = Utils::keys(CONST_GLOBAL_INT32_MAP);
+	wcout << L"constGlobalInt32Map size: " << CONST_GLOBAL_INT32_MAP.size() << endl;
 	wcout << L"constGlobalInt32Map key size: " << keys2.size() << endl;
 	wcout << L"constGlobalInt32Map keys: " << Utils::to_wstring(keys2) << endl;
-	for (auto x : Utils::keys(constGlobalInt32Map)) {
-		wcout << x << L" => " << constGlobalInt32Map.at(x) << endl;
+	for (auto x : Utils::keys(CONST_GLOBAL_INT32_MAP)) {
+		wcout << x << L" => " << CONST_GLOBAL_INT32_MAP.at(x) << endl;
 	}
 	wcout << endl;
 
-	wcout << L"globalBoolMap size: " << globalBoolMap.size() << endl;
-	for (auto x : Utils::keys(globalBoolMap)) {
-		wcout << x << L" => " << globalBoolMap.at(x) << endl;
+	wcout << L"globalBoolMap size: " << GLOBAL_BOOL_MAP.size() << endl;
+	for (auto x : Utils::keys(GLOBAL_BOOL_MAP)) {
+		wcout << x << L" => " << GLOBAL_BOOL_MAP.at(x) << endl;
 	}
 	wcout << endl;
 
-	wcout << L"constGlobalInt64Map size: " << constGlobalInt64Map.size() << endl;
-	for (auto x : Utils::keys(constGlobalInt64Map)) {
-		wcout << x << L" => " << constGlobalInt64Map.at(x) << endl;
+	wcout << L"constGlobalInt64Map size: " << CONST_GLOBAL_INT64_MAP.size() << endl;
+	for (auto x : Utils::keys(CONST_GLOBAL_INT64_MAP)) {
+		wcout << x << L" => " << CONST_GLOBAL_INT64_MAP.at(x) << endl;
 	}
 	wcout << endl;
 
-	wcout << L"constGlobalDoubleMap size: " << constGlobalDoubleMap.size() << endl;
-	for (auto x : Utils::keys(constGlobalDoubleMap)) {
-		wcout << x << L" => " << constGlobalDoubleMap.at(x) << endl;
+	wcout << L"constGlobalDoubleMap size: " << CONST_GLOBAL_DOUBLE_MAP.size() << endl;
+	for (auto x : Utils::keys(CONST_GLOBAL_DOUBLE_MAP)) {
+		wcout << x << L" => " << CONST_GLOBAL_DOUBLE_MAP.at(x) << endl;
 	}
 	wcout << endl;
 
-	wcout << L"intMap size: " << intMap.size() << endl;
-	wcout << Utils::to_wstring(intMap) << endl;
+	wcout << L"intMap size: " << int_map.size() << endl;
+	wcout << Utils::to_wstring(int_map) << endl;
 
-	wcout << L"doubleMap size: " << doubleMap.size() << endl;
-	wcout << Utils::to_wstring(doubleMap) << endl;
+	wcout << L"doubleMap size: " << double_map.size() << endl;
+	wcout << Utils::to_wstring(double_map) << endl;
 
-	wcout << L"constInt64Map size: " << constInt64Map.size() << endl;
-	wcout << Utils::to_wstring(constInt64Map) << endl;
+	wcout << L"constInt64Map size: " << const_int64_map.size() << endl;
+	wcout << Utils::to_wstring(const_int64_map) << endl;
 
-	wcout << L"int32Map size: " << int32Map.size() << endl;
-	wcout << Utils::to_wstring(int32Map) << endl;
+	wcout << L"int32Map size: " << int32_map.size() << endl;
+	wcout << Utils::to_wstring(int32_map) << endl;
 
-	wcout << L"int16Map size: " << int16Map.size() << endl;
-	wcout << Utils::to_wstring(int16Map) << endl;
+	wcout << L"int16Map size: " << int16_map.size() << endl;
+	wcout << Utils::to_wstring(int16_map) << endl;
 
-	unordered_map<wstring, double> doubleMap2 = doubleMap;
-	wcout << L"doubleMap2 size: " << doubleMap2.size() << endl;
-	wcout << Utils::to_wstring(doubleMap2) << endl;
+	unordered_map<wstring, double> double_map2 = double_map;
+	wcout << L"doubleMap2 size: " << double_map2.size() << endl;
+	wcout << Utils::to_wstring(double_map2) << endl;
 
 	wcout << L"Double everything: ";
-	keys = Utils::keys(doubleMap2);
+	keys = Utils::keys(double_map2);
 	for (auto x : keys) {
-		double y = doubleMap2.at(x) * 2.0;
-		doubleMap2[x] = y;
+		double y = double_map2.at(x) * 2.0;
+		double_map2[x] = y;
 	}
-	wcout << Utils::to_wstring(doubleMap2) << endl;
-	wcout << L"Original: " << Utils::to_wstring(doubleMap) << endl;
+	wcout << Utils::to_wstring(double_map2) << endl;
+	wcout << L"Original: " << Utils::to_wstring(double_map) << endl;
 	wcout << endl;
 
-	wcout << L"Before isEmpty: " << doubleMap2.empty() << endl;
-	doubleMap2.clear();
-	wcout << L"After isEmpty: " << doubleMap2.empty() << endl;
+	wcout << L"Before isEmpty: " << double_map2.empty() << endl;
+	double_map2.clear();
+	wcout << L"After isEmpty: " << double_map2.empty() << endl;
 
 	wcout << L"bubbaMapFunc(5)" << endl;
-	unordered_map<int, wstring> bubbaMap = bubbaMapFunc(5);
-	wcout << Utils::to_wstring(bubbaMap) << endl;
+	unordered_map<int, wstring> bubba_map = bubba_map_func(5);
+	wcout << Utils::to_wstring(bubba_map) << endl;
 
 	wcout << L"bubbaPassMapFunc" << endl;
-	doubleMap = constGlobalDoubleMap;
-	wcout << bubbaPassMapFunc(doubleMap) << endl;
+	double_map = CONST_GLOBAL_DOUBLE_MAP;
+	wcout << bubba_pass_map_func(double_map) << endl;
 
 	wcout << L"bubbaPassMapFunc2" << endl;
-	doubleMap = constGlobalDoubleMap;
-	bubbaPassMapFunc2(doubleMap);
-	unsigned int size = doubleMap.size();
-	wcout << Utils::to_wstring(doubleMap) << endl;
-	size = doubleMap2.size();
-	wcout << Utils::to_wstring(doubleMap2) << endl;
+	double_map = CONST_GLOBAL_DOUBLE_MAP;
+	bubba_pass_map_func2(double_map);
+	unsigned int size = double_map.size();
+	wcout << Utils::to_wstring(double_map) << endl;
+	size = double_map2.size();
+	wcout << Utils::to_wstring(double_map2) << endl;
 
 	wcout << L"bubbaPassMapFunc3" << endl;
-	doubleMap = constGlobalDoubleMap;
-	doubleMap2 = bubbaPassMapFunc3(doubleMap);
-	size = doubleMap.size();
+	double_map = CONST_GLOBAL_DOUBLE_MAP;
+	double_map2 = bubba_pass_map_func3(double_map);
+	size = double_map.size();
 	wcout << L"doubleMap size: " << size << endl;
-	wcout << Utils::to_wstring(doubleMap) << endl;
-	size = doubleMap2.size();
+	wcout << Utils::to_wstring(double_map) << endl;
+	size = double_map2.size();
 	wcout << L"doubleMap2 size: " << size << endl;
-	wcout << Utils::to_wstring(doubleMap2) << endl;
+	wcout << Utils::to_wstring(double_map2) << endl;
 
 	wcout << L"Remove pi" << endl;
-	doubleMap2.erase(L"pi");
-	wcout << Utils::to_wstring(doubleMap2) << endl;
+	double_map2.erase(L"pi");
+	wcout << Utils::to_wstring(double_map2) << endl;
 	wcout << L"Remove e" << endl;
-	doubleMap2.erase(L"e");
-	wcout << Utils::to_wstring(doubleMap2) << endl;
+	double_map2.erase(L"e");
+	wcout << Utils::to_wstring(double_map2) << endl;
 	wcout << L"Remove bubba" << endl;
-	doubleMap2.erase(L"bubba");
-	wcout << Utils::to_wstring(doubleMap2) << endl;
+	double_map2.erase(L"bubba");
+	wcout << Utils::to_wstring(double_map2) << endl;
 
-	keys = Utils::keys(doubleMap2);
+	keys = Utils::keys(double_map2);
 	wcout << Utils::to_wstring(keys) << endl;
-	keys = Utils::sort(Utils::keys(doubleMap2));
+	keys = Utils::sort(Utils::keys(double_map2));
 	wcout << Utils::to_wstring(keys) << endl;
 	return 0;
 }

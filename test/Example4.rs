@@ -17,29 +17,29 @@ use std::collections::HashMap;
 use std::sync::atomic::AtomicIsize;
 
 lazy_static! {
-	static ref Stack_classStack:Vec<isize> = Vec::new();
-	static ref Dictionary_publicDictionary:HashMap<String, String> = HashMap::new();
-	static ref NameAndRank_staticData:(String, Rank) = ("Bubba".to_string(), Rank::General);
+	static ref Stack_CLASS_STACK:Vec<isize> = Vec::new();
+	static ref Dictionary_PUBLIC_DICTIONARY:HashMap<String, String> = HashMap::new();
+	static ref NameAndRank_STATIC_DATA:(String, Rank) = (String::from("Bubba"), Rank::General);
 }
 const Temperature_CELSIUS_TO_KELVIN:f64 = 273.15f64;
 const Temperature_FAHRENHEIT_TO_RANKINE:f64 = 459.67f64;
-static Temperature_Temperature_privateStaticInt:AtomicIsize = AtomicIsize::new(2);
-const Temperature_privateStaticFinalInt:isize = 4;
-static Temperature_Temperature_protectedStaticInt:AtomicIsize = AtomicIsize::new(2);
-const Temperature_protectedStaticFinalInt:isize = 4;
-static Temperature_Temperature_publicStaticInt:AtomicIsize = AtomicIsize::new(2);
-const Temperature_publicStaticFinalInt:isize = 4;
+static Temperature_PRIVATE_STATIC_INT:AtomicIsize = AtomicIsize::new(2);
+const Temperature_PRIVATE_STATIC_FINAL_INT:isize = 4;
+static Temperature_PROTECTED_STATIC_INT:AtomicIsize = AtomicIsize::new(2);
+const Temperature_PROTECTED_STATIC_FINAL_INT:isize = 4;
+static Temperature_PUBLIC_STATIC_INT:AtomicIsize = AtomicIsize::new(2);
+const Temperature_PUBLIC_STATIC_FINAL_INT:isize = 4;
 const Temperature_KELVIN_TO_RANKINE:f64 = 1.8f64;
 
 struct Temperature {
 /******************************************************************************
  * Internal representation for Temperature is in Celsius
  *****************************************************************************/
-	temperatureInCelsius:f64,
+	temperature_in_celsius:f64,
 
-	privateInt:isize,
-	protectedInt:isize,
-	publicInt:isize,
+	private_int:isize,
+	protected_int:isize,
+	public_int:isize,
 
 // Constructor
 
@@ -61,40 +61,40 @@ struct Temperature {
 
 }
 impl Temperature {
-	pub fn ratioROverK() -> f64 {
+	pub fn ratio_rankine_over_kelvin() -> f64 {
 		return Temperature_KELVIN_TO_RANKINE;
 	}
-	fn new(tempInCelsius:f64) -> Temperature {
+	fn new(temp_in_celsius:f64) -> Temperature {
 		Temperature {
-			temperatureInCelsius: tempInCelsius,
-			privateInt: 5,
-			protectedInt: 6,
-			publicInt: 7
+			temperature_in_celsius: temp_in_celsius,
+			private_int: 5,
+			protected_int: 6,
+			public_int: 7
 		}
 	}
-	fn getCelsius(&mut self) -> f64 {
-		return self.temperatureInCelsius;
+	fn get_celsius(&mut self) -> f64 {
+		return self.temperature_in_celsius;
 	}
-	fn setCelsius(&mut self, temperatureInCelsius:f64) -> () {
-		self.temperatureInCelsius = temperatureInCelsius;
+	fn set_celsius(&mut self, temperature_in_celsius:f64) -> () {
+		self.temperature_in_celsius = temperature_in_celsius;
 	}
-	fn getKelvin(&mut self) -> f64 {
-		return self.getCelsius() + Temperature_CELSIUS_TO_KELVIN;
+	fn get_kelvin(&mut self) -> f64 {
+		return self.get_celsius() + Temperature_CELSIUS_TO_KELVIN;
 	}
-	fn setKelvin(&mut self, k:f64) -> () {
-		self.setCelsius(k - Temperature_CELSIUS_TO_KELVIN);
+	fn set_kelvin(&mut self, k:f64) -> () {
+		self.set_celsius(k - Temperature_CELSIUS_TO_KELVIN);
 	}
-	fn getRankine(&mut self) -> f64 {
-		return self.getKelvin() * Temperature_KELVIN_TO_RANKINE;
+	fn get_rankine(&mut self) -> f64 {
+		return self.get_kelvin() * Temperature_KELVIN_TO_RANKINE;
 	}
-	fn setRankine(&mut self, r:f64) -> () {
-		self.setKelvin(r / Temperature::ratioROverK());
+	fn set_rankine(&mut self, r:f64) -> () {
+		self.set_kelvin(r / Temperature::ratio_rankine_over_kelvin());
 	}
-	fn getFahrenheit(&mut self) -> f64 {
-		return self.getRankine() - Temperature_FAHRENHEIT_TO_RANKINE;
+	fn get_fahrenheit(&mut self) -> f64 {
+		return self.get_rankine() - Temperature_FAHRENHEIT_TO_RANKINE;
 	}
-	fn setFahrenheit(&mut self, f:f64) -> () {
-		self.setRankine(f + Temperature_FAHRENHEIT_TO_RANKINE);
+	fn set_fahrenheit(&mut self, f:f64) -> () {
+		self.set_rankine(f + Temperature_FAHRENHEIT_TO_RANKINE);
 	}
 }
 
@@ -120,15 +120,15 @@ impl Stack {
 	fn size(&mut self) -> usize {
 		return self.stack.len();
 	}
-	pub fn classSize() -> usize {
-		return Stack_classStack.len();
+	pub fn class_size() -> usize {
+		return Stack_CLASS_STACK.len();
 	}
-	fn setStack(&mut self, i:usize, v:isize) -> () {
+	fn set_stack(&mut self, i:usize, v:isize) -> () {
 		if self.stack.len() > i {
 			self.stack[i] = v;
 		}
 	}
-	fn getStack(&mut self, i:usize) -> isize {
+	fn get_stack(&mut self, i:usize) -> isize {
 		if self.stack.len() > i {
 			return self.stack[i];
 		} else {
@@ -182,10 +182,10 @@ impl NameAndRank {
 	fn get(&mut self) -> (String, Rank) {
 		return self.data.clone();
 	}
-	fn getRank(&mut self) -> Rank {
+	fn get_rank(&mut self) -> Rank {
 		return self.rank;
 	}
-	fn toString(&mut self) -> String {
+	fn to_string(&mut self) -> String {
 		let mut result:&str = "";
 		match self.data.1 {
 			Rank::Private => {
@@ -205,22 +205,22 @@ impl NameAndRank {
 
 enum_str! {
 enum Color {
-	red = 0,
-	green = 1,
-	blue = 2,
+	Red = 0,
+	Green = 1,
+	Blue = 2,
 }
 }
 
-fn passColorFunction(c:Color) -> String {
+fn pass_color_function(c:Color) -> String {
 	let mut result:&str = "";
 	match c {
-		Color::red => {
+		Color::Red => {
 			result = "red";
 		}
-		Color::green => {
+		Color::Green => {
 			result = "green";
 		}
-		Color::blue => {
+		Color::Blue => {
 			result = "blue";
 		}
 		_ => todo!()
@@ -228,17 +228,17 @@ fn passColorFunction(c:Color) -> String {
 	return result.to_string();
 }
 
-fn returnColorFunction(i:isize) -> Color {
+fn return_color_function(i:isize) -> Color {
 	let mut result:Color;
 	match i {
 		10 => {
-			result = Color::green;
+			result = Color::Green;
 		}
 		20 => {
-			result = Color::blue;
+			result = Color::Blue;
 		}
 		_ => {
-			result = Color::red;
+			result = Color::Red;
 		}
 	}
 	return result;
@@ -247,13 +247,13 @@ fn returnColorFunction(i:isize) -> Color {
 fn main() {
 	let mut t:Temperature = Temperature::new(0.0f64);
 
-	t.setFahrenheit(-40.0f64);
-	println!("{}", format!("Celcius: {0}", t.getCelsius()));
-	println!("{}", format!("Kelvin: {0}", t.getKelvin()));
-	println!("{}", format!("Fahrenheit: {0}", t.getFahrenheit()));
-	println!("{}", format!("Rankine: {0}", t.getRankine()));
-	println!("{}", format!("KELVIN_TO_RANKINE: {0}", Temperature_KELVIN_TO_RANKINE));
-	println!("{}", format!("Rankine/Kelvin: {0}", Temperature::ratioROverK()));
+	t.set_fahrenheit(-40.0f64);
+	println!("Celcius: {0}", t.get_celsius());
+	println!("Kelvin: {0}", t.get_kelvin());
+	println!("Fahrenheit: {0}", t.get_fahrenheit());
+	println!("Rankine: {0}", t.get_rankine());
+	println!("KELVIN_TO_RANKINE: {0}", Temperature_KELVIN_TO_RANKINE);
+	println!("Rankine/Kelvin: {0}", Temperature::ratio_rankine_over_kelvin());
 	println!("");
 
 	let mut stack:Stack = Stack::new();
@@ -269,26 +269,26 @@ fn main() {
 	println!("{}", dict.find("Rich"));
 
 	let mut nar:NameAndRank = NameAndRank::new("Rich", Rank::General);
-	let mut narTuple = nar.get();
-	println!("{}", nar.toString());
+	let mut nar_tuple = nar.get();
+	println!("{}", nar.to_string());
 
-	let mut c:Color = Color::red;
-	if c == Color::red {
+	let mut c:Color = Color::Red;
+	if c == Color::Red {
 		println!("RED");
 	}
 
-	c = Color::blue;
-	if c == Color::red {
+	c = Color::Blue;
+	if c == Color::Red {
 		println!("RED");
-	} else if c == Color::green {
+	} else if c == Color::Green {
 		println!("GREEN");
-	} else if c == Color::blue {
+	} else if c == Color::Blue {
 		println!("BLUE");
 	}
 
-	println!("{}", passColorFunction(c));
-	println!("{}", passColorFunction(Color::green));
-	println!("{}", returnColorFunction(10).name());
-	println!("{}", returnColorFunction(5).name());
+	println!("{}", pass_color_function(c));
+	println!("{}", pass_color_function(Color::Green));
+	println!("{}", return_color_function(10).name());
+	println!("{}", return_color_function(5).name());
 }
 

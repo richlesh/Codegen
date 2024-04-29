@@ -13,7 +13,7 @@ use regex::Regex;
 use regex::RegexBuilder;
 
 fn main() {
-	const s:&str = "Four score and seven years ago...";
+	let s:&str = "Four score and seven years ago...";
 	let mut reggie:Regex = RegexBuilder::new(r"S.*E").case_insensitive(true).build().unwrap();
 	println!("Match 1: {}", utils::regex_search(reggie, s));
 	println!("Match 2: {}", utils::regex_search(Regex::new(r"\bs.*e\b").unwrap(), s));

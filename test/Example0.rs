@@ -14,9 +14,7 @@
 #[macro_use]
 mod utils;
 use std::env;
-use std::error;
 use std::process::Command;
-use std::sync::Arc;
 
 const global_bool_const_k:bool = true;
 const global_byte_const_k:u8 = 0x7F;
@@ -36,12 +34,14 @@ fn bubba_func(a:&str, b:&str, c:f64, d:isize) -> String {
 	return String::from(a) + b + &c.to_string() + &d.to_string();
 }
 
-fn thrower1() -> Result<(), Arc<dyn error::Error>> {
-	return Err(Arc::new(utils::CustomError::NumberFormatError("Test Throw 1".to_string())));
+fn thrower1() -> Result<(), utils::CustomError> {
+	return Err(utils::CustomError::NumberFormatError("Test Throw 1".to_string()));
+	return Ok(());
 }
 
-fn thrower2() -> Result<(), Arc<dyn error::Error>> {
-	return Err(Arc::new(utils::CustomError::RuntimeError("Test Throw 2".to_string())));
+fn thrower2() -> Result<(), utils::CustomError> {
+	return Err(utils::CustomError::RuntimeError("Test Throw 2".to_string()));
+	return Ok(());
 }
 
 // One line comment
@@ -60,11 +60,11 @@ fn main() {
 	println!("Utils");
 
 	println!("Language Pragma eq Test");
-	const sourceLang:&str = "Source Language: ";
-	println!("{}rs", sourceLang);
+	let source_lang:&str = "Source Language: ";
+	println!("{}rs", source_lang);
 
 	println!("Language Pragma Regex Test");
-	println!("{}py or rs", sourceLang);
+	println!("{}py or rs", source_lang);
 
 	println!("UseCmdArgs Integer Test");
 	println!("UseCmdArgs == 1");
@@ -133,7 +133,7 @@ fn main() {
 	print!("{}{}{}{}", '"', '\t', '\'', '\n');
 	print!("'\t\"\t$fred[$x]\t@barney\t$wilma{{$x}}\t%betty\n");
 
-	const four:i32 = 4;
+	let four:i32 = 4;
 	b = (2 + b.pow(3) * four) as i32;
 	println!("{}", b);
 	assert!(b == 138583906, "b == 138583906");
@@ -207,7 +207,7 @@ fn main() {
 	assert!(b == 1, "b == 1");
 
 	println!("Test Bit Shift Operators");
-	const INITIAL:i32 = 0x12345678;
+	let INITIAL:i32 = 0x12345678;
 	b = INITIAL;
 	println!("Initial: {} = 0x{}", b, format!("{:x}", b));
 	b = b << 4;
@@ -563,14 +563,14 @@ fn main() {
 
 	println!("ForEach Statement Test");
 	let mut loop_str:String = String::from("Hello");
-	let mut lastChar:char = ' ';
+	let mut last_char:char = ' ';
 	for ch in loop_str.chars() {
 		println!("{}", ch);
-		lastChar = ch;
+		last_char = ch;
 	}
 	print!("lastChar: ");
-	println!("{}", lastChar);
-	assert!(lastChar == 'o', "lastChar == 'o'");
+	println!("{}", last_char);
+	assert!(last_char == 'o', "last_char == 'o'");
 
 	loop_str = String::from("Hello, wørld! 🥰🇺🇸");
 	for ch in loop_str.chars() {
@@ -760,7 +760,7 @@ fn main() {
 	println!("{}", result);
 	assert!(result == 4, "result == 4");
 
-	const s:&str = "bubba";
+	let s:&str = "bubba";
 	match s {
 		"not bubba" => {
 			result = 1;
@@ -789,52 +789,58 @@ fn main() {
 	exec_value = String::from_utf8(Command::new("sh").arg("-c").arg("./test.sh").arg("{1}").output().expect("failed to execute process").stdout).unwrap();
 	println!("Script: {}", exec_value);
 
-	match (|| -> Result<(), Arc<dyn error::Error>>{
+	match (|| -> Result<(), utils::CustomError>{
 		println!("Try 1");
 		thrower1()?;
 		return Ok(());
 	})() {
 		Ok(()) => {},
 		Err(ex) => {
-			if let Some(ex1) = utils::isCustomErrorType(ex.clone(), utils::CustomError::NumberFormatError("".to_string())){
-				println!("Caught {}", format!("{}", ex1));
-			} else {
-				let ex2 = ex;
-				println!("Catch...{}", format!("{}", ex2));
+			match ex {
+				utils::CustomError::NumberFormatError(ex1) => {
+					println!("Caught {}", format!("{}", ex1));
+				}
+				_ => {
+					println!("Catch...{}", format!("{}", ex));
+				}
 			}
 		}
 	};
 	println!("End Try 1");
 
-	match (|| -> Result<(), Arc<dyn error::Error>>{
+	match (|| -> Result<(), utils::CustomError>{
 		println!("Try 2");
 		thrower2()?;
 		return Ok(());
 	})() {
 		Ok(()) => {},
 		Err(ex) => {
-			if let Some(ex3) = utils::isCustomErrorType(ex.clone(), utils::CustomError::RuntimeError("".to_string())){
-				println!("Caught {}", format!("{}", ex3));
-			} else {
-				let ex4 = ex;
-				println!("Catch...{}", format!("{}", ex4));
+			match ex {
+				utils::CustomError::RuntimeError(ex3) => {
+					println!("Caught {}", format!("{}", ex3));
+				}
+				_ => {
+					println!("Catch...{}", format!("{}", ex));
+				}
 			}
 		}
 	};
 	println!("End Try 2");
 
-	match (|| -> Result<(), Arc<dyn error::Error>>{
+	match (|| -> Result<(), utils::CustomError>{
 		println!("Try 3");
 		thrower2()?;
 		return Ok(());
 	})() {
 		Ok(()) => {},
 		Err(ex) => {
-			if let Some(ex5) = utils::isCustomErrorType(ex.clone(), utils::CustomError::RuntimeError("".to_string())){
-				println!("Caught {}", format!("{}", ex5));
-			} else {
-				let ex = ex;
-				println!("Catch...{}", format!("{}", ex));
+			match ex {
+				utils::CustomError::RuntimeError(ex5) => {
+					println!("Caught {}", format!("{}", ex5));
+				}
+				_ => {
+					println!("Catch...{}", format!("{}", ex));
+				}
 			}
 		}
 	};

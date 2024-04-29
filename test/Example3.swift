@@ -8,8 +8,8 @@
 import Foundation
 import Utils
 
-let TwoStrings = ("Hello", "Goodbye")
-let TwoNumbers = (326, 3.14159267)
+let twoStrings = ("Hello", "Goodbye")
+let twoNumbers = (326, 3.14159267)
 
 func bubbaTupleFunc(_ x:Int) -> (Int, Int, Int) {
 	let t = (x, x * x, x * x * x)
@@ -28,24 +28,24 @@ func bubbaPassTupleFunc3(_ t:(String, Double)) -> (Double, String) {
 // This is main
 
 func main() -> Void {
-	var Threesome = ("Aloha", true, 123456789)
-	var Foursome = (3.14, "Goodbye", false, 326)
+	var threesome = ("Aloha", true, 123456789)
+	var foursome = (3.14, "Goodbye", false, 326)
 
-	print("TwoStrings.first: " + TwoStrings.0)
-	print("TwoStrings.second: " + TwoStrings.1)
-	print("TwoNumbers.first: " + String(TwoNumbers.0))
-	print("TwoNumbers.second: " + String(TwoNumbers.1))
-	print("Threesome.first: " + Threesome.0)
-	print("Threesome.second: " + String(Threesome.1))
-	print("Threesome.third: " + String(Threesome.2))
-	print("Foursome.first: " + String(Foursome.0))
-	print("Foursome.second: " + Foursome.1)
-	print("Foursome.third: " + String(Foursome.2))
-	print("Foursome.fourth: " + String(Foursome.3))
-	print("TwoStrings: " + Utils.tupleToString(TwoStrings))
-	print("TwoNumbers: " + Utils.tupleToString(TwoNumbers))
-	print("Threesome: " + Utils.tupleToString(Threesome))
-	print("Foursome: " + Utils.tupleToString(Foursome))
+	print("TwoStrings.first: " + twoStrings.0)
+	print("TwoStrings.second: " + twoStrings.1)
+	print("TwoNumbers.first: " + String(twoNumbers.0))
+	print("TwoNumbers.second: " + String(twoNumbers.1))
+	print("Threesome.first: " + threesome.0)
+	print("Threesome.second: " + String(threesome.1))
+	print("Threesome.third: " + String(threesome.2))
+	print("Foursome.first: " + String(foursome.0))
+	print("Foursome.second: " + foursome.1)
+	print("Foursome.third: " + String(foursome.2))
+	print("Foursome.fourth: " + String(foursome.3))
+	print("TwoStrings: " + Utils.tupleToString(twoStrings))
+	print("TwoNumbers: " + Utils.tupleToString(twoNumbers))
+	print("Threesome: " + Utils.tupleToString(threesome))
+	print("Foursome: " + Utils.tupleToString(foursome))
 
 	var bubba1 = bubbaTupleFunc(5)
 	print("bubbaTupleFunc(5): " + Utils.tupleToString(bubba1))

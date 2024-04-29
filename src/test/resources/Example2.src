@@ -49,7 +49,7 @@ EndFunction
 BeginFunction: void bubbaPassMapFunc2(inout {<string>|<double>} map)
 	ListDecl: final [<string>] keys = mapkeysAsList(map)
 	BeginForEach: <string> s in keys
-		ScalarDecl: final <double> y = map{toSlice(s)} * 2.0
+		ScalarDecl: final <double> y = map{toSlice(s)}! * 2.0
 		Assign: map{toOwned(s)} = y
 	EndForEach
 EndFunction
@@ -58,7 +58,7 @@ BeginFunction: {<string>|<double>} bubbaPassMapFunc3({<string>|<double>} map)
 	MapDecl: {<string>|<double>} newMap
 	ListDecl: final [<string>] keys = mapkeysAsList(map)
 	BeginForEach: <string> s in keys
-		ScalarDecl: final <double> y = map{toSlice(s)} * 3.0
+		ScalarDecl: final <double> y = map{toSlice(s)}! * 3.0
 		Assign: newMap{toOwned(s)} = y
 	EndForEach
 	Return: newMap
@@ -89,7 +89,7 @@ BeginMain:
 	PrintLine: "globalStringMap size: ", listsize(keys)
 	PrintLine: "globalStringMap keys: ", listToString(keys)
 	BeginForEach: auto x in mapkeys(globalStringMap)
-		PrintLine: x, " => ", globalStringMap{ref(x)}
+		PrintLine: x, " => ", globalStringMap{ref(x)}!
 	EndForEach
 	PrintLine:
 
@@ -98,25 +98,25 @@ BeginMain:
 	PrintLine: "constGlobalInt32Map key size: ", listsize(keys2)
 	PrintLine: "constGlobalInt32Map keys: ", listToString(keys2)
 	BeginForEach: auto x in mapkeys(constGlobalInt32Map)
-		PrintLine: x, " => ", constGlobalInt32Map{ref(x)}
+		PrintLine: x, " => ", constGlobalInt32Map{ref(x)}!
 	EndForEach
 	PrintLine:
 
 	PrintLine: "globalBoolMap size: ", mapsize(globalBoolMap)
 	BeginForEach: auto x in mapkeys(globalBoolMap)
-		PrintLine: x, " => ", globalBoolMap{ref(x)}
+		PrintLine: x, " => ", globalBoolMap{ref(x)}!
 	EndForEach
 	PrintLine:
 
 	PrintLine: "constGlobalInt64Map size: ", mapsize(constGlobalInt64Map)
 	BeginForEach: auto x in mapkeys(constGlobalInt64Map)
-		PrintLine: x, " => ", constGlobalInt64Map{ref(x)}
+		PrintLine: x, " => ", constGlobalInt64Map{ref(x)}!
 	EndForEach
 	PrintLine:
 
 	PrintLine: "constGlobalDoubleMap size: ", mapsize(constGlobalDoubleMap)
 	BeginForEach: auto x in mapkeys(constGlobalDoubleMap)
-		PrintLine: x, " => ", constGlobalDoubleMap{ref(x)}
+		PrintLine: x, " => ", constGlobalDoubleMap{ref(x)}!
 	EndForEach
 	PrintLine:
 
@@ -142,7 +142,7 @@ BeginMain:
 	Print: "Double everything: "
 	Assign: keys = mapkeysAsList(doubleMap2)
 	BeginForEach: auto x in keys
-		ScalarDecl: <double> y = doubleMap2{toSlice(x)} * 2.0
+		ScalarDecl: <double> y = doubleMap2{toSlice(x)}! * 2.0
 		Assign: doubleMap2{toOwned(x)} = y
 	EndForEach
 	PrintLine: mapToString(doubleMap2)

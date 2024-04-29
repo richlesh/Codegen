@@ -12,24 +12,24 @@ use warnings;
 
 MAIN:
 {
-	my $first = "First";
-	my $middle = "Middle";
-	my $lastname = "Last";
-	my $left = "Left";
-	my $center = "Center";
-	my $right = "Right";
-	my $favorite = "kerfuffle";
+	my $FIRST = "First";
+	my $MIDDLE = "Middle";
+	my $LASTNAME = "Last";
+	my $LEFT = "Left";
+	my $CENTER = "Center";
+	my $RIGHT = "Right";
+	my $FAVORITE = "kerfuffle";
 	my $i1 = 3261963;
 	my $i2 = -42;
-	my $fp1 = 3.1415926;
-	my $fp2 = 2.99792458e9;
-	my $fp3 = -1.234e-4;
+	my $FP1 = 3.1415926;
+	my $FP2 = 2.99792458e9;
+	my $FP3 = -1.234e-4;
 	my $x = 500;
-	my $testArray = [100, 200, 300];
+	my $test_array = [100, 200, 300];
 
-	my $s = Utils::messageFormat("\{2\}, \{0\} \{1\}", $first, $middle, $lastname);
+	my $s = Utils::messageFormat("\{2\}, \{0\} \{1\}", $FIRST, $MIDDLE, $LASTNAME);
 	print $s, "\n";
-	$s = Utils::messageFormat("\{0\} \{1\} \{2\}", $left, $center, $right);
+	$s = Utils::messageFormat("\{0\} \{1\} \{2\}", $LEFT, $CENTER, $RIGHT);
 	print $s, "\n";
 	print Utils::messageFormat("Favorite number is \{0\}", $i1), "\n";
 
@@ -43,7 +43,7 @@ MAIN:
 		}
 	}
 
-	print Utils::messageFormat("Favorite FP is \{0\}", $fp1), "\n";
+	print Utils::messageFormat("Favorite FP is \{0\}", $FP1), "\n";
 
 	while ($x < 505) {
 		print $x, "\n";
@@ -72,7 +72,7 @@ MAIN:
 		$x -= 2;
 	} while ($x > 0);
 
-	foreach my $i (@$testArray) {
+	foreach my $i (@$test_array) {
 		print $i, "\n";
 	}
 
@@ -88,16 +88,16 @@ MAIN:
 		}
 	}
 
-	print Utils::messageFormat("Favorite s is \{0:s\}", $favorite), "\n";
-	print Utils::messageFormat("Favorite .2s is \{0:.2s\}", $favorite), "\n";
-	print Utils::messageFormat("Favorite 11s is     |\{0:11s\}|", $favorite), "\n";
-	print Utils::messageFormat("Favorite 11.2s is   |\{0:11.2s\}|", $favorite), "\n";
-	print Utils::messageFormat("Favorite 11.2s is  |\{0:<11.2s\}|", $favorite), "\n";
-	print Utils::messageFormat("Favorite ^11.2s is  |\{0:^11.2s\}|", $favorite), "\n";
-	print Utils::messageFormat("Favorite >11.2s is  |\{0:>11.2s\}|", $favorite), "\n";
-	print Utils::messageFormat("Favorite .11.2s is |\{0:.<11.2s\}|", $favorite), "\n";
-	print Utils::messageFormat("Favorite *^11.2s is |\{0:*^11.2s\}|", $favorite), "\n";
-	print Utils::messageFormat("Favorite ->11.2s is |\{0:->11.2s\}|", $favorite), "\n";
+	print Utils::messageFormat("Favorite s is \{0:s\}", $FAVORITE), "\n";
+	print Utils::messageFormat("Favorite .2s is \{0:.2s\}", $FAVORITE), "\n";
+	print Utils::messageFormat("Favorite 11s is     |\{0:11s\}|", $FAVORITE), "\n";
+	print Utils::messageFormat("Favorite 11.2s is   |\{0:11.2s\}|", $FAVORITE), "\n";
+	print Utils::messageFormat("Favorite 11.2s is  |\{0:<11.2s\}|", $FAVORITE), "\n";
+	print Utils::messageFormat("Favorite ^11.2s is  |\{0:^11.2s\}|", $FAVORITE), "\n";
+	print Utils::messageFormat("Favorite >11.2s is  |\{0:>11.2s\}|", $FAVORITE), "\n";
+	print Utils::messageFormat("Favorite .11.2s is |\{0:.<11.2s\}|", $FAVORITE), "\n";
+	print Utils::messageFormat("Favorite *^11.2s is |\{0:*^11.2s\}|", $FAVORITE), "\n";
+	print Utils::messageFormat("Favorite ->11.2s is |\{0:->11.2s\}|", $FAVORITE), "\n";
 
 	print Utils::messageFormat("Favorite d is \{0:d\}", $i1), "\n";
 	print Utils::messageFormat("Another d is \{0:d\}", $i2), "\n";
@@ -119,26 +119,26 @@ MAIN:
 	print Utils::messageFormat("Favorite 011x is  |\{0:011x\}|", $i1), "\n";
 	print Utils::messageFormat("Favorite #011x is |\{0:#011x\}|", $i1), "\n";
 
-	print Utils::messageFormat("Favorite f is \{0:f\}", $fp1), "\n";
-	print Utils::messageFormat("Another f is \{0:f\}", $fp2), "\n";
-	print Utils::messageFormat("One more f is \{0:f\}", $fp3), "\n";
-	print Utils::messageFormat("Favorite e is \{0:e\}", $fp1), "\n";
-	print Utils::messageFormat("Another e is \{0:e\}", $fp2), "\n";
-	print Utils::messageFormat("One more e is \{0:e\}", $fp3), "\n";
-	print Utils::messageFormat("Favorite g is \{0:g\}", $fp1), "\n";
-	print Utils::messageFormat("Another g is \{0:g\}", $fp2), "\n";
-	print Utils::messageFormat("One more g is \{0:g\}", $fp3), "\n";
-	print Utils::messageFormat("Favorite .2f is \{0:.2f\}", $fp1), "\n";
-	print Utils::messageFormat("Another .2f is \{0:.2f\}", $fp2), "\n";
-	print Utils::messageFormat("One more .2f is \{0:.2f\}", $fp3), "\n";
-	print Utils::messageFormat("Favorite .2e is \{0:.2e\}", $fp1), "\n";
-	print Utils::messageFormat("Another .2e is \{0:.2e\}", $fp2), "\n";
-	print Utils::messageFormat("One more .2e is \{0:.2e\}", $fp3), "\n";
-	print Utils::messageFormat("Favorite .2g is \{0:.2g\}", $fp1), "\n";
-	print Utils::messageFormat("Another .2g is \{0:.2g\}", $fp2), "\n";
-	print Utils::messageFormat("One more .2g is \{0:.2g\}", $fp3), "\n";
-	print Utils::messageFormat("Favorite 15.2f is |\{0:15.2f\}|", $fp1), "\n";
-	print Utils::messageFormat("Another 15.2e is  |\{0:15.2e\}|", $fp2), "\n";
-	print Utils::messageFormat("One more 15.2g is |\{0:15.2g\}|", $fp3), "\n";
+	print Utils::messageFormat("Favorite f is \{0:f\}", $FP1), "\n";
+	print Utils::messageFormat("Another f is \{0:f\}", $FP2), "\n";
+	print Utils::messageFormat("One more f is \{0:f\}", $FP3), "\n";
+	print Utils::messageFormat("Favorite e is \{0:e\}", $FP1), "\n";
+	print Utils::messageFormat("Another e is \{0:e\}", $FP2), "\n";
+	print Utils::messageFormat("One more e is \{0:e\}", $FP3), "\n";
+	print Utils::messageFormat("Favorite g is \{0:g\}", $FP1), "\n";
+	print Utils::messageFormat("Another g is \{0:g\}", $FP2), "\n";
+	print Utils::messageFormat("One more g is \{0:g\}", $FP3), "\n";
+	print Utils::messageFormat("Favorite .2f is \{0:.2f\}", $FP1), "\n";
+	print Utils::messageFormat("Another .2f is \{0:.2f\}", $FP2), "\n";
+	print Utils::messageFormat("One more .2f is \{0:.2f\}", $FP3), "\n";
+	print Utils::messageFormat("Favorite .2e is \{0:.2e\}", $FP1), "\n";
+	print Utils::messageFormat("Another .2e is \{0:.2e\}", $FP2), "\n";
+	print Utils::messageFormat("One more .2e is \{0:.2e\}", $FP3), "\n";
+	print Utils::messageFormat("Favorite .2g is \{0:.2g\}", $FP1), "\n";
+	print Utils::messageFormat("Another .2g is \{0:.2g\}", $FP2), "\n";
+	print Utils::messageFormat("One more .2g is \{0:.2g\}", $FP3), "\n";
+	print Utils::messageFormat("Favorite 15.2f is |\{0:15.2f\}|", $FP1), "\n";
+	print Utils::messageFormat("Another 15.2e is  |\{0:15.2e\}|", $FP2), "\n";
+	print Utils::messageFormat("One more 15.2g is |\{0:15.2g\}|", $FP3), "\n";
 }
 

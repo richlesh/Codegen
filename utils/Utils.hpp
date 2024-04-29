@@ -244,6 +244,38 @@ std::wstring welementFormatter(const wchar_t * t) {
     return welementFormatter(std::wstring(t));
 }
 
+template<class T>
+std::string to_string(const std::vector<T> &v);
+
+template<class T>
+std::wstring to_wstring(const std::vector<T> &v);
+
+template<class T>
+std::string elementFormatter(const std::vector<T> &v) {
+    return to_string(v);
+}
+
+template<class T>
+std::wstring welementFormatter(const std::vector<T> &v) {
+    return to_wstring(v);
+}
+
+template<typename K, typename V>
+std::string to_string(const std::unordered_map<K, V> &m);
+
+template<typename K, typename V>
+std::wstring to_wstring(const std::unordered_map<K, V> &m);
+
+template<typename K, typename V>
+std::string elementFormatter(const std::unordered_map<K, V> &m) {
+    return to_string(m);
+}
+
+template<typename K, typename V>
+std::wstring welementFormatter(const std::unordered_map<K, V> &m) {
+    return to_wstring(m);
+}
+
 template<class... Args>
 std::string to_string(const std::tuple<Args...>& t) ;
 
@@ -922,6 +954,12 @@ template<class T>
 T pop(std::vector<T> &v) {
     T temp = v.back();
     v.pop_back();
+    return temp;
+}
+
+template<class T>
+T peek(std::vector<T> &v) {
+    T temp = v.back();
     return temp;
 }
 

@@ -66,11 +66,11 @@ MAIN:
 	print "Utils\n";
 
 	print "Language Pragma eq Test\n";
-	my $sourceLang = "Source Language: ";
-	print $sourceLang, "pl\n";
+	my $SOURCE_LANG = "Source Language: ";
+	print $SOURCE_LANG, "pl\n";
 
 	print "Language Pragma Regex Test\n";
-	print $sourceLang, "js or pl\n";
+	print $SOURCE_LANG, "js or pl\n";
 
 	print "UseCmdArgs Integer Test\n";
 	print "UseCmdArgs == 1\n";
@@ -139,8 +139,8 @@ MAIN:
 	print "\"", "\t", "'", "\n";
 	print "'\t\"\t\$fred\[\$x\]\t\@barney\t\$wilma\{\$x\}\t\%betty\n";
 
-	my $four = 4;
-	$b = 2 + $b ** 3 * $four;
+	my $FOUR = 4;
+	$b = 2 + $b ** 3 * $FOUR;
 	print $b, "\n";
 	::assert($b == 138583906);
 	print 2 ** 50, "\n";
@@ -528,14 +528,14 @@ MAIN:
 
 	print "ForEach Statement Test\n";
 	my $loop_str = "Hello";
-	my $lastChar = " ";
+	my $last_char = " ";
 	foreach my $ch (split('', $loop_str)) {
 		print $ch, "\n";
-		$lastChar = $ch;
+		$last_char = $ch;
 	}
 	print "lastChar: ";
-	print $lastChar, "\n";
-	::assert($lastChar eq "o");
+	print $last_char, "\n";
+	::assert($last_char eq "o");
 
 	$loop_str = "Hello, wørld! 🥰🇺🇸";
 	foreach my $ch (split('', $loop_str)) {
@@ -709,8 +709,8 @@ MAIN:
 		thrower1();
 	} catch (Error::NumberFormatException $ex1) {
 		print "Caught ", $ex1, "\n";
-	} catch (Error::Simple $ex2) {
-		print "Catch...", $ex2, "\n";
+	} catch (Error::Simple $ex) {
+		print "Catch...", $ex, "\n";
 	}
 	print "End Try 1\n";
 
@@ -719,8 +719,8 @@ MAIN:
 		thrower2();
 	} catch (Error::RuntimeException $ex3) {
 		print "Caught ", $ex3, "\n";
-	} catch (Error::Simple $ex4) {
-		print "Catch...", $ex4, "\n";
+	} catch (Error::Simple $ex) {
+		print "Catch...", $ex, "\n";
 	}
 	print "End Try 2\n";
 

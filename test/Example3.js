@@ -7,8 +7,8 @@
 
 const Utils = require('./Utils');
 
-const TwoStrings = ["Hello", "Goodbye"];
-const TwoNumbers = [326, 3.14159267];
+const TWO_STRINGS = ["Hello", "Goodbye"];
+const TWO_NUMBERS = [326, 3.14159267];
 
 function bubbaTupleFunc(x) {
 	const t = [x, x * x, x * x * x];
@@ -27,24 +27,24 @@ function bubbaPassTupleFunc3(t) {
 // This is main
 
 const main = async () => {
-	let Threesome = ["Aloha", true, 123456789];
-	let Foursome = [3.14, "Goodbye", false, 326];
+	let threesome = ["Aloha", true, 123456789];
+	let foursome = [3.14, "Goodbye", false, 326];
 
-	console.log(["TwoStrings.first: ", TwoStrings[0]].join(''));
-	console.log(["TwoStrings.second: ", TwoStrings[1]].join(''));
-	console.log(["TwoNumbers.first: ", TwoNumbers[0]].join(''));
-	console.log(["TwoNumbers.second: ", TwoNumbers[1]].join(''));
-	console.log(["Threesome.first: ", Threesome[0]].join(''));
-	console.log(["Threesome.second: ", Threesome[1]].join(''));
-	console.log(["Threesome.third: ", Threesome[2]].join(''));
-	console.log(["Foursome.first: ", Foursome[0]].join(''));
-	console.log(["Foursome.second: ", Foursome[1]].join(''));
-	console.log(["Foursome.third: ", Foursome[2]].join(''));
-	console.log(["Foursome.fourth: ", Foursome[3]].join(''));
-	console.log(["TwoStrings: ", Utils.tupleToString(TwoStrings)].join(''));
-	console.log(["TwoNumbers: ", Utils.tupleToString(TwoNumbers)].join(''));
-	console.log(["Threesome: ", Utils.tupleToString(Threesome)].join(''));
-	console.log(["Foursome: ", Utils.tupleToString(Foursome)].join(''));
+	console.log(["TwoStrings.first: ", TWO_STRINGS[0]].join(''));
+	console.log(["TwoStrings.second: ", TWO_STRINGS[1]].join(''));
+	console.log(["TwoNumbers.first: ", TWO_NUMBERS[0]].join(''));
+	console.log(["TwoNumbers.second: ", TWO_NUMBERS[1]].join(''));
+	console.log(["Threesome.first: ", threesome[0]].join(''));
+	console.log(["Threesome.second: ", threesome[1]].join(''));
+	console.log(["Threesome.third: ", threesome[2]].join(''));
+	console.log(["Foursome.first: ", foursome[0]].join(''));
+	console.log(["Foursome.second: ", foursome[1]].join(''));
+	console.log(["Foursome.third: ", foursome[2]].join(''));
+	console.log(["Foursome.fourth: ", foursome[3]].join(''));
+	console.log(["TwoStrings: ", Utils.tupleToString(TWO_STRINGS)].join(''));
+	console.log(["TwoNumbers: ", Utils.tupleToString(TWO_NUMBERS)].join(''));
+	console.log(["Threesome: ", Utils.tupleToString(threesome)].join(''));
+	console.log(["Foursome: ", Utils.tupleToString(foursome)].join(''));
 
 	let bubba1 = bubbaTupleFunc(5);
 	console.log(["bubbaTupleFunc(5): ", Utils.tupleToString(bubba1)].join(''));

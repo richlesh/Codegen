@@ -27,24 +27,24 @@ func bubbaPassListFunc(_ list:[Double]) -> Int {
 }
 
 func bubbaPassListFunc2(_ list:inout [Double]) -> Void {
-	let size:Int = list.count
-	for x:Int in 0..<size {
+	let SIZE:Int = list.count
+	for x:Int in 0..<SIZE {
 		list[x] *= 2.0
 	}
 }
 
 func bubbaPassListFunc3(_ list:[Double]) -> [Double] {
-	let size:Int = list.count
-	var newList:[Double] = Array(repeating: 0, count: size)
-	for x:Int in 0..<size {
+	let SIZE:Int = list.count
+	var newList:[Double] = Array(repeating: 0, count: SIZE)
+	for x:Int in 0..<SIZE {
 		newList[x] = list[x] * 3.0
 	}
 	return newList
 }
 
 func recursiveFunc(_ list:[Int], _ which:Int) -> Void {
-	let size:Int = list.count
-	if which < size {
+	let SIZE:Int = list.count
+	if which < SIZE {
 		print(String(list[which]))
 		recursiveFunc(list, which + 1)
 	}

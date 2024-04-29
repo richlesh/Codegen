@@ -90,6 +90,12 @@ package Temperature {
 	sub incr_count {
 		$Temperature::count = $Temperature::count + 1;
 	}
+
+	sub to_string {
+		my ($self) = @_;
+		my $s = "Temperature(" . $self->{'temperature_in_celsius'} . ")";
+		return $s;
+	}
 }
 
 MAIN:
@@ -118,7 +124,7 @@ MAIN:
 	};
 	my $two_tuple = [326, "Chao"];
 	my $three_tuple = ["Hello", 3.1415, 326];
-	my $reggie = qr/^.*x$/i;
+	my $REGGIE = qr/^.*x$/i;
 	my $c = Color::RED;
 	my $t = new Temperature(0.0);
 	print "Temperature Count: ", Temperature::get_count(), "\n";
@@ -131,7 +137,7 @@ MAIN:
 	my $list_tuple = [326, Clone::clone($int_list)];
 	my $map_tuple = [326, Clone::clone($int_map)];
 	my $tuple_tuple = [326, Clone::clone($two_tuple)];
-	my $fancy_tuple = [Clone::clone($int_list), Clone::clone($string_list), Clone::clone($int_map), ["Goodbye", 1963, 3.1415926]];
+	my $fancy_tuple = [Clone::clone($int_list), Clone::clone($string_list), Clone::clone($int_map), ("Goodbye", 1963, 3.1415926)];
 
 	print "localBool: ", $local_bool, "\n";
 	$local_bool = 0;
@@ -166,6 +172,9 @@ MAIN:
 	print "constInt64: ", $const_int64, "\n";
 	print "constDouble: ", $const_double, "\n";
 	print "constString: ", $const_string, "\n";
+	print "c: ", Utils::enumToString($c), "\n";
+	print "reggie: ", $REGGIE, "\n";
+	print "t: ", $t->to_string(), "\n";
 
 	print "boolList size: ", scalar(@{$bool_list}), "\n";
 	push(@{$bool_list}, 0);
@@ -204,8 +213,14 @@ MAIN:
 	print Utils::tupleToString($list_tuple), "\n";
 	print Utils::tupleToString($map_tuple), "\n";
 	print Utils::tupleToString($tuple_tuple), "\n";
-
 	print Utils::tupleToString($fancy_tuple), "\n";
+
+	print Utils::listToString($int_2d_list), "\n";
+	print Utils::listToString($map_list), "\n";
+	print Utils::listToString($tuple_list), "\n";
+	print Utils::mapToString($list_map), "\n";
+	print Utils::mapToString($map_map), "\n";
+	print Utils::mapToString($tuple_map), "\n";
 
 }
 

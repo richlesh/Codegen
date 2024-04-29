@@ -9,24 +9,24 @@ import Foundation
 import Utils
 
 func main() -> Void {
-	let first:String = "First"
-	let middle:String = "Middle"
-	let lastname:String = "Last"
-	let left:String = "Left"
-	let center:String = "Center"
-	let right:String = "Right"
-	let favorite:String = "kerfuffle"
+	let FIRST:String = "First"
+	let MIDDLE:String = "Middle"
+	let LASTNAME:String = "Last"
+	let LEFT:String = "Left"
+	let CENTER:String = "Center"
+	let RIGHT:String = "Right"
+	let FAVORITE:String = "kerfuffle"
 	let i1:Int64 = 3261963
 	let i2:Int32 = -42
-	let fp1:Double = 3.1415926
-	let fp2:Double = 2.99792458e9
-	let fp3:Double = -1.234e-4
+	let FP1:Double = 3.1415926
+	let FP2:Double = 2.99792458e9
+	let FP3:Double = -1.234e-4
 	var x:Int = 500
 	let testArray:[Int] = [100, 200, 300]
 
-	var s:String = Utils.format("{2}, {0} {1}", first, middle, lastname)
+	var s:String = Utils.format("{2}, {0} {1}", FIRST, MIDDLE, LASTNAME)
 	print(s)
-	s = Utils.format("{0} {1} {2}", left, center, right)
+	s = Utils.format("{0} {1} {2}", LEFT, CENTER, RIGHT)
 	print(s)
 	print(Utils.format("Favorite number is {0}", i1))
 
@@ -40,7 +40,7 @@ func main() -> Void {
 		}
 	}
 
-	print(Utils.format("Favorite FP is {0}", fp1))
+	print(Utils.format("Favorite FP is {0}", FP1))
 
 	while x < 505 {
 		print(String(x))
@@ -86,16 +86,16 @@ func main() -> Void {
 		}
 	}
 
-	print(Utils.format("Favorite s is {0:s}", favorite))
-	print(Utils.format("Favorite .2s is {0:.2s}", favorite))
-	print(Utils.format("Favorite 11s is     |{0:11s}|", favorite))
-	print(Utils.format("Favorite 11.2s is   |{0:11.2s}|", favorite))
-	print(Utils.format("Favorite 11.2s is  |{0:<11.2s}|", favorite))
-	print(Utils.format("Favorite ^11.2s is  |{0:^11.2s}|", favorite))
-	print(Utils.format("Favorite >11.2s is  |{0:>11.2s}|", favorite))
-	print(Utils.format("Favorite .11.2s is |{0:.<11.2s}|", favorite))
-	print(Utils.format("Favorite *^11.2s is |{0:*^11.2s}|", favorite))
-	print(Utils.format("Favorite ->11.2s is |{0:->11.2s}|", favorite))
+	print(Utils.format("Favorite s is {0:s}", FAVORITE))
+	print(Utils.format("Favorite .2s is {0:.2s}", FAVORITE))
+	print(Utils.format("Favorite 11s is     |{0:11s}|", FAVORITE))
+	print(Utils.format("Favorite 11.2s is   |{0:11.2s}|", FAVORITE))
+	print(Utils.format("Favorite 11.2s is  |{0:<11.2s}|", FAVORITE))
+	print(Utils.format("Favorite ^11.2s is  |{0:^11.2s}|", FAVORITE))
+	print(Utils.format("Favorite >11.2s is  |{0:>11.2s}|", FAVORITE))
+	print(Utils.format("Favorite .11.2s is |{0:.<11.2s}|", FAVORITE))
+	print(Utils.format("Favorite *^11.2s is |{0:*^11.2s}|", FAVORITE))
+	print(Utils.format("Favorite ->11.2s is |{0:->11.2s}|", FAVORITE))
 
 	print(Utils.format("Favorite d is {0:d}", i1))
 	print(Utils.format("Another d is {0:d}", i2))
@@ -117,27 +117,27 @@ func main() -> Void {
 	print(Utils.format("Favorite 011x is  |{0:011x}|", i1))
 	print(Utils.format("Favorite #011x is |{0:#011x}|", i1))
 
-	print(Utils.format("Favorite f is {0:f}", fp1))
-	print(Utils.format("Another f is {0:f}", fp2))
-	print(Utils.format("One more f is {0:f}", fp3))
-	print(Utils.format("Favorite e is {0:e}", fp1))
-	print(Utils.format("Another e is {0:e}", fp2))
-	print(Utils.format("One more e is {0:e}", fp3))
-	print(Utils.format("Favorite g is {0:g}", fp1))
-	print(Utils.format("Another g is {0:g}", fp2))
-	print(Utils.format("One more g is {0:g}", fp3))
-	print(Utils.format("Favorite .2f is {0:.2f}", fp1))
-	print(Utils.format("Another .2f is {0:.2f}", fp2))
-	print(Utils.format("One more .2f is {0:.2f}", fp3))
-	print(Utils.format("Favorite .2e is {0:.2e}", fp1))
-	print(Utils.format("Another .2e is {0:.2e}", fp2))
-	print(Utils.format("One more .2e is {0:.2e}", fp3))
-	print(Utils.format("Favorite .2g is {0:.2g}", fp1))
-	print(Utils.format("Another .2g is {0:.2g}", fp2))
-	print(Utils.format("One more .2g is {0:.2g}", fp3))
-	print(Utils.format("Favorite 15.2f is |{0:15.2f}|", fp1))
-	print(Utils.format("Another 15.2e is  |{0:15.2e}|", fp2))
-	print(Utils.format("One more 15.2g is |{0:15.2g}|", fp3))
+	print(Utils.format("Favorite f is {0:f}", FP1))
+	print(Utils.format("Another f is {0:f}", FP2))
+	print(Utils.format("One more f is {0:f}", FP3))
+	print(Utils.format("Favorite e is {0:e}", FP1))
+	print(Utils.format("Another e is {0:e}", FP2))
+	print(Utils.format("One more e is {0:e}", FP3))
+	print(Utils.format("Favorite g is {0:g}", FP1))
+	print(Utils.format("Another g is {0:g}", FP2))
+	print(Utils.format("One more g is {0:g}", FP3))
+	print(Utils.format("Favorite .2f is {0:.2f}", FP1))
+	print(Utils.format("Another .2f is {0:.2f}", FP2))
+	print(Utils.format("One more .2f is {0:.2f}", FP3))
+	print(Utils.format("Favorite .2e is {0:.2e}", FP1))
+	print(Utils.format("Another .2e is {0:.2e}", FP2))
+	print(Utils.format("One more .2e is {0:.2e}", FP3))
+	print(Utils.format("Favorite .2g is {0:.2g}", FP1))
+	print(Utils.format("Another .2g is {0:.2g}", FP2))
+	print(Utils.format("One more .2g is {0:.2g}", FP3))
+	print(Utils.format("Favorite 15.2f is |{0:15.2f}|", FP1))
+	print(Utils.format("Another 15.2e is  |{0:15.2e}|", FP2))
+	print(Utils.format("One more 15.2g is |{0:15.2g}|", FP3))
 	exit(EXIT_SUCCESS)
 }
 main()

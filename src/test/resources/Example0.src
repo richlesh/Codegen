@@ -787,11 +787,11 @@ EndEval
 		CanThrow: thrower1_F()
 	Catch: <number_format_exception> ex1
 		PrintLine: "Caught ", exception_msg(ex1)
-	Catch: ... ex2
+	Catch: ... ex
 BeginEval: language =~ m/cpp|swift/
 		PrintLine: "Catch..."
 ElseEval:
-		PrintLine: "Catch...", exception_msg(ex2)
+		PrintLine: "Catch...", exception_msg(ex)
 EndEval
 	EndTry
 	PrintLine: "End Try 1"
@@ -801,11 +801,11 @@ EndEval
 		CanThrow: thrower2_F()
 	Catch: <runtime_exception> ex3
 		PrintLine: "Caught ", exception_msg(ex3)
-	Catch: ... ex4
+	Catch: ... ex
 BeginEval: language =~ m/cpp|swift/
 		PrintLine: "Catch..."
 ElseEval:
-		PrintLine: "Catch...", exception_msg(ex4)
+		PrintLine: "Catch...", exception_msg(ex)
 EndEval
 	EndTry
 	PrintLine: "End Try 2"

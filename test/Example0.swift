@@ -54,11 +54,11 @@ func main() -> Void {
 	print("Utils")
 
 	print("Language Pragma eq Test")
-	let sourceLang:String = "Source Language: "
-	print(sourceLang + "swift")
+	let SOURCE_LANG:String = "Source Language: "
+	print(SOURCE_LANG + "swift")
 
 	print("Language Pragma Regex Test")
-	print(sourceLang + "swift")
+	print(SOURCE_LANG + "swift")
 
 	print("UseCmdArgs Integer Test")
 	print("UseCmdArgs == 1")
@@ -127,8 +127,8 @@ func main() -> Void {
 	print("\"" + "\t" + "'" + "\n", terminator: "")
 	print("'\t\"\t$fred[$x]\t@barney\t$wilma{$x}\t%betty\n", terminator: "")
 
-	let four:Int32 = 4
-	b = Int32(truncatingIfNeeded: 2 + Utils.ipow(b, 3) * four)
+	let FOUR:Int32 = 4
+	b = Int32(truncatingIfNeeded: 2 + Utils.ipow(b, 3) * FOUR)
 	print(String(b))
 	assert(b == 138583906, "b == 138583906")
 	print(String(Utils.lpow(2, 50)))

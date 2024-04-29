@@ -148,16 +148,6 @@ class CodegenGenericLanguageVisitorTest {
     }
 
     @Test
-    void getReplacement() {
-        assertEquals("" , visitor.getReplacement(null));
-        assertEquals("_", visitor.getReplacement("_"));
-        assertEquals("temp", visitor.getReplacement("temp"));
-        assertEquals("temp", visitor.getReplacement("temp_"));
-        assertEquals("this", visitor.getReplacement("this"));
-        assertEquals("", visitor.getReplacement("this_"));
-    }
-
-    @Test
     void convertToWrappers() {
         assertThrows(AssertionError.class, () -> {
             String s = visitor.convertToWrappers(null);
@@ -438,11 +428,11 @@ class CodegenGenericLanguageVisitorTest {
     @Test
     void addLocalSymbol() {
         assertTrue(visitor.isGlobalScope());
-        visitor.addLocalSymbol("<INT>", "var1", true, "public");
+        visitor.addLocalSymbol("<INT>", "var1", true, "public", CodegenGenericLanguageVisitor.SymbolStyle.LocalVariable);
         visitor.newScope(CodegenGenericLanguageVisitor.CLASS_DEF_SCOPE_TYPE, "class1");
-        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private");
+        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private", CodegenGenericLanguageVisitor.SymbolStyle.Member);
         visitor.newScope(CodegenGenericLanguageVisitor.ENUM_DEF_SCOPE_TYPE, "enum1");
-        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public");
+        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public", CodegenGenericLanguageVisitor.SymbolStyle.EnumConstant);
         assertNotNull(visitor.getLocalSymbol("enum_const1"));
         assertNull(visitor.getLocalSymbol("member1"));
         assertNotNull(visitor.getSymbolInfo("enum_const1"));
@@ -457,11 +447,11 @@ class CodegenGenericLanguageVisitorTest {
     @Test
     void getSymbolScope() {
         assertTrue(visitor.isGlobalScope());
-        visitor.addLocalSymbol("<INT>", "var1", true, "public");
+        visitor.addLocalSymbol("<INT>", "var1", true, "public", CodegenGenericLanguageVisitor.SymbolStyle.LocalVariable);
         visitor.newScope(CodegenGenericLanguageVisitor.CLASS_DEF_SCOPE_TYPE, "class1");
-        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private");
+        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private", CodegenGenericLanguageVisitor.SymbolStyle.Member);
         visitor.newScope(CodegenGenericLanguageVisitor.ENUM_DEF_SCOPE_TYPE, "enum1");
-        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public");
+        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public", CodegenGenericLanguageVisitor.SymbolStyle.EnumConstant);
         assertNotNull(visitor.getSymbolScope("enum_const1"));
         assertNotNull(visitor.getSymbolScope("member1"));
         assertNotNull(visitor.getSymbolScope("var1"));
@@ -474,11 +464,11 @@ class CodegenGenericLanguageVisitorTest {
     @Test
     void getSymbolInfoByFullyQualifiedName() {
         assertTrue(visitor.isGlobalScope());
-        visitor.addLocalSymbol("<INT>", "var1", true, "public");
+        visitor.addLocalSymbol("<INT>", "var1", true, "public", CodegenGenericLanguageVisitor.SymbolStyle.LocalVariable);
         visitor.newScope(CodegenGenericLanguageVisitor.CLASS_DEF_SCOPE_TYPE, "class1");
-        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private");
+        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private", CodegenGenericLanguageVisitor.SymbolStyle.Member);
         visitor.newScope(CodegenGenericLanguageVisitor.ENUM_DEF_SCOPE_TYPE, "enum1");
-        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public");
+        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public", CodegenGenericLanguageVisitor.SymbolStyle.EnumConstant);
         visitor.deleteScope();
         visitor.deleteScope();
 
@@ -500,11 +490,11 @@ class CodegenGenericLanguageVisitorTest {
     @Test
     void getFullyQualifiedName() {
         assertTrue(visitor.isGlobalScope());
-        visitor.addLocalSymbol("<INT>", "var1", true, "public");
+        visitor.addLocalSymbol("<INT>", "var1", true, "public", CodegenGenericLanguageVisitor.SymbolStyle.LocalVariable);
         visitor.newScope(CodegenGenericLanguageVisitor.CLASS_DEF_SCOPE_TYPE, "class1");
-        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private");
+        visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private", CodegenGenericLanguageVisitor.SymbolStyle.Member);
         visitor.newScope(CodegenGenericLanguageVisitor.ENUM_DEF_SCOPE_TYPE, "enum1");
-        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public");
+        visitor.addLocalSymbol("<INT>", "enum_const1", true, "public", CodegenGenericLanguageVisitor.SymbolStyle.EnumConstant);
         assertEquals("class1.enum1.enum_const1", visitor.getFullyQualifiedName("enum_const1"));
         assertEquals("class1.member1", visitor.getFullyQualifiedName("class1.member1"));
         assertEquals("member2", visitor.getFullyQualifiedName("member2"));
@@ -590,7 +580,7 @@ class CodegenGenericLanguageVisitorTest {
         assertEquals("$member", visitor.decorateMember("member", "$"));
         visitor.newScope(CodegenGenericLanguageVisitor.CLASS_DEF_SCOPE_TYPE, "CLASS1");
 
-        visitor.addLocalSymbol("<INT>", "member1", false, "public");
+        visitor.addLocalSymbol("<INT>", "member1", false, "public", CodegenGenericLanguageVisitor.SymbolStyle.Member);
         visitor.privateMemberDecoration = "#";
         visitor.alwaysPrefixThis = true;
         visitor.alwaysPrefixStaticClass = true;
@@ -615,7 +605,7 @@ class CodegenGenericLanguageVisitorTest {
         visitor.hasClassAccessDecoration = false;
         assertEquals("member1", visitor.decorateMember("member1"));
 
-        visitor.addLocalSymbol("<INT>", "member1", true, "public");
+        visitor.addLocalSymbol("<INT>", "member1", true, "public", CodegenGenericLanguageVisitor.SymbolStyle.Member);
         visitor.privateMemberDecoration = "#";
         visitor.alwaysPrefixThis = true;
         visitor.alwaysPrefixStaticClass = true;
@@ -640,7 +630,7 @@ class CodegenGenericLanguageVisitorTest {
         visitor.hasClassAccessDecoration = false;
         assertEquals("member1", visitor.decorateMember("member1"));
 
-        visitor.addLocalSymbol("<INT>", "member1", false, "private");
+        visitor.addLocalSymbol("<INT>", "member1", false, "private", CodegenGenericLanguageVisitor.SymbolStyle.Member);
         visitor.privateMemberDecoration = "#";
         visitor.alwaysPrefixThis = true;
         visitor.alwaysPrefixStaticClass = true;
@@ -665,7 +655,7 @@ class CodegenGenericLanguageVisitorTest {
         visitor.hasClassAccessDecoration = false;
         assertEquals("member1", visitor.decorateMember("member1"));
 
-        visitor.addLocalSymbol("<INT>", "member1", true, "private");
+        visitor.addLocalSymbol("<INT>", "member1", true, "private", CodegenGenericLanguageVisitor.SymbolStyle.Member);
         visitor.privateMemberDecoration = "#";
         visitor.alwaysPrefixThis = true;
         visitor.alwaysPrefixStaticClass = true;

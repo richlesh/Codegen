@@ -11,13 +11,13 @@ use Utils;
 use strict;
 use warnings;
 
-our $globalStringList = ["ABC", "DEF", "GHI"];
-our $constGlobalInt16List = [1, 2, 3];
-our $globalBoolList = [1, 0];
-our $constGlobalInt64List = [1, 2, 3];
-our $constGlobalDoubleList = [1.1, 2.2, 3.3, 4.4];
+our $GLOBAL_STRING_LIST = ["ABC", "DEF", "GHI"];
+our $CONST_GLOBAL_INT16_LIST = [1, 2, 3];
+our $GLOBAL_BOOL_LIST = [1, 0];
+our $CONST_GLOBAL_INT64_LIST = [1, 2, 3];
+our $CONST_GLOBAL_DOUBLE_LIST = [1.1, 2.2, 3.3, 4.4];
 
-sub bubbaListFunc {
+sub bubba_list_func {
 	my ($x) = @_;
 	my $list = [];
 	for (my $i = 1; $i <= $x; ++$i) {
@@ -26,70 +26,70 @@ sub bubbaListFunc {
 	return $list;
 }
 
-sub bubbaPassListFunc {
+sub bubba_pass_list_func {
 	my ($list) = @_;
 	return scalar(@{$list});
 }
 
-sub bubbaPassListFunc2 {
+sub bubba_pass_list_func2 {
 	my ($list) = @_;
-	my $size = scalar(@{$list});
-	for (my $x = 0; $x < $size; ++$x) {
-		$list->[$x] *= 2.0;
+	my $SIZE = scalar(@{$list});
+	for (my $x = 0; $x < $SIZE; ++$x) {
+		$list[$x] *= 2.0;
 	}
 }
 
-sub bubbaPassListFunc3 {
+sub bubba_pass_list_func3 {
 	my ($list) = @_;
-	my $size = scalar(@{$list});
-	my $newList = [(undef) x $size];
-	for (my $x = 0; $x < $size; ++$x) {
-		$newList->[$x] = $list->[$x] * 3.0;
+	my $SIZE = scalar(@{$list});
+	my $new_list = [(undef) x $SIZE];
+	for (my $x = 0; $x < $SIZE; ++$x) {
+		$new_list[$x] = $list[$x] * 3.0;
 	}
-	return $newList;
+	return $new_list;
 }
 
-sub recursiveFunc {
+sub recursive_func {
 	my ($list, $which) = @_;
-	my $size = scalar(@{$list});
-	if ($which < $size) {
-		print $list->[$which], "\n";
-		recursiveFunc($list, $which + 1);
+	my $SIZE = scalar(@{$list});
+	if ($which < $SIZE) {
+		print $list[$which], "\n";
+		recursive_func($list, $which + 1);
 	}
 }
 
-sub bubbaTestMacros {
-	my ($doubleList) = @_;
-	print Utils::listToString($doubleList), "\n";
-	print "Contains 1.1: ", 1.1 ~~ @$doubleList, "\n";
-	print "Contains 2.2: ", 2.2 ~~ @$doubleList, "\n";
+sub bubba_test_macros {
+	my ($double_list) = @_;
+	print Utils::listToString($double_list), "\n";
+	print "Contains 1.1: ", 1.1 ~~ @$double_list, "\n";
+	print "Contains 2.2: ", 2.2 ~~ @$double_list, "\n";
 
 	print "Push/Pop\n";
-	print "Before isEmpty: ", (scalar(@$doubleList) == 0), "\n";
-	print "First: ", $doubleList->[0], "\n";
-	print "Last: ", $doubleList->[-1], "\n";
-	splice (@$doubleList);
-	print "After isEmpty: ", (scalar(@$doubleList) == 0), "\n";
+	print "Before isEmpty: ", (scalar(@$double_list) == 0), "\n";
+	print "First: ", $double_list->[0], "\n";
+	print "Last: ", $double_list->[-1], "\n";
+	splice (@$double_list);
+	print "After isEmpty: ", (scalar(@$double_list) == 0), "\n";
 
 	for (my $x = 0.0; $x < 10.0; ++$x) {
-		push(@{$doubleList}, $x);
+		push(@{$double_list}, $x);
 	}
-	my $size = scalar(@{$doubleList});
-	print Utils::listToString($doubleList), "\n";
+	my $size = scalar(@{$double_list});
+	print Utils::listToString($double_list), "\n";
 	for (my $i = 0; $i < $size; ++$i) {
-		print " ", pop(@{$doubleList});
+		print " ", pop(@{$double_list});
 	}
 	print "\n";
 
 	print "Shift/Unshift\n";
-	splice (@$doubleList);
+	splice (@$double_list);
 	for (my $x = 0.0; $x < 10.0; ++$x) {
-		unshift(@$doubleList, $x);
+		unshift(@$double_list, $x);
 	}
-	$size = scalar(@{$doubleList});
-	print Utils::listToString($doubleList), "\n";
+	$size = scalar(@{$double_list});
+	print Utils::listToString($double_list), "\n";
 	for (my $i = 0; $i < $size; ++$i) {
-		print " ", shift(@$doubleList);
+		print " ", shift(@$double_list);
 	}
 	print "\n";
 
@@ -102,128 +102,128 @@ MAIN:
 	binmode(STDOUT, ":utf8");
 	binmode(STDERR, ":utf8");
 	binmode(STDIN, ":utf8");
-	my $intList = [(undef) x 5];
-	my $doubleList = [3.1, 3.2, 3.3];
-	my $constInt64List = [10, 11, 12];
-	my $int32List = [10, 9, 8];
-	my $int16List = [1, 2, 3];
+	my $int_list = [(undef) x 5];
+	my $double_list = [3.1, 3.2, 3.3];
+	my $const_int64_list = [10, 11, 12];
+	my $int32_list = [10, 9, 8];
+	my $int16_list = [1, 2, 3];
 
-	print "globalStringList size: ", scalar(@{$globalStringList}), "\n";
-	foreach my $x (@$globalStringList) {
+	print "globalStringList size: ", scalar(@{$GLOBAL_STRING_LIST}), "\n";
+	foreach my $x (@$GLOBAL_STRING_LIST) {
 		print " ", $x;
 	}
 	print "\n";
 
-	print "constGlobalInt16List size: ", scalar(@{$constGlobalInt16List}), "\n";
-	foreach my $x (@$constGlobalInt16List) {
+	print "constGlobalInt16List size: ", scalar(@{$CONST_GLOBAL_INT16_LIST}), "\n";
+	foreach my $x (@$CONST_GLOBAL_INT16_LIST) {
 		print " ", $x;
 	}
 	print "\n";
 
-	print "globalBoolList size: ", scalar(@{$globalBoolList}), "\n";
-	foreach my $x (@$globalBoolList) {
+	print "globalBoolList size: ", scalar(@{$GLOBAL_BOOL_LIST}), "\n";
+	foreach my $x (@$GLOBAL_BOOL_LIST) {
 		print " ", $x;
 	}
 	print "\n";
 
-	print "constGlobalInt64List size: ", scalar(@{$constGlobalInt64List}), "\n";
-	foreach my $x (@$constGlobalInt64List) {
+	print "constGlobalInt64List size: ", scalar(@{$CONST_GLOBAL_INT64_LIST}), "\n";
+	foreach my $x (@$CONST_GLOBAL_INT64_LIST) {
 		print " ", $x;
 	}
 	print "\n";
 
-	print "intList size: ", scalar(@{$intList}), "\n";
-	print Utils::listToString($intList), "\n";
+	print "intList size: ", scalar(@{$int_list}), "\n";
+	print Utils::listToString($int_list), "\n";
 
-	print "doubleList size: ", scalar(@{$doubleList}), "\n";
-	print Utils::listToString($doubleList), "\n";
+	print "doubleList size: ", scalar(@{$double_list}), "\n";
+	print Utils::listToString($double_list), "\n";
 
-	print "constInt64List size: ", scalar(@{$constInt64List}), "\n";
-	print Utils::listToString($constInt64List), "\n";
+	print "constInt64List size: ", scalar(@{$const_int64_list}), "\n";
+	print Utils::listToString($const_int64_list), "\n";
 
-	print "int32List size: ", scalar(@{$int32List}), "\n";
-	print Utils::listToString($int32List), "\n";
+	print "int32List size: ", scalar(@{$int32_list}), "\n";
+	print Utils::listToString($int32_list), "\n";
 
-	print "int16List size: ", scalar(@{$int16List}), "\n";
-	print Utils::listToString($int16List), "\n";
+	print "int16List size: ", scalar(@{$int16_list}), "\n";
+	print Utils::listToString($int16_list), "\n";
 
-	my $doubleList2 = [1.1, 2.2, 3.3];
-	$doubleList = $doubleList2;
-	print "doubleList size: ", scalar(@{$doubleList}), "\n";
-	print Utils::listToString($doubleList), "\n";
+	my $double_list2 = [1.1, 2.2, 3.3];
+	$double_list = $double_list2;
+	print "doubleList size: ", scalar(@{$double_list}), "\n";
+	print Utils::listToString($double_list), "\n";
 	print "\n";
 
 	print "Double everything\n";
-	for (my $x = 0; $x < scalar(@{$doubleList}); ++$x) {
-		$doubleList->[$x] *= 2.0;
+	for (my $x = 0; $x < scalar(@{$double_list}); ++$x) {
+		$double_list[$x] *= 2.0;
 	}
-	print Utils::listToString($doubleList), "\n";
+	print Utils::listToString($double_list), "\n";
 	print "\n";
 
-	print "Contains 1.1: ", 1.1 ~~ @$doubleList, "\n";
-	print "Contains 2.2: ", 2.2 ~~ @$doubleList, "\n";
+	print "Contains 1.1: ", 1.1 ~~ @$double_list, "\n";
+	print "Contains 2.2: ", 2.2 ~~ @$double_list, "\n";
 
 	print "Push/Pop\n";
-	print "Before isEmpty: ", (scalar(@$doubleList) == 0), "\n";
-	print "First: ", $doubleList->[0], "\n";
-	print "Last: ", $doubleList->[-1], "\n";
-	splice (@$doubleList);
-	print "After isEmpty: ", (scalar(@$doubleList) == 0), "\n";
+	print "Before isEmpty: ", (scalar(@$double_list) == 0), "\n";
+	print "First: ", $double_list->[0], "\n";
+	print "Last: ", $double_list->[-1], "\n";
+	splice (@$double_list);
+	print "After isEmpty: ", (scalar(@$double_list) == 0), "\n";
 
 	for (my $x = 0.0; $x < 10.0; ++$x) {
-		push(@{$doubleList}, $x);
+		push(@{$double_list}, $x);
 	}
-	my $size = scalar(@{$doubleList});
-	print Utils::listToString($doubleList), "\n";
+	my $size = scalar(@{$double_list});
+	print Utils::listToString($double_list), "\n";
 	for (my $i = 0; $i < $size; ++$i) {
-		print " ", pop(@{$doubleList});
+		print " ", pop(@{$double_list});
 	}
 	print "\n";
 
 	print "Shift/Unshift\n";
-	splice (@$doubleList);
+	splice (@$double_list);
 	for (my $x = 0.0; $x < 10.0; ++$x) {
-		unshift(@$doubleList, $x);
+		unshift(@$double_list, $x);
 	}
-	$size = scalar(@{$doubleList});
-	print Utils::listToString($doubleList), "\n";
+	$size = scalar(@{$double_list});
+	print Utils::listToString($double_list), "\n";
 	for (my $i = 0; $i < $size; ++$i) {
-		print " ", shift(@$doubleList);
+		print " ", shift(@$double_list);
 	}
 	print "\n";
 
 	print "Typecast list\n";
-	$int32List = [1, 4, 9];
-	print "int32List size: ", scalar(@{$int32List}), "\n";
-	print Utils::listToString($int32List), "\n";
+	$int32_list = [1, 4, 9];
+	print "int32List size: ", scalar(@{$int32_list}), "\n";
+	print Utils::listToString($int32_list), "\n";
 
 	print "bubbaListFunc(5)\n";
-	my $bubbaList = bubbaListFunc(5);
-	print Utils::listToString($bubbaList), "\n";
+	my $bubba_list = bubba_list_func(5);
+	print Utils::listToString($bubba_list), "\n";
 
-	recursiveFunc($bubbaList, 0);
+	recursive_func($bubba_list, 0);
 
 	print "bubbaPassListFunc\n";
-	$doubleList = Clone::clone($constGlobalDoubleList);
-	print bubbaPassListFunc($doubleList), "\n";
+	$double_list = Clone::clone($CONST_GLOBAL_DOUBLE_LIST);
+	print bubba_pass_list_func($double_list), "\n";
 
 	print "bubbaPassListFunc2\n";
-	$doubleList = Clone::clone($constGlobalDoubleList);
-	bubbaPassListFunc2($doubleList);
-	$size = scalar(@{$doubleList});
-	print Utils::listToString($doubleList), "\n";
+	$double_list = Clone::clone($CONST_GLOBAL_DOUBLE_LIST);
+	bubba_pass_list_func2($double_list);
+	$size = scalar(@{$double_list});
+	print Utils::listToString($double_list), "\n";
 
 	print "bubbaPassListFunc3\n";
-	$doubleList = Clone::clone($constGlobalDoubleList);
-	$doubleList2 = bubbaPassListFunc3($doubleList);
-	$size = scalar(@{$doubleList});
-	print Utils::listToString($doubleList), "\n";
-	$size = scalar(@{$doubleList2});
-	print Utils::listToString($doubleList2), "\n";
+	$double_list = Clone::clone($CONST_GLOBAL_DOUBLE_LIST);
+	$double_list2 = bubba_pass_list_func3($double_list);
+	$size = scalar(@{$double_list});
+	print Utils::listToString($double_list), "\n";
+	$size = scalar(@{$double_list2});
+	print Utils::listToString($double_list2), "\n";
 
 	print "bubbaTestMacros\n";
-	my $macroList = [1.0, 1.1, 2.0, 3.0];
-	bubbaTestMacros($macroList);
-	print Utils::listToString($macroList), "\n";
+	my $macro_list = [1.0, 1.1, 2.0, 3.0];
+	bubba_test_macros($macro_list);
+	print Utils::listToString($macro_list), "\n";
 }
 

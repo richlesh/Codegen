@@ -16,18 +16,18 @@ class Temperature {
 	static #FAHRENHEIT_TO_RANKINE = 459.67;
 
 	#privateInt;
-	static #privateStaticInt = 2;
-	static #privateStaticFinalInt = 4;
+	static #PRIVATE_STATIC_INT = 2;
+	static #PRIVATE_STATIC_FINAL_INT = 4;
 	protectedInt;
-	static protectedStaticInt = 2;
-	static protectedStaticFinalInt = 4;
+	static PROTECTED_STATIC_INT = 2;
+	static PROTECTED_STATIC_FINAL_INT = 4;
 	publicInt;
-	static publicStaticInt = 2;
-	static publicStaticFinalInt = 4;
+	static PUBLIC_STATIC_INT = 2;
+	static PUBLIC_STATIC_FINAL_INT = 4;
 
 	static KELVIN_TO_RANKINE = 1.8;
 
-	static ratioROverK() {
+	static ratioRankineOverKelvin() {
 		return Temperature.KELVIN_TO_RANKINE;
 	}
 
@@ -66,7 +66,7 @@ class Temperature {
 
 // Rankine setter
 	setRankine(r) {
-		this.setKelvin(r / Temperature.ratioROverK());
+		this.setKelvin(r / Temperature.ratioRankineOverKelvin());
 	}
 
 // Fahrenheit getter
@@ -83,7 +83,7 @@ class Temperature {
 
 class Stack {
 	#stack = [];
-	static #classStack = [];
+	static #CLASS_STACK = [];
 
 	constructor() {
 		this.#stack = [];
@@ -106,7 +106,7 @@ class Stack {
 	}
 
 	static classSize() {
-		return Stack.#classStack.length;
+		return Stack.#CLASS_STACK.length;
 	}
 
 	setStack(i, v) {
@@ -126,7 +126,7 @@ class Stack {
 
 class Dictionary {
 	#dictionary = new Map();
-	static #publicDictionary = new Map();
+	static #PUBLIC_DICTIONARY = new Map();
 
 	constructor() {
 		this.#dictionary = new Map();
@@ -142,14 +142,14 @@ class Dictionary {
 }
 
 const Rank = Object.freeze({
-	Private: 0,
-	Captain: 1,
-	General: 2
+	PRIVATE: 0,
+	CAPTAIN: 1,
+	GENERAL: 2
 });
 
 class NameAndRank {
 	#data;
-	static #staticData = ["Bubba", Rank.General];
+	static #STATIC_DATA = ["Bubba", Rank.GENERAL];
 	#rank;
 	#dict;
 
@@ -172,13 +172,13 @@ class NameAndRank {
 	toString() {
 		let result = "";
 		switch (this.#data[1]) {
-			case Rank.Private:
+			case Rank.PRIVATE:
 				result = "Private ";
 				break;
-			case Rank.Captain:
+			case Rank.CAPTAIN:
 				result = "Captain ";
 				break;
-			case Rank.General:
+			case Rank.GENERAL:
 				result = "General ";
 				break;
 		}
@@ -187,21 +187,21 @@ class NameAndRank {
 }
 
 const Color = Object.freeze({
-	red: 0,
-	green: 1,
-	blue: 2
+	RED: 0,
+	GREEN: 1,
+	BLUE: 2
 });
 
 function passColorFunction(c) {
 	let result = "";
 	switch (c) {
-		case Color.red:
+		case Color.RED:
 			result = "red";
 			break;
-		case Color.green:
+		case Color.GREEN:
 			result = "green";
 			break;
-		case Color.blue:
+		case Color.BLUE:
 			result = "blue";
 			break;
 	}
@@ -212,13 +212,13 @@ function returnColorFunction(i) {
 	let result;
 	switch (i) {
 		case 10:
-			result = Color.green;
+			result = Color.GREEN;
 			break;
 		case 20:
-			result = Color.blue;
+			result = Color.BLUE;
 			break;
 		default:
-			result = Color.red;
+			result = Color.RED;
 			break;
 	}
 	return result;
@@ -233,7 +233,7 @@ const main = async () => {
 	console.log(Utils.format("Fahrenheit: {0}", t.getFahrenheit()));
 	console.log(Utils.format("Rankine: {0}", t.getRankine()));
 	console.log(Utils.format("KELVIN_TO_RANKINE: {0}", Temperature.KELVIN_TO_RANKINE));
-	console.log(Utils.format("Rankine/Kelvin: {0}", Temperature.ratioROverK()));
+	console.log(Utils.format("Rankine/Kelvin: {0}", Temperature.ratioRankineOverKelvin()));
 	console.log();
 
 	let stack = new Stack();
@@ -248,26 +248,26 @@ const main = async () => {
 	dict.add("Rich", "555-5555");
 	console.log(dict.find("Rich"));
 
-	let nar = new NameAndRank("Rich", Rank.General);
+	let nar = new NameAndRank("Rich", Rank.GENERAL);
 	let narTuple = nar.get();
 	console.log(nar.toString());
 
-	let c = Color.red;
-	if (c === Color.red) {
+	let c = Color.RED;
+	if (c === Color.RED) {
 		console.log("RED");
 	}
 
-	c = Color.blue;
-	if (c === Color.red) {
+	c = Color.BLUE;
+	if (c === Color.RED) {
 		console.log("RED");
-	} else if (c === Color.green) {
+	} else if (c === Color.GREEN) {
 		console.log("GREEN");
-	} else if (c === Color.blue) {
+	} else if (c === Color.BLUE) {
 		console.log("BLUE");
 	}
 
 	console.log(passColorFunction(c));
-	console.log(passColorFunction(Color.green));
+	console.log(passColorFunction(Color.GREEN));
 	console.log(Utils.intToEnum(Color, returnColorFunction(10)));
 	console.log(Utils.intToEnum(Color, returnColorFunction(5)));
 }

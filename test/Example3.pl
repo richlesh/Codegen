@@ -10,24 +10,24 @@ use Utils;
 use strict;
 use warnings;
 
-our $TwoStrings = ["Hello", "Goodbye"];
-our $TwoNumbers = [326, 3.14159267];
+our $TWO_STRINGS = ["Hello", "Goodbye"];
+our $TWO_NUMBERS = [326, 3.14159267];
 
-sub bubbaTupleFunc {
+sub bubba_tuple_func {
 	my ($x) = @_;
 	my $t = [$x, $x * $x, $x * $x * $x];
 	return $t;
 }
 
-sub bubbaPassTupleFunc {
+sub bubba_pass_tuple_func {
 	my ($t) = @_;
 	return $t->[0] * $t->[1] * $t->[2];
 }
 
-sub bubbaPassTupleFunc3 {
+sub bubba_pass_tuple_func3 {
 	my ($t) = @_;
-	my $newT = [$t->[1], $t->[0]];
-	return $newT;
+	my $new_t = [$t->[1], $t->[0]];
+	return $new_t;
 }
 
 # This is main
@@ -40,30 +40,30 @@ MAIN:
 	foreach my $arg (@ARGV) {
 		utf8::decode($arg);
 	}
-	my $Threesome = ["Aloha", 1, 123456789];
-	my $Foursome = [3.14, "Goodbye", 0, 326];
+	my $threesome = ["Aloha", 1, 123456789];
+	my $foursome = [3.14, "Goodbye", 0, 326];
 
-	print "TwoStrings.first: ", $TwoStrings->[0], "\n";
-	print "TwoStrings.second: ", $TwoStrings->[1], "\n";
-	print "TwoNumbers.first: ", $TwoNumbers->[0], "\n";
-	print "TwoNumbers.second: ", $TwoNumbers->[1], "\n";
-	print "Threesome.first: ", $Threesome->[0], "\n";
-	print "Threesome.second: ", $Threesome->[1], "\n";
-	print "Threesome.third: ", $Threesome->[2], "\n";
-	print "Foursome.first: ", $Foursome->[0], "\n";
-	print "Foursome.second: ", $Foursome->[1], "\n";
-	print "Foursome.third: ", $Foursome->[2], "\n";
-	print "Foursome.fourth: ", $Foursome->[3], "\n";
-	print "TwoStrings: ", Utils::tupleToString($TwoStrings), "\n";
-	print "TwoNumbers: ", Utils::tupleToString($TwoNumbers), "\n";
-	print "Threesome: ", Utils::tupleToString($Threesome), "\n";
-	print "Foursome: ", Utils::tupleToString($Foursome), "\n";
+	print "TwoStrings.first: ", $TWO_STRINGS->[0], "\n";
+	print "TwoStrings.second: ", $TWO_STRINGS->[1], "\n";
+	print "TwoNumbers.first: ", $TWO_NUMBERS->[0], "\n";
+	print "TwoNumbers.second: ", $TWO_NUMBERS->[1], "\n";
+	print "Threesome.first: ", $threesome->[0], "\n";
+	print "Threesome.second: ", $threesome->[1], "\n";
+	print "Threesome.third: ", $threesome->[2], "\n";
+	print "Foursome.first: ", $foursome->[0], "\n";
+	print "Foursome.second: ", $foursome->[1], "\n";
+	print "Foursome.third: ", $foursome->[2], "\n";
+	print "Foursome.fourth: ", $foursome->[3], "\n";
+	print "TwoStrings: ", Utils::tupleToString($TWO_STRINGS), "\n";
+	print "TwoNumbers: ", Utils::tupleToString($TWO_NUMBERS), "\n";
+	print "Threesome: ", Utils::tupleToString($threesome), "\n";
+	print "Foursome: ", Utils::tupleToString($foursome), "\n";
 
-	my $bubba1 = bubbaTupleFunc(5);
+	my $bubba1 = bubba_tuple_func(5);
 	print "bubbaTupleFunc(5): ", Utils::tupleToString($bubba1), "\n";
-	print "bubbaPassTupleFunc(): ", bubbaPassTupleFunc($bubba1), "\n";
+	print "bubbaPassTupleFunc(): ", bubba_pass_tuple_func($bubba1), "\n";
 	my $bubba2 = ["PI", 3.14159267];
-	my $bubba3 = bubbaPassTupleFunc3($bubba2);
+	my $bubba3 = bubba_pass_tuple_func3($bubba2);
 	print "bubbaPassTupleFunc3(): ", Utils::tupleToString($bubba2), "\n";
 
 	my ($a, $b, $c) = (undef, undef, undef);

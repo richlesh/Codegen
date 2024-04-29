@@ -35,7 +35,7 @@ static const wchar_t* const global_string_const_k = L"Hello, World!";
 static unsigned char const global_getbyte_t_const_k = 65;
 static int const global_codepoint_t_const_k = 65536;
 
-wstring bubbaFunc(wstring a, wstring b, double c, int d) noexcept {
+wstring bubba_func(wstring a, wstring b, double c, int d) noexcept {
 	return a + b + to_wstring(c) + to_wstring(d);
 }
 
@@ -66,11 +66,11 @@ int main(int argc, char **argv) {
 	wcout << L"Utils" << endl;
 
 	wcout << L"Language Pragma eq Test" << endl;
-	const wchar_t* const sourceLang = L"Source Language: ";
-	wcout << sourceLang << L"cpp" << endl;
+	const wchar_t* const SOURCE_LANG = L"Source Language: ";
+	wcout << SOURCE_LANG << L"cpp" << endl;
 
 	wcout << L"Language Pragma Regex Test" << endl;
-	wcout << sourceLang << L"cpp or java" << endl;
+	wcout << SOURCE_LANG << L"cpp or java" << endl;
 
 	wcout << L"UseCmdArgs Integer Test" << endl;
 	wcout << L"UseCmdArgs == 1" << endl;
@@ -139,8 +139,8 @@ int main(int argc, char **argv) {
 	wcout << L'"' << L'\t' << L'\'' << L'\n';
 	wcout << L"'\t\"\t$fred[$x]\t@barney\t$wilma{$x}\t%betty\n";
 
-	int const four = 4;
-	b = 2 + Utils::ipow(b, 3) * four;
+	int const FOUR = 4;
+	b = 2 + Utils::ipow(b, 3) * FOUR;
 	wcout << b << endl;
 	assertion(b == 138583906, "b == 138583906");
 	wcout << Utils::lpow(2L, 50) << endl;
@@ -442,77 +442,77 @@ int main(int argc, char **argv) {
 	assertion(b == 0, "b == 0");
 
 	wcout << L"For Statement Test" << endl;
-	int lastValue = 0;
+	int last_value = 0;
 	for (b = 1; b <= 5; ++b) {
 		wcout << b << endl;
-		lastValue = b;
+		last_value = b;
 	}
-	assertion(lastValue == 5, "lastValue == 5");
+	assertion(last_value == 5, "last_value == 5");
 
-	lastValue = 0;
+	last_value = 0;
 	for (b = 1; b < 5; ++b) {
 		wcout << b << endl;
-		lastValue = b;
+		last_value = b;
 	}
-	assertion(lastValue == 4, "lastValue == 4");
+	assertion(last_value == 4, "last_value == 4");
 
 	for (int i = 5; i >= 1; --i) {
 		wcout << i << endl;
-		lastValue = i;
+		last_value = i;
 	}
-	assertion(lastValue == 1, "lastValue == 1");
+	assertion(last_value == 1, "last_value == 1");
 
 	for (int i = 5; i > 1; --i) {
 		wcout << i << endl;
-		lastValue = i;
+		last_value = i;
 	}
-	assertion(lastValue == 2, "lastValue == 2");
+	assertion(last_value == 2, "last_value == 2");
 
 	for (auto i = 1; i <= 5; i += 2) {
 		wcout << i << endl;
-		lastValue = i;
+		last_value = i;
 	}
-	assertion(lastValue == 5, "lastValue == 5");
+	assertion(last_value == 5, "last_value == 5");
 
 	for (auto i = 1; i < 9; i += 2) {
 		wcout << i << endl;
-		lastValue = i;
+		last_value = i;
 	}
-	assertion(lastValue == 7, "lastValue == 7");
+	assertion(last_value == 7, "last_value == 7");
 
-	double lastDouble = 0.0;
+	double last_double = 0.0;
 	for (c = 1.0; c < 5.0; ++c) {
 		wcout << c << endl;
-		lastDouble = c;
+		last_double = c;
 	}
-	assertion(lastDouble == 4.0, "lastDouble == 4.0");
+	assertion(last_double == 4.0, "last_double == 4.0");
 
 	for (c = 1.0; c < 7.0; c += 2.0) {
 		wcout << c << endl;
-		lastDouble = c;
+		last_double = c;
 	}
-	assertion(lastDouble == 5.0, "lastDouble == 5.0");
+	assertion(last_double == 5.0, "last_double == 5.0");
 
 	for (double x = 5.0; x > 2.0; x -= 1.0) {
 		wcout << x << endl;
-		lastDouble = x;
+		last_double = x;
 	}
-	assertion(lastDouble == 3.0, "lastDouble == 3.0");
+	assertion(last_double == 3.0, "last_double == 3.0");
 
 	for (auto x = 5.0; x > 0.0; x -= 2.0) {
 		wcout << x << endl;
-		lastDouble = x;
+		last_double = x;
 	}
-	assertion(lastDouble == 1.0, "lastDouble == 1.0");
+	assertion(last_double == 1.0, "last_double == 1.0");
 
 	wcout << L"Old-Style For Statement Test" << endl;
 	for (int b3 = 0; b3 < 10; ++b3) {
 		if (b3 % 2 != 1) {
 			wcout << b3 << endl;
-			lastValue = b3;
+			last_value = b3;
 		}
 	}
-	assertion(lastValue == 8, "lastValue == 8");
+	assertion(last_value == 8, "last_value == 8");
 
 	for (auto i = 0; i < 7; i += 2) {
 		if (i == 3) {
@@ -522,37 +522,37 @@ int main(int argc, char **argv) {
 			break;
 		}
 		wcout << i << endl;
-		lastValue = i;
+		last_value = i;
 	}
-	assertion(lastValue == 2, "lastValue == 2");
+	assertion(last_value == 2, "last_value == 2");
 
 	wcout << L"ForEach Statement Test" << endl;
-	wstring loopStr = L"Hello";
-	wchar_t lastChar = L' ';
-	for (auto ch : loopStr) {
+	wstring loop_str = L"Hello";
+	wchar_t last_char = L' ';
+	for (auto ch : loop_str) {
 		wcout << ch << endl;
-		lastChar = ch;
+		last_char = ch;
 	}
 	wcout << L"lastChar: ";
-	wcout << lastChar << endl;
-	assertion(lastChar == L'o', "lastChar == L'o'");
+	wcout << last_char << endl;
+	assertion(last_char == L'o', "last_char == L'o'");
 
-	loopStr = L"Hello, wørld! 🥰🇺🇸";
-	for (auto ch : loopStr) {
+	loop_str = L"Hello, wørld! 🥰🇺🇸";
+	for (auto ch : loop_str) {
 		wcout << ch << endl;
 	}
 
-	for (auto ch : loopStr) {
+	for (auto ch : loop_str) {
 		wcout << ch << endl;
 	}
 
 	wcout << L"Test Result: Hello, \x52\u00ed\u00E7\u01253.141593326" << endl;
 	a = L"Hello, ";
-	wcout << bubbaFunc(a, L"\x52\u00ed\u00E7\u0125", global_double_const_k, 326) << endl;
+	wcout << bubba_func(a, L"\x52\u00ed\u00E7\u0125", global_double_const_k, 326) << endl;
 
 	wcout << L"Test Result: Same as above but one letter per row." << endl;
-	loopStr = bubbaFunc(a, L"\x52\u00ed\u00E7\u0125", global_double_const_k, 326);
-	for (auto ch : loopStr) {
+	loop_str = bubba_func(a, L"\x52\u00ed\u00E7\u0125", global_double_const_k, 326);
+	for (auto ch : loop_str) {
 		wcout << ch << endl;
 	}
 
@@ -772,12 +772,12 @@ int main(int argc, char **argv) {
 	cout << "Passthrough code" << endl;
 
 	wcout << L"Exec Expression Test" << endl;
-	wstring execValue = Utils::UTF8_to_wstring(Utils::exec("date -u"));
-	wcout << L"Date: " << execValue << endl;
-	execValue = Utils::UTF8_to_wstring(Utils::exec("pwd"));
-	wcout << L"pwd: " << execValue << endl;
-	execValue = Utils::UTF8_to_wstring(Utils::exec("./test.sh"));
-	wcout << L"Script: " << execValue << endl;
+	wstring exec_value = Utils::UTF8_to_wstring(Utils::exec("date -u"));
+	wcout << L"Date: " << exec_value << endl;
+	exec_value = Utils::UTF8_to_wstring(Utils::exec("pwd"));
+	wcout << L"pwd: " << exec_value << endl;
+	exec_value = Utils::UTF8_to_wstring(Utils::exec("./test.sh"));
+	wcout << L"Script: " << exec_value << endl;
 
 	try {
 		wcout << L"Try 1" << endl;

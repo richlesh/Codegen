@@ -17,21 +17,21 @@ std::locale utf8loc(std::locale(), new std::codecvt_utf8<wchar_t>);
 using namespace Utils;
 using namespace std;
 
-static const tuple<wstring, wstring> TwoStrings = make_tuple(L"Hello", L"Goodbye");
-static const tuple<int, double> TwoNumbers = make_tuple(326, 3.14159267);
+static const tuple<wstring, wstring> TWO_STRINGS = make_tuple(L"Hello", L"Goodbye");
+static const tuple<int, double> TWO_NUMBERS = make_tuple(326, 3.14159267);
 
-tuple<int, int, int> bubbaTupleFunc(int x) noexcept {
+tuple<int, int, int> bubba_tuple_func(int x) noexcept {
 	const tuple<int, int, int> t = make_tuple(x, x * x, x * x * x);
 	return t;
 }
 
-int bubbaPassTupleFunc(const tuple<int, int, int> &t) noexcept {
+int bubba_pass_tuple_func(const tuple<int, int, int> t) noexcept {
 	return std::get<0>(t) * std::get<1>(t) * std::get<2>(t);
 }
 
-tuple<double, wstring> bubbaPassTupleFunc3(const tuple<wstring, double> &t) noexcept {
-	const tuple<double, wstring> newT = make_tuple(std::get<1>(t), std::get<0>(t));
-	return newT;
+tuple<double, wstring> bubba_pass_tuple_func3(const tuple<wstring, double> t) noexcept {
+	const tuple<double, wstring> new_t = make_tuple(std::get<1>(t), std::get<0>(t));
+	return new_t;
 }
 
 // This is main
@@ -41,30 +41,30 @@ int main(int argc, char **argv) {
 	wcout.imbue(utf8loc);
 	wcin.imbue(utf8loc);
 
-	tuple<wstring, bool, long> Threesome = make_tuple(L"Aloha", true, 123456789L);
-	tuple<double, wstring, bool, int> Foursome = make_tuple(3.14, L"Goodbye", false, 326);
+	tuple<wstring, bool, long> threesome = make_tuple(L"Aloha", true, 123456789L);
+	tuple<double, wstring, bool, int> foursome = make_tuple(3.14, L"Goodbye", false, 326);
 
-	wcout << L"TwoStrings.first: " << std::get<0>(TwoStrings) << endl;
-	wcout << L"TwoStrings.second: " << std::get<1>(TwoStrings) << endl;
-	wcout << L"TwoNumbers.first: " << std::get<0>(TwoNumbers) << endl;
-	wcout << L"TwoNumbers.second: " << std::get<1>(TwoNumbers) << endl;
-	wcout << L"Threesome.first: " << std::get<0>(Threesome) << endl;
-	wcout << L"Threesome.second: " << std::get<1>(Threesome) << endl;
-	wcout << L"Threesome.third: " << std::get<2>(Threesome) << endl;
-	wcout << L"Foursome.first: " << std::get<0>(Foursome) << endl;
-	wcout << L"Foursome.second: " << std::get<1>(Foursome) << endl;
-	wcout << L"Foursome.third: " << std::get<2>(Foursome) << endl;
-	wcout << L"Foursome.fourth: " << std::get<3>(Foursome) << endl;
-	wcout << L"TwoStrings: " << Utils::to_wstring(TwoStrings) << endl;
-	wcout << L"TwoNumbers: " << Utils::to_wstring(TwoNumbers) << endl;
-	wcout << L"Threesome: " << Utils::to_wstring(Threesome) << endl;
-	wcout << L"Foursome: " << Utils::to_wstring(Foursome) << endl;
+	wcout << L"TwoStrings.first: " << std::get<0>(TWO_STRINGS) << endl;
+	wcout << L"TwoStrings.second: " << std::get<1>(TWO_STRINGS) << endl;
+	wcout << L"TwoNumbers.first: " << std::get<0>(TWO_NUMBERS) << endl;
+	wcout << L"TwoNumbers.second: " << std::get<1>(TWO_NUMBERS) << endl;
+	wcout << L"Threesome.first: " << std::get<0>(threesome) << endl;
+	wcout << L"Threesome.second: " << std::get<1>(threesome) << endl;
+	wcout << L"Threesome.third: " << std::get<2>(threesome) << endl;
+	wcout << L"Foursome.first: " << std::get<0>(foursome) << endl;
+	wcout << L"Foursome.second: " << std::get<1>(foursome) << endl;
+	wcout << L"Foursome.third: " << std::get<2>(foursome) << endl;
+	wcout << L"Foursome.fourth: " << std::get<3>(foursome) << endl;
+	wcout << L"TwoStrings: " << Utils::to_wstring(TWO_STRINGS) << endl;
+	wcout << L"TwoNumbers: " << Utils::to_wstring(TWO_NUMBERS) << endl;
+	wcout << L"Threesome: " << Utils::to_wstring(threesome) << endl;
+	wcout << L"Foursome: " << Utils::to_wstring(foursome) << endl;
 
-	tuple<int, int, int> bubba1 = bubbaTupleFunc(5);
+	tuple<int, int, int> bubba1 = bubba_tuple_func(5);
 	wcout << L"bubbaTupleFunc(5): " << Utils::to_wstring(bubba1) << endl;
-	wcout << L"bubbaPassTupleFunc(): " << bubbaPassTupleFunc(bubba1) << endl;
+	wcout << L"bubbaPassTupleFunc(): " << bubba_pass_tuple_func(bubba1) << endl;
 	tuple<wstring, double> bubba2 = make_tuple(L"PI", 3.14159267);
-	tuple<double, wstring> bubba3 = bubbaPassTupleFunc3(bubba2);
+	tuple<double, wstring> bubba3 = bubba_pass_tuple_func3(bubba2);
 	wcout << L"bubbaPassTupleFunc3(): " << Utils::to_wstring(bubba2) << endl;
 
 	int a, b, c;

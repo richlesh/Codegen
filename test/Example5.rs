@@ -9,20 +9,20 @@
 #![allow(non_upper_case_globals)]
 
 fn main() {
-	const first:&str = "First";
-	const middle:&str = "Middle";
-	const lastname:&str = "Last";
-	const left:&str = "Left";
-	const center:&str = "Center";
-	const right:&str = "Right";
-	const favorite:&str = "kerfuffle";
-	const i1:i64 = 3261963;
-	const i2:i32 = -42;
-	const fp1:f64 = 3.1415926f64;
-	const fp2:f64 = 2.99792458e9f64;
-	const fp3:f64 = -1.234e-4f64;
+	let first:&str = "First";
+	let middle:&str = "Middle";
+	let lastname:&str = "Last";
+	let left:&str = "Left";
+	let center:&str = "Center";
+	let right:&str = "Right";
+	let favorite:&str = "kerfuffle";
+	let i1:i64 = 3261963;
+	let i2:i32 = -42;
+	let fp1:f64 = 3.1415926f64;
+	let fp2:f64 = 2.99792458e9f64;
+	let fp3:f64 = -1.234e-4f64;
 	let mut x:isize = 500;
-	let testArray:Vec<isize> = vec![100, 200, 300];
+	let test_array:Vec<isize> = vec![100, 200, 300];
 
 	let mut s:String = format!("{2}, {0} {1}", first, middle, lastname);
 	println!("{}", s);
@@ -90,7 +90,7 @@ fn main() {
 		if !(x > 0) { break; }
 	}
 
-	for i in testArray.iter() {
+	for i in test_array.iter() {
 		println!("{}", i);
 	}
 

@@ -75,6 +75,11 @@ class Temperature {
 	static incrCount() {
 		Temperature.#count = Temperature.#count + 1;
 	}
+
+	toString() {
+		const s = ["Temperature(", String(this.#temperatureInCelsius), ")"].join('');
+		return s;
+	}
 }
 
 const main = async () => {
@@ -96,9 +101,9 @@ const main = async () => {
 	]);
 	const twoTuple = [326, "Chao"];
 	const threeTuple = ["Hello", 3.1415, 326];
-	const reggie = /^.*x$/gi;
+	const REGGIE = /^.*x$/gi;
 	const c = Color.RED;
-	const t = new Temperature(0.0);
+	let t = new Temperature(0.0);
 	console.log(["Temperature Count: ", Temperature.getCount()].join(''));
 	const int2dList = [];
 	const mapList = [];
@@ -144,6 +149,9 @@ const main = async () => {
 	console.log(["constInt64: ", constInt64].join(''));
 	console.log(["constDouble: ", constDouble].join(''));
 	console.log(["constString: ", constString].join(''));
+	console.log(["c: ", Utils.intToEnum(Color, c)].join(''));
+	console.log(["reggie: ", REGGIE.toString()].join(''));
+	console.log(["t: ", t.toString()].join(''));
 
 	console.log(["boolList size: ", boolList.length].join(''));
 	boolList.push(false);
@@ -166,7 +174,7 @@ const main = async () => {
 	console.log(["codepointList: ", Utils.listToString(codepointList)].join(''));
 
 	console.log(["stringList size: ", stringList.length].join(''));
-	stringList.push(String("ghi"));
+	stringList.push("ghi");
 	console.log(["stringList size: ", stringList.length].join(''));
 	console.log(["stringList: ", Utils.listToString(stringList)].join(''));
 
@@ -182,8 +190,14 @@ const main = async () => {
 	console.log(Utils.tupleToString(listTuple));
 	console.log(Utils.tupleToString(mapTuple));
 	console.log(Utils.tupleToString(tupleTuple));
-
 	console.log(Utils.tupleToString(fancyTuple));
+
+	console.log(Utils.listToString(int2dList));
+	console.log(Utils.listToString(mapList));
+	console.log(Utils.listToString(tupleList));
+	console.log(Utils.mapToString(listMap));
+	console.log(Utils.mapToString(mapMap));
+	console.log(Utils.mapToString(tupleMap));
 
 }
 main().catch( e => { console.error(e) } );

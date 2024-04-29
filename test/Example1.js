@@ -7,11 +7,11 @@
 
 const Utils = require('./Utils');
 
-const globalStringList = ["ABC", "DEF", "GHI"];
-const constGlobalInt16List = [1, 2, 3];
-const globalBoolList = [true, false];
-const constGlobalInt64List = [1, 2, 3];
-const constGlobalDoubleList = [1.1, 2.2, 3.3, 4.4];
+const GLOBAL_STRING_LIST = ["ABC", "DEF", "GHI"];
+const CONST_GLOBAL_INT16_LIST = [1, 2, 3];
+const GLOBAL_BOOL_LIST = [true, false];
+const CONST_GLOBAL_INT64_LIST = [1, 2, 3];
+const CONST_GLOBAL_DOUBLE_LIST = [1.1, 2.2, 3.3, 4.4];
 
 function bubbaListFunc(x) {
 	let list = [];
@@ -26,24 +26,24 @@ function bubbaPassListFunc(list) {
 }
 
 function bubbaPassListFunc2(list) {
-	const size = list.length;
-	for (let x = 0; x < size; ++x) {
+	const SIZE = list.length;
+	for (let x = 0; x < SIZE; ++x) {
 		list[x] *= 2.0;
 	}
 }
 
 function bubbaPassListFunc3(list) {
-	const size = list.length;
-	let newList = Array(size).fill(null);
-	for (let x = 0; x < size; ++x) {
+	const SIZE = list.length;
+	let newList = Array(SIZE).fill(null);
+	for (let x = 0; x < SIZE; ++x) {
 		newList[x] = list[x] * 3.0;
 	}
 	return newList;
 }
 
 function recursiveFunc(list, which) {
-	const size = list.length;
-	if (which < size) {
+	const SIZE = list.length;
+	if (which < SIZE) {
 		console.log(list[which]);
 		recursiveFunc(list, which + 1);
 	}
@@ -94,26 +94,26 @@ const main = async () => {
 	let int32List = [10, 9, 8];
 	let int16List = [1, 2, 3];
 
-	console.log(["globalStringList size: ", globalStringList.length].join(''));
-	for (let x of globalStringList) {
+	console.log(["globalStringList size: ", GLOBAL_STRING_LIST.length].join(''));
+	for (let x of GLOBAL_STRING_LIST) {
 		process.stdout.write([" ", x].join(''));
 	}
 	console.log();
 
-	console.log(["constGlobalInt16List size: ", constGlobalInt16List.length].join(''));
-	for (let x of constGlobalInt16List) {
+	console.log(["constGlobalInt16List size: ", CONST_GLOBAL_INT16_LIST.length].join(''));
+	for (let x of CONST_GLOBAL_INT16_LIST) {
 		process.stdout.write([" ", x].join(''));
 	}
 	console.log();
 
-	console.log(["globalBoolList size: ", globalBoolList.length].join(''));
-	for (let x of globalBoolList) {
+	console.log(["globalBoolList size: ", GLOBAL_BOOL_LIST.length].join(''));
+	for (let x of GLOBAL_BOOL_LIST) {
 		process.stdout.write([" ", x].join(''));
 	}
 	console.log();
 
-	console.log(["constGlobalInt64List size: ", constGlobalInt64List.length].join(''));
-	for (let x of constGlobalInt64List) {
+	console.log(["constGlobalInt64List size: ", CONST_GLOBAL_INT64_LIST.length].join(''));
+	for (let x of CONST_GLOBAL_INT64_LIST) {
 		process.stdout.write([" ", x].join(''));
 	}
 	console.log();
@@ -190,17 +190,17 @@ const main = async () => {
 	recursiveFunc(bubbaList, 0);
 
 	console.log("bubbaPassListFunc");
-	doubleList = Utils.deepCopy(constGlobalDoubleList);
+	doubleList = Utils.deepCopy(CONST_GLOBAL_DOUBLE_LIST);
 	console.log(bubbaPassListFunc(doubleList));
 
 	console.log("bubbaPassListFunc2");
-	doubleList = Utils.deepCopy(constGlobalDoubleList);
+	doubleList = Utils.deepCopy(CONST_GLOBAL_DOUBLE_LIST);
 	bubbaPassListFunc2(doubleList);
 	size = doubleList.length;
 	console.log(Utils.listToString(doubleList));
 
 	console.log("bubbaPassListFunc3");
-	doubleList = Utils.deepCopy(constGlobalDoubleList);
+	doubleList = Utils.deepCopy(CONST_GLOBAL_DOUBLE_LIST);
 	doubleList2 = bubbaPassListFunc3(doubleList);
 	size = doubleList.length;
 	console.log(Utils.listToString(doubleList));

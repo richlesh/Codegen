@@ -18,16 +18,16 @@ package Temperature {
 	our $CELSIUS_TO_KELVIN = 273.15;
 	our $FAHRENHEIT_TO_RANKINE = 459.67;
 
-	our $privateStaticInt = 2;
-	our $privateStaticFinalInt = 4;
-	our $protectedStaticInt = 2;
-	our $protectedStaticFinalInt = 4;
-	our $publicStaticInt = 2;
-	our $publicStaticFinalInt = 4;
+	our $PRIVATE_STATIC_INT = 2;
+	our $PRIVATE_STATIC_FINAL_INT = 4;
+	our $PROTECTED_STATIC_INT = 2;
+	our $PROTECTED_STATIC_FINAL_INT = 4;
+	our $PUBLIC_STATIC_INT = 2;
+	our $PUBLIC_STATIC_FINAL_INT = 4;
 
 	our $KELVIN_TO_RANKINE = 1.8;
 
-	sub ratioROverK {
+	sub ratio_rankine_over_kelvin {
 		return $Temperature::KELVIN_TO_RANKINE;
 	}
 
@@ -35,68 +35,68 @@ package Temperature {
 	sub new {
 		my $class = shift @_;
 		my $self = {};
-		my $tempInCelsius = shift @_;
+		my $temp_in_celsius = shift @_;
 
-		$self->{'temperatureInCelsius'} = $tempInCelsius;
-		$self->{'privateInt'} = 5;
-		$self->{'protectedInt'} = 6;
-		$self->{'publicInt'} = 7;
+		$self->{'temperature_in_celsius'} = $temp_in_celsius;
+		$self->{'private_int'} = 5;
+		$self->{'protected_int'} = 6;
+		$self->{'public_int'} = 7;
 		bless $self, $class;
 		return $self;
 	}
 
 # Celsius getter
-	sub getCelsius {
+	sub get_celsius {
 		my ($self) = @_;
-		return $self->{'temperatureInCelsius'};
+		return $self->{'temperature_in_celsius'};
 	}
 
 # Celsius setter
-	sub setCelsius {
-		my ($self, $temperatureInCelsius) = @_;
-		$self->{'temperatureInCelsius'} = $temperatureInCelsius;
+	sub set_celsius {
+		my ($self, $temperature_in_celsius) = @_;
+		$self->{'temperature_in_celsius'} = $temperature_in_celsius;
 	}
 
 # Kelvin getter
-	sub getKelvin {
+	sub get_kelvin {
 		my ($self) = @_;
-		return $self->getCelsius() + $Temperature::CELSIUS_TO_KELVIN;
+		return $self->get_celsius() + $Temperature::CELSIUS_TO_KELVIN;
 	}
 
 # Kelvin setter
-	sub setKelvin {
+	sub set_kelvin {
 		my ($self, $k) = @_;
-		$self->setCelsius($k - $Temperature::CELSIUS_TO_KELVIN);
+		$self->set_celsius($k - $Temperature::CELSIUS_TO_KELVIN);
 	}
 
 # Rankine getter
-	sub getRankine {
+	sub get_rankine {
 		my ($self) = @_;
-		return $self->getKelvin() * $Temperature::KELVIN_TO_RANKINE;
+		return $self->get_kelvin() * $Temperature::KELVIN_TO_RANKINE;
 	}
 
 # Rankine setter
-	sub setRankine {
+	sub set_rankine {
 		my ($self, $r) = @_;
-		$self->setKelvin($r / Temperature::ratioROverK());
+		$self->set_kelvin($r / Temperature::ratio_rankine_over_kelvin());
 	}
 
 # Fahrenheit getter
-	sub getFahrenheit {
+	sub get_fahrenheit {
 		my ($self) = @_;
-		return $self->getRankine() - $Temperature::FAHRENHEIT_TO_RANKINE;
+		return $self->get_rankine() - $Temperature::FAHRENHEIT_TO_RANKINE;
 	}
 
 # Fahrenheit setter
-	sub setFahrenheit {
+	sub set_fahrenheit {
 		my ($self, $f) = @_;
-		$self->setRankine($f + $Temperature::FAHRENHEIT_TO_RANKINE);
+		$self->set_rankine($f + $Temperature::FAHRENHEIT_TO_RANKINE);
 	}
 
 }
 
 package Stack {
-	our $classStack = [];
+	our $CLASS_STACK = [];
 
 	sub new {
 		my $class = shift @_;
@@ -126,21 +126,21 @@ package Stack {
 		return scalar(@{$self->{'stack'}});
 	}
 
-	sub classSize {
-		return scalar(@{$Stack::classStack});
+	sub class_size {
+		return scalar(@{$Stack::CLASS_STACK});
 	}
 
-	sub setStack {
+	sub set_stack {
 		my ($self, $i, $v) = @_;
 		if (scalar(@{$self->{'stack'}}) > $i) {
-			$self->{'stack'}->[$i] = $v;
+			$self->{'stack'}[$i] = $v;
 		}
 	}
 
-	sub getStack {
+	sub get_stack {
 		my ($self, $i) = @_;
 		if (scalar(@{$self->{'stack'}}) > $i) {
-			return $self->{'stack'}->[$i];
+			return $self->{'stack'}[$i];
 		} else {
 			return 0;
 		}
@@ -148,7 +148,7 @@ package Stack {
 }
 
 package Dictionary {
-	our $publicDictionary = {};
+	our $PUBLIC_DICTIONARY = {};
 
 	sub new {
 		my $class = shift @_;
@@ -171,13 +171,13 @@ package Dictionary {
 
 package Rank {
 use Class::Enum qw(
-	Private Captain General
+	PRIVATE CAPTAIN GENERAL
 );
 }
 
 package NameAndRank {
 	my $data;
-	our $staticData = ["Bubba", Rank::General];
+	our $STATIC_DATA = ["Bubba", Rank::GENERAL];
 	my $rank;
 	my $dict;
 
@@ -201,19 +201,19 @@ package NameAndRank {
 		return Clone::clone($self->{'data'});
 	}
 
-	sub getRank {
+	sub get_rank {
 		my ($self) = @_;
 		return $self->{'rank'};
 	}
 
-	sub toString {
+	sub to_string {
 		my ($self) = @_;
 		my $result = "";
-		if ($self->{'data'}->[1] == Rank::Private) {
+		if ($self->{'data'}->[1] == Rank::PRIVATE) {
 			$result = "Private ";
-		} elsif ($self->{'data'}->[1] == Rank::Captain) {
+		} elsif ($self->{'data'}->[1] == Rank::CAPTAIN) {
 			$result = "Captain ";
-		} elsif ($self->{'data'}->[1] == Rank::General) {
+		} elsif ($self->{'data'}->[1] == Rank::GENERAL) {
 			$result = "General ";
 		}
 		return $result . $self->{'data'}->[0];
@@ -222,32 +222,32 @@ package NameAndRank {
 
 package Color {
 use Class::Enum qw(
-	red green blue
+	RED GREEN BLUE
 );
 }
 
-sub passColorFunction {
+sub pass_color_function {
 	my ($c) = @_;
 	my $result = "";
-	if ($c == Color::red) {
+	if ($c == Color::RED) {
 		$result = "red";
-	} elsif ($c == Color::green) {
+	} elsif ($c == Color::GREEN) {
 		$result = "green";
-	} elsif ($c == Color::blue) {
+	} elsif ($c == Color::BLUE) {
 		$result = "blue";
 	}
 	return $result;
 }
 
-sub returnColorFunction {
+sub return_color_function {
 	my ($i) = @_;
 	my $result;
 	if ($i == 10) {
-		$result = Color::green;
+		$result = Color::GREEN;
 	} elsif ($i == 20) {
-		$result = Color::blue;
+		$result = Color::BLUE;
 	} else {
-		$result = Color::red;
+		$result = Color::RED;
 	}
 	return $result;
 }
@@ -256,13 +256,13 @@ MAIN:
 {
 	my $t = new Temperature(0.0);
 
-	$t->setFahrenheit(-40.0);
-	print Utils::messageFormat("Celcius: \{0\}", $t->getCelsius()), "\n";
-	print Utils::messageFormat("Kelvin: \{0\}", $t->getKelvin()), "\n";
-	print Utils::messageFormat("Fahrenheit: \{0\}", $t->getFahrenheit()), "\n";
-	print Utils::messageFormat("Rankine: \{0\}", $t->getRankine()), "\n";
+	$t->set_fahrenheit(-40.0);
+	print Utils::messageFormat("Celcius: \{0\}", $t->get_celsius()), "\n";
+	print Utils::messageFormat("Kelvin: \{0\}", $t->get_kelvin()), "\n";
+	print Utils::messageFormat("Fahrenheit: \{0\}", $t->get_fahrenheit()), "\n";
+	print Utils::messageFormat("Rankine: \{0\}", $t->get_rankine()), "\n";
 	print Utils::messageFormat("KELVIN_TO_RANKINE: \{0\}", $Temperature::KELVIN_TO_RANKINE), "\n";
-	print Utils::messageFormat("Rankine/Kelvin: \{0\}", Temperature::ratioROverK()), "\n";
+	print Utils::messageFormat("Rankine/Kelvin: \{0\}", Temperature::ratio_rankine_over_kelvin()), "\n";
 	print "\n";
 
 	my $stack = new Stack();
@@ -277,27 +277,27 @@ MAIN:
 	$dict->add("Rich", "555-5555");
 	print $dict->find("Rich"), "\n";
 
-	my $nar = new NameAndRank("Rich", Rank::General);
-	my $narTuple = $nar->get();
-	print $nar->toString(), "\n";
+	my $nar = new NameAndRank("Rich", Rank::GENERAL);
+	my $nar_tuple = $nar->get();
+	print $nar->to_string(), "\n";
 
-	my $c = Color::red;
-	if ($c == Color::red) {
+	my $c = Color::RED;
+	if ($c == Color::RED) {
 		print "RED\n";
 	}
 
-	$c = Color::blue;
-	if ($c == Color::red) {
+	$c = Color::BLUE;
+	if ($c == Color::RED) {
 		print "RED\n";
-	} elsif ($c == Color::green) {
+	} elsif ($c == Color::GREEN) {
 		print "GREEN\n";
-	} elsif ($c == Color::blue) {
+	} elsif ($c == Color::BLUE) {
 		print "BLUE\n";
 	}
 
-	print passColorFunction($c), "\n";
-	print passColorFunction(Color::green), "\n";
-	print Utils::enumToString(returnColorFunction(10)), "\n";
-	print Utils::enumToString(returnColorFunction(5)), "\n";
+	print pass_color_function($c), "\n";
+	print pass_color_function(Color::GREEN), "\n";
+	print Utils::enumToString(return_color_function(10)), "\n";
+	print Utils::enumToString(return_color_function(5)), "\n";
 }
 

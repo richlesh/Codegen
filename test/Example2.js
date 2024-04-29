@@ -7,26 +7,26 @@
 
 const Utils = require('./Utils');
 
-const globalStringMap = new Map([
+const GLOBAL_STRING_MAP = new Map([
 	["first", "ABC"],
 	["second", "DEF"],
 	["third", "GHI"]
 ]);
-const constGlobalInt32Map = new Map([
+const CONST_GLOBAL_INT32_MAP = new Map([
 	[1, "first"],
 	[2, "second"],
 	[3, "third"]
 ]);
-const globalBoolMap = new Map([
+const GLOBAL_BOOL_MAP = new Map([
 	["true", true],
 	["false", false]
 ]);
-const constGlobalInt64Map = new Map([
+const CONST_GLOBAL_INT64_MAP = new Map([
 	["small", 1111],
 	["medium", 22222222],
 	["large", 333333333333]
 ]);
-const constGlobalDoubleMap = new Map([
+const CONST_GLOBAL_DOUBLE_MAP = new Map([
 	["pi", 3.1415926535],
 	["e", 2.7182818284],
 	["root2", 1.4142135623],
@@ -91,38 +91,38 @@ const main = async () => {
 		["three", 3]
 	]);
 
-	let keys = Array.from(globalStringMap.keys());
+	let keys = Array.from(GLOBAL_STRING_MAP.keys());
 	console.log(["globalStringMap size: ", keys.length].join(''));
 	console.log(["globalStringMap keys: ", Utils.listToString(keys)].join(''));
-	for (let x of globalStringMap.keys()) {
-		console.log([x, " => ", globalStringMap.get(x)].join(''));
+	for (let x of GLOBAL_STRING_MAP.keys()) {
+		console.log([x, " => ", GLOBAL_STRING_MAP.get(x)].join(''));
 	}
 	console.log();
 
-	let keys2 = Array.from(constGlobalInt32Map.keys());
-	console.log(["constGlobalInt32Map size: ", constGlobalInt32Map.size].join(''));
+	let keys2 = Array.from(CONST_GLOBAL_INT32_MAP.keys());
+	console.log(["constGlobalInt32Map size: ", CONST_GLOBAL_INT32_MAP.size].join(''));
 	console.log(["constGlobalInt32Map key size: ", keys2.length].join(''));
 	console.log(["constGlobalInt32Map keys: ", Utils.listToString(keys2)].join(''));
-	for (let x of constGlobalInt32Map.keys()) {
-		console.log([x, " => ", constGlobalInt32Map.get(x)].join(''));
+	for (let x of CONST_GLOBAL_INT32_MAP.keys()) {
+		console.log([x, " => ", CONST_GLOBAL_INT32_MAP.get(x)].join(''));
 	}
 	console.log();
 
-	console.log(["globalBoolMap size: ", globalBoolMap.size].join(''));
-	for (let x of globalBoolMap.keys()) {
-		console.log([x, " => ", globalBoolMap.get(x)].join(''));
+	console.log(["globalBoolMap size: ", GLOBAL_BOOL_MAP.size].join(''));
+	for (let x of GLOBAL_BOOL_MAP.keys()) {
+		console.log([x, " => ", GLOBAL_BOOL_MAP.get(x)].join(''));
 	}
 	console.log();
 
-	console.log(["constGlobalInt64Map size: ", constGlobalInt64Map.size].join(''));
-	for (let x of constGlobalInt64Map.keys()) {
-		console.log([x, " => ", constGlobalInt64Map.get(x)].join(''));
+	console.log(["constGlobalInt64Map size: ", CONST_GLOBAL_INT64_MAP.size].join(''));
+	for (let x of CONST_GLOBAL_INT64_MAP.keys()) {
+		console.log([x, " => ", CONST_GLOBAL_INT64_MAP.get(x)].join(''));
 	}
 	console.log();
 
-	console.log(["constGlobalDoubleMap size: ", constGlobalDoubleMap.size].join(''));
-	for (let x of constGlobalDoubleMap.keys()) {
-		console.log([x, " => ", constGlobalDoubleMap.get(x)].join(''));
+	console.log(["constGlobalDoubleMap size: ", CONST_GLOBAL_DOUBLE_MAP.size].join(''));
+	for (let x of CONST_GLOBAL_DOUBLE_MAP.keys()) {
+		console.log([x, " => ", CONST_GLOBAL_DOUBLE_MAP.get(x)].join(''));
 	}
 	console.log();
 
@@ -164,11 +164,11 @@ const main = async () => {
 	console.log(Utils.mapToString(bubbaMap));
 
 	console.log("bubbaPassMapFunc");
-	doubleMap = Utils.deepCopy(constGlobalDoubleMap);
+	doubleMap = Utils.deepCopy(CONST_GLOBAL_DOUBLE_MAP);
 	console.log(bubbaPassMapFunc(doubleMap));
 
 	console.log("bubbaPassMapFunc2");
-	doubleMap = Utils.deepCopy(constGlobalDoubleMap);
+	doubleMap = Utils.deepCopy(CONST_GLOBAL_DOUBLE_MAP);
 	bubbaPassMapFunc2(doubleMap);
 	let size = doubleMap.size;
 	console.log(Utils.mapToString(doubleMap));
@@ -176,7 +176,7 @@ const main = async () => {
 	console.log(Utils.mapToString(doubleMap2));
 
 	console.log("bubbaPassMapFunc3");
-	doubleMap = Utils.deepCopy(constGlobalDoubleMap);
+	doubleMap = Utils.deepCopy(CONST_GLOBAL_DOUBLE_MAP);
 	doubleMap2 = bubbaPassMapFunc3(doubleMap);
 	size = doubleMap.size;
 	console.log(["doubleMap size: ", size].join(''));

@@ -6,7 +6,7 @@ use std::error::Error;
 use std::fmt::Display;
 use std::fs;
 use std::collections::HashMap;
-use std::io::{Seek, SeekFrom};
+use std::io::{Read, Seek, SeekFrom};
 use regex::Regex;
 
 pub fn debug(b:bool, msg:String, file:&str, line:u32) {
@@ -312,6 +312,11 @@ macro_rules! enum_str {
                 }
             }
         }
+        impl utils::ElementFormatter for $name {
+            fn format(&self) -> String {
+                format!("{}", self.name())
+            }
+        }
     };
 }
 
@@ -369,6 +374,6 @@ pub fn filesize(fh: &mut fs::File) -> i64 {
 pub fn getbyte(fh: &mut fs::File) -> i16 {
   let mut buffer = [0u8; 1]; // Allocate a buffer for a single byte
 
-  let count = fh.read(&mut buffer)?; // Read 1 byte into the buffer
+  let count = fh.read(&mut buffer).expect("Can't getbyte!"); // Read 1 byte into the buffer
   if count == 0 { -1 } else { buffer[0].into() } // Return the first element (the read byte)
 }

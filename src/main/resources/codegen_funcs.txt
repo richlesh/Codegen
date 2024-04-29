@@ -1817,6 +1817,14 @@ boolToString(<any>) => <string>
 	rs:			if {1} {"TRUE"} else {"FALSE"}
 	default:	({1} ? "TRUE" : "FALSE")
 
+# regexToString(re)
+regexToString(<regex>) => <string>
+	java:		{1}.pattern()
+	js:			{1}.toString()
+	pl:			{1}
+	py:			{1}.pattern
+	default:	"regex"
+
 # listToString(list)
 listToString([any]) => <string>
 	cpp:		Utils::to_string({1})
@@ -2140,6 +2148,7 @@ deepCopy[any]([any]) => [any]
 deepCopy[any]*([any]*) => [any]*
 	pl:			Clone::clone({1})
 	plRequire:	use Clone;
+	default:	{1}
 
 # shallowCopy([any])
 shallowCopy[any]([any]) => [any]
@@ -2151,6 +2160,7 @@ shallowCopy[any]([any]) => [any]
 # shallowCopy([any]*)
 shallowCopy[any]*([any]*) => [any]*
 	pl:			[@{1}]
+	default:	{1}
 
 # deepCopy({any})
 deepCopy{any}({any}) => {any}
@@ -2165,6 +2175,7 @@ deepCopy{any}({any}) => {any}
 deepCopy{any}*({any}*) => {any}*
 	pl:			Clone::clone({1})
 	plRequire:	use Clone;
+	default:	{1}
 
 # shallowCopy({any})
 shallowCopy{any}({any}) => {any}
@@ -2173,6 +2184,7 @@ shallowCopy{any}({any}) => {any}
 # shallowCopy({any}*)
 shallowCopy{any}*({any}*) => {any}*
 	pl:			{%{1}}
+	default:	{1}
 
 # deepCopy(«any»)
 deepCopy«any»(«any») => «any»
@@ -2186,6 +2198,7 @@ deepCopy«any»(«any») => «any»
 deepCopy«any»*(«any»*) => «any»*
 	pl:			Clone::clone({1})
 	plRequire:	use Clone;
+	default:	{1}
 
 # shallowCopy(«any»)
 shallowCopy«any»(«any») => «any»
@@ -2197,6 +2210,7 @@ shallowCopy«any»(«any») => «any»
 # shallowCopy(«any»*)
 shallowCopy«any»*(«any»*) => «any»*
 	pl:			[@{1}]
+	default:	{1}
 
 # toOwned(string slice)
 toOwned(<char*>) => <string>

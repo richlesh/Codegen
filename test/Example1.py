@@ -9,184 +9,184 @@ import Utils
 import copy
 import numpy
 
-globalStringList = ["ABC", "DEF", "GHI"]
-constGlobalInt16List = [1, 2, 3]
-globalBoolList = [True, False]
-constGlobalInt64List = [1, 2, 3]
-constGlobalDoubleList = [1.1, 2.2, 3.3, 4.4]
+GLOBAL_STRING_LIST = ["ABC", "DEF", "GHI"]
+CONST_GLOBAL_INT16_LIST = [1, 2, 3]
+GLOBAL_BOOL_LIST = [True, False]
+CONST_GLOBAL_INT64_LIST = [1, 2, 3]
+CONST_GLOBAL_DOUBLE_LIST = [1.1, 2.2, 3.3, 4.4]
 
-def bubbaListFunc(x) :
+def bubba_list_func(x) :
 	list = []
 	for i in range(1, x + 1) :
 		list.append(i)
 	return list
 
-def bubbaPassListFunc(list) :
+def bubba_pass_list_func(list) :
 	return len(list)
 
-def bubbaPassListFunc2(list) :
-	size = len(list)
-	for x in range(0, size) :
+def bubba_pass_list_func2(list) :
+	SIZE = len(list)
+	for x in range(0, SIZE) :
 		list[x] *= 2.0
 
-def bubbaPassListFunc3(list) :
-	size = len(list)
-	newList = [None] * size
-	for x in range(0, size) :
-		newList[x] = list[x] * 3.0
-	return newList
+def bubba_pass_list_func3(list) :
+	SIZE = len(list)
+	new_list = [None] * SIZE
+	for x in range(0, SIZE) :
+		new_list[x] = list[x] * 3.0
+	return new_list
 
-def recursiveFunc(list, which) :
-	size = len(list)
-	if (which < size) :
+def recursive_func(list, which) :
+	SIZE = len(list)
+	if (which < SIZE) :
 		print(str(list[which]))
-		recursiveFunc(list, which + 1)
+		recursive_func(list, which + 1)
 
-def bubbaTestMacros(doubleList) :
-	print(Utils.listToString(doubleList))
-	print("Contains 1.1: " + str(1.1 in doubleList))
-	print("Contains 2.2: " + str(2.2 in doubleList))
+def bubba_test_macros(double_list) :
+	print(Utils.listToString(double_list))
+	print("Contains 1.1: " + str(1.1 in double_list))
+	print("Contains 2.2: " + str(2.2 in double_list))
 
 	print("Push/Pop")
-	print("Before isEmpty: " + str(not doubleList))
-	print("First: " + str(doubleList[0]))
-	print("Last: " + str(doubleList[-1]))
-	doubleList.clear()
-	print("After isEmpty: " + str(not doubleList))
+	print("Before isEmpty: " + str(not double_list))
+	print("First: " + str(double_list[0]))
+	print("Last: " + str(double_list[-1]))
+	double_list.clear()
+	print("After isEmpty: " + str(not double_list))
 
 	for x in numpy.arange(0.0, 10.0) :
-		doubleList.append(x)
-	size = len(doubleList)
-	print(Utils.listToString(doubleList))
+		double_list.append(x)
+	size = len(double_list)
+	print(Utils.listToString(double_list))
 	for i in range(0, size) :
-		print(" " + str(doubleList.pop()), end="")
+		print(" " + str(double_list.pop()), end="")
 	print()
 
 	print("Shift/Unshift")
-	doubleList.clear()
+	double_list.clear()
 	for x in numpy.arange(0.0, 10.0) :
-		doubleList.insert(0,x)
-	size = len(doubleList)
-	print(Utils.listToString(doubleList))
+		double_list.insert(0,x)
+	size = len(double_list)
+	print(Utils.listToString(double_list))
 	for i in range(0, size) :
-		print(" " + str(doubleList.pop(0)), end="")
+		print(" " + str(double_list.pop(0)), end="")
 	print()
 
 # This is main
 
 # Begin Main
-intList = [None] * 5
-doubleList = [3.1, 3.2, 3.3]
-constInt64List = [10, 11, 12]
-int32List = [10, 9, 8]
-int16List = [1, 2, 3]
+int_list = [None] * 5
+double_list = [3.1, 3.2, 3.3]
+const_int64_list = [10, 11, 12]
+int32_list = [10, 9, 8]
+int16_list = [1, 2, 3]
 
-print("globalStringList size: " + str(len(globalStringList)))
-for x in globalStringList :
+print("globalStringList size: " + str(len(GLOBAL_STRING_LIST)))
+for x in GLOBAL_STRING_LIST :
 	print(" " + x, end="")
 print()
 
-print("constGlobalInt16List size: " + str(len(constGlobalInt16List)))
-for x in constGlobalInt16List :
+print("constGlobalInt16List size: " + str(len(CONST_GLOBAL_INT16_LIST)))
+for x in CONST_GLOBAL_INT16_LIST :
 	print(" " + str(x), end="")
 print()
 
-print("globalBoolList size: " + str(len(globalBoolList)))
-for x in globalBoolList :
+print("globalBoolList size: " + str(len(GLOBAL_BOOL_LIST)))
+for x in GLOBAL_BOOL_LIST :
 	print(" " + str(x), end="")
 print()
 
-print("constGlobalInt64List size: " + str(len(constGlobalInt64List)))
-for x in constGlobalInt64List :
+print("constGlobalInt64List size: " + str(len(CONST_GLOBAL_INT64_LIST)))
+for x in CONST_GLOBAL_INT64_LIST :
 	print(" " + str(x), end="")
 print()
 
-print("intList size: " + str(len(intList)))
-print(Utils.listToString(intList))
+print("intList size: " + str(len(int_list)))
+print(Utils.listToString(int_list))
 
-print("doubleList size: " + str(len(doubleList)))
-print(Utils.listToString(doubleList))
+print("doubleList size: " + str(len(double_list)))
+print(Utils.listToString(double_list))
 
-print("constInt64List size: " + str(len(constInt64List)))
-print(Utils.listToString(constInt64List))
+print("constInt64List size: " + str(len(const_int64_list)))
+print(Utils.listToString(const_int64_list))
 
-print("int32List size: " + str(len(int32List)))
-print(Utils.listToString(int32List))
+print("int32List size: " + str(len(int32_list)))
+print(Utils.listToString(int32_list))
 
-print("int16List size: " + str(len(int16List)))
-print(Utils.listToString(int16List))
+print("int16List size: " + str(len(int16_list)))
+print(Utils.listToString(int16_list))
 
-doubleList2 = [1.1, 2.2, 3.3]
-doubleList = doubleList2
-print("doubleList size: " + str(len(doubleList)))
-print(Utils.listToString(doubleList))
+double_list2 = [1.1, 2.2, 3.3]
+double_list = double_list2
+print("doubleList size: " + str(len(double_list)))
+print(Utils.listToString(double_list))
 print()
 
 print("Double everything")
-for x in range(0, len(doubleList)) :
-	doubleList[x] *= 2.0
-print(Utils.listToString(doubleList))
+for x in range(0, len(double_list)) :
+	double_list[x] *= 2.0
+print(Utils.listToString(double_list))
 print()
 
-print("Contains 1.1: " + str(1.1 in doubleList))
-print("Contains 2.2: " + str(2.2 in doubleList))
+print("Contains 1.1: " + str(1.1 in double_list))
+print("Contains 2.2: " + str(2.2 in double_list))
 
 print("Push/Pop")
-print("Before isEmpty: " + str(not doubleList))
-print("First: " + str(doubleList[0]))
-print("Last: " + str(doubleList[-1]))
-doubleList.clear()
-print("After isEmpty: " + str(not doubleList))
+print("Before isEmpty: " + str(not double_list))
+print("First: " + str(double_list[0]))
+print("Last: " + str(double_list[-1]))
+double_list.clear()
+print("After isEmpty: " + str(not double_list))
 
 for x in numpy.arange(0.0, 10.0) :
-	doubleList.append(x)
-size = len(doubleList)
-print(Utils.listToString(doubleList))
+	double_list.append(x)
+size = len(double_list)
+print(Utils.listToString(double_list))
 for i in range(0, size) :
-	print(" " + str(doubleList.pop()), end="")
+	print(" " + str(double_list.pop()), end="")
 print()
 
 print("Shift/Unshift")
-doubleList.clear()
+double_list.clear()
 for x in numpy.arange(0.0, 10.0) :
-	doubleList.insert(0,x)
-size = len(doubleList)
-print(Utils.listToString(doubleList))
+	double_list.insert(0,x)
+size = len(double_list)
+print(Utils.listToString(double_list))
 for i in range(0, size) :
-	print(" " + str(doubleList.pop(0)), end="")
+	print(" " + str(double_list.pop(0)), end="")
 print()
 
 print("Typecast list")
-int32List = [1, 4, 9]
-print("int32List size: " + str(len(int32List)))
-print(Utils.listToString(int32List))
+int32_list = [1, 4, 9]
+print("int32List size: " + str(len(int32_list)))
+print(Utils.listToString(int32_list))
 
 print("bubbaListFunc(5)")
-bubbaList = bubbaListFunc(5)
-print(Utils.listToString(bubbaList))
+bubba_list = bubba_list_func(5)
+print(Utils.listToString(bubba_list))
 
-recursiveFunc(bubbaList, 0)
+recursive_func(bubba_list, 0)
 
 print("bubbaPassListFunc")
-doubleList = copy.deepcopy(constGlobalDoubleList)
-print(str(bubbaPassListFunc(doubleList)))
+double_list = copy.deepcopy(CONST_GLOBAL_DOUBLE_LIST)
+print(str(bubba_pass_list_func(double_list)))
 
 print("bubbaPassListFunc2")
-doubleList = copy.deepcopy(constGlobalDoubleList)
-bubbaPassListFunc2(doubleList)
-size = len(doubleList)
-print(Utils.listToString(doubleList))
+double_list = copy.deepcopy(CONST_GLOBAL_DOUBLE_LIST)
+bubba_pass_list_func2(double_list)
+size = len(double_list)
+print(Utils.listToString(double_list))
 
 print("bubbaPassListFunc3")
-doubleList = copy.deepcopy(constGlobalDoubleList)
-doubleList2 = bubbaPassListFunc3(doubleList)
-size = len(doubleList)
-print(Utils.listToString(doubleList))
-size = len(doubleList2)
-print(Utils.listToString(doubleList2))
+double_list = copy.deepcopy(CONST_GLOBAL_DOUBLE_LIST)
+double_list2 = bubba_pass_list_func3(double_list)
+size = len(double_list)
+print(Utils.listToString(double_list))
+size = len(double_list2)
+print(Utils.listToString(double_list2))
 
 print("bubbaTestMacros")
-macroList = [1.0, 1.1, 2.0, 3.0]
-bubbaTestMacros(macroList)
-print(Utils.listToString(macroList))
+macro_list = [1.0, 1.1, 2.0, 3.0]
+bubba_test_macros(macro_list)
+print(Utils.listToString(macro_list))
 
