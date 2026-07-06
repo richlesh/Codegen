@@ -753,7 +753,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         appendBlockBegin(result);
         incrIndentLevel();
         for (CodegenParser.StatContext s : ctx.stat()) {
-            if (ctx.newID() != null) {
+            if (ctx.newID() != null && !ctx.newID().getText().equals(id)) {
                 SymbolInfo info2 = addLocalSymbol(type, ctx.newID().getText(), false, null, SymbolStyle.LocalVariable);
                 result.append(simpleStatement("let " + info2.getStyledName() + " = " + info.getStyledName()));
             }

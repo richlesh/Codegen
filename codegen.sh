@@ -17,7 +17,7 @@ fi
 #debug="--debug"
 debug=""
 
-classpath=../lib/antlr-4.13.0-complete.jar:../lib/Codegen.jar:../utils/Utils.jar
+classpath=../lib/*
 
 pushd $dest_path > /dev/null
 

@@ -1,0 +1,19 @@
+$ perl Example6.pl       
+Match 1: 1
+Match 2: 1
+Match 3: 1
+Match 4: 
+Find First (with subgroups): ["Four score", "Four", "score"]
+Find First (with subgroups): ["Four score", "Four", "score"]
+Find All: (matches only)["c", "a", "a", "a"]
+Find All: (matches only)["Four", "score", "and", "seven", "years", "ago"]
+Replace First 1: Four score and seven years ago!..
+Replace First 2: Four score ??? seven years ago...
+Replace First 3: Four score and seven years ???...
+Replace First 4: score Four and seven years ago...
+Replace All 1: Four score and seven years ago???
+Replace All 2: score Four seven and ago years...
+Split 1: ["Four", "score", "and", "seven", "years", "ago..."]
+Split 2: ["F", "ur sc", "r", " and s", "v", "n y", "ars ag", "..."]
+Split 3: ["Four", "score", "and", "seven", "years", "ago..."]
+Split 4: ["Four", "score", "and", "seven", "years", "ago"]

@@ -1,0 +1,68 @@
+$ javac -Xlint Example2.java
+$ java -ea Example2       
+globalStringMap size: 3
+globalStringMap keys: ["third", "first", "second"]
+third => GHI
+first => ABC
+second => DEF
+
+constGlobalInt32Map size: 3
+constGlobalInt32Map key size: 3
+constGlobalInt32Map keys: [1, 2, 3]
+1 => first
+2 => second
+3 => third
+
+globalBoolMap size: 2
+true => true
+false => false
+
+constGlobalInt64Map size: 3
+small => 1111
+large => 333333333333
+medium => 22222222
+
+constGlobalDoubleMap size: 5
+phi => 1.6180339887
+ln2 => 0.6931471805
+e => 2.7182818284
+pi => 3.1415926535
+root2 => 1.4142135623
+
+intMap size: 0
+{}
+doubleMap size: 3
+{"threepointone" => 3.1, "threepointthree" => 3.3, "threepointtwo" => 3.2}
+constInt64Map size: 3
+{"ten" => 10, "thirty" => 30, "twenty" => 20}
+int32Map size: 3
+{8 => "eight", 9 => "nine", 10 => "ten"}
+int16Map size: 3
+{"one" => 1, "three" => 3, "two" => 2}
+doubleMap2 size: 3
+{"threepointone" => 3.1, "threepointthree" => 3.3, "threepointtwo" => 3.2}
+Double everything: {"threepointone" => 6.2, "threepointthree" => 6.6, "threepointtwo" => 6.4}
+Original: {"threepointone" => 3.1, "threepointthree" => 3.3, "threepointtwo" => 3.2}
+
+Before isEmpty: false
+After isEmpty: true
+bubbaMapFunc(5)
+{1 => "X", 2 => "XX", 3 => "XXX", 4 => "XXXX", 5 => "XXXXX"}
+bubbaPassMapFunc
+5
+bubbaPassMapFunc2
+{"e" => 5.4365636568, "ln2" => 1.386294361, "phi" => 3.2360679774, "pi" => 6.283185307, "root2" => 2.8284271246}
+{}
+bubbaPassMapFunc3
+doubleMap size: 5
+{"e" => 2.7182818284, "ln2" => 0.6931471805, "phi" => 1.6180339887, "pi" => 3.1415926535, "root2" => 1.4142135623}
+doubleMap2 size: 5
+{"e" => 8.1548454852, "ln2" => 2.0794415415, "phi" => 4.8541019661, "pi" => 9.4247779605, "root2" => 4.2426406869}
+Remove pi
+{"e" => 8.1548454852, "ln2" => 2.0794415415, "phi" => 4.8541019661, "root2" => 4.2426406869}
+Remove e
+{"ln2" => 2.0794415415, "phi" => 4.8541019661, "root2" => 4.2426406869}
+Remove bubba
+{"ln2" => 2.0794415415, "phi" => 4.8541019661, "root2" => 4.2426406869}
+["phi", "ln2", "root2"]
+["ln2", "phi", "root2"]

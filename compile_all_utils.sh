@@ -1,10 +1,12 @@
 clear
 
+echo "C++"
 cp utils/Utils.hpp ../cpp/examples
 cp utils/Utils.hpp ../cpp/projects
 cp utils/Utils.hpp test
-cp utils/Utils.hpp Codegen/src/test/Resources/UnitTestScripts
+cp utils/Utils.hpp src/test/Resources/UnitTestScripts
 
+echo "Java"
 javac -Xlint @java_sources.txt -d classes
 pushd classes
 jar cvf ../utils/Utils.jar org/pureprogrammer/Utils*.class org/pureprogrammer/Tuple*.class
@@ -15,25 +17,30 @@ cp utils/Utils.jar test
 cp utils/Utils.jar lib
 cp utils/Utils.jar src/test/Resources/UnitTestScripts
 
+echo "Javascript"
 cp utils/Utils.js ../js/examples
 cp utils/Utils.js ../js/projects
 cp utils/Utils.js test
 cp utils/Utils.js src/test/Resources/UnitTestScripts
 
+echo "Perl"
 cp utils/Utils.pm ../pl/examples
 cp utils/Utils.pm ../pl/projects
 cp utils/Utils.pm test
 cp utils/Utils.pm src/test/Resources/UnitTestScripts
 
+echo "Python"
 cp utils/Utils.py ../py/examples
 cp utils/Utils.py ../py/projects
 cp utils/Utils.py test
 cp utils/Utils.py src/test/Resources/UnitTestScripts
 
+echo "Rust"
 cp utils/utils.rs ../rs/examples/rs_proj/src/bin/
 cp utils/utils.rs ../rs/projects/rs_proj/src/bin/
 cp utils/utils.rs test/rs_proj/src/bin/
 
+echo "Swift"
 swiftc -emit-library -emit-module -parse-as-library Utils/Utils.swift
 cp libUtils.dylib test
 cp Utils.swift?* test

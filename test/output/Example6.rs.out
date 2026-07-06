@@ -1,0 +1,40 @@
+$ rustc Example6.rs
+   Compiling Example6 v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/rs_proj)
+warning: value assigned to `subgroups` is never read
+  --> src/bin/Example6.rs:23:10
+   |
+23 |     let mut subgroups:Vec<String> = Vec::new();
+   |             ^^^^^^^^^
+   |
+   = help: maybe it is overwritten before being read?
+   = note: `#[warn(unused_assignments)]` on by default
+
+warning: value assigned to `matches` is never read
+  --> src/bin/Example6.rs:30:10
+   |
+30 |     let mut matches:Vec<String> = Vec::new();
+   |             ^^^^^^^
+   |
+   = help: maybe it is overwritten before being read?
+
+warning: `Example6` (bin "Example6") generated 2 warnings
+    Finished dev [unoptimized + debuginfo] target(s) in 0.24s
+$ ./Example6       
+Match 1: true
+Match 2: true
+Match 3: true
+Match 4: false
+Find First (with subgroups): ["Four score", "Four", "score"]
+Find First (with subgroups): ["Four score", "Four", "score"]
+Find All: (matches only)["c", "a", "a", "a"]
+Find All: (matches only)["Four", "score", "and", "seven", "years", "ago"]
+Replace First 1: Four score and seven years ago!..
+Replace First 2: Four score ??? seven years ago...
+Replace First 3: Four score and seven years ???...
+Replace First 4: score Four and seven years ago...
+Replace All 1: Four score and seven years ago???
+Replace All 2: score Four seven and ago years...
+Split 1: ["Four", "score", "and", "seven", "years", "ago..."]
+Split 2: ["F", "ur sc", "r", " and s", "v", "n y", "ars ag", "..."]
+Split 3: ["Four", "score", "and", "seven", "years", "ago..."]
+Split 4: ["Four", "score", "and", "seven", "years", "ago", ""]

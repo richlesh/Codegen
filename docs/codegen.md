@@ -87,11 +87,15 @@ BeginProgram: MyProgram
 
 ### Single-line Comment
 
+Single line comments are passed through to the transpiled code.
+
 ```
 Comment: This is a single-line comment
 ```
 
 ### Block Comment
+
+Block comments are passed through to the transpiled code.
 
 ```
 BeginComment:
@@ -100,18 +104,13 @@ It can span several lines.
 EndComment
 ```
 
-### End-of-line Comments
+### Codegen Comments
 
-Lines beginning with `#` (at column 0) are also treated as comments and are skipped:
+Lines beginning with `#` (at column 0) are treated as Codegen source comments and are skipped.  They do not get put in the transpiled code.  These comments can also be placed at the end of code lines.
 
 ```
 # This is a single-line comment that gets discarded
-```
-
-### Inline Comments
-
-```
-expr /* inline comment */
+expr # inline comment
 ```
 
 ---
@@ -221,6 +220,8 @@ ScalarDecl: <int> x = 0, y = 1, z = 2
 
 ### List Variables
 
+Lists can be declared in various ways.  The first form creates an empty expandable list.  The second form creates a list initialized with values.  The third form is used to assign one list to another.  The final form declares a fixed size list.
+
 ```
 ListDecl: [<type>] name                        // empty list
 ListDecl: [<type>] name := val1, val2, val3    // initialized list
@@ -230,6 +231,8 @@ ListDecl: [<type>] name[size]                  // sized list
 
 ### Map Variables
 
+Maps can be declared in various ways.  The first form declares an empty map.  The second creates a map that is pre-initialized with values.  The final form is for assigning one map to another.
+
 ```
 MapDecl: {<keyType>|<valueType>} name               // empty map
 MapDecl: {<keyType>|<valueType>} name := k1=>v1, k2=>v2   // initialized map
@@ -238,12 +241,16 @@ MapDecl: {<keyType>|<valueType>} name = expr         // assign from expression
 
 ### Tuple Variables
 
+Tuples are immutable so they must be intialized with values or with another tuple.
+
 ```
 TupleDecl: «<type1>|<type2>» name := val1, val2
 TupleDecl: «<type1>|<type2>|<type3>» name = expr
 ```
 
 ### User Type Variables
+
+User defined variable types must be initialized with a value/args that would be passed to the constructor.  The `new` form creates a dynamically allocated object.
 
 ```
 UserTypeDecl: ≤TypeName≥ name = new TypeName(args)
@@ -446,6 +453,7 @@ EndFor
 
 **Range functions:**
 - `XRANGE(start, end)` — exclusive of end (like Python's `range`)
+- `XRANGE(start, end, step)` — exclusive of end with step
 - `IRANGE(start, end)` — inclusive of end
 - `IRANGE(start, end, step)` — inclusive with step
 - `FRANGE(start, end, step)` — floating-point range

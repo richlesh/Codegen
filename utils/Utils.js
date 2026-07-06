@@ -405,7 +405,7 @@ module.exports = {
     stoi: function(s) {
         var i = parseInt(s);
         if (isNaN(i)) {
-            throw new module.exports.RuntimeError("Invalid conversion of string to integer!");
+            throw new module.exports.NumberFormatError("Invalid Integer Number Format: " + s);
         } else {
             return i;
         }
@@ -414,7 +414,7 @@ module.exports = {
     stod: function(s) {
         var d = parseFloat(s);
         if (isNaN(d)) {
-            throw new module.exports.RuntimeError("Invalid conversion of string to floating point!");
+            throw new module.exports.NumberFormatError("Invalid Floating Point Number Format: " + s);
         } else {
             return d;
         }

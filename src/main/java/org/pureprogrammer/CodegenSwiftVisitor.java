@@ -107,9 +107,8 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
             { "&", "&"}
         });
 
-        UTILS_IMPORT = "import Utils";
+        UTILS_IMPORT = "";
         stdRequires = Utils.map(new Object[][] { 
-            { "Utils.", UTILS_IMPORT}, 
         });
 
         varReplacements = Utils.map(new Object[][] { 
@@ -154,9 +153,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
 
     @Override
     protected String preamble() {
-        StringBuilder result = new StringBuilder();
-        result.append("#!/usr/bin/env swift;\n");
-        return result.toString();
+        return "";
     }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -356,8 +353,6 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
 
     @Override public String visitProgram(CodegenParser.ProgramContext ctx) {
         requires.add("import Foundation");
-        if (pragmaDefined(USE_UTILS_PRAGMA))
-            requires.add(UTILS_IMPORT);
         info(true, "Creating program: " + ctx.ID().getText());
         setCurrentContext(ctx);
         newScope(GLOBAL_SCOPE_NAME);
@@ -443,15 +438,20 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         newScope(MAIN_SCOPE_TYPE, "");
         StringBuilder result = new StringBuilder();
-        result.append("\nfunc main() -> Void ");
+        result.append("\n@main struct App ");
+        appendBlockBegin(result);
+        incrIndentLevel();
+        result.append(indent);
+        result.append("static func main() ");
         appendBlockBegin(result);
         incrIndentLevel();
         result.append(visitChildren(ctx));
         result.append(simpleStatement("exit(EXIT_SUCCESS)"));
+        decrIndentLevel();
+        appendBlockEnd(result);
         deleteScope();
         decrIndentLevel();
         appendBlockEnd(result);
-        result.append(simpleStatement("main()"));
         return result.toString();
     }
 
@@ -942,7 +942,6 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
 
     // 'BeginTry:' NL finallyClause? stat+ catchClause+ 'EndTry' NL
     @Override public String visitTryCatch(CodegenParser.TryCatchContext ctx) {
-        requires.add(UTILS_IMPORT);
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
         result.append(indent + "do ");
@@ -1125,6 +1124,11 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         if (ctx.forceUnwrap != null)
             result += "!";
         return result; 
+    }
+
+    @Override public String visitListSubscriptRValue(CodegenParser.ListSubscriptRValueContext ctx) {
+        String result = super.visitListSubscriptRValue(ctx);
+        return result + (ctx.forceUnwrap != null ? "!" : "");
     }
 
     @Override public String visitMapLookup(CodegenParser.MapLookupContext ctx) {
@@ -1363,11 +1367,6 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         TypeData keysType = getNodeType(ctx.variable()).getSubtype(1);
         setNodeType(ctx, "[" + keysType.getGenericTypeName() + "]");
         return "Array(" + map + ".keys)";
-    }
-
-    @Override public String visitListSubscriptRValue(CodegenParser.ListSubscriptRValueContext ctx) {
-        String result = super.visitListSubscriptRValue(ctx);
-        return result + (ctx.forceUnwrap != null ? "!" : "");
     }
 
 //////////////////////////////////////////////////////////////////////////////

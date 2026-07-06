@@ -1,0 +1,80 @@
+$ swiftc Example2.swift -I . -L . -lUtils
+Example2.swift:103:6: warning: variable 'keys2' was never mutated; consider changing to 'let' constant
+        var keys2:[Int] = Array(constGlobalInt32Map.keys)
+        ~~~ ^
+        let
+Example2.swift:152:7: warning: variable 'y' was never mutated; consider changing to 'let' constant
+                var y:Double = doubleMap2[x]! * 2.0
+                ~~~ ^
+                let
+Example2.swift:164:6: warning: variable 'bubbaMap' was never mutated; consider changing to 'let' constant
+        var bubbaMap:[Int: String] = bubbaMapFunc(5)
+        ~~~ ^
+        let
+$ ./Example2       
+globalStringMap size: 3
+globalStringMap keys: ["first", "second", "third"]
+first => ABC
+second => DEF
+third => GHI
+
+constGlobalInt32Map size: 3
+constGlobalInt32Map key size: 3
+constGlobalInt32Map keys: [1, 2, 3]
+1 => first
+2 => second
+3 => third
+
+globalBoolMap size: 2
+true => true
+false => false
+
+constGlobalInt64Map size: 3
+medium => 22222222
+small => 1111
+large => 333333333333
+
+constGlobalDoubleMap size: 5
+root2 => 1.4142135623
+ln2 => 0.6931471805
+pi => 3.1415926535
+e => 2.7182818284
+phi => 1.6180339887
+
+intMap size: 0
+{}
+doubleMap size: 3
+{"threepointone" => 3.1, "threepointtwo" => 3.2, "threepointthree" => 3.3}
+constInt64Map size: 3
+{"ten" => 10, "twenty" => 20, "thirty" => 30}
+int32Map size: 3
+{10 => "ten", 9 => "nine", 8 => "eight"}
+int16Map size: 3
+{"three" => 3, "two" => 2, "one" => 1}
+doubleMap2 size: 3
+{"threepointtwo" => 3.2, "threepointone" => 3.1, "threepointthree" => 3.3}
+Double everything: {"threepointtwo" => 6.4, "threepointone" => 6.2, "threepointthree" => 6.6}
+Original: {"threepointtwo" => 3.2, "threepointone" => 3.1, "threepointthree" => 3.3}
+
+Before isEmpty: false
+After isEmpty: true
+bubbaMapFunc(5)
+{5 => "XXXXX", 1 => "X", 2 => "XX", 4 => "XXXX", 3 => "XXX"}
+bubbaPassMapFunc
+5
+bubbaPassMapFunc2
+{"root2" => 2.8284271246, "e" => 5.4365636568, "phi" => 3.2360679774, "pi" => 6.283185307, "ln2" => 1.386294361}
+{}
+bubbaPassMapFunc3
+doubleMap size: 5
+{"e" => 2.7182818284, "ln2" => 0.6931471805, "phi" => 1.6180339887, "pi" => 3.1415926535, "root2" => 1.4142135623}
+doubleMap2 size: 5
+{"phi" => 4.8541019661, "e" => 8.1548454852, "ln2" => 2.0794415415, "pi" => 9.4247779605, "root2" => 4.2426406869}
+Remove pi
+{"phi" => 4.8541019661, "e" => 8.1548454852, "ln2" => 2.0794415415, "root2" => 4.2426406869}
+Remove e
+{"phi" => 4.8541019661, "root2" => 4.2426406869, "ln2" => 2.0794415415}
+Remove bubba
+{"phi" => 4.8541019661, "root2" => 4.2426406869, "ln2" => 2.0794415415}
+["phi", "root2", "ln2"]
+["ln2", "phi", "root2"]

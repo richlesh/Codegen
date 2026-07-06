@@ -64,9 +64,9 @@ public class Utils {
         } else if (o instanceof String) {
             return "\"" + o + "\"";
         } else if (o instanceof List) {
-            return Utils.listToString((List)o);
+            return Utils.listToString((List<?>)o);
         } else if (o instanceof Map) {
-            return Utils.mapToString((Map)o);
+            return Utils.mapToString((Map<?,?>)o);
         } else {
             return o.toString();
         }
@@ -712,20 +712,21 @@ public class Utils {
         return result;
     }
     
-    public static String exec(String command)  {
+    public static String exec(String command) throws IOException {
         StringBuilder result = new StringBuilder();
-        try {
-            Process process = Runtime.getRuntime().exec(command);
-            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            String line;
-            while ((line = reader.readLine()) != null) {
-                result.append(line);
-                result.append('\n');
-            }
-            reader.close();
-        } catch (Exception ex) {
-            result.append(ex.getMessage());
+//            Process process = Runtime.getRuntime().exec(command);
+        String[] commandParts = command.split(" ");
+        ProcessBuilder processBuilder = new ProcessBuilder(commandParts);
+        processBuilder.redirectErrorStream(true);
+        Process process = processBuilder.start();
+
+        BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            result.append(line);
+            result.append('\n');
         }
+        reader.close();
         return result.toString();
     }
     

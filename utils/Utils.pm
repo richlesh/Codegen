@@ -205,7 +205,7 @@ sub stoi {
     if ($s =~ m/^[-+]?\d+$/) {
         return $i;
     } else {
-        throw Error::NumberFormatException("Invalid conversion of string to integer!");
+        throw Error::NumberFormatException("Invalid Integer Number Format: " . $s);
     }
 }
 
@@ -217,7 +217,7 @@ sub stod {
     } elsif ($s =~ m/^[-+]?\d+$/) {
         return $i;
     } else {
-        throw Error::NumberFormatException("Invalid conversion of string to floating point!");
+        throw Error::NumberFormatException("Invalid Floating Point Number Format: " . $s);
     }
 }
 

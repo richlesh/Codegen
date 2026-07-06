@@ -223,17 +223,15 @@ public class Utils : NSObject {
         return nil;
     }
 
-     public static func fread(_ list:inout [UInt8], _ count:Int, _ fh:FileHandle) -> Int {
-        let new_count = min(list.count, count);
+    public static func fread(_ list: inout [UInt8], _ count: Int, _ fh: FileHandle) -> Int {
+        let newCount = min(list.count, count)
         do {
-            guard let data = try fh.read(upToCount: new_count) else { return 0; }
-            try data.withUnsafeBytes<UInt8> { (pointer: UnsafePointer<UInt8>) in
-                let buffer = UnsafeBufferPointer(start: pointer, count: data.count)
-                buffer.copyBytes(to: UnsafeMutableBufferPointer(start: &list, count: data.count))
-            }
-            return data.count;
+            guard let data = try fh.read(upToCount: newCount) else { return 0 }
+            data.copyBytes(to: &list, count: data.count)
+            return data.count
         } catch {
-            return 0;
+            print("Error reading from file handle: \(error)")
+            return 0
         }
     }
 
@@ -284,11 +282,11 @@ public class Utils : NSObject {
         }
     }
 
-    public static func stoi(_ s:String) throws -> Int {
-        var i:Int?
-        i = Int(s)
+    public static func stoi(_ s:String) throws -> Int32 {
+        var i:Int32?
+        i = Int32(s)
         if (i == nil) {
-            throw RuntimeError("Invalid Number Format: " + s)
+            throw NumberFormatError("Invalid Intger Number Format: " + s)
         } else {
             return i!
         }
@@ -298,7 +296,7 @@ public class Utils : NSObject {
         var i:Int64?
         i = Int64(s)
         if (i == nil) {
-            throw RuntimeError("Invalid Number Format: " + s)
+            throw NumberFormatError("Invalid Floating Point Number Format: " + s)
         } else {
             return i!
         }
@@ -308,7 +306,7 @@ public class Utils : NSObject {
         var i:Double?
         i = Double(s)
         if (i == nil) {
-            throw RuntimeError("Invalid Number Format: " + s)
+            throw NumberFormatError("Invalid Number Format: " + s)
         } else {
             return i!
         }

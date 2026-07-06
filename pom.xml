@@ -6,13 +6,14 @@
 
     <groupId>org.pureprogrammer</groupId>
     <artifactId>Codegen</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>1.0</version>
+    <packaging>jar</packaging>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.antlr</groupId>
@@ -28,8 +29,71 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
             <version>5.10.0</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
+    <build>
+        <finalName>Codegen-${project.version}</finalName>
+
+        <plugins>
+            <!-- Main build: Codegen jar with Codegen* and Macrodef* classes + codegen_funcs.txt -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <outputDirectory>${project.basedir}/lib</outputDirectory>
+                    <archive>
+                        <manifest>
+                            <mainClass>org.pureprogrammer.CodegenGenericLanguageVisitor</mainClass>
+                        </manifest>
+                    </archive>
+                    <includes>
+                        <include>org/pureprogrammer/Codegen*.class</include>
+                        <include>org/pureprogrammer/Macrodef*.class</include>
+                        <include>codegen_funcs.txt</include>
+                    </includes>
+                </configuration>
+            </plugin>
+
+            <!-- Utils.jar with Utils* and Tuple* classes -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>build-utils-jar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <jar destfile="${project.basedir}/lib/Utils.jar">
+                                    <fileset dir="${project.build.outputDirectory}">
+                                        <include name="org/pureprogrammer/Utils*.class"/>
+                                        <include name="org/pureprogrammer/Tuple*.class"/>
+                                    </fileset>
+                                </jar>
+                                <copy file="${project.basedir}/lib/Utils.jar" todir="${project.basedir}/utils"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+
+        <!-- Include codegen_funcs.txt in the jar -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <includes>
+                    <include>codegen_funcs.txt</include>
+                </includes>
+            </resource>
+        </resources>
+    </build>
 
 </project>

@@ -1,0 +1,80 @@
+$ rustc Example4.rs
+   Compiling Example4 v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/rs_proj)
+warning: unreachable pattern
+   --> src/bin/Example4.rs:200:4
+    |
+200 |             _ => todo!()
+    |             ^
+    |
+    = note: `#[warn(unreachable_patterns)]` on by default
+
+warning: value assigned to `result` is never read
+   --> src/bin/Example4.rs:189:11
+    |
+189 |         let mut result:&str = "";
+    |                 ^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` on by default
+
+warning: unreachable pattern
+   --> src/bin/Example4.rs:226:3
+    |
+226 |         _ => todo!()
+    |         ^
+
+warning: value assigned to `result` is never read
+   --> src/bin/Example4.rs:215:10
+    |
+215 |     let mut result:&str = "";
+    |             ^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: variable does not need to be mutable
+   --> src/bin/Example4.rs:232:6
+    |
+232 |     let mut result:Color;
+    |         ----^^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` on by default
+
+warning: unused variable: `nar_tuple`
+   --> src/bin/Example4.rs:272:10
+    |
+272 |     let mut nar_tuple = nar.get();
+    |             ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_nar_tuple`
+    |
+    = note: `#[warn(unused_variables)]` on by default
+
+warning: variable does not need to be mutable
+   --> src/bin/Example4.rs:272:6
+    |
+272 |     let mut nar_tuple = nar.get();
+    |         ----^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: `Example4` (bin "Example4") generated 7 warnings (run `cargo fix --bin "Example4"` to apply 3 suggestions)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.15s
+$ ./Example4       
+Celcius: -39.99999999999997
+Kelvin: 233.15
+Fahrenheit: -40
+Rankine: 419.67
+KELVIN_TO_RANKINE: 1.8
+Rankine/Kelvin: 1.8
+
+3
+2
+1
+555-5555
+General Rich
+RED
+BLUE
+blue
+green
+Green
+Red

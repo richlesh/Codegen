@@ -1,0 +1,44 @@
+$ swiftc Example4.swift -I . -L . -lUtils
+Example4.swift:158:7: warning: variable 'd' was never mutated; consider changing to 'let' constant
+                var d:Dictionary = Dictionary()
+                ~~~ ^
+                let
+Example4.swift:220:6: warning: variable 't' was never mutated; consider changing to 'let' constant
+        var t:Temperature = Temperature(0.0)
+        ~~~ ^
+        let
+Example4.swift:231:6: warning: variable 'stack' was never mutated; consider changing to 'let' constant
+        var stack:Stack = Stack()
+        ~~~ ^
+        let
+Example4.swift:239:6: warning: variable 'dict' was never mutated; consider changing to 'let' constant
+        var dict:Dictionary = Dictionary()
+        ~~~ ^
+        let
+Example4.swift:243:6: warning: variable 'nar' was never mutated; consider changing to 'let' constant
+        var nar:NameAndRank = NameAndRank("Rich", Rank.General)
+        ~~~ ^
+        let
+Example4.swift:244:6: warning: initialization of variable 'narTuple' was never used; consider replacing with assignment to '_' or removing it
+        var narTuple = nar.get()
+        ~~~~^~~~~~~~
+        _
+$ ./Example4       
+Celcius: -39.99999999999997
+Kelvin: 233.15
+Fahrenheit: -40.0
+Rankine: 419.67
+KELVIN_TO_RANKINE: 1.8
+Rankine/Kelvin: 1.8
+
+3
+2
+1
+555-5555
+General Rich
+RED
+BLUE
+blue
+green
+Green
+Red

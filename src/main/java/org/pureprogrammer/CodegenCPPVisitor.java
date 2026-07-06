@@ -48,16 +48,16 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         actualTypes = Stream.of(new Object[][] { 
             { "void", "void"}, 
             { "bool", "bool" }, 
-            { "byte", "unsigned char" },
-            { "byte_buffer", "shared_ptr<unsigned char[]>" },
+            { "byte", "uint8_t" },
+            { "byte_buffer", "shared_ptr<uint8_t[]>" },
             { "char", "char" },
             { "short", "short" }, 
-            { "int16", "short" }, 
+            { "int16", "int16_t" },
             { "int", "int" }, 
             { "uint", "unsigned int" }, 
-            { "int32", "int" }, 
+            { "int32", "int32_t" },
             { "long", "long" }, 
-            { "int64", "long" }, 
+            { "int64", "int64_t" },
             { "double", "double" }, 
             { "char*", "const char*" }, 
             { "string", "string" }, 
@@ -953,12 +953,12 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
     
     @Override
     public String visitFormat(CodegenParser.FormatContext ctx) {
-        requires.add("#include <fmt/format.h>");
-        if (pragmaDefined(UNICODE_PRAGMA))
-            requires.add("#include <fmt/xchar.h>");
+        requires.add("#include <format>");
+//        if (pragmaDefined(UNICODE_PRAGMA))
+//            requires.add("#include <fmt/xchar.h>");
         setNodeType(ctx, "<string>");
         StringBuilder result = new StringBuilder();
-        result.append("fmt::format(");
+        result.append("format(");
         boolean first = true;
         for (CodegenParser.ExprContext s : ctx.expr()) {
             if (!first) result.append(", ");

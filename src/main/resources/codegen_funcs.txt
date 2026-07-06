@@ -41,7 +41,7 @@ pi() => <double>
 	py:			math.pi
 	pyRequire:	import math
 	rs:			PI
-	rsRequire:	use std::f64::consts;
+	rsRequire:	use std::f64::consts::{PI};
 	swift:		Double.pi
 
 # E
@@ -51,11 +51,10 @@ e() => <double>
 	java:		Math.E
 	js:			Math.E
 	pl:			exp(1.)
-	plRequire:	use Math::Trig;
 	py:			math.e
 	pyRequire:	import math
 	rs:			E
-	rsRequire:	use std::f64::consts;
+	rsRequire:	use std::f64::consts::{E};
 	swift:		M_E
 
 # Ternary Operator
@@ -91,7 +90,7 @@ exit(<int>) => void
 	pl:			exit {1}
 	py:			sys.exit({1})
 	rs:			process::exit({1})
-	rsRequire:	use std::process;
+	rsRequire:	use std::process::{self};
 	swift:		exit({1})
 
 # exception_msg(<any>) => <string>
@@ -122,43 +121,48 @@ Char(<any>) => <char>
 	rs:			({1}) as char
 	swift:		Character({1})
 
-# Int16(<any>)	Typecast to int16 (swift only)
+# Int16(<any>)	Typecast to int16 (rust and swift only)
 Int16(<any>) => <int16>
 	default:	{1}
 	rs:			({1}) as i16
 	swift:		Int16({1})
 
-# Int32(<any>)	Typecast to Int32 (swift only)
+# Int32(<any>)	Typecast to Int32 (rust and swift only)
 Int32(<any>) => <int32>
 	default:	{1}
 	rs:			({1}) as i32
 	swift:		Int32(truncatingIfNeeded: {1})
 
-# Int64(<any>)	Typecast to int64 (swift only)
+# Int64(<any>)	Typecast to int64 (rust and swift only)
 Int64(<any>) => <int64>
 	default:	{1}
 	rs:			({1}) as i64
 	swift:		Int64({1})
 
-# Int(<any>)  Typecast to short (swift only)
-Int(<any>) => <int>
+# Int(<any>)  Typecast to short (rust and swift only)
+Short(<any>) => <int>
 	default:	{1}
 	rs:			({1}) as i16
 	swift:		Int16({1})
 
-# Int(<any>)  Typecast to int (swift only)
+# Int(<any>)  Typecast to int (rust and swift only)
 Int(<any>) => <int>
 	default:	{1}
 	rs:			({1}) as isize
 	swift:		Int({1})
 
-# Long(<any>)  Typecast to long (swift only)
+# Long(<any>)  Typecast to long (rust and swift only)
 Long(<any>) => <long>
 	default:	{1}
 	rs:			({1}) as i64
 	swift:		Int64({1})
 
-# Double(<any>)	 Typecast to double (swift only)
+# USize(<any>)	Typecast to usize (rust only)
+USize(<any>) => <uint>
+	default:	{1}
+	rs:			({1}) as usize
+
+# Double(<any>)	 Typecast to double (rust and swift only)
 Double(<any>) => <double>
 	default:	{1}
 	rs:			({1}) as f64
@@ -304,6 +308,7 @@ format(<string>,...) => <string>
 	cppRequire: #include <fmt/format.h>
 	pl:			Utils::messageFormat({0})
 	py:			{1}.format({-1})
+	rs:			format!({0})
 	default:	Utils.format({0})
 
 # All args will be in {0}
@@ -584,11 +589,21 @@ utf8mode(<any>) => void
 # getbyte(<getbyte_t>?)
 # Takes an <getbyte_t> variable to set and returns FALSE if end of file or error
 # Python and Swift loops must be as follows:
+#	ScalarDecl: <getbyte_t>? c
 #	BeginFor: getbyte(<c>); <c> != EOF; getbyte(<c>)
 #		...
 #	EndFor
 #
+# whereas for Rust
+#	ScalarDecl: <getbyte_t>? c
+#	Statement: getbyte(c, ifh)
+#	BeginWhile: c != None
+#		PrintLine: c!
+#		Statement: getbyte(c, ifh)
+#	EndWhile
+#
 # whereas other languages loops are simply
+#	ScalarDecl: <getbyte_t> c
 #	BeginWhile: getbyte(<c>)
 #		...
 #	EndWhile
@@ -601,6 +616,7 @@ getbyte(<getbyte_t>?) => <bool>
 	js:		({1} = await Utils.getbyte(!STDIN!)) != -1
 	pl:		defined({1} = Utils::getbyte(*!STDIN!))
 	py:		{1} = Utils.getbyte(!STDIN!)
+	rs:		{1} = utils::get_byte(&mut !STDIN!)
 	swift:	{1} = Utils.getbyte(!STDIN!)
 
 getbyte@2(<getbyte_t>?, <ifilehandleBinary>) => <bool>
@@ -609,8 +625,7 @@ getbyte@2(<getbyte_t>?, <ifilehandleBinary>) => <bool>
 	js:		({1} = Utils.getbyteSync({2})) != -1
 	pl:		defined({1} = Utils::getbyte(*{2}))
 	py:		{1} = Utils.getbyte({2})
-	rs:		({1} = utils::getbyte(&mut {2})) != -1
-	rsRequire: use std::io::Read;
+	rs:		{1} = utils::get_byte(&mut {2})
 	swift:	{1} = Utils.getbyte({2})
 
 getbyteNoCheck(<getbyte_t>?, <ifilehandleBinary>) => void
@@ -619,6 +634,7 @@ getbyteNoCheck(<getbyte_t>?, <ifilehandleBinary>) => void
 	js:		{1} = await Utils.getbyte({2})
 	pl:		{1} = Utils::getbyte(*{2})
 	py:		{1} = Utils.getbyte({2})
+	rs:		{1} = utils::get_byte(&mut {2})
 	swift:	{1} = Utils.getbyte({2})
 
 # getcodepoint(<codepoint_t>?)
@@ -628,6 +644,13 @@ getbyteNoCheck(<getbyte_t>?, <ifilehandleBinary>) => void
 #	BeginFor: getcodepoint(<c>); <c> != EOF; getcodepoint(<c>)
 #		...
 #	EndFor
+#
+# Rust loops must be as follows:
+#	Statement: getcodepoint(c, ifh)
+#	BeginWhile: c != EOF
+#		...
+#		Statement: getcodepoint(c, ifh)
+#	EndWhile
 #
 # whereas other languages loops are simply
 #	BeginWhile: getcodepoint(<c>)
@@ -644,7 +667,8 @@ getcodepoint(<codepoint_t>?) => <bool>
 	pl:			defined({1} = Utils::getchar(*!STDIN!))
 	py:			{1} = Utils.getchar(!STDIN!)
 #	py:			{1} = readchar()
-#	pyRecuire:	import readchar
+#	pyRequire:	import readchar
+	rs:			{1} = utils::get_codepoint(!STDIN!)
 # Compare to EOF for end of file
 	swift:		{1} = Utils.getchar()
 
@@ -658,6 +682,7 @@ getcodepoint@2(<codepoint_t>?, <ifilehandle>) => <bool>
 	py:			{1} = Utils.getchar({2})
 #	py:			{1} = readchar()
 #	pyRecuire:	import readchar
+	rs:			{1} = utils::get_codepoint(&mut {2})
 # Compare to EOF for end of file
 	swift:		{1} = {2}.getCodepoint()
 
@@ -665,11 +690,21 @@ getcodepoint@2(<codepoint_t>?, <ifilehandle>) => <bool>
 # Takes an <string> variable to set and returns FALSE if 
 # end of file or error.
 # Python and Swift loops must be as follows:
+#	ScalarDecl: <string>? line
 #	BeginFor: getline(<s>); <s> != EOF; getline(<s>)
 #		...
 #	EndFor
 #
+# whereas for Rust
+#	ScalarDecl: <string> line = ""
+#	BeginWhile: getline(line, ifh)?
+#		Assign: line = line.trim_end().to_string()
+#		...
+#		Statement: line.clear()
+#	EndWhile
+#
 # whereas other languages loops are simply
+#	ScalarDecl: <string> line
 #	BeginWhile: getline(<s>)
 #		...
 #	EndWhile
@@ -685,7 +720,8 @@ getline(<string>) => <bool>
 # pl keeps newline
 	pl:			{1} = <!STDIN!>
 	py:			{1} = Utils.getline(!STDIN!)
-	rs:			!STDIN!.read_line(&mut {1}).expect("Failed to read line")
+	rs:			!STDIN!.read_line(&mut {1}).unwrap_or(0) != 0
+	rsRequire:	use std::io::{BufRead};
 # returns optional
 	swift:		{1} = (readLine(strippingNewline: !TRUE!))
 
@@ -699,7 +735,8 @@ getline@2(<string>, <ifilehandle>) => <bool>
 # pl keeps newline
 	pl:			{1} = <{2}>
 	py:			{1} = Utils.getline({2})
-	rs:			{2}.read_line(&mut {1}).expect("Failed to read line")
+	rs:			{2}.read_line(&mut {1}).unwrap_or(0) != 0
+	rsRequire:	use std::io::{BufRead};
 # returns optional
 	swift:		{1} = {2}.getLine()
 
@@ -710,6 +747,7 @@ putbyte(<byte>) => void
 	js:			!STDOUT!.write(Buffer.from([{1}]))
 	pl:			print chr({1})
 	py:			!STDOUT!.buffer.write({1}.to_bytes(1, byteorder='big', signed=False))
+	rs:			!STDOUT!.write(&[{1}])?
 	swift:		!STDOUT!.write(Data([{1}]))
 
 # putchar(<char>)
@@ -720,17 +758,8 @@ putchar(<char>) => void
 	js:			!STDOUT!.write({1})
 	pl:			print {1}
 	py:			print({1}, end="")
+	rs:			println!("{}", {1})
 	swift:		print({1}, terminator: "")
-
-# putcodepoint(<codepoint_t>)
-putcodepoint(<codepoint_t>) => void
-	cpp:		putchar({1})
-	cppU:		putwchar({1})
-	java:		!STDOUT!.print(String.valueOf(Character.toChars({1})))
-	js:			!STDOUT!.write(String.fromCodePoint({1}))
-	pl:			print chr({1})
-	py:			print(chr({1}), end="")
-	swift:		print(Utils.chr({1}), terminator: "")
 
 # putbyte@2(<byte>, <ofilehandleBinary>)
 putbyte@2(<byte>, <ofilehandleBinary>) => void
@@ -739,7 +768,8 @@ putbyte@2(<byte>, <ofilehandleBinary>) => void
 	js:			Utils.putbyteSync({1}, {2})
 	pl:			print {2} chr({1})
 	py:			{2}.write({1}.to_bytes(1, byteorder='big', signed=False))
-	rs:			{2}.write(&[{1}])?
+	rs:			{2}.write_all(&[{1}])?
+	rsRequire:	use std::io::{Write};
 #	swift:		{2}.write(Data([{1}]))
 	swift:		{2}.write(Data([UInt8({1})]))
 
@@ -751,10 +781,23 @@ putchar@2(<char>, <ofilehandle>) => void
 	js:			{2}.write({1})
 	pl:			print {2} {1}
 	py:			print({1}, file={2}, end="")
+	rs:			write!({2}, "{}", {1})?
+	rsRequire:	use std::io::{Write};
 #	swift:		{2}.print({1}, terminator: "")
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
 #	swift: 		{2}.write(contentsOf: {1})
 	swift:		{2}.write({1}.data(using: .utf8)!)
+
+# putcodepoint(<codepoint_t>)
+putcodepoint(<codepoint_t>) => void
+	cpp:		putchar({1})
+	cppU:		putwchar({1})
+	java:		!STDOUT!.print(String.valueOf(Character.toChars({1})))
+	js:			!STDOUT!.write(String.fromCodePoint({1}))
+	pl:			print chr({1})
+	py:			print(chr({1}), end="")
+	rs:			utils::put_codepoint(&mut !STDOUT!, {1})
+	swift:		print(Utils.chr({1}), terminator: "")
 
 # putcodepoint@2(<codepoint_t>, <ofilehandle>)
 putcodepoint@2(<codepoint_t>, <ofilehandle>) => void
@@ -764,6 +807,7 @@ putcodepoint@2(<codepoint_t>, <ofilehandle>) => void
 	js:			{2}.write(String.fromCodePoint({1}))
 	pl:			print {2} chr({1})
 	py:			print(chr({1}), file={2}, end="")
+	rs:			utils::put_codepoint(&mut {2}, {1})
 #	swift:		{2}.print(Utils.chr({1}), terminator: "")
 #	swift:		Utils.chr({1}).write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
 #	swift: 		{2}.write(contentsOf: Utils.chr({1}))
@@ -779,7 +823,6 @@ fread([any], <uint>, <ifilehandleBinary>) => <uint>
 	pl:			read({3}, {1}, {2})
 	py:			{3}.readinto({1})
 	rs:			{3}.read(&mut {1})?
-	rsRequire:	use std::io::Read;
 	swift:		Utils.fread(&{1}, {2}, {3}!)
 
 # fwrite([any] buffer, <uint> count, <ofilehandleBinary> ofh) => <uint>
@@ -792,7 +835,6 @@ fwrite([any], <uint>, <ofilehandleBinary>) => <uint>
 	pl:			print {3} {1}
 	py:			{3}.write({1}[0:{2}])
 	rs:			{3}.write(&{1}[..{2}])?
-	rsRequire:	use std::io::Write;
 	swift:		try {3}!.write(contentsOf: {1}[0..<{2}])
 
 #filesize<string>(<string> filespec)
@@ -804,14 +846,14 @@ filesize<string>(<string>) => <uint>
 	py:			os.path.getsize({1})
 	pyRequire:	import os.path
 	rs:			fs::metadata({1}).expect("Error getting file metadata").len() as i64
-	rsRequire:	use std::fs;
+	rsRequire:	use std::fs::{self};
 	swift:		Utils.filesize({1})
 	default:	undefined_filesize({1})
 
 #filesize<char*>(<char*> filespec)
 filesize<char*>(<char*>) => <uint>
 	rs:			fs::metadata({1}).expect("Error getting file metadata").len() as i64
-	rsRequire:	use std::fs;
+	rsRequire:	use std::fs::{self};
 
 #filesize(<any> fh)
 filesize(<any>) => <uint>
@@ -839,7 +881,7 @@ print@2(<string>, <ofilehandle>) => void
 	py:			print({1}, file={2}, end="")
 #	swift:		{2}.print({1}, terminator: "")
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
-#	swift: 		{2}.write(contentsOf: {1})
+	swift: 		{2}.write(contentsOf: {1})
 	swift:		{2}.write({1}.data(using: .utf8)!)
 
 # printLine@2(<string>, <ofilehandle>)
@@ -852,24 +894,28 @@ printLine@2(<string>, <ofilehandle>) => void
 	py:			print({1}, file={2}, end="\n")
 #	swift:		{2}.print({1}, terminator: "\n")
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
-#	swift: 		{2}.write(contentsOf: {1} + "\n")
+	swift: 		{2}.write(contentsOf: {1} + "\n")
 	swift:		{2}.write({1}.data(using: .utf8)!);{2}.write("\n".data(using: .utf8)!)
 
 # flush(stream)
 flush(<any>) => void
 	cpp:		{1}.flush()
 	java:		{1}.flush()
+	rs:			{1}.flush()?
+	swift:		{1}!.synchronizeFile()
+	default:	
 
 # prompt(<string>)
 prompt(<string>) => <string>
 	cpp:		Utils::prompt({1})
 	js:			await Utils.prompt({1})
 	pl:			Utils::prompt({1})
+	rs:			utils::prompt({1})
 	default:	Utils.prompt({1})
 
 # ord(<char>)
 ord(<char>) => <codepoint_t>
-	cpp:		int({1})
+	cpp:		int32_t({1})
 	java:		{1}.codePointAt(0)
 	js:			{1}.codePointAt(0)
 	pl:			ord({1})
@@ -882,7 +928,7 @@ ord<char*>(<char*>) => <codepoint_t>
 	cpp:		int({1}[0])
 
 # CodePoint for first character of a string
-# ORDstring(<string>)
+# ord<string>(<string>)
 ord<string>(<string>) => <codepoint_t>
 	cpp:		int({1}[0])
 	java:		{1}.codePointAt(0)
@@ -903,6 +949,11 @@ chr(<codepoint_t>) => <char>
 	py:			chr({1})
 	rs:			char::from_u32({1})
 	swift:		Utils.chr({1})
+
+# format_char(<string>)
+format_char(<codepoint_t>) => <any>
+	rs:			{1}.to_string()
+	default:	{1}
 
 # isalpha(<char>)
 isalpha<char>(<char>) => <bool>
@@ -1165,22 +1216,23 @@ tolower<string>(<string>) => <string>
 	swift:		{1}.lowercased()
 
 # stoi(<string>) throws number_format_exception
-stoi(<string>) => <int>
+stoi(<string>) => <int32>
 	cpp:		stoi({1})
 	java:		Integer.parseInt({1})
 	js:			Utils.stoi({1})
 	pl:			Utils::stoi({1})
 	py:			int({1})
-	rs:			{1}.trim().parse()
+	rs:			{1}.trim().parse::<i32>()
 	swift:		Utils.stoi({1})
 
 # stol(<string>) throws number_format_exception
-stol(<string>) => <long>
+stol(<string>) => <int64>
 	cpp:		stol({1})
 	java:		Long.parseLong({1})
 	js:			Utils.stoi({1})
 	pl:			Utils::stoi({1})
 	py:			int({1})
+	rs:			{1}.trim().parse::<i64>()
 	swift:		Utils.stol({1})
 
 # stod(<string>) throws number_format_exception
@@ -1190,13 +1242,15 @@ stod(<string>) => <double>
 	js:			Utils.stod({1})
 	pl:			Utils::stod({1})
 	py:			float({1})
+	rs:			{1}.trim().parse::<f64>()
 	swift:		Utils.stod({1})
 
 # stoi_w_default(<string>, <int>)
 stoi_w_default(<string>, <int>) => <int>
 	cpp:		Utils::stoiWithDefault({1}, {2})
 	pl:			Utils::stoiWithDefault({1}, {2})
-	swift:		Int({1}) ?? {2}
+	rs:			{1}.trim().parse::<i32>().unwrap_or({2})
+	swift:		Int32({1}) ?? {2}
 	default:	Utils.stoiWithDefault({1}, {2})
 
 # stol_w_default(<string>, <long>)
@@ -1204,6 +1258,7 @@ stol_w_default(<string>, <long>) => <long>
 	cpp:		Utils::stolWithDefault({1}, {2})
 	java:		Utils.stolWithDefault({1}, {2})
 	pl:			Utils::stoiWithDefault({1}, {2})
+	rs:			{1}.trim().parse::<i64>().unwrap_or({2})
 	swift:		Int64({1}) ?? {2}
 	default:	Utils.stoiWithDefault({1}, {2})
 
@@ -1211,6 +1266,7 @@ stol_w_default(<string>, <long>) => <long>
 stod_w_default(<string>, <double>) => <double>
 	cpp:		Utils::stodWithDefault({1}, {2})
 	pl:			Utils::stodWithDefault({1}, {2})
+	rs:			{1}.trim().parse::<f64>().unwrap_or({2})
 	swift:		Double({1}) ?? {2}
 	default:	Utils.stodWithDefault({1}, {2})
 
@@ -1267,9 +1323,9 @@ abs(<int>) => <int>
 	java:		Math.abs({1})
 	js:			Math.abs({1})
 	pl:			abs({1})
-	plRequire:	use Math::Trig qw(abs);
 	py:			abs({1})
 	pyRequire:	import math
+	rs:			{1}.abs()
 	swift:		abs({1})
 
 # acos(x)
@@ -1366,6 +1422,7 @@ ceil(<double>) => <double>
 	plRequire:	use POSIX qw(ceil);
 	py:			math.ceil({1})
 	pyRequire:	import math
+	rs:			{1}.ceil()
 	swift:		ceil({1})
 
 # cos(x)
@@ -1424,6 +1481,7 @@ floor(<double>) => <double>
 	plRequire:	use POSIX qw(floor);
 	py:			math.floor({1})
 	pyRequire:	import math
+	rs:			{1}.floor()
 	swift:		floor({1})
 
 # fmax(x, y)
@@ -1469,6 +1527,7 @@ log10(<double>) => <double>
 	plRequire:	use POSIX qw(log10);
 	py:			math.log10({1})
 	pyRequire:	import math
+	rs:			{1}.log10()
 	swift:		log10({1})
 
 # max(x, y)
@@ -1500,9 +1559,9 @@ pow(<double>, <double>) => <double>
 	java:		Math.pow({1}, {2})
 	js:			Math.pow({1}, {2})
 	pl:			(({1}) ** ({2}))
-	plRequire:	use Math::Trig qw(pow);
 	py:			math.pow({1}, {2})
 	pyRequire:	import math
+	rs:			{1}.powf({2})
 	swift:		pow({1}, {2})
 
 # clock_millis()
@@ -1530,7 +1589,6 @@ irandom(<int>) => <int>
 	java:		(int)({1} * Math.random())
 	js:			Math.trunc({1} * Math.random())
 	pl:			int(rand({1}))
-	plRequire:	use Math::Trig qw(rand);
 	py:			int({1} * random.random())
 	pyRequire:	import random
 	swift:		Int.random(in: 0..<{1})
@@ -1542,7 +1600,6 @@ random() => <double>
 	java:		Math.random()
 	js:			Math.random()
 	pl:			rand()
-	plRequire:	use Math::Trig qw(rand);
 	py:			random.random()
 	pyRequire:	import random
 	swift:		Double.random(in: 0.0 ..< 1.0)
@@ -1557,6 +1614,7 @@ round(<double>) => <double>
 	plRequire:	use POSIX qw(floor);
 	py:			round({1})
 	pyRequire:	import math
+	rs:			{1}.round()
 	swift:		round({1})
 
 # sin(x)
@@ -1709,7 +1767,7 @@ peek([any]) => any
 	js:			{1}[{1}.length - 1]
 	pl:			$\{1}[-1]
 	py:			{1}[-1]
-	rs:			{1}.last().unwrap()
+	rs:			{1}.peek().unwrap()
 	swift:		{1}.last!
 
 peek[any]*([any]*) => any
@@ -2021,7 +2079,7 @@ createFile(<string>) => <bool>
 	default:
 
 # openFileRead(filename)
-openFileRead(<string>) => <ifstream>
+openFileRead(<string>) => <ifstream>?
 	cpp:		ifstream(filesystem::path({1}).c_str())
 	cppRequire:	#include <fstream>
 	cppU:		wifstream(filesystem::path({1}).c_str())
@@ -2032,8 +2090,8 @@ openFileRead(<string>) => <ifstream>
 	jsRequire:	const fs = require('fs');
 	pl:			DON'T USE THIS METHOD
 	py:			open({1}, "r", encoding="utf8")
-	rs:			fs::File::open({1})?
-	rsRequire:	use std::fs;
+	rs:			BufReader::new(File::open({1})?)
+	rsRequire:	use std::fs::{File};\nuse std::io::{BufReader};
 	swift:		StreamReader({1})
 
 #openFileRead@2(fh, filename)
@@ -2052,8 +2110,8 @@ openBinaryFileRead(<string>) => <ifstream>
 	jsRequire:	const fs = require('fs');
 	pl:			DON'T USE THIS MACRO
 	py:			open({1}, "rb")
-	rs:			fs::File::open({1})?
-	rsRequire:	use std::fs;
+	rs:			BufReader::new(File::open({1})?)
+	rsRequire:	use std::fs::{File};\nuse std::io::{BufReader};
 	swift:		FileHandle(forReadingAtPath: {1})
 
 # Still need to set binmode() for Perl
@@ -2074,8 +2132,8 @@ openFileWrite(<string>) => <ifstream>
 	jsRequire:	const fs = require('fs');
 	pl:			DON'T USE THIS METHOD
 	py:			open({1}, "w", encoding="utf8")
-	rs:			fs::File::create({1})?
-	rsRequire:	use std::fs;
+	rs:			BufWriter::new(File::create({1})?)
+	rsRequire:	use std::fs::{File};\nuse std::io::{BufWriter};
 	swift:		FileHandle(forWritingAtPath: {1})
 
 #openFileWrite@2(fh, filename)
@@ -2094,8 +2152,8 @@ openBinaryFileWrite(<string>) => <ifstream>
 	jsRequire:	const fs = require('fs');
 	pl:			DON'T USE THIS MACRO
 	py:			open({1}, "wb")
-	rs:			fs::File::create({1})?
-	rsRequire:	use std::fs;
+	rs:			BufWriter::new(fs::File::create({1})?)
+	rsRequire:	use std::fs::{self};\nuse std::io::{BufWriter};
 	swift:		FileHandle(forWritingAtPath: {1})
 
 # Still need to set binmode() for Perl
@@ -2109,6 +2167,7 @@ isGood(<filehandle>) => <bool>
 	cpp:		{1}.good()
 	java:		{1}.ready()
 	js:			{1} != !NULL!
+	rs:			{1} != !NULL!
 	swift:		{1} != !NULL!
 	default:	DON'T USE THIS MACRO
 
@@ -2117,6 +2176,7 @@ isBad(<filehandle>) => <bool>
 	cpp:		!{1}.good()
 	java:		!{1}.ready()
 	js:			{1} == !NULL!
+	rs:			{1} == !NULL!
 	swift:		{1} == !NULL!
 	default:	DON'T USE THIS MACRO
 
@@ -2124,11 +2184,10 @@ isBad(<filehandle>) => <bool>
 close(<filehandle>) => void
 	cpp:		{1}.close()
 	java:		try {{1}.close();} catch (IOException ex) {}
-	js:
 	pl:			close({1})
 	py:			{1}.close()
-	rs:
-	swift:		{1}.close()
+	swift:		{1}!.closeFile()
+	default:	
 
 #deepCopy(<string>) => <string>
 deepCopy<string>(<string>) => <string>
@@ -2237,39 +2296,53 @@ deref(<any>) => <any>
 	rs:			*{1}
 	default:	{1}
 
-# unwrap(any)
-unwrap(<any>) => <any>
+# unwrapRust(any)
+unwrapSwift(<any>) => <any>
 	rs:			{1}.unwrap()
+	default:	{1}
+
+# unwrap(any)
+unwrapSwift(<any>) => <any>
 	swift:		{1}!
 	default:	{1}
+
+# unwrapResult(any)
+unwrapResult(<any>) => <any>
+	rs:			{1}.unwrap()
+	default:	{1}
+
+# todo()
+todo() => void
+	rs:			todo!()
+	default:	
 
 # loadAtomic(<any>) => <any>
 loadAtomic(<any>) => <any>
 	rs: 		{1}.load(Ordering::Relaxed)
-	rsRequire:	use std::sync::atomic::Ordering;
+	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1}
 
 # storeAtomic(<any>, <any>) => old
 storeAtomic(<any>, <any>) => <any>
 	rs: 		{1}.store({2}, Ordering::Relaxed)
-	rsRequire:	use std::sync::atomic::Ordering;
+	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1} = {2}
 
 # addAtomic(<any>, <any>) => old
 addAtomic(<any>, <any>) => <any>
 	rs: 		{1}.fetch_add({2}, Ordering::Relaxed)
-	rsRequire:	use std::sync::atomic::Ordering;
+	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1} = {1} + {2}
 
 # subAtomic(<any>, <any>) => old
 subAtomic(<any>, <any>) => <any>
 	rs: 		{1}.fetch_sub({2}, Ordering::Relaxed)
-	rsRequire:	use std::sync::atomic::Ordering;
+	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1} = {1} - {2}
 
 # cmpAndSwapAtomic(<any>, old, new) => old
 cmpAndSwapAtomic(<any>, <any>, <any>) => <any>
 	rs: 		{1}.compare_and_swap({2}, {3}, Ordering::Relaxed)
-	rsRequire:	use std::sync::atomic::Ordering;
+	rsRequire:	use std::sync::atomic::{Ordering};
 # this return the wrong value
 	default:	{1} = {2}

@@ -385,11 +385,11 @@ class CodegenGenericLanguageVisitorTest {
     void newScope() {
         assertTrue(visitor.isGlobalScope());
         visitor.newScope("NAME");
-        assertEquals("SymbolInfo(TypeData(null, __SCOPE__, __SCOPE__),NAME,false,)", visitor.getScope().toString());
+        assertEquals("SymbolInfo(TypeData(null, __SCOPE__, __SCOPE__),NAME,false,,Other)", visitor.getScope().toString());
         visitor.newScope("__TEST__", "NAME");
-        assertEquals("SymbolInfo(TypeData(null, __TEST__, __TEST__),NAME,false,)", visitor.getScope().toString());
+        assertEquals("SymbolInfo(TypeData(null, __TEST__, __TEST__),NAME,false,,Other)", visitor.getScope().toString());
         visitor.newScope("__TEST__", "NAME", true, "public");
-        assertEquals("SymbolInfo(TypeData(null, __TEST__, __TEST__),NAME,true,public)", visitor.getScope().toString());
+        assertEquals("SymbolInfo(TypeData(null, __TEST__, __TEST__),NAME,true,public,Other)", visitor.getScope().toString());
         visitor.deleteScope();
         visitor.deleteScope();
         visitor.deleteScope();
@@ -475,13 +475,13 @@ class CodegenGenericLanguageVisitorTest {
         CodegenGenericLanguageVisitor.SymbolInfo sym;
         sym = visitor.getSymbolInfoByFullyQualifiedName("class1", "enum1", "enum_const1");
         assertNotNull(sym);
-        assertEquals("class1.enum1.enum_const1", visitor.getFullyQualifiedName(sym));
+        assertEquals("Class1.Enum1.ENUM_CONST1", visitor.getFullyQualifiedName(sym));
         sym = visitor.getSymbolInfoByFullyQualifiedName("class1", "member1");
         assertNotNull(sym);
-        assertEquals("class1.member1", visitor.getFullyQualifiedName(sym));
+        assertEquals("member1", visitor.getFullyQualifiedName(sym));
         sym = visitor.getSymbolInfoByFullyQualifiedName("var1");
         assertNotNull(sym);
-        assertEquals("var1", visitor.getFullyQualifiedName(sym));
+        assertEquals("VAR1", visitor.getFullyQualifiedName(sym));
         assertNull(visitor.getSymbolInfoByFullyQualifiedName("class1", "bubba"));
         assertNotNull(visitor.getTypeDefinition("class1::enum1"));
         assertNotNull(visitor.getTypeDefinition("class1"));
@@ -495,8 +495,8 @@ class CodegenGenericLanguageVisitorTest {
         visitor.addLocalSymbol(new CodegenGenericLanguageVisitor.TypeData("<INT>", visitor), "member1", false, "private", CodegenGenericLanguageVisitor.SymbolStyle.Member);
         visitor.newScope(CodegenGenericLanguageVisitor.ENUM_DEF_SCOPE_TYPE, "enum1");
         visitor.addLocalSymbol("<INT>", "enum_const1", true, "public", CodegenGenericLanguageVisitor.SymbolStyle.EnumConstant);
-        assertEquals("class1.enum1.enum_const1", visitor.getFullyQualifiedName("enum_const1"));
-        assertEquals("class1.member1", visitor.getFullyQualifiedName("class1.member1"));
+        assertEquals("Class1.Enum1.ENUM_CONST1", visitor.getFullyQualifiedName("enum_const1"));
+        assertEquals("member1", visitor.getFullyQualifiedName("class1.member1"));
         assertEquals("member2", visitor.getFullyQualifiedName("member2"));
     }
 
@@ -610,25 +610,25 @@ class CodegenGenericLanguageVisitorTest {
         visitor.alwaysPrefixThis = true;
         visitor.alwaysPrefixStaticClass = true;
         visitor.hasClassAccessDecoration = true;
-        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        assertEquals("Class1.MEMBER1", visitor.decorateMember("member1"));
         visitor.hasClassAccessDecoration = false;
-        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        assertEquals("Class1.MEMBER1", visitor.decorateMember("member1"));
         visitor.alwaysPrefixStaticClass = false;
         visitor.hasClassAccessDecoration = true;
-        assertEquals("member1", visitor.decorateMember("member1"));
+        assertEquals("MEMBER1", visitor.decorateMember("member1"));
         visitor.hasClassAccessDecoration = false;
-        assertEquals("member1", visitor.decorateMember("member1"));
+        assertEquals("MEMBER1", visitor.decorateMember("member1"));
         visitor.alwaysPrefixThis = false;
         visitor.alwaysPrefixStaticClass = true;
         visitor.hasClassAccessDecoration = true;
-        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        assertEquals("Class1.MEMBER1", visitor.decorateMember("member1"));
         visitor.hasClassAccessDecoration = false;
-        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        assertEquals("Class1.MEMBER1", visitor.decorateMember("member1"));
         visitor.alwaysPrefixStaticClass = false;
         visitor.hasClassAccessDecoration = true;
-        assertEquals("member1", visitor.decorateMember("member1"));
+        assertEquals("MEMBER1", visitor.decorateMember("member1"));
         visitor.hasClassAccessDecoration = false;
-        assertEquals("member1", visitor.decorateMember("member1"));
+        assertEquals("MEMBER1", visitor.decorateMember("member1"));
 
         visitor.addLocalSymbol("<INT>", "member1", false, "private", CodegenGenericLanguageVisitor.SymbolStyle.Member);
         visitor.privateMemberDecoration = "#";
@@ -660,25 +660,25 @@ class CodegenGenericLanguageVisitorTest {
         visitor.alwaysPrefixThis = true;
         visitor.alwaysPrefixStaticClass = true;
         visitor.hasClassAccessDecoration = true;
-        assertEquals("CLASS1.#member1", visitor.decorateMember("member1"));
+        assertEquals("Class1.#MEMBER1", visitor.decorateMember("member1"));
         visitor.hasClassAccessDecoration = false;
-        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        assertEquals("Class1.MEMBER1", visitor.decorateMember("member1"));
         visitor.alwaysPrefixStaticClass = false;
         visitor.hasClassAccessDecoration = true;
-        assertEquals("#member1", visitor.decorateMember("member1"));
+        assertEquals("#MEMBER1", visitor.decorateMember("member1"));
         visitor.hasClassAccessDecoration = false;
-        assertEquals("member1", visitor.decorateMember("member1"));
+        assertEquals("MEMBER1", visitor.decorateMember("member1"));
         visitor.alwaysPrefixThis = false;
         visitor.alwaysPrefixStaticClass = true;
         visitor.hasClassAccessDecoration = true;
-        assertEquals("CLASS1.#member1", visitor.decorateMember("member1"));
+        assertEquals("Class1.#MEMBER1", visitor.decorateMember("member1"));
         visitor.hasClassAccessDecoration = false;
-        assertEquals("CLASS1.member1", visitor.decorateMember("member1"));
+        assertEquals("Class1.MEMBER1", visitor.decorateMember("member1"));
         visitor.alwaysPrefixStaticClass = false;
         visitor.hasClassAccessDecoration = true;
-        assertEquals("#member1", visitor.decorateMember("member1"));
+        assertEquals("#MEMBER1", visitor.decorateMember("member1"));
         visitor.hasClassAccessDecoration = false;
-        assertEquals("member1", visitor.decorateMember("member1"));
+        assertEquals("MEMBER1", visitor.decorateMember("member1"));
     }
 
     @Test

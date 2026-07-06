@@ -1,0 +1,19 @@
+$ node Example4.js       
+Celcius: -39.99999999999997
+Kelvin: 233.15
+Fahrenheit: -40
+Rankine: 419.67
+KELVIN_TO_RANKINE: 1.8
+Rankine/Kelvin: 1.8
+
+3
+2
+1
+555-5555
+General Rich
+RED
+BLUE
+blue
+green
+GREEN
+RED

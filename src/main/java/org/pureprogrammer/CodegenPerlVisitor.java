@@ -34,7 +34,7 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
      * Perl uses explicit references for all types except scalars and enums.
      *****************************************************************************/
 
-    private static final String ASSERT_IMPORT = "use Devel::Assert 'on';";
+    private static final String ASSERT_IMPORT = "use Carp::Assert;";
     private static final String CARP_IMPORT = "use Carp;";
 
     public CodegenPerlVisitor() {
@@ -1062,7 +1062,7 @@ sub setFirstName {
             String expr = ctx.expr(0).accept(this);
             if (ctx.expr().size() == 2) {
                 String msg = ctx.expr(1).accept(this);
-                return simpleStatement("::assert(" + expr + ")");
+                return simpleStatement("::assert(" + expr + ", " + msg + ")");
             } else {
                 return simpleStatement("::assert(" + expr + ")");
             }
@@ -1076,7 +1076,7 @@ sub setFirstName {
             String expr = ctx.expr(0).accept(this);
             if (ctx.expr().size() == 2) {
                 String msg = ctx.expr(1).accept(this);
-                return simpleStatement("::assert(" + expr + ")");
+                return simpleStatement("::assert(" + expr + ", " + msg + ")");
             } else {
                 return simpleStatement("::assert(" + expr + ")");
             }
@@ -1090,7 +1090,7 @@ sub setFirstName {
             String expr = ctx.expr(0).accept(this);
             if (ctx.expr().size() == 2) {
                 String msg = ctx.expr(1).accept(this);
-                return simpleStatement("::assert(" + expr + ")");
+                return simpleStatement("::assert(" + expr + ", " + msg + ")");
             } else {
                 return simpleStatement("::assert(" + expr + ")");
             }
@@ -1104,7 +1104,7 @@ sub setFirstName {
             String expr = ctx.expr(0).accept(this);
             if (ctx.expr().size() == 2) {
                 String msg = ctx.expr(1).accept(this);
-                return simpleStatement("::assert(" + expr + ")");
+                return simpleStatement("::assert(" + expr + ", " + msg + ")");
             } else {
                 return simpleStatement("::assert(" + expr + ")");
             }
@@ -1312,6 +1312,21 @@ sub setFirstName {
         result.append('}');
         return result.toString(); 
 }
+    @Override
+    public String visitListSubscriptLValue(CodegenParser.ListSubscriptLValueContext ctx) {
+        setCurrentContext(ctx);
+        String expr0 = ctx.lvalue().accept(this);
+        String expr1 = ctx.expr().accept(this);
+        TypeData expr0type = getNodeType(ctx.lvalue());
+        TypeData expr1type = getNodeType(ctx.expr());
+        precondition(expr1type.isIntegerType(), "List subscript must be integer not " + expr1type);
+        if (expr0type != null) {
+            setNodeType(ctx, expr0type.getSubtype(1));
+        } else {
+            setNodeType(ctx, undefinedType);
+        }
+        return expr0 + (expr0type.isReferenceType() ? instanceMemberAccessOp : "") + '[' + expr1 + ']';
+    }
 
     @Override public String visitMapLookupLValue(CodegenParser.MapLookupLValueContext ctx) {
         setCurrentContext(ctx);
@@ -1332,6 +1347,22 @@ sub setFirstName {
         result.append(ctx.expr().accept(this));
         result.append('}');
         return result.toString();
+    }
+
+    @Override
+    public String visitListSubscriptRValue(CodegenParser.ListSubscriptRValueContext ctx) {
+        setCurrentContext(ctx);
+        String expr0 = ctx.expr(0).accept(this);
+        String expr1 = ctx.expr(1).accept(this);
+        TypeData expr0type = getNodeType(ctx.expr(0));
+        TypeData expr1type = getNodeType(ctx.expr(1));
+        precondition(expr1type.isIntegerType(), "List subscript must be integer not " + expr1type);
+        if (expr0type != null) {
+            setNodeType(ctx, expr0type.getSubtype(1));
+        } else {
+            setNodeType(ctx, undefinedType);
+        }
+        return expr0 + (expr0type.isReferenceType() ? instanceMemberAccessOp : "") + '[' + expr1 + ']';
     }
 
     @Override public String visitMapLookupRValue(CodegenParser.MapLookupRValueContext ctx) {

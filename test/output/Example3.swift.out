@@ -1,0 +1,44 @@
+$ swiftc Example3.swift -I . -L . -lUtils
+Example3.swift:31:6: warning: variable 'threesome' was never mutated; consider changing to 'let' constant
+        var threesome = ("Aloha", true, 123456789)
+        ~~~ ^
+        let
+Example3.swift:32:6: warning: variable 'foursome' was never mutated; consider changing to 'let' constant
+        var foursome = (3.14, "Goodbye", false, 326)
+        ~~~ ^
+        let
+Example3.swift:50:6: warning: variable 'bubba1' was never mutated; consider changing to 'let' constant
+        var bubba1 = bubbaTupleFunc(5)
+        ~~~ ^
+        let
+Example3.swift:53:6: warning: variable 'bubba2' was never mutated; consider changing to 'let' constant
+        var bubba2 = ("PI", 3.14159267)
+        ~~~ ^
+        let
+Example3.swift:54:6: warning: initialization of variable 'bubba3' was never used; consider replacing with assignment to '_' or removing it
+        var bubba3 = bubbaPassTupleFunc3(bubba2)
+        ~~~~^~~~~~
+        _
+$ ./Example3       
+TwoStrings.first: Hello
+TwoStrings.second: Goodbye
+TwoNumbers.first: 326
+TwoNumbers.second: 3.14159267
+Threesome.first: Aloha
+Threesome.second: true
+Threesome.third: 123456789
+Foursome.first: 3.14
+Foursome.second: Goodbye
+Foursome.third: false
+Foursome.fourth: 326
+TwoStrings: <"Hello", "Goodbye">
+TwoNumbers: <326, 3.14159267>
+Threesome: <"Aloha", true, 123456789>
+Foursome: <3.14, "Goodbye", false, 326>
+bubbaTupleFunc(5): <5, 25, 125>
+bubbaPassTupleFunc(): 15625
+bubbaPassTupleFunc3(): <"PI", 3.14159267>
+1, 4, 9
+3, 4, 5
+6, 7, 8
+9, 10, 11

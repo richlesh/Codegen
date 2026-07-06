@@ -1,0 +1,69 @@
+$ node Example1.js       
+globalStringList size: 3
+ ABC DEF GHI
+constGlobalInt16List size: 3
+ 1 2 3
+globalBoolList size: 2
+ true false
+constGlobalInt64List size: 3
+ 1 2 3
+intList size: 5
+[null, null, null, null, null]
+doubleList size: 3
+[3.1, 3.2, 3.3]
+constInt64List size: 3
+[10, 11, 12]
+int32List size: 3
+[10, 9, 8]
+int16List size: 3
+[1, 2, 3]
+doubleList size: 3
+[1.1, 2.2, 3.3]
+
+Double everything
+[2.2, 4.4, 6.6]
+
+Contains 1.1: false
+Contains 2.2: true
+Push/Pop
+Before isEmpty: false
+First: 2.2
+Last: 6.6
+After isEmpty: true
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+ 9 8 7 6 5 4 3 2 1 0
+Shift/Unshift
+[9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+ 9 8 7 6 5 4 3 2 1 0
+Typecast list
+int32List size: 3
+[1, 4, 9]
+bubbaListFunc(5)
+[1, 2, 3, 4, 5]
+1
+2
+3
+4
+5
+bubbaPassListFunc
+4
+bubbaPassListFunc2
+[2.2, 4.4, 6.6, 8.8]
+bubbaPassListFunc3
+[1.1, 2.2, 3.3, 4.4]
+[3.3000000000000003, 6.6000000000000005, 9.899999999999999, 13.200000000000001]
+bubbaTestMacros
+[1, 1.1, 2, 3]
+Contains 1.1: true
+Contains 2.2: false
+Push/Pop
+Before isEmpty: false
+First: 1
+Last: 3
+After isEmpty: true
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+ 9 8 7 6 5 4 3 2 1 0
+Shift/Unshift
+[9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+ 9 8 7 6 5 4 3 2 1 0
+[]

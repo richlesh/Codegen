@@ -4,9 +4,9 @@
 use std::any::Any;
 use std::error::Error;
 use std::fmt::Display;
-use std::fs;
+use std::fs::{File};
 use std::collections::HashMap;
-use std::io::{Seek, SeekFrom};
+use std::io::{BufReader, Read, Seek, SeekFrom, Write, stdin, stdout};
 use regex::Regex;
 
 pub fn debug(b:bool, msg:String, file:&str, line:u32) {
@@ -45,6 +45,18 @@ impl Error for CustomError {}
 impl From<std::io::Error> for CustomError {
     fn from(err: std::io::Error) -> Self {
         CustomError::IOError(err.to_string())
+    }
+}
+
+impl From<std::num::ParseIntError> for CustomError {
+    fn from(err: std::num::ParseIntError) -> Self {
+        CustomError::NumberFormatError(err.to_string())
+    }
+}
+
+impl From<std::num::ParseFloatError> for CustomError {
+    fn from(err: std::num::ParseFloatError) -> Self {
+        CustomError::NumberFormatError(err.to_string())
     }
 }
 
@@ -312,6 +324,11 @@ macro_rules! enum_str {
                 }
             }
         }
+        impl utils::ElementFormatter for $name {
+            fn format(&self) -> String {
+                format!("{}", self.name())
+            }
+        }
     };
 }
 
@@ -359,16 +376,105 @@ pub fn regex_split(pattern: Regex, text: &str) -> Vec<String> {
     pattern.split(text).map(|s| s.to_string()).collect()
 }
 
-pub fn filesize(fh: &mut fs::File) -> i64 {
+pub fn file_size(fh: &mut File) -> i64 {
     let cur_pos = fh.stream_position();
     let file_size = fh.seek(SeekFrom::End(0)).expect("Can't seek to end of file");
     fh.seek(SeekFrom::Start(cur_pos.unwrap())).expect("Can't seek to last position of file");
     file_size as i64
 }
 
-pub fn getbyte(fh: &mut fs::File) -> i16 {
-  let mut buffer = [0u8; 1]; // Allocate a buffer for a single byte
+pub fn get_byte<R: Read>(fh: &mut BufReader<R>) -> Option<u8> {
+    let mut buffer = [0u8; 1];     // Allocate a buffer for a single byte
 
-  let count = fh.read(&mut buffer)?; // Read 1 byte into the buffer
-  if count == 0 { -1 } else { buffer[0].into() } // Return the first element (the read byte)
+    match fh.read(&mut buffer) {
+        Ok(0) => None,             // End of file
+        Ok(_) => Some(buffer[0]),
+        Err(_) => None,            // Handle errors by returning None
+    }
+}
+
+pub fn get_codepoint<R: Read>(fh: &mut R) -> Option<u32> {
+    let mut buffer = [0u8; 1];    // Buffer for reading one byte at a time
+
+    while let Ok(bytes_read) = fh.read(&mut buffer) {
+        if bytes_read == 0 {
+            return None
+        }
+
+        let first_byte = buffer[0];
+
+        // Determine the number of bytes in this UTF-8 sequence
+        let mut codepoint:u32;
+        let remaining_bytes = if first_byte & 0b1000_0000 == 0 {
+            // 1-byte sequence (ASCII)
+            codepoint = first_byte as u32;
+            0
+        } else if first_byte & 0b1110_0000 == 0b1100_0000 {
+            // 2-byte sequence
+            codepoint = (first_byte & 0b0001_1111) as u32;
+            1
+        } else if first_byte & 0b1111_0000 == 0b1110_0000 {
+            // 3-byte sequence
+            codepoint = (first_byte & 0b0000_1111) as u32;
+            2
+        } else if first_byte & 0b1111_1000 == 0b1111_0000 {
+            // 4-byte sequence
+            codepoint = (first_byte & 0b0000_0111) as u32;
+            3
+        } else {
+            // Invalid UTF-8 start byte
+            eprintln!("Error: Invalid UTF-8 start byte: 0x{:02X}", first_byte);
+            continue;
+        };
+
+        // Read the continuation bytes
+        for _ in 0..remaining_bytes {
+            let bytes_read = fh.read(&mut buffer).unwrap_or(0);
+            if bytes_read == 0 {
+                eprintln!("Error: Unexpected EOF in the middle of a UTF-8 sequence");
+                return None;
+            }
+
+            let continuation_byte = buffer[0];
+            if continuation_byte & 0b1100_0000 != 0b1000_0000 {
+                // Invalid continuation byte
+                eprintln!("Error: Invalid UTF-8 continuation byte: 0x{:02X}", continuation_byte);
+                return None;
+            }
+
+            codepoint = (codepoint << 6) | (continuation_byte & 0b0011_1111) as u32;
+        }
+
+        // Validate the codepoint
+        if codepoint > 0x10FFFF || (codepoint >= 0xD800 && codepoint <= 0xDFFF) {
+            eprintln!("Error: Invalid Unicode codepoint: U+{:X}", codepoint);
+            return None;
+        }
+
+        return Some(codepoint);
+    }
+
+    return None;
+}
+
+pub fn put_codepoint<W: Write>(writer: &mut W, codepoint: u32) {
+    // Convert the codepoint to a char, ensuring it's valid
+    if let Some(character) = char::from_u32(codepoint) {
+        // Convert the char to UTF-8 bytes and write it
+        let _ = writer.write_all(character.to_string().as_bytes());
+    } else {
+        eprintln!("Invalid Unicode codepoint: U+{:X}", codepoint);
+    }
+}
+
+pub fn prompt(message: &str) -> String {
+    print!("{}", message);         // Print the prompt message
+    stdout().flush().unwrap(); // Flush to ensure the message appears immediately
+    
+    let mut input = String::new();
+    stdin()
+        .read_line(&mut input)
+        .expect("Failed to read line");
+    
+    input.trim().to_string()       // Trim whitespace and return the input
 }

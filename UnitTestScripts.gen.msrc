@@ -1,0 +1,522 @@
+<<<<<<<<<<<<<<<<<<<< AssertionsTest
+DOUBLE testfunc(DOUBLE i) noexcept {
+	PRECONDITION(i >= 0.0, "Sqrt arg must be non-negative!");
+	const DOUBLE j = sqrt(i);
+	POSTCONDITION(j >= 0.0, "Sqrt result must be non-negative!");
+	return j;
+}
+MAIN {
+	DOUBLE i = 3.0;
+	INVARIANT(i == 3.0, "i == 3.0");
+	i = testfunc(i);
+	ASSERTION(i <= 3.0, "i <= 3.0");
+	PRINTLINE TO_STRING(i);
+	ASSERTION(i <= 3.0, "i <= 3.0");
+	INVARIANT(i <= 3.0, "i <= 3.0");
+	PRECONDITION(i <= 3.0, "i <= 3.0");
+	POSTCONDITION(i <= 3.0, "i <= 3.0");
+	ASSERTION(i > 0.0, "i > 0.0");
+	INVARIANT(i > 0.0, "i > 0.0");
+	PRECONDITION(i > 0.0, "i > 0.0");
+	POSTCONDITION(i > 0.0, "i > 0.0");
+	ASSERTION(i < 0.0, "i must be negative!");
+}
+<<<<<<<<<<<<<<<<<<<< ClassDeclTest
+static const INT AN_INT_CONST = 3;
+INT func1AndFunc2(INT anInt, BOOLEAN aBool) noexcept {
+	return aBool ? anInt : 0;
+}
+enum ColorRedGreenBlue {
+	RED_GREEN,GREEN_BLUE,BLUE_GREEN,RED = 10,GREEN,BLUE;
+
+	private static Map<Integer, Color_red_green_blue_C> byValue = new HashMap<>();
+	static {
+	    for (Color_red_green_blue_C e: values()) {
+	        byValue.put(e.value, e);
+	    }
+	}
+	public final int value;
+	private Color_red_green_blue_C(int v) { value = v; }
+	public int value() { return value; }
+	public static Color_red_green_blue_C valueOf(int i) {
+	    Color_red_green_blue_C result = byValue.get(i);
+	    return result;
+	}
+}
+class ClassOneTwo {
+public:
+	STRING aStringMember;
+private:
+	INT anIntMember;
+	static const INT aClassMember = 326;
+public:
+	ClassOneTwo(INT xArg, STRING sArg) noexcept {
+		anIntMember = xArg;
+		this.aStringMember = sArg;
+	}
+	INT getInt() noexcept {
+		return anIntMember;
+	}
+	STRING getString() noexcept {
+		return aStringMember;
+	}
+}
+MAIN {
+	INT abcDef = func1AndFunc2(326, true);
+	PRINTLINE TO_STRING(abcDef);
+	abcDef = func1AndFunc2(326, false);
+	PRINTLINE TO_STRING(abcDef);
+	abcDef = AN_INT_CONST;
+	PRINTLINE TO_STRING(abcDef);
+	const ClassOneTwo anObject = new ClassOneTwo(3, "Hello");
+	const INT anInt = anObject.getInt();
+	const STRING aString = anObject.getString();
+	const ColorRedGreenBlue colorRedGreenBlue = ColorRedGreenBlue.GREEN_BLUE;
+	PRINTLINE TO_STRING(abcDef);
+	PRINTLINE TO_STRING(anInt);
+	PRINTLINE aString;
+	PRINTLINE colorRedGreenBlue;
+	PRINTLINE TO_STRING(enumToInt(ColorRedGreenBlue.BLUE,ColorRedGreenBlue));
+}
+<<<<<<<<<<<<<<<<<<<< CommentsTest
+// This is a comment
+/******************************************************************************
+ * This is a
+ * multi-line
+ * comment
+ *****************************************************************************/
+MAIN {
+	PRINTLINE "Hello";
+}
+<<<<<<<<<<<<<<<<<<<< EnumDeclTest
+enum ColorRedGreenBlue {
+	RED_GREEN,GREEN_BLUE,BLUE_GREEN,RED = 10,GREEN,BLUE;
+
+	private static Map<Integer, Color_red_green_blue_C> byValue = new HashMap<>();
+	static {
+	    for (Color_red_green_blue_C e: values()) {
+	        byValue.put(e.value, e);
+	    }
+	}
+	public final int value;
+	private Color_red_green_blue_C(int v) { value = v; }
+	public int value() { return value; }
+	public static Color_red_green_blue_C valueOf(int i) {
+	    Color_red_green_blue_C result = byValue.get(i);
+	    return result;
+	}
+}
+enum DaysOfWeek {
+	MONDAY = 0,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY;
+
+	private static Map<Integer, Days_of_Week_C> byValue = new HashMap<>();
+	static {
+	    for (Days_of_Week_C e: values()) {
+	        byValue.put(e.value, e);
+	    }
+	}
+	public final int value;
+	private Days_of_Week_C(int v) { value = v; }
+	public int value() { return value; }
+	public static Days_of_Week_C valueOf(int i) {
+	    Days_of_Week_C result = byValue.get(i);
+	    return result;
+	}
+}
+MAIN {
+	PRINTLINE ColorRedGreenBlue.GREEN_BLUE;
+	INT value = enumToInt(ColorRedGreenBlue.GREEN_BLUE);
+	PRINTLINE TO_STRING(value);
+	PRINTLINE ColorRedGreenBlue.BLUE;
+	value = enumToInt(ColorRedGreenBlue.BLUE);
+	PRINTLINE TO_STRING(value);
+	PRINTLINE DaysOfWeek.TUESDAY;
+	value = enumToInt(DaysOfWeek.THURSDAY);
+	PRINTLINE TO_STRING(value);
+	const DaysOfWeek DOW = DaysOfWeek.WEDNESDAY;
+	PRINTLINE DOW;
+	value = enumToInt(DOW);
+	PRINTLINE TO_STRING(value);
+	const ColorRedGreenBlue COLOR = intToEnum(ColorRedGreenBlue,12);
+	PRINTLINE COLOR;
+	value = enumToInt(COLOR);
+	PRINTLINE TO_STRING(value);
+	const DaysOfWeek DOW2 = intToEnum(DaysOfWeek,3);
+	PRINTLINE DOW2;
+	value = enumToInt(DOW2);
+	PRINTLINE TO_STRING(value);
+	BOOLEAN b = DOW == DOW2;
+	PRINTLINE (b ? "TRUE" : "FALSE");
+	b = DOW == DaysOfWeek.WEDNESDAY;
+	PRINTLINE (b ? "TRUE" : "FALSE");
+}
+<<<<<<<<<<<<<<<<<<<< EvalTest
+MAIN {
+	PRINTLINE "True Eval";
+	PRINTLINE "2";
+	PRINTLINE "2";
+	PRINTLINE "!2";
+	PRINTLINE "3";
+}
+<<<<<<<<<<<<<<<<<<<< FileTest
+MAIN {
+	PRINTLINE "Hello";
+}
+<<<<<<<<<<<<<<<<<<<< ForEachTest
+MAIN {
+	const List<INT> v = 1, 2, 3, 4;
+	const STRING s = "Hello";
+	for INT i in (v) {
+		PRINTLINE TO_STRING(i);
+	}
+	for INT i in (v) {
+		PRINTLINE TO_STRING(i);
+	}
+	for CHAR c in (s) {
+		PRINTLINE TO_STRING(c);
+	}
+}
+<<<<<<<<<<<<<<<<<<<< ForTest
+MAIN {
+	INT i;
+	for i in IRANGE(0, 10){
+		PRINTLINE TO_STRING(i);
+	}
+	for LONG j in XRANGE(0, 10, 2){
+		PRINTLINE TO_STRING(j);
+	}
+	for DOUBLE d in FRANGE(0.0, 10.0){
+		PRINTLINE TO_STRING(d);
+	}
+	for (i = 0; i < 10; ++i) {
+		if (i == 5) {
+			break;
+		}
+		PRINTLINE TO_STRING(i);
+	}
+	for (LONG j = 10; j > 0; --j) {
+		if (i == 5) {
+			continue;
+		}
+		PRINTLINE TO_STRING(j);
+	}
+}
+<<<<<<<<<<<<<<<<<<<< FuncDeclTest
+INT func1(INT a, BOOLEAN b) noexcept {
+	return b ? a : 0;
+}
+STRING func2(STRING s) noexcept {
+	return s + "!";
+}
+MAIN {
+	INT a = func1(326, true);
+	PRINTLINE TO_STRING(a);
+	a = func1(326, false);
+	PRINTLINE TO_STRING(a);
+	const STRING s = "Hello";
+	const STRING s2 = func2(s);
+	const STRING s3 = func2("Goodbye");
+	PRINTLINE s2;
+	PRINTLINE s3;
+}
+<<<<<<<<<<<<<<<<<<<< IfTest
+VOID func1(DOUBLE f) noexcept {
+	if (f < 64.0) {
+		PRINTLINE "Less";
+	}
+	if (f < 64.0) {
+		PRINTLINE "Less";
+	} else {
+		PRINTLINE "Equal or More";
+	}
+	if (f < 64.0) {
+		PRINTLINE "Less";
+	} else if (f > 64.0) {
+		PRINTLINE "More";
+	} else {
+		PRINTLINE "Equal";
+	}
+}
+MAIN {
+	DOUBLE f = 32.0;
+	func1(f);
+	f = 64.0;
+	func1(f);
+	f = 65.0;
+	func1(f);
+}
+<<<<<<<<<<<<<<<<<<<< ListDeclTest
+#include "Utils.hpp"
+
+static const List<INT> SA = 1, 2, 3;
+static const List<INT> SB = SA;
+static const List<INT> SC = 1, 4, 9;
+static const List<INT> SD = new Array[10];
+static const List<INT> SE = {};
+
+class Class1 {
+private:
+	List<INT> ma = {};
+	List<INT> mb = {};
+	List<INT> mc = {};
+public:
+	Class1() noexcept {
+		ma = new List();
+		mb = new List(1, 2, 3, 4);
+		mc = new List(1, 5, 9);
+	}
+}
+MAIN {
+	List<INT> a = new Array[16];
+	push(a,10);
+	push(a,20);
+	push(a,30);
+	pop(a);
+	List<INT> b = a;
+	const List<INT> c = 1, 2, 3, 4;
+	const List<INT> d = 1, 4, 9, 16;
+	const List<INT> e = {};
+	List<INT> f = a;
+
+	b[0] = 1;
+	b[1] = 2;
+	f[0] = 3;
+	PRINTLINE Utils.listToString(SA);
+	PRINTLINE Utils.listToString(SB);
+	PRINTLINE Utils.listToString(SC);
+	PRINTLINE Utils.listToString(SD);
+	PRINTLINE Utils.listToString(SE);
+
+	PRINTLINE Utils.listToString(a);
+	PRINTLINE Utils.listToString(b);
+	PRINTLINE Utils.listToString(c);
+	PRINTLINE Utils.listToString(d);
+	PRINTLINE Utils.listToString(e);
+	PRINTLINE Utils.listToString(f);
+}
+<<<<<<<<<<<<<<<<<<<< MapDeclTest
+#include "Utils.hpp"
+
+static const Map<STRING, INT> sa = {};
+static const Map<STRING, INT> sb = {};
+static const Map<STRING, INT> sc = {};
+static const Map<STRING, INT> sd = {};
+static const Map<STRING, INT> se = {};
+
+class Class1 {
+private:
+	Map<STRING, INT> a = {};
+	Map<STRING, INT> b = {};
+	Map<STRING, INT> c = {};
+	Map<STRING, INT> d = {};
+	Map<STRING, INT> e = {};
+public:
+	Class1() noexcept {
+		a = new Map(
+			{"a" => 1},
+			{"b" => 2},
+			{"c" => 3});
+		b = new Map(
+			{"d" => 1},
+			{"e" => 2},
+			{"f" => 3});
+		c = new Map(
+			{"g" => 1},
+			{"h" => 5},
+			{"i" => 9});
+		d = new Map();
+		e = new Map();
+	}
+}
+MAIN {
+	Map<STRING, INT> ma = {};
+	ma{"red"} = 1;
+	ma{"blue"} = 2;
+	Map<STRING, INT> mb = ma;
+	mb{"yellow"} = 3;
+	const Map<STRING, INT> mc = 
+		{"g" => 1},
+		{"h" => 2},
+		{"i" => 3};
+	const Map<STRING, INT> md = 
+		{"j" => 1},
+		{"k" => 5},
+		{"l" => 9};
+	PRINTLINE Utils.mapToString(ma);
+	PRINTLINE Utils.mapToString(mb);
+	PRINTLINE Utils.mapToString(mc);
+	PRINTLINE Utils.mapToString(md);
+	PRINTLINE mb{"blue"};
+	PRINTLINE (mapContains(mb,"green") ? "TRUE" : "FALSE");
+}
+<<<<<<<<<<<<<<<<<<<< PrintTest
+static const INT i = 32;
+static const INT j = -64;
+MAIN {
+	const BOOLEAN b = true;
+	const BOOLEAN B = false;
+	const DOUBLE f = 32.0;
+	const DOUBLE h = -128.0;
+	const STRING s = "Hello";
+	PRINTLINE (b ? "TRUE" : "FALSE") + " " + (B ? "TRUE" : "FALSE");
+	PRINT TO_STRING(i) + " " + TO_STRING(j);
+	PRINTLINE TO_STRING(f) + " " + TO_STRING(h);
+	PRINTLINE s;
+	PRINT TO_STRING(i) + " " + s + " " + TO_STRING(f);
+	PRINTLINE ;
+	PRINT s + " " + TO_STRING(h) + " " + TO_STRING(j);
+	PRINTLINE ;
+	PRINTLINE TO_STRING(i) + " " + TO_STRING(j) + " " + "Goodbye";
+	PRINTLINE "Goodbye" + " " + TO_STRING(h) + " " + TO_STRING(f);
+}
+<<<<<<<<<<<<<<<<<<<< ScalarDeclTest
+static const INT i = 32;
+static const INT j = -64;
+static const INT k = 60 * 60 * 24;
+static const INT m = 326 // 2;
+class Class1 {
+public:
+	static INT pi = 3;
+	static BYTE s = 40;
+	static INT16 t = 326;
+	static INT64 u = 3261963;
+}
+MAIN {
+	const DOUBLE f = 32.0;
+	const DOUBLE g = 0.0;
+	const DOUBLE h = -128.0;
+	PRINTLINE TO_STRING(Class1.s) + " " + TO_STRING(Class1.t) + " " + TO_STRING(Class1.u);
+	PRINTLINE TO_STRING(i) + " " + TO_STRING(j) + " " + TO_STRING(k) + " " + TO_STRING(m);
+	PRINTLINE TO_STRING(f) + " " + TO_STRING(g) + " " + TO_STRING(h) + " " + TO_STRING(Class1.pi);
+}
+<<<<<<<<<<<<<<<<<<<< SwitchTest
+VOID func1(INT i) noexcept {
+	switch (i) {
+		case 1:
+			PRINTLINE TO_STRING(1);
+			break;
+		case 2:
+			PRINTLINE TO_STRING(2);
+			break;
+	}
+}
+VOID func2(CHAR c) noexcept {
+	switch (c) {
+		case "A":
+		case "B":
+		case "C":
+			PRINTLINE "ABC";
+			break;
+		case "D":
+		case "E":
+		case "F":
+			PRINTLINE "DEF";
+			break;
+		default:
+			PRINTLINE "Default";
+			break;
+	}
+}
+VOID func3(STRING s) noexcept {
+	switch (s) {
+		case "Hello":
+			PRINTLINE "Hello";
+			break;
+		case "Goodbye":
+		case "Adios":
+			PRINTLINE "Chao";
+			break;
+		default:
+			PRINTLINE "Default";
+			break;
+	}
+}
+MAIN {
+	INT i = 1;
+	func1(i);
+	i = 2;
+	func1(i);
+	CHAR c = "A";
+	func2(c);
+	c = "B";
+	func2(c);
+	c = "C";
+	func2(c);
+	func2("D");
+	func2("E");
+	func2("F");
+	func2("G");
+	STRING s = "Hello";
+	func3(s);
+	s = "Adios";
+	func3(s);
+	func3("Nothing");
+}
+<<<<<<<<<<<<<<<<<<<< TryCatchTest
+DOUBLE testfunc(DOUBLE i) {
+	if (i < 0.0) {
+		throw InvalidArgumentException("message");
+	}
+	return sqrt(i);
+}
+MAIN {
+	DOUBLE i = 3.0;
+	try {
+		i = testfunc(i);
+		PRINTLINE TO_STRING(i);
+	} catch (InvalidArgumentException ex) {
+		PRINTLINE "Invalid Argument Exception";
+	} catch (RuntimeException ex) {
+		PRINTLINE "Runtime Exception";
+	} catch (Exception ex) {
+		PRINTLINE "Basic Exception";
+	} catch (...) {
+		PRINTLINE "... Exception";
+	}
+}
+<<<<<<<<<<<<<<<<<<<< TupleDeclTest
+#include "Utils.hpp"
+
+static const Tuple<INT, DOUBLE, STRING> SC = 1, 3.1415, "hello";
+static const Tuple<INT, DOUBLE, STRING> SD = 326, 1.618, "goodbye";
+
+class Class1 {
+private:
+	Tuple<INT, DOUBLE, STRING> c;
+	Tuple<INT, DOUBLE, STRING> d;
+public:
+	Class1() noexcept {
+		c = (1, 3.1415, "hello");
+		d = (326, 1.618, "goodbye");
+	}
+}
+MAIN {
+	const Tuple<INT, DOUBLE, STRING> c = SC;
+	const Tuple<INT, DOUBLE, STRING> d = 326, 1.618, "goodbye";
+	INT a;
+	DOUBLE b;
+	STRING s;
+	PRINTLINE Utils.tupleToString(c);
+	a = c.first();
+	b = c.second();
+	s = c.third();
+	PRINTLINE TO_STRING(a) + " " + TO_STRING(b) + " " + s;
+	PRINTLINE Utils.tupleToString(d);
+	a = d.first();
+	b = d.second();
+	s = d.third();
+	PRINTLINE TO_STRING(a) + " " + TO_STRING(b) + " " + s;
+}
+<<<<<<<<<<<<<<<<<<<< WhileTest
+MAIN {
+	INT i = 10;
+	while (i > 0) {
+		PRINTLINE TO_STRING(i);
+		--i;
+	}
+	do {
+		PRINTLINE TO_STRING(i);
+		++i;
+	} while (i < 10);
+}
+<<<<<<<<<<<<<<<<<<<< finis

@@ -2826,8 +2826,10 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             if (info != null) {
                 setNodeType(ctx, info);
                 result.append(decorateMember(name));
-            } else
+            } else {
                 setNodeType(ctx, undefinedType);
+                result.append(name);
+            }
             return result.toString();
         } else {
             setNodeType(ctx, undefinedType);

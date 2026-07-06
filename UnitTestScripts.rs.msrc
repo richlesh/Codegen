@@ -1,0 +1,676 @@
+<<<<<<<<<<<<<<<<<<<< AssertionsTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#[macro_use]
+mod utils;
+
+fn testfunc(i:f64) -> f64 {
+	assert!(i >= 0.0f64, "{}", "Sqrt arg must be non-negative!");
+	let j:f64 = i.sqrt();
+	assert!(j >= 0.0f64, "{}", "Sqrt result must be non-negative!");
+	return j;
+}
+fn main() {
+	let mut i:f64 = 3.0f64;
+	assert!(i == 3.0f64, "{}", "i == 3.0f64");
+	i = testfunc(i);
+	assert!(i <= 3.0f64, "{}", "i <= 3.0f64");
+	println!("{}", i);
+	utils::debug(i < 0.0f64, String::from("i is negative: ") + &i.to_string(), file!(), line!());
+	assert!(i > 0.0f64, "{}", "i > 0.0f64");
+	assert!(i > 0.0f64, "{}", "i > 0.0f64");
+	assert!(i > 0.0f64, "{}", "i > 0.0f64");
+	assert!(i > 0.0f64, "{}", "i > 0.0f64");
+	assert!(i < 0.0f64, "{}", "i must be negative!");
+}
+<<<<<<<<<<<<<<<<<<<< ClassDeclTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#[macro_use]
+mod utils;
+use num_enum::IntoPrimitive;
+use num_enum::TryFromPrimitive;
+
+const AN_INT_CONST:isize = 3;
+const ClassOneTwo_a_class_member:isize = 326;
+
+fn func1_and_func2(an_int:isize, a_bool:bool) -> isize {
+	return if a_bool { an_int } else { 0 };
+}
+enum_str! {
+enum ColorRedGreenBlue {
+	RedGreen = 0,
+	GreenBlue = 1,
+	BlueGreen = 2,
+	Red = 10,
+	Green = 11,
+	Blue = 12;
+
+	private static Map<Integer, Color_red_green_blue_C> byValue = new HashMap<>();
+	static {
+	    for (Color_red_green_blue_C e: values()) {
+	        byValue.put(e.value, e);,
+	    },
+	}
+	public final int value;
+	private Color_red_green_blue_C(int v) { value = v;, }
+	public int value() { return value;, }
+	public static Color_red_green_blue_C valueOf(int i) {
+	    Color_red_green_blue_C result = byValue.get(i);
+	    return result;,
+	},
+}
+}
+struct ClassOneTwo {
+	a_string_member:String,
+	an_int_member:isize,
+}
+impl ClassOneTwo {
+	fn new(x_arg:isize, s_arg:&str) -> ClassOneTwo {
+		ClassOneTwo {
+			an_int_member: x_arg,
+			a_string_member: s_arg.to_string()
+		}
+	}
+	fn get_int(&self) -> isize {
+		return self.an_int_member;
+	}
+	fn get_string(&self) -> String {
+		return self.a_string_member.clone();
+	}
+}
+fn main() {
+	let mut abc_def:isize = func1_and_func2(326, true);
+	println!("{}", abc_def);
+	abc_def = func1_and_func2(326, false);
+	println!("{}", abc_def);
+	abc_def = AN_INT_CONST;
+	println!("{}", abc_def);
+	let an_object:ClassOneTwo = ClassOneTwo::new(3, "Hello");
+	let an_int:isize = an_object.get_int();
+	let a_string:String = an_object.get_string();
+	let color_red_green_blue:ColorRedGreenBlue = ColorRedGreenBlue::GreenBlue;
+	println!("{}", abc_def);
+	println!("{}", an_int);
+	println!("{}", a_string);
+	println!("{}", color_red_green_blue.name());
+	println!("{}", <ColorRedGreenBlue as Into<isize>>::into(ColorRedGreenBlue::Blue));
+}
+<<<<<<<<<<<<<<<<<<<< CommentsTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+
+// This is a comment
+/******************************************************************************
+ * This is a
+ * multi-line
+ * comment
+ *****************************************************************************/
+fn main() {
+	println!("Hello");
+}
+<<<<<<<<<<<<<<<<<<<< EnumDeclTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#[macro_use]
+mod utils;
+use num_enum::IntoPrimitive;
+use num_enum::TryFromPrimitive;
+
+enum_str! {
+enum ColorRedGreenBlue {
+	RedGreen = 0,
+	GreenBlue = 1,
+	BlueGreen = 2,
+	Red = 10,
+	Green = 11,
+	Blue = 12;
+
+	private static Map<Integer, Color_red_green_blue_C> byValue = new HashMap<>();
+	static {
+	    for (Color_red_green_blue_C e: values()) {
+	        byValue.put(e.value, e);,
+	    },
+	}
+	public final int value;
+	private Color_red_green_blue_C(int v) { value = v;, }
+	public int value() { return value;, }
+	public static Color_red_green_blue_C valueOf(int i) {
+	    Color_red_green_blue_C result = byValue.get(i);
+	    return result;,
+	},
+}
+}
+enum_str! {
+enum DaysOfWeek {
+	Monday = 0,
+	Tuesday = 1,
+	Wednesday = 2,
+	Thursday = 3,
+	Friday = 4,
+	Saturday = 5,
+	Sunday = 6;
+
+	private static Map<Integer, Days_of_Week_C> byValue = new HashMap<>();
+	static {
+	    for (Days_of_Week_C e: values()) {
+	        byValue.put(e.value, e);,
+	    },
+	}
+	public final int value;
+	private Days_of_Week_C(int v) { value = v;, }
+	public int value() { return value;, }
+	public static Days_of_Week_C valueOf(int i) {
+	    Days_of_Week_C result = byValue.get(i);
+	    return result;,
+	},
+}
+}
+fn main() {
+	println!("{}", ColorRedGreenBlue::GreenBlue.name());
+	let mut value:isize = ColorRedGreenBlue::GreenBlue.into();
+	println!("{}", value);
+	println!("{}", ColorRedGreenBlue::Blue.name());
+	value = ColorRedGreenBlue::Blue.into();
+	println!("{}", value);
+	println!("{}", DaysOfWeek::Tuesday.name());
+	value = DaysOfWeek::Thursday.into();
+	println!("{}", value);
+	let dow:DaysOfWeek = DaysOfWeek::Wednesday;
+	println!("{}", dow.name());
+	value = dow.into();
+	println!("{}", value);
+	let color:ColorRedGreenBlue = ColorRedGreenBlue::try_from(12).unwrap();
+	println!("{}", color.name());
+	value = color.into();
+	println!("{}", value);
+	let dow2:DaysOfWeek = DaysOfWeek::try_from(3).unwrap();
+	println!("{}", dow2.name());
+	value = dow2.into();
+	println!("{}", value);
+	let mut b:bool = dow == dow2;
+	println!("{}", if b {"TRUE"} else {"FALSE"});
+	b = dow == DaysOfWeek::Wednesday;
+	println!("{}", if b {"TRUE"} else {"FALSE"});
+}
+<<<<<<<<<<<<<<<<<<<< EvalTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+
+fn main() {
+	println!("True Eval");
+	println!("2");
+	println!("2");
+	println!("!2");
+	println!("3");
+}
+<<<<<<<<<<<<<<<<<<<< FileTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+
+fn main() {
+	println!("Hello");
+}
+<<<<<<<<<<<<<<<<<<<< ForEachTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+
+fn main() {
+	let v:Vec<isize> = vec![1, 2, 3, 4];
+	let s:&'static str = "Hello";
+	for i in v.iter() {
+		println!("{}", i);
+	}
+	for i in v.iter() {
+		println!("{}", i);
+	}
+	for c in s.chars() {
+		println!("{}", c);
+	}
+}
+<<<<<<<<<<<<<<<<<<<< ForTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+
+fn main() {
+	let mut i:isize;
+	i = 0;
+	while i <= 10 {
+		println!("{}", i);
+		i += 1;
+	}
+	{
+		let mut j:i64 = 0;
+		while j < 10 {
+			println!("{}", j);
+			j += 2;
+		}
+	}
+	{
+		let mut d:f64 = 0.0f64;
+		while d < 10.0f64 {
+			println!("{}", d);
+			d += 1.0;
+		}
+	}
+	i = 0;
+	while i < 10 {
+		if i == 5 {
+			break;
+		}
+		println!("{}", i);
+		i += 1;
+	}
+	{
+		let mut j:i64 = 10;
+		while j > 0 {
+			if i == 5 {
+				j -= 1;
+				continue;
+			}
+			println!("{}", j);
+			j -= 1;
+		}
+	}
+}
+<<<<<<<<<<<<<<<<<<<< FuncDeclTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+
+fn func1(a:isize, b:bool) -> isize {
+	return if b { a } else { 0 };
+}
+fn func2(s:&str) -> String {
+	return String::from(s) + "!";
+}
+fn main() {
+	let mut a:isize = func1(326, true);
+	println!("{}", a);
+	a = func1(326, false);
+	println!("{}", a);
+	let s:String = "Hello".to_string();
+	let s2:String = func2(&s);
+	let s3:String = func2("Goodbye");
+	println!("{}", s2);
+	println!("{}", s3);
+}
+<<<<<<<<<<<<<<<<<<<< IfTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+
+fn func1(f:f64) -> () {
+	if f < 64.0f64 {
+		println!("Less");
+	}
+	if f < 64.0f64 {
+		println!("Less");
+	} else {
+		println!("Equal or More");
+	}
+	if f < 64.0f64 {
+		println!("Less");
+	} else if f > 64.0f64 {
+		println!("More");
+	} else {
+		println!("Equal");
+	}
+}
+fn main() {
+	let mut f:f64 = 32.0f64;
+	func1(f);
+	f = 64.0f64;
+	func1(f);
+	f = 65.0f64;
+	func1(f);
+}
+<<<<<<<<<<<<<<<<<<<< ListDeclTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#[macro_use]
+extern crate lazy_static;
+#[macro_use]
+mod utils;
+
+lazy_static! {
+	static ref SA:Vec<isize> = vec![1, 2, 3];
+	static ref SB:Vec<isize> = SA[..].to_vec();
+	static ref SC:Vec<isize> = vec![1, 4, 9];
+	static ref SD:Vec<isize> = vec![0; 10];
+	static ref SE:Vec<isize> = Vec::new();
+}
+
+struct Class1 {
+	ma:Vec<isize>,
+	mb:Vec<isize>,
+	mc:Vec<isize>,
+}
+impl Class1 {
+	fn new() -> Class1 {
+		Class1 {
+			ma: vec![],
+			mb: vec![1, 2, 3, 4],
+			mc: vec![1, 5, 9]
+		}
+	}
+}
+fn main() {
+	let mut a:Vec<isize> = vec![0; 16];
+	a.push(10);
+	a.push(20);
+	a.push(30);
+	a.pop().unwrap();
+	let mut b:Vec<isize> = a.clone();
+	let c:Vec<isize> = vec![1, 2, 3, 4];
+	let d:Vec<isize> = vec![1, 4, 9, 16];
+	let e:Vec<isize> = Vec::new();
+	let mut f:Vec<isize> = a[..].to_vec();
+
+	b[0] = 1;
+	b[1] = 2;
+	f[0] = 3;
+	println!("{}", list_to_string!(SA));
+	println!("{}", list_to_string!(SB));
+	println!("{}", list_to_string!(SC));
+	println!("{}", list_to_string!(SD));
+	println!("{}", list_to_string!(SE));
+
+	println!("{}", list_to_string!(a));
+	println!("{}", list_to_string!(b));
+	println!("{}", list_to_string!(c));
+	println!("{}", list_to_string!(d));
+	println!("{}", list_to_string!(e));
+	println!("{}", list_to_string!(f));
+}
+<<<<<<<<<<<<<<<<<<<< MapDeclTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#[macro_use]
+extern crate lazy_static;
+#[macro_use]
+mod utils;
+use std::collections::HashMap;
+
+lazy_static! {
+	static ref sa:HashMap<String, isize> = HashMap::new();
+	static ref sb:HashMap<String, isize> = HashMap::new();
+	static ref sc:HashMap<String, isize> = HashMap::new();
+	static ref sd:HashMap<String, isize> = HashMap::new();
+	static ref se:HashMap<String, isize> = HashMap::new();
+}
+
+struct Class1 {
+	a:HashMap<String, isize>,
+	b:HashMap<String, isize>,
+	c:HashMap<String, isize>,
+	d:HashMap<String, isize>,
+	e:HashMap<String, isize>,
+}
+impl Class1 {
+	fn new() -> Class1 {
+		Class1 {
+			a: [
+			(String::from("a"), 1),
+			(String::from("b"), 2),
+			(String::from("c"), 3)].into(),
+			b: [
+			(String::from("d"), 1),
+			(String::from("e"), 2),
+			(String::from("f"), 3)].into(),
+			c: [
+			(String::from("g"), 1),
+			(String::from("h"), 5),
+			(String::from("i"), 9)].into(),
+			d: HashMap::new(),
+			e: HashMap::new()
+		}
+	}
+}
+fn main() {
+	let mut ma:HashMap<String, isize> = HashMap::new();
+	ma.insert(String::from("red"), 1);
+	ma.insert(String::from("blue"), 2);
+	let mut mb:HashMap<String, isize> = ma.clone();
+	mb.insert(String::from("yellow"), 3);
+	let mc:HashMap<String, isize> = [
+		(String::from("g"), 1),
+		(String::from("h"), 2),
+		(String::from("i"), 3)
+	].into();
+	let md:HashMap<String, isize> = [
+		(String::from("j"), 1),
+		(String::from("k"), 5),
+		(String::from("l"), 9)
+	].into();
+	println!("{}", map_to_string!(ma));
+	println!("{}", map_to_string!(mb));
+	println!("{}", map_to_string!(mc));
+	println!("{}", map_to_string!(md));
+	println!("{}", mb.get("blue").unwrap());
+	println!("{}", if mb.contains_key("green") {"TRUE"} else {"FALSE"});
+}
+<<<<<<<<<<<<<<<<<<<< PrintTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+
+const i:isize = 32;
+const j:isize = -64;
+
+fn main() {
+	let b:bool = true;
+	let B:bool = false;
+	let f:f64 = 32.0f64;
+	let h:f64 = -128.0f64;
+	let s:&'static str = "Hello";
+	println!("{} {}", if b {"TRUE"} else {"FALSE"}, if B {"TRUE"} else {"FALSE"});
+	print!("{} {}", i, j);
+	println!("{} {}", f, h);
+	println!("{}", s);
+	print!("{} {} {}", i, s, f);
+	println!("");
+	print!("{} {} {}", s, h, j);
+	println!("");
+	println!("{} {} Goodbye", i, j);
+	println!("Goodbye {} {}", h, f);
+}
+<<<<<<<<<<<<<<<<<<<< ScalarDeclTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+use std::sync::atomic::AtomicI16;
+use std::sync::atomic::AtomicI64;
+use std::sync::atomic::AtomicIsize;
+use std::sync::atomic::AtomicU8;
+use std::sync::atomic::{Ordering};
+
+const i:isize = 32;
+const j:isize = -64;
+const k:isize = 60 * 60 * 24;
+const m:isize = 326 / 2;
+static Class1_pi:AtomicIsize = AtomicIsize::new(3);
+static Class1_s:AtomicU8 = AtomicU8::new(40);
+static Class1_t:AtomicI16 = AtomicI16::new(326);
+static Class1_u:AtomicI64 = AtomicI64::new(3261963);
+
+struct Class1 {
+}
+impl Class1 {
+}
+fn main() {
+	let f:f64 = 32.0f64;
+	let g:f64 = 0.0f64;
+	let h:f64 = -128.0f64;
+	println!("{} {} {}", Class1_s.load(Ordering::Relaxed), Class1_t.load(Ordering::Relaxed), Class1_u.load(Ordering::Relaxed));
+	println!("{} {} {} {}", i, j, k, m);
+	println!("{} {} {} {}", f, g, h, Class1_pi.load(Ordering::Relaxed));
+}
+<<<<<<<<<<<<<<<<<<<< SwitchTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+
+fn func1(i:isize) -> () {
+	match i {
+		1 => {
+			println!("{}", 1);
+		}
+		2 => {
+			println!("{}", 2);
+		}
+	}
+}
+fn func2(c:char) -> () {
+	match c {
+		'A'|'B'|'C' => {
+			println!("ABC");
+		}
+		'D'|'E'|'F' => {
+			println!("DEF");
+		}
+		_ => {
+			println!("Default");
+		}
+	}
+}
+fn func3(s:&str) -> () {
+	match s {
+		"Hello" => {
+			println!("Hello");
+		}
+		"Goodbye"|"Adios" => {
+			println!("Chao");
+		}
+		_ => {
+			println!("Default");
+		}
+	}
+}
+fn main() {
+	let mut i:isize = 1;
+	func1(i);
+	i = 2;
+	func1(i);
+	let mut c:char = 'A';
+	func2(c);
+	c = 'B';
+	func2(c);
+	c = 'C';
+	func2(c);
+	func2('D');
+	func2('E');
+	func2('F');
+	func2('G');
+	let mut s:&'static str = "Hello";
+	func3(s);
+	s = "Adios";
+	func3(s);
+	func3("Nothing");
+}
+<<<<<<<<<<<<<<<<<<<< TryCatchTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#[macro_use]
+mod utils;
+
+fn testfunc(i:f64) -> Result<f64, utils::CustomError> {
+	if i < 0.0f64 {
+		return Err(utils::CustomError::InvalidArgumentError("message".to_string()));
+	}
+	return Ok(i.sqrt());
+}
+fn main() {
+	let mut i:f64 = 3.0f64;
+	match (|| -> Result<(), utils::CustomError>{
+		i = testfunc(i)?;
+		println!("{}", i);
+		return Ok(());
+	})() {
+		Ok(()) => {},
+		Err(ex) => {
+			match ex {
+				utils::CustomError::InvalidArgumentError(_ex) => {
+					println!("Invalid Argument Exception");
+				}
+				utils::CustomError::RuntimeError(_ex) => {
+					println!("Runtime Exception");
+				}
+				utils::CustomError::GenericError(_ex) => {
+					println!("Basic Exception");
+				}
+				_ => {
+					println!("... Exception");
+				}
+			}
+		}
+	};
+}
+<<<<<<<<<<<<<<<<<<<< TupleDeclTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#[macro_use]
+extern crate lazy_static;
+#[macro_use]
+mod utils;
+
+lazy_static! {
+	static ref SC:(isize, f64, String) = (1, 3.1415f64, String::from("hello"));
+	static ref SD:(isize, f64, String) = (326, 1.618f64, String::from("goodbye"));
+}
+
+struct Class1 {
+	c:(isize, f64, String),
+	d:(isize, f64, String),
+}
+impl Class1 {
+	fn new() -> Class1 {
+		Class1 {
+			c: (1, 3.1415f64, String::from("hello")),
+			d: (326, 1.618f64, String::from("goodbye"))
+		}
+	}
+}
+fn main() {
+	let c = SC.clone();
+	let d = (326, 1.618f64, String::from("goodbye"));
+	let mut a:isize;
+	let mut b:f64;
+	let mut s:String;
+	println!("{}", tuple_to_string!(c));
+	(a, b, s) = c;
+	println!("{} {} {}", a, b, s);
+	println!("{}", tuple_to_string!(d));
+	(a, b, s) = d;
+	println!("{} {} {}", a, b, s);
+}
+<<<<<<<<<<<<<<<<<<<< WhileTest
+#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+
+fn main() {
+	let mut i:isize = 10;
+	while i > 0 {
+		println!("{}", i);
+		i -= 1;
+	}
+	loop {
+		println!("{}", i);
+		i += 1;
+		if !(i < 10) { break; }
+	}
+}
+<<<<<<<<<<<<<<<<<<<< finis

@@ -1,0 +1,11 @@
+$ perl Example1.pl       
+Smartmatch is experimental at Example1.pl line 64.
+Smartmatch is experimental at Example1.pl line 65.
+Smartmatch is experimental at Example1.pl line 163.
+Smartmatch is experimental at Example1.pl line 164.
+Global symbol "@list" requires explicit package name (did you forget to declare "my @list"?) at Example1.pl line 38.
+Global symbol "@new_list" requires explicit package name (did you forget to declare "my @new_list"?) at Example1.pl line 47.
+Global symbol "@list" requires explicit package name (did you forget to declare "my @list"?) at Example1.pl line 47.
+Global symbol "@list" requires explicit package name (did you forget to declare "my @list"?) at Example1.pl line 56.
+Global symbol "@double_list" requires explicit package name (did you forget to declare "my @double_list"?) at Example1.pl line 158.
+Execution of Example1.pl aborted due to compilation errors.

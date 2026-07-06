@@ -1,0 +1,691 @@
+<<<<<<<<<<<<<<<<<<<< AssertionsTest
+#undef NDEBUG
+
+#include "Utils.hpp"
+#include <cmath>
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+double testfunc(double i) noexcept {
+	double const j = sqrt(i);
+	return j;
+}
+int main(int argc, char **argv) {
+	double i = 3.0;
+	i = testfunc(i);
+	cout << i << endl;
+	assertion(i > 0.0, "i > 0.0");
+	invariant(i > 0.0, "i > 0.0");
+	precondition(i > 0.0, "i > 0.0");
+	postcondition(i > 0.0, "i > 0.0");
+	assertion(i < 0.0, "i must be negative!");
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< ClassDeclTest
+#undef NDEBUG
+
+#include "Utils.hpp"
+#include <clocale>
+#include <codecvt>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <string>
+
+std::locale utf8loc(std::locale(), new std::codecvt_utf8<wchar_t>);
+using namespace Utils;
+using namespace std;
+
+static int const AN_INT_CONST = 3;
+int func1_and_func2(int an_int, bool a_bool) noexcept {
+	return a_bool ? an_int : 0;
+}
+enum class ColorRedGreenBlue {
+	RED_GREEN,
+	GREEN_BLUE,
+	BLUE_GREEN,
+	RED = 10,
+	GREEN,
+	BLUE
+};
+wstring to_wstring(ColorRedGreenBlue e ) {
+	static const map<int, wstring> m = {
+		{0, L"RED_GREEN"},
+		{1, L"GREEN_BLUE"},
+		{2, L"BLUE_GREEN"},
+		{10, L"RED"},
+		{11, L"GREEN"},
+		{12, L"BLUE"}
+	};
+	return m.at(static_cast<int>(e));
+}
+wostream &operator<<(wostream& os, ColorRedGreenBlue e ) {
+	return os << to_wstring(e);
+}
+class ClassOneTwo {
+public:
+	wstring a_string_member;
+private:
+	int an_int_member;
+	static constexpr int a_class_member = 326;
+public:
+	ClassOneTwo(int x_arg, wstring s_arg) noexcept {
+		an_int_member = x_arg;
+		this->a_string_member = s_arg;
+	}
+	int get_int() noexcept {
+		return an_int_member;
+	}
+	wstring get_string() noexcept {
+		return a_string_member;
+	}
+};
+int main(int argc, char **argv) {
+	setlocale(LC_ALL, "en_US.UTF-8");
+	wcout.imbue(utf8loc);
+	wcin.imbue(utf8loc);
+
+	int abc_def = func1_and_func2(326, true);
+	wcout << abc_def << endl;
+	abc_def = func1_and_func2(326, false);
+	wcout << abc_def << endl;
+	abc_def = AN_INT_CONST;
+	wcout << abc_def << endl;
+	shared_ptr<ClassOneTwo> const an_object(new ClassOneTwo(3, L"Hello"));
+	int const an_int = an_object->get_int();
+	wstring const a_string = an_object->get_string();
+	ColorRedGreenBlue const color_red_green_blue = ColorRedGreenBlue::GREEN_BLUE;
+	wcout << abc_def << endl;
+	wcout << an_int << endl;
+	wcout << a_string << endl;
+	wcout << to_wstring(color_red_green_blue) << endl;
+	wcout << static_cast<int>(ColorRedGreenBlue::BLUE) << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< CommentsTest
+#undef NDEBUG
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+// This is a comment
+/******************************************************************************
+ * This is a
+ * multi-line
+ * comment
+ *****************************************************************************/
+int main(int argc, char **argv) {
+	cout << "Hello" << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< EnumDeclTest
+#undef NDEBUG
+
+#include <iostream>
+#include <map>
+#include <string>
+
+using namespace std;
+
+enum class ColorRedGreenBlue {
+	RED_GREEN,
+	GREEN_BLUE,
+	BLUE_GREEN,
+	RED = 10,
+	GREEN,
+	BLUE
+};
+string to_string(ColorRedGreenBlue e ) {
+	static const map<int, string> m = {
+		{0, "RED_GREEN"},
+		{1, "GREEN_BLUE"},
+		{2, "BLUE_GREEN"},
+		{10, "RED"},
+		{11, "GREEN"},
+		{12, "BLUE"}
+	};
+	return m.at(static_cast<int>(e));
+}
+ostream &operator<<(ostream& os, ColorRedGreenBlue e ) {
+	return os << to_string(e);
+}
+enum class DaysOfWeek {
+	MONDAY = 0,
+	TUESDAY,
+	WEDNESDAY,
+	THURSDAY,
+	FRIDAY,
+	SATURDAY,
+	SUNDAY
+};
+string to_string(DaysOfWeek e ) {
+	static const map<int, string> m = {
+		{0, "MONDAY"},
+		{1, "TUESDAY"},
+		{2, "WEDNESDAY"},
+		{3, "THURSDAY"},
+		{4, "FRIDAY"},
+		{5, "SATURDAY"},
+		{6, "SUNDAY"}
+	};
+	return m.at(static_cast<int>(e));
+}
+ostream &operator<<(ostream& os, DaysOfWeek e ) {
+	return os << to_string(e);
+}
+int main(int argc, char **argv) {
+	cout << to_string(ColorRedGreenBlue::GREEN_BLUE) << endl;
+	int value = static_cast<int>(ColorRedGreenBlue::GREEN_BLUE);
+	cout << value << endl;
+	cout << to_string(ColorRedGreenBlue::BLUE) << endl;
+	value = static_cast<int>(ColorRedGreenBlue::BLUE);
+	cout << value << endl;
+	cout << to_string(DaysOfWeek::TUESDAY) << endl;
+	value = static_cast<int>(DaysOfWeek::THURSDAY);
+	cout << value << endl;
+	DaysOfWeek const DOW = DaysOfWeek::WEDNESDAY;
+	cout << to_string(DOW) << endl;
+	value = static_cast<int>(DOW);
+	cout << value << endl;
+	ColorRedGreenBlue const COLOR = static_cast<ColorRedGreenBlue>(12);
+	cout << to_string(COLOR) << endl;
+	value = static_cast<int>(COLOR);
+	cout << value << endl;
+	DaysOfWeek const DOW2 = static_cast<DaysOfWeek>(3);
+	cout << to_string(DOW2) << endl;
+	value = static_cast<int>(DOW2);
+	cout << value << endl;
+	bool b = DOW == DOW2;
+	cout << (b ? "TRUE" : "FALSE") << endl;
+	b = DOW == DaysOfWeek::WEDNESDAY;
+	cout << (b ? "TRUE" : "FALSE") << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< EvalTest
+#undef NDEBUG
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+int main(int argc, char **argv) {
+	cout << "True Eval" << endl;
+	cout << "2" << endl;
+	cout << "2" << endl;
+	cout << "!2" << endl;
+	cout << "3" << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< FileTest
+#undef NDEBUG
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+int main(int argc, char **argv) {
+	cout << "Hello" << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< ForEachTest
+#undef NDEBUG
+
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+int main(int argc, char **argv) {
+	const vector<int> v = {1, 2, 3, 4};
+	string const s = "Hello";
+	for (int i : v) {
+		cout << i << endl;
+	}
+	for (auto i : v) {
+		cout << i << endl;
+	}
+	for (auto c : s) {
+		cout << c << endl;
+	}
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< ForTest
+#undef NDEBUG
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+int main(int argc, char **argv) {
+	int i;
+	for (i = 0; i <= 10; ++i) {
+		cout << i << endl;
+	}
+	for (long j = 0; j < 10; j += 2) {
+		cout << j << endl;
+	}
+	for (double d = 0.0; d < 10.0; ++d) {
+		cout << d << endl;
+	}
+	for (i = 0; i < 10; ++i) {
+		if (i == 5) {
+			break;
+		}
+		cout << i << endl;
+	}
+	for (long j = 10; j > 0; --j) {
+		if (i == 5) {
+			continue;
+		}
+		cout << j << endl;
+	}
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< FuncDeclTest
+#undef NDEBUG
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+int func1(int a, bool b) noexcept {
+	return b ? a : 0;
+}
+string func2(string s) noexcept {
+	return s + string("!");
+}
+int main(int argc, char **argv) {
+	int a = func1(326, true);
+	cout << a << endl;
+	a = func1(326, false);
+	cout << a << endl;
+	string const s = "Hello";
+	string const s2 = func2(s);
+	string const s3 = func2("Goodbye");
+	cout << s2 << endl;
+	cout << s3 << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< IfTest
+#undef NDEBUG
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+void func1(double f) noexcept {
+	if (f < 64.0) {
+		cout << "Less" << endl;
+	}
+	if (f < 64.0) {
+		cout << "Less" << endl;
+	} else {
+		cout << "Equal or More" << endl;
+	}
+	if (f < 64.0) {
+		cout << "Less" << endl;
+	} else if (f > 64.0) {
+		cout << "More" << endl;
+	} else {
+		cout << "Equal" << endl;
+	}
+}
+int main(int argc, char **argv) {
+	double f = 32.0;
+	func1(f);
+	f = 64.0;
+	func1(f);
+	f = 65.0;
+	func1(f);
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< ListDeclTest
+#undef NDEBUG
+
+#include "Utils.hpp"
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace Utils;
+using namespace std;
+
+static const vector<int> SA = {1, 2, 3};
+static const vector<int> SB = SA;
+static const vector<int> SC = {1, 4, 9};
+static const vector<int> SD(10);
+static const vector<int> SE = {};
+
+class Class1 {
+private:
+	vector<int> ma = {};
+	vector<int> mb = {};
+	vector<int> mc = {};
+public:
+	Class1() noexcept {
+		ma = vector<int>{};
+		mb = vector<int>{1, 2, 3, 4};
+		mc = vector<int>{1, 5, 9};
+	}
+};
+int main(int argc, char **argv) {
+	vector<int> a(16);
+	Utils::push(a, 10);
+	Utils::push(a, 20);
+	Utils::push(a, 30);
+	Utils::pop(a);
+	vector<int> b = a;
+	const vector<int> c = {1, 2, 3, 4};
+	const vector<int> d = {1, 4, 9, 16};
+	const vector<int> e = {};
+	vector<int> f = a;
+
+	b[0] = 1;
+	b[1] = 2;
+	f[0] = 3;
+	cout << Utils::to_string(SA) << endl;
+	cout << Utils::to_string(SB) << endl;
+	cout << Utils::to_string(SC) << endl;
+	cout << Utils::to_string(SD) << endl;
+	cout << Utils::to_string(SE) << endl;
+
+	cout << Utils::to_string(a) << endl;
+	cout << Utils::to_string(b) << endl;
+	cout << Utils::to_string(c) << endl;
+	cout << Utils::to_string(d) << endl;
+	cout << Utils::to_string(e) << endl;
+	cout << Utils::to_string(f) << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< MapDeclTest
+#undef NDEBUG
+
+#include "Utils.hpp"
+#include <iostream>
+#include <string>
+#include <unordered_map>
+
+using namespace Utils;
+using namespace std;
+
+static const unordered_map<string, int> sa = {};
+static const unordered_map<string, int> sb = {};
+static const unordered_map<string, int> sc = {};
+static const unordered_map<string, int> sd = {};
+static const unordered_map<string, int> se = {};
+
+class Class1 {
+private:
+	unordered_map<string, int> a = {};
+	unordered_map<string, int> b = {};
+	unordered_map<string, int> c = {};
+	unordered_map<string, int> d = {};
+	unordered_map<string, int> e = {};
+public:
+	Class1() noexcept {
+		a = unordered_map<string, int>{
+			{"a", 1},
+			{"b", 2},
+			{"c", 3}};
+		b = unordered_map<string, int>{
+			{"d", 1},
+			{"e", 2},
+			{"f", 3}};
+		c = unordered_map<string, int>{
+			{"g", 1},
+			{"h", 5},
+			{"i", 9}};
+		d = unordered_map<string, int>{};
+		e = unordered_map<string, int>{};
+	}
+};
+int main(int argc, char **argv) {
+	unordered_map<string, int> ma = {};
+	ma["red"] = 1;
+	ma["blue"] = 2;
+	unordered_map<string, int> mb = ma;
+	mb["yellow"] = 3;
+	const unordered_map<string, int> mc = {
+		{"g", 1},
+		{"h", 2},
+		{"i", 3}
+	};
+	const unordered_map<string, int> md = {
+		{"j", 1},
+		{"k", 5},
+		{"l", 9}
+	};
+	cout << Utils::to_string(ma) << endl;
+	cout << Utils::to_string(mb) << endl;
+	cout << Utils::to_string(mc) << endl;
+	cout << Utils::to_string(md) << endl;
+	cout << mb.at("blue") << endl;
+	cout << (mb.count("green") ? "TRUE" : "FALSE") << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< PrintTest
+#undef NDEBUG
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+static int const i = 32;
+static int const j = -64;
+int main(int argc, char **argv) {
+	bool const b = true;
+	bool const B = false;
+	double const f = 32.0;
+	double const h = -128.0;
+	string const s = "Hello";
+	cout << (b ? "TRUE" : "FALSE") << " " << (B ? "TRUE" : "FALSE") << endl;
+	cout << i << " " << j;
+	cout << f << " " << h << endl;
+	cout << s << endl;
+	cout << i << " " << s << " " << f;
+	cout << endl;
+	cout << s << " " << h << " " << j;
+	cout << endl;
+	cout << i << " " << j << " " << "Goodbye" << endl;
+	cout << "Goodbye" << " " << h << " " << f << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< ScalarDeclTest
+#undef NDEBUG
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+static int const i = 32;
+static int const j = -64;
+static int const k = 60 * 60 * 24;
+static int const m = 326 / 2;
+class Class1 {
+public:
+	static int pi;
+	static uint8_t s;
+	static int16_t t;
+	static int64_t u;
+};
+int Class1::pi = 3;
+uint8_t Class1::s = 40;
+int16_t Class1::t = 326;
+int64_t Class1::u = 3261963;
+int main(int argc, char **argv) {
+	double const f = 32.0;
+	double const g = 0.0;
+	double const h = -128.0;
+	cout << Class1::s << " " << Class1::t << " " << Class1::u << endl;
+	cout << i << " " << j << " " << k << " " << m << endl;
+	cout << f << " " << g << " " << h << " " << Class1::pi << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< SwitchTest
+#undef NDEBUG
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+void func1(int i) noexcept {
+	switch (i) {
+		case 1:
+			cout << 1 << endl;
+			break;
+		case 2:
+			cout << 2 << endl;
+			break;
+	}
+}
+void func2(char c) noexcept {
+	switch (c) {
+		case 'A':
+		case 'B':
+		case 'C':
+			cout << "ABC" << endl;
+			break;
+		case 'D':
+		case 'E':
+		case 'F':
+			cout << "DEF" << endl;
+			break;
+		default:
+			cout << "Default" << endl;
+			break;
+	}
+}
+void func3(string s) noexcept {
+	if (s == "Hello") {
+		cout << "Hello" << endl;
+	} else if (s == "Goodbye" || s == "Adios") {
+		cout << "Chao" << endl;
+	} else {
+		cout << "Default" << endl;
+	}
+}
+int main(int argc, char **argv) {
+	int i = 1;
+	func1(i);
+	i = 2;
+	func1(i);
+	char c = 'A';
+	func2(c);
+	c = 'B';
+	func2(c);
+	c = 'C';
+	func2(c);
+	func2('D');
+	func2('E');
+	func2('F');
+	func2('G');
+	string s = "Hello";
+	func3(s);
+	s = "Adios";
+	func3(s);
+	func3("Nothing");
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< TryCatchTest
+#undef NDEBUG
+
+#include <cmath>
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+double testfunc(double i) {
+	if (i < 0.0) {
+		throw invalid_argument("message");
+	}
+	return sqrt(i);
+}
+int main(int argc, char **argv) {
+	double i = 3.0;
+	try {
+		i = testfunc(i);
+		cout << i << endl;
+	} catch (invalid_argument ex) {
+		cout << "Invalid Argument Exception" << endl;
+	} catch (runtime_error ex) {
+		cout << "Runtime Exception" << endl;
+	} catch (exception ex) {
+		cout << "Basic Exception" << endl;
+	} catch (...) {
+		cout << "... Exception" << endl;
+	}
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< TupleDeclTest
+#undef NDEBUG
+
+#include "Utils.hpp"
+#include <iostream>
+#include <string>
+#include <tuple>
+
+using namespace Utils;
+using namespace std;
+
+static const tuple<int, double, string> SC = make_tuple(1, 3.1415, "hello");
+static const tuple<int, double, string> SD = make_tuple(326, 1.618, "goodbye");
+
+class Class1 {
+private:
+	tuple<int, double, string> c;
+	tuple<int, double, string> d;
+public:
+	Class1() noexcept {
+		c = make_tuple(1, 3.1415, "hello");
+		d = make_tuple(326, 1.618, "goodbye");
+	}
+};
+int main(int argc, char **argv) {
+	const tuple<int, double, string> c = SC;
+	const tuple<int, double, string> d = make_tuple(326, 1.618, "goodbye");
+	int a;
+	double b;
+	string s;
+	cout << Utils::to_string(c) << endl;
+	tie(a, b, s) = c;
+	cout << a << " " << b << " " << s << endl;
+	cout << Utils::to_string(d) << endl;
+	tie(a, b, s) = d;
+	cout << a << " " << b << " " << s << endl;
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< WhileTest
+#undef NDEBUG
+
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+int main(int argc, char **argv) {
+	int i = 10;
+	while (i > 0) {
+		cout << i << endl;
+		--i;
+	}
+	do {
+		cout << i << endl;
+		++i;
+	} while (i < 10);
+	return 0;
+}
+<<<<<<<<<<<<<<<<<<<< finis

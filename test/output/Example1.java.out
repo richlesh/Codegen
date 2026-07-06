@@ -1,0 +1,15 @@
+$ javac -Xlint Example1.java
+Example1.java:36: error: array required, but List<Double> found
+			list.set(x, list[x] * 2.0);
+			                ^
+Example1.java:44: error: array required, but List<Double> found
+			newList.set(x, list[x] * 3.0);
+			                   ^
+Example1.java:52: error: array required, but List<Integer> found
+			System.out.println(list[which]);
+			                       ^
+Example1.java:149: error: array required, but List<Double> found
+			doubleList.set(x, doubleList[x] * 2.0);
+			                            ^
+4 errors
+Example1.class is missing!

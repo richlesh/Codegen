@@ -1,0 +1,132 @@
+$ rustc Example1.rs
+   Compiling Example1 v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/rs_proj)
+warning: value assigned to `size` is never read
+   --> src/bin/Example1.rs:254:2
+    |
+254 |     size = double_list.len();
+    |     ^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` on by default
+
+warning: value assigned to `size` is never read
+   --> src/bin/Example1.rs:260:2
+    |
+260 |     size = double_list.len();
+    |     ^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: value assigned to `size` is never read
+   --> src/bin/Example1.rs:262:2
+    |
+262 |     size = double_list2.len();
+    |     ^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: variable does not need to be mutable
+   --> src/bin/Example1.rs:126:6
+    |
+126 |     let mut int_list:Vec<isize> = vec![0; 5];
+    |         ----^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` on by default
+
+warning: variable does not need to be mutable
+   --> src/bin/Example1.rs:128:6
+    |
+128 |     let mut const_int64_list:Vec<i64> = vec![10, 11, 12];
+    |         ----^^^^^^^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/bin/Example1.rs:130:6
+    |
+130 |     let mut int16_list:Vec<i16> = vec![1, 2, 3];
+    |         ----^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/bin/Example1.rs:242:6
+    |
+242 |     let mut bubba_list:Vec<isize> = bubba_list_func(5);
+    |         ----^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: `Example1` (bin "Example1") generated 7 warnings (run `cargo fix --bin "Example1"` to apply 4 suggestions)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.19s
+$ ./Example1       
+globalStringList size: 3
+ ABC DEF GHI
+constGlobalInt16List size: 3
+ 1 2 3
+globalBoolList size: 2
+ true false
+constGlobalInt64List size: 3
+ 1 2 3
+intList size: 5
+[0, 0, 0, 0, 0]
+doubleList size: 3
+[3.1, 3.2, 3.3]
+constInt64List size: 3
+[10, 11, 12]
+int32List size: 3
+[10, 9, 8]
+int16List size: 3
+[1, 2, 3]
+doubleList size: 3
+[1.1, 2.2, 3.3]
+
+Double everything
+[2.2, 4.4, 6.6]
+
+Contains 1.1: false
+Contains 2.2: true
+Push/Pop
+Before isEmpty: false
+First: 2.2
+Last: 6.6
+After isEmpty: true
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+ 9 8 7 6 5 4 3 2 1 0
+Shift/Unshift
+[9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+ 9 8 7 6 5 4 3 2 1 0
+Typecast list
+int32List size: 3
+[1, 4, 9]
+bubbaListFunc(5)
+[1, 2, 3, 4, 5]
+1
+2
+3
+4
+5
+bubbaPassListFunc
+4
+bubbaPassListFunc2
+[2.2, 4.4, 6.6, 8.8]
+bubbaPassListFunc3
+[1.1, 2.2, 3.3, 4.4]
+[3.3000000000000003, 6.6000000000000005, 9.899999999999999, 13.200000000000001]
+bubbaTestMacros
+[1, 1.1, 2, 3]
+Contains 1.1: true
+Contains 2.2: false
+Push/Pop
+Before isEmpty: false
+First: 1
+Last: 3
+After isEmpty: true
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+ 9 8 7 6 5 4 3 2 1 0
+Shift/Unshift
+[9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+ 9 8 7 6 5 4 3 2 1 0
+[]

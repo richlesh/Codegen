@@ -1,0 +1,122 @@
+$ rustc Example2.rs
+   Compiling Example2 v1.0.0 (/Users/rich/Desktop/Resources/pureprogrammer/Codegen/test/rs_proj)
+warning: unused variable: `args`
+  --> src/bin/Example2.rs:85:6
+   |
+85 |     let args: Vec<String> = env::args().collect();
+   |         ^^^^ help: if this is intentional, prefix it with an underscore: `_args`
+   |
+   = note: `#[warn(unused_variables)]` on by default
+
+warning: value assigned to `size` is never read
+   --> src/bin/Example2.rs:187:10
+    |
+187 |     let mut size:usize = double_map.len();
+    |             ^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` on by default
+
+warning: value assigned to `size` is never read
+   --> src/bin/Example2.rs:189:2
+    |
+189 |     size = double_map2.len();
+    |     ^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: variable does not need to be mutable
+   --> src/bin/Example2.rs:116:6
+    |
+116 |     let mut keys2:Vec<isize> = CONST_GLOBAL_INT32_MAP.keys().cloned().collect();
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` on by default
+
+warning: variable does not need to be mutable
+   --> src/bin/Example2.rs:165:7
+    |
+165 |         let mut y:f64 = double_map2.get(x.as_str()).unwrap() * 2.0f64;
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/bin/Example2.rs:177:6
+    |
+177 |     let mut bubba_map:HashMap<isize, String> = bubba_map_func(5);
+    |         ----^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: `Example2` (bin "Example2") generated 6 warnings (run `cargo fix --bin "Example2"` to apply 4 suggestions)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.17s
+$ ./Example2       
+globalStringMap size: 3
+globalStringMap keys: ["second", "first", "third"]
+second => DEF
+first => ABC
+third => GHI
+
+constGlobalInt32Map size: 3
+constGlobalInt32Map key size: 3
+constGlobalInt32Map keys: [1, 2, 3]
+1 => first
+2 => second
+3 => third
+
+globalBoolMap size: 2
+false => false
+true => true
+
+constGlobalInt64Map size: 3
+large => 333333333333
+small => 1111
+medium => 22222222
+
+constGlobalDoubleMap size: 5
+ln2 => 0.6931471805
+e => 2.7182818284
+pi => 3.1415926535
+root2 => 1.4142135623
+phi => 1.6180339887
+
+intMap size: 0
+{}
+doubleMap size: 3
+{"threepointtwo" => 3.2, "threepointone" => 3.1, "threepointthree" => 3.3}
+constInt64Map size: 3
+{"ten" => 10, "thirty" => 30, "twenty" => 20}
+int32Map size: 3
+{8 => "eight", 10 => "ten", 9 => "nine"}
+int16Map size: 3
+{"two" => 2, "one" => 1, "three" => 3}
+doubleMap2 size: 3
+{"threepointtwo" => 3.2, "threepointone" => 3.1, "threepointthree" => 3.3}
+Double everything: {"threepointtwo" => 6.4, "threepointone" => 6.2, "threepointthree" => 6.6}
+Original: {"threepointtwo" => 3.2, "threepointone" => 3.1, "threepointthree" => 3.3}
+
+Before isEmpty: false
+After isEmpty: true
+bubbaMapFunc(5)
+{3 => "X", 5 => "X", 2 => "X", 4 => "X", 1 => "X"}
+bubbaPassMapFunc
+5
+bubbaPassMapFunc2
+{"ln2" => 1.386294361, "e" => 5.4365636568, "pi" => 6.283185307, "root2" => 2.8284271246, "phi" => 3.2360679774}
+{}
+bubbaPassMapFunc3
+doubleMap size: 5
+{"ln2" => 0.6931471805, "e" => 2.7182818284, "pi" => 3.1415926535, "root2" => 1.4142135623, "phi" => 1.6180339887}
+doubleMap2 size: 5
+{"ln2" => 2.0794415415, "pi" => 9.4247779605, "root2" => 4.2426406869, "e" => 8.1548454852, "phi" => 4.8541019661}
+Remove pi
+{"ln2" => 2.0794415415, "root2" => 4.2426406869, "e" => 8.1548454852, "phi" => 4.8541019661}
+Remove e
+{"ln2" => 2.0794415415, "root2" => 4.2426406869, "phi" => 4.8541019661}
+Remove bubba
+{"ln2" => 2.0794415415, "root2" => 4.2426406869, "phi" => 4.8541019661}
+["ln2", "root2", "phi"]
+["ln2", "root2", "phi"]
