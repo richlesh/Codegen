@@ -9,12 +9,13 @@ function testfunc(i) {
 const main = async () => {
 	let i = 3.0;
 	i = testfunc(i);
-	console.log(i);
+	process.stdout.write(i + '\n');
 	assert(i > 0.0, "i > 0.0");
 	assert(i > 0.0, "i > 0.0");
 	assert(i > 0.0, "i > 0.0");
 	assert(i > 0.0, "i > 0.0");
 	assert(i < 0.0, "i must be negative!");
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< ClassDeclTest
@@ -50,20 +51,21 @@ class ClassOneTwo {
 }
 const main = async () => {
 	let abcDef = func1AndFunc2(326, true);
-	console.log(abcDef);
+	process.stdout.write(abcDef + '\n');
 	abcDef = func1AndFunc2(326, false);
-	console.log(abcDef);
+	process.stdout.write(abcDef + '\n');
 	abcDef = AN_INT_CONST;
-	console.log(abcDef);
+	process.stdout.write(abcDef + '\n');
 	const anObject = new ClassOneTwo(3, "Hello");
 	const anInt = anObject.getInt();
 	const aString = anObject.getString();
 	const colorRedGreenBlue = ColorRedGreenBlue.GREEN_BLUE;
-	console.log(abcDef);
-	console.log(anInt);
-	console.log(aString);
-	console.log(Utils.intToEnum(ColorRedGreenBlue, colorRedGreenBlue));
-	console.log(ColorRedGreenBlue.BLUE);
+	process.stdout.write(abcDef + '\n');
+	process.stdout.write(anInt + '\n');
+	process.stdout.write(aString + '\n');
+	process.stdout.write(Utils.intToEnum(ColorRedGreenBlue, colorRedGreenBlue) + '\n');
+	process.stdout.write(ColorRedGreenBlue.BLUE + '\n');
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< CommentsTest
@@ -75,7 +77,8 @@ main().catch( e => { console.error(e) } );
  * comment
  *****************************************************************************/
 const main = async () => {
-	console.log("Hello");
+	process.stdout.write("Hello" + '\n');
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< EnumDeclTest
@@ -100,47 +103,50 @@ const DaysOfWeek = Object.freeze({
 	SUNDAY: 6
 });
 const main = async () => {
-	console.log(Utils.intToEnum(ColorRedGreenBlue, ColorRedGreenBlue.GREEN_BLUE));
+	process.stdout.write(Utils.intToEnum(ColorRedGreenBlue, ColorRedGreenBlue.GREEN_BLUE) + '\n');
 	let value = ColorRedGreenBlue.GREEN_BLUE;
-	console.log(value);
-	console.log(Utils.intToEnum(ColorRedGreenBlue, ColorRedGreenBlue.BLUE));
+	process.stdout.write(value + '\n');
+	process.stdout.write(Utils.intToEnum(ColorRedGreenBlue, ColorRedGreenBlue.BLUE) + '\n');
 	value = ColorRedGreenBlue.BLUE;
-	console.log(value);
-	console.log(Utils.intToEnum(DaysOfWeek, DaysOfWeek.TUESDAY));
+	process.stdout.write(value + '\n');
+	process.stdout.write(Utils.intToEnum(DaysOfWeek, DaysOfWeek.TUESDAY) + '\n');
 	value = DaysOfWeek.THURSDAY;
-	console.log(value);
+	process.stdout.write(value + '\n');
 	const DOW = DaysOfWeek.WEDNESDAY;
-	console.log(Utils.intToEnum(DaysOfWeek, DOW));
+	process.stdout.write(Utils.intToEnum(DaysOfWeek, DOW) + '\n');
 	value = DOW;
-	console.log(value);
+	process.stdout.write(value + '\n');
 	const COLOR = 12;
-	console.log(Utils.intToEnum(ColorRedGreenBlue, COLOR));
+	process.stdout.write(Utils.intToEnum(ColorRedGreenBlue, COLOR) + '\n');
 	value = COLOR;
-	console.log(value);
+	process.stdout.write(value + '\n');
 	const DOW2 = 3;
-	console.log(Utils.intToEnum(DaysOfWeek, DOW2));
+	process.stdout.write(Utils.intToEnum(DaysOfWeek, DOW2) + '\n');
 	value = DOW2;
-	console.log(value);
+	process.stdout.write(value + '\n');
 	let b = DOW === DOW2;
-	console.log((b ? "TRUE" : "FALSE"));
+	process.stdout.write((b ? "TRUE" : "FALSE") + '\n');
 	b = DOW === DaysOfWeek.WEDNESDAY;
-	console.log((b ? "TRUE" : "FALSE"));
+	process.stdout.write((b ? "TRUE" : "FALSE") + '\n');
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< EvalTest
 #!/usr/bin/env node;
 const main = async () => {
-	console.log("True Eval");
-	console.log("2");
-	console.log("2");
-	console.log("!2");
-	console.log("3");
+	process.stdout.write("True Eval" + '\n');
+	process.stdout.write("2" + '\n');
+	process.stdout.write("2" + '\n');
+	process.stdout.write("!2" + '\n');
+	process.stdout.write("3" + '\n');
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< FileTest
 #!/usr/bin/env node;
 const main = async () => {
-	console.log("Hello");
+	process.stdout.write("Hello" + '\n');
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< ForEachTest
@@ -149,14 +155,15 @@ const main = async () => {
 	const v = [1, 2, 3, 4];
 	const s = "Hello";
 	for (let i of v) {
-		console.log(i);
+		process.stdout.write(i + '\n');
 	}
 	for (let i of v) {
-		console.log(i);
+		process.stdout.write(i + '\n');
 	}
 	for (let c of s) {
-		console.log(c);
+		process.stdout.write(c + '\n');
 	}
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< ForTest
@@ -164,26 +171,27 @@ main().catch( e => { console.error(e) } );
 const main = async () => {
 	let i;
 	for (i = 0; i <= 10; ++i) {
-		console.log(i);
+		process.stdout.write(i + '\n');
 	}
 	for (let j = 0; j < 10; j += 2) {
-		console.log(j);
+		process.stdout.write(j + '\n');
 	}
 	for (let d = 0.0; d < 10.0; ++d) {
-		console.log(d);
+		process.stdout.write(d + '\n');
 	}
 	for (i = 0; i < 10; ++i) {
 		if (i === 5) {
 			break;
 		}
-		console.log(i);
+		process.stdout.write(i + '\n');
 	}
 	for (let j = 10; j > 0; --j) {
 		if (i === 5) {
 			continue;
 		}
-		console.log(j);
+		process.stdout.write(j + '\n');
 	}
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< FuncDeclTest
@@ -196,33 +204,34 @@ function func2(s) {
 }
 const main = async () => {
 	let a = func1(326, true);
-	console.log(a);
+	process.stdout.write(a + '\n');
 	a = func1(326, false);
-	console.log(a);
+	process.stdout.write(a + '\n');
 	const s = "Hello";
 	const s2 = func2(s);
 	const s3 = func2("Goodbye");
-	console.log(s2);
-	console.log(s3);
+	process.stdout.write(s2 + '\n');
+	process.stdout.write(s3 + '\n');
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< IfTest
 #!/usr/bin/env node;
 function func1(f) {
 	if (f < 64.0) {
-		console.log("Less");
+		process.stdout.write("Less" + '\n');
 	}
 	if (f < 64.0) {
-		console.log("Less");
+		process.stdout.write("Less" + '\n');
 	} else {
-		console.log("Equal or More");
+		process.stdout.write("Equal or More" + '\n');
 	}
 	if (f < 64.0) {
-		console.log("Less");
+		process.stdout.write("Less" + '\n');
 	} else if (f > 64.0) {
-		console.log("More");
+		process.stdout.write("More" + '\n');
 	} else {
-		console.log("Equal");
+		process.stdout.write("Equal" + '\n');
 	}
 }
 const main = async () => {
@@ -232,6 +241,7 @@ const main = async () => {
 	func1(f);
 	f = 65.0;
 	func1(f);
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< ListDeclTest
@@ -269,18 +279,19 @@ const main = async () => {
 	b[0] = 1;
 	b[1] = 2;
 	f[0] = 3;
-	console.log(Utils.listToString(SA));
-	console.log(Utils.listToString(SB));
-	console.log(Utils.listToString(SC));
-	console.log(Utils.listToString(SD));
-	console.log(Utils.listToString(SE));
+	process.stdout.write(Utils.listToString(SA) + '\n');
+	process.stdout.write(Utils.listToString(SB) + '\n');
+	process.stdout.write(Utils.listToString(SC) + '\n');
+	process.stdout.write(Utils.listToString(SD) + '\n');
+	process.stdout.write(Utils.listToString(SE) + '\n');
 
-	console.log(Utils.listToString(a));
-	console.log(Utils.listToString(b));
-	console.log(Utils.listToString(c));
-	console.log(Utils.listToString(d));
-	console.log(Utils.listToString(e));
-	console.log(Utils.listToString(f));
+	process.stdout.write(Utils.listToString(a) + '\n');
+	process.stdout.write(Utils.listToString(b) + '\n');
+	process.stdout.write(Utils.listToString(c) + '\n');
+	process.stdout.write(Utils.listToString(d) + '\n');
+	process.stdout.write(Utils.listToString(e) + '\n');
+	process.stdout.write(Utils.listToString(f) + '\n');
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< MapDeclTest
@@ -332,12 +343,13 @@ const main = async () => {
 		["k", 5],
 		["l", 9]
 	]);
-	console.log(Utils.mapToString(ma));
-	console.log(Utils.mapToString(mb));
-	console.log(Utils.mapToString(mc));
-	console.log(Utils.mapToString(md));
-	console.log(mb.get("blue"));
-	console.log((mb.has("green") ? "TRUE" : "FALSE"));
+	process.stdout.write(Utils.mapToString(ma) + '\n');
+	process.stdout.write(Utils.mapToString(mb) + '\n');
+	process.stdout.write(Utils.mapToString(mc) + '\n');
+	process.stdout.write(Utils.mapToString(md) + '\n');
+	process.stdout.write(mb.get("blue") + '\n');
+	process.stdout.write((mb.has("green") ? "TRUE" : "FALSE") + '\n');
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< PrintTest
@@ -350,16 +362,17 @@ const main = async () => {
 	const f = 32.0;
 	const h = -128.0;
 	const s = "Hello";
-	console.log([(b ? "TRUE" : "FALSE"), " ", (B ? "TRUE" : "FALSE")].join(''));
+	process.stdout.write([(b ? "TRUE" : "FALSE"), " ", (B ? "TRUE" : "FALSE")].join('') + '\n');
 	process.stdout.write([i, " ", j].join(''));
-	console.log([f, " ", h].join(''));
-	console.log(s);
+	process.stdout.write([f, " ", h].join('') + '\n');
+	process.stdout.write(s + '\n');
 	process.stdout.write([i, " ", s, " ", f].join(''));
-	console.log();
+	process.stdout.write( + '\n');
 	process.stdout.write([s, " ", h, " ", j].join(''));
-	console.log();
-	console.log([i, " ", j, " ", "Goodbye"].join(''));
-	console.log(["Goodbye", " ", h, " ", f].join(''));
+	process.stdout.write( + '\n');
+	process.stdout.write([i, " ", j, " ", "Goodbye"].join('') + '\n');
+	process.stdout.write(["Goodbye", " ", h, " ", f].join('') + '\n');
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< ScalarDeclTest
@@ -378,9 +391,10 @@ const main = async () => {
 	const f = 32.0;
 	const g = 0.0;
 	const h = -128.0;
-	console.log([Class1.s, " ", Class1.t, " ", Class1.u].join(''));
-	console.log([i, " ", j, " ", k, " ", m].join(''));
-	console.log([f, " ", g, " ", h, " ", Class1.pi].join(''));
+	process.stdout.write([loadAtomic(Class1.s), " ", loadAtomic(Class1.t), " ", loadAtomic(Class1.u)].join('') + '\n');
+	process.stdout.write([i, " ", j, " ", k, " ", m].join('') + '\n');
+	process.stdout.write([f, " ", g, " ", h, " ", loadAtomic(Class1.pi)].join('') + '\n');
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< SwitchTest
@@ -388,10 +402,10 @@ main().catch( e => { console.error(e) } );
 function func1(i) {
 	switch (i) {
 		case 1:
-			console.log(1);
+			process.stdout.write(1 + '\n');
 			break;
 		case 2:
-			console.log(2);
+			process.stdout.write(2 + '\n');
 			break;
 	}
 }
@@ -400,29 +414,29 @@ function func2(c) {
 		case "A":
 		case "B":
 		case "C":
-			console.log("ABC");
+			process.stdout.write("ABC" + '\n');
 			break;
 		case "D":
 		case "E":
 		case "F":
-			console.log("DEF");
+			process.stdout.write("DEF" + '\n');
 			break;
 		default:
-			console.log("Default");
+			process.stdout.write("Default" + '\n');
 			break;
 	}
 }
 function func3(s) {
 	switch (s) {
 		case "Hello":
-			console.log("Hello");
+			process.stdout.write("Hello" + '\n');
 			break;
 		case "Goodbye":
 		case "Adios":
-			console.log("Chao");
+			process.stdout.write("Chao" + '\n');
 			break;
 		default:
-			console.log("Default");
+			process.stdout.write("Default" + '\n');
 			break;
 	}
 }
@@ -446,6 +460,7 @@ const main = async () => {
 	s = "Adios";
 	func3(s);
 	func3("Nothing");
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< TryCatchTest
@@ -462,21 +477,26 @@ const main = async () => {
 	let i = 3.0;
 	try {
 		i = testfunc(i);
-		console.log(i);
+		process.stdout.write(i + '\n');
 	} catch (ex) {
 		if (ex instanceof Utils.InvalidArgumentError) {
+			process.stdout.write(String(ex));
 			let ex = ex;
-			console.log("Invalid Argument Exception");
+			process.stdout.write("Invalid Argument Exception" + '\n');
 		} else if (ex instanceof Utils.RuntimeError) {
+			process.stdout.write(String(ex));
 			let ex = ex;
-			console.log("Runtime Exception");
+			process.stdout.write("Runtime Exception" + '\n');
 		} else if (ex instanceof Error) {
+			process.stdout.write(String(ex));
 			let ex = ex;
-			console.log("Basic Exception");
+			process.stdout.write("Basic Exception" + '\n');
 		} else if (ex instanceof Error) {
-			console.log("... Exception");
+			process.stdout.write(String(ex));
+			process.stdout.write("... Exception" + '\n');
 		}
 	}
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< TupleDeclTest
@@ -500,12 +520,13 @@ const main = async () => {
 	let a;
 	let b;
 	let s;
-	console.log(Utils.tupleToString(c));
+	process.stdout.write(Utils.tupleToString(c) + '\n');
 	[a, b, s] = c;
-	console.log([a, " ", b, " ", s].join(''));
-	console.log(Utils.tupleToString(d));
+	process.stdout.write([a, " ", b, " ", s].join('') + '\n');
+	process.stdout.write(Utils.tupleToString(d) + '\n');
 	[a, b, s] = d;
-	console.log([a, " ", b, " ", s].join(''));
+	process.stdout.write([a, " ", b, " ", s].join('') + '\n');
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< WhileTest
@@ -513,13 +534,14 @@ main().catch( e => { console.error(e) } );
 const main = async () => {
 	let i = 10;
 	while (i > 0) {
-		console.log(i);
+		process.stdout.write(i + '\n');
 		--i;
 	}
 	do {
-		console.log(i);
+		process.stdout.write(i + '\n');
 		++i;
 	} while (i < 10);
+	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< finis

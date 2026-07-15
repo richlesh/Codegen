@@ -339,9 +339,9 @@ class Class1 :
 f = 32.0
 g = 0.0
 h = -128.0
-print(str(Class1.s) + " " + str(Class1.t) + " " + str(Class1.u))
+print(str(load_atomic(Class1.s)) + " " + str(load_atomic(Class1.t)) + " " + str(load_atomic(Class1.u)))
 print(str(i) + " " + str(j) + " " + str(k) + " " + str(m))
-print(str(f) + " " + str(g) + " " + str(h) + " " + str(Class1.pi))
+print(str(f) + " " + str(g) + " " + str(h) + " " + str(load_atomic(Class1.pi)))
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 #!/usr/bin/env python3;
 import Utils

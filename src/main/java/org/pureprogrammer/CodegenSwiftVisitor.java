@@ -268,7 +268,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
                 result.append(accessLevel + " ");
         }
         if (scalarInitIsStatic && isClassDefScope()) result.append("static ");
-        result.append(ctx.isFinal != null || ctx.isFinalOpt != null ? "let " : "var ");
+        result.append(ctx.isFinal != null || ctx.isFinalOpt != null || ctx.isLet != null ? "let " : "var ");
         scalarInitIsConst = ctx.isFinal != null || ctx.isFinalOpt != null;
         ctx.scalarType().accept(this);
         scalarInitType = getNodeType(ctx.scalarType());
@@ -288,10 +288,17 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
             TypeData type = getNodeType(ctx.listType());
             result.append(composeVarDecl(ctx.newID().accept(this), type,
                     scalarInitIsMember ? SymbolStyle.Member : SymbolStyle.LocalVariable,
-                    false, false, ctx.isFinal != null, isStatic, false, null, "[]"));
+                    false, false, ctx.isFinal != null || ctx.isFinalOpt != null || ctx.isLet != null, isStatic, false, null, "[]"));
             return result.toString();
         } else {
-            return super.visitListDecl(ctx);
+            setCurrentContext(ctx);
+            StringBuilder result = new StringBuilder();
+            String initList = ctx.exprList().accept(this);
+            boolean isStatic = isGlobalScope() || ctx.isStatic != null;
+            result.append(composeVarDecl(ctx.newID().accept(this), new TypeData(ctx.listType(), this),
+                    scalarInitIsMember ? SymbolStyle.Member : SymbolStyle.LocalVariable,
+                    false, false, ctx.isFinal != null || ctx.isFinalOpt != null || ctx.isLet != null, isStatic, false, initList, null));
+            return result.toString();
         }
     }
 
@@ -312,7 +319,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
                 ", count: " + size + ")";
         result.append(composeVarDecl(ctx.newID().accept(this), type,
                 scalarInitIsMember ? SymbolStyle.Member : SymbolStyle.LocalVariable,
-                false, false, ctx.isFinal != null, isStatic, false, null, init));
+                false, false, ctx.isFinal != null || ctx.isFinalOpt != null || ctx.isLet != null, isStatic, false, null, init));
         return result.toString();
     }
 
@@ -331,7 +338,80 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         TypeData type = getNodeType(ctx.mapType());
         result.append(composeVarDecl(ctx.newID().accept(this), type,
                 scalarInitIsMember ? SymbolStyle.Member : SymbolStyle.LocalVariable,
-                false, false, ctx.isFinal != null, isStatic, false, initList, init));
+                false, false, ctx.isFinal != null || ctx.isFinalOpt != null || ctx.isLet != null, isStatic, false, initList, init));
+        return result.toString();
+    }
+
+    @Override public String visitListDecl2(CodegenParser.ListDecl2Context ctx) {
+        setCurrentContext(ctx);
+        StringBuilder result = new StringBuilder();
+        int lastChild = ctx.getChildCount() - 1;
+        debug(true, "ListDecl2: " + ctx.newID().accept(this) + "=" + ctx.getChild(lastChild).getText());
+        String init = ctx.getChild(lastChild).accept(this);
+        boolean isStatic = isGlobalScope() || ctx.isStatic != null;
+        result.append(composeVarDecl(ctx.newID().accept(this), new TypeData(ctx.listType(), this),
+                scalarInitIsMember ? SymbolStyle.Member : SymbolStyle.LocalVariable,
+                false, false, ctx.isFinal != null || ctx.isFinalOpt != null || ctx.isLet != null, isStatic, true, null, init));
+        return result.toString();
+    }
+
+    @Override public String visitMapDecl2(CodegenParser.MapDecl2Context ctx) {
+        setCurrentContext(ctx);
+        StringBuilder result = new StringBuilder();
+        int lastChild = ctx.getChildCount() - 1;
+        String init = ctx.getChild(lastChild).accept(this);
+        boolean isStatic = isGlobalScope() || ctx.isStatic != null;
+        debug(true, "visitMapDecl2Stat:" + lastChild + " - " + init);
+        result.append(composeVarDecl(ctx.newID().accept(this), new TypeData(ctx.mapType(), this),
+                scalarInitIsMember ? SymbolStyle.Member : SymbolStyle.LocalVariable,
+                false, false, ctx.isFinal != null || ctx.isFinalOpt != null || ctx.isLet != null, isStatic, true, null, init));
+        return result.toString();
+    }
+
+    @Override public String visitTupleDecl(CodegenParser.TupleDeclContext ctx) {
+        setCurrentContext(ctx);
+        StringBuilder result = new StringBuilder();
+        String init = null;
+        if (ctx.exprList() != null) {
+            init = ctx.exprList().accept(this);
+        }
+        boolean isStatic = isGlobalScope() || ctx.isStatic != null;
+        result.append(composeVarDecl(ctx.newID().accept(this), new TypeData(ctx.tupleType(), this),
+                scalarInitIsMember ? SymbolStyle.Member : SymbolStyle.LocalVariable,
+                false, false, ctx.isFinal != null || ctx.isFinalOpt != null || ctx.isLet != null, isStatic, false, init, null));
+        return result.toString();
+    }
+
+    @Override public String visitTupleDecl2(CodegenParser.TupleDecl2Context ctx) {
+        setCurrentContext(ctx);
+        StringBuilder result = new StringBuilder();
+        int lastChild = ctx.getChildCount() - 1;
+        String init = ctx.getChild(lastChild).accept(this);
+        boolean isStatic = isGlobalScope() || ctx.isStatic != null;
+        result.append(composeVarDecl(ctx.newID().accept(this), new TypeData(ctx.tupleType(), this),
+                scalarInitIsMember ? SymbolStyle.Member : SymbolStyle.LocalVariable,
+                false, false, ctx.isFinal != null || ctx.isFinalOpt != null || ctx.isLet != null, isStatic, false, null, init));
+        return result.toString();
+    }
+
+    @Override public String visitUserTypeDecl(CodegenParser.UserTypeDeclContext ctx) {
+        setCurrentContext(ctx);
+        scalarInitType = new TypeData(ctx.userType(), this);
+        StringBuilder result = new StringBuilder();
+        String init = null;
+        if (!ctx.scalarInit().isEmpty() && ctx.scalarInit(0).expr() != null) {
+            init = ctx.scalarInit(0).expr().accept(this);
+        }
+        boolean isStatic = isGlobalScope() || ctx.isStatic != null;
+        boolean isConst = ctx.isFinal != null || ctx.isFinalOpt != null || ctx.isLet != null;
+        result.append(composeVarDecl(ctx.scalarInit(0).newID().getText(), scalarInitType,
+                isConst ? SymbolStyle.Constant : scalarInitIsMember ? SymbolStyle.Member : SymbolStyle.LocalVariable,
+                false, false, isConst, isStatic, false, null, init));
+        for (int i = 1; i < ctx.scalarInit().size(); ++i) {
+            result.append(", ");
+            result.append(ctx.scalarInit(i).accept(this));
+        }
+        scalarInitType = null;
         return result.toString();
     }
 
@@ -1515,7 +1595,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String processEscapes(String s) {
         // Replace printf() newline \N with regular newline
-        return s.replaceAll("\\\\N", "");
+        return s.replaceAll("\\\\N", "\\\\n");
     }
     
     @Override public String visitChar(CodegenParser.CharContext ctx) {

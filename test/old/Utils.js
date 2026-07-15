@@ -2,7 +2,6 @@ module.exports = {
     sprintf: require('sprintf-js').sprintf,
     fs: require('fs'),
     readline: require('readline'),
-    prompts: require('prompts'),
     child_process: require("child_process"),
     util: require('util'),
 
@@ -394,12 +393,8 @@ module.exports = {
     },
 
     prompt: async function(question) {
-//        process.stdout.write(question);
-//        module.exports.readline.clearLine(process.stdout, true);  // Helps with redirecting input
-//        return await module.exports.getline();
-        var properties = {message: question, name: 'answer', type: 'text'};
-        const response = await module.exports.prompts(properties);
-        return response.answer;
+        process.stdout.write(question);
+        return await module.exports.getline(process.stdin);
     },
 
     stoi: function(s) {

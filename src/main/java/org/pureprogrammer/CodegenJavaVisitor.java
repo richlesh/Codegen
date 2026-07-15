@@ -90,6 +90,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         UTILS_IMPORT = "import org.pureprogrammer.Utils;";
         stdRequires = Utils.map(new Object[][] { 
             { "Utils.", UTILS_IMPORT},
+            { "Tuple.", "import org.pureprogrammer.Tuple;"},
             { "BufferedReader", "import java.io.BufferedReader;"},
             { "BufferedWriter", "import java.io.BufferedWriter;"},
             { "Charset", "import java.nio.charset.Charset;"},

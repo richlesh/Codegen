@@ -1153,7 +1153,7 @@ sub setFirstName {
         TypeData type = getNodeType(ctx);
         boolean isReference = type.isReferenceType();
         String decoration = "";
-        if (isReference || type.isScalarType() || type.isUserType()) {
+        if (isReference || type.isScalarType() || type.isUserType() || type.isTupleType()) {
             decoration = "$";
         }
         if (!isReference) {
@@ -1161,8 +1161,6 @@ sub setFirstName {
                 decoration = "@";
             else if (type.isMapType())
                 decoration = "%";
-            else if (type.isTupleType())
-                decoration = "@";
         }
         result.append(decorateMember(name, decoration));
         return result.toString();
@@ -1398,9 +1396,7 @@ sub setFirstName {
         }
         StringBuilder result = new StringBuilder();
         result.append(name);
-        if (lvalueType.isReferenceType()) {
-            result.append(instanceMemberAccessOp);
-        }
+        result.append(instanceMemberAccessOp);
         result.append("[");
         result.append(which - 1);
         result.append("]");
@@ -1419,9 +1415,7 @@ sub setFirstName {
         }
         StringBuilder result = new StringBuilder();
         result.append(tuple);
-        if (tupletype.isReferenceType()) {
-            result.append(instanceMemberAccessOp);
-        }
+        result.append(instanceMemberAccessOp);
         result.append("[");
         result.append(which - 1);
         result.append("]");

@@ -478,3 +478,23 @@ pub fn prompt(message: &str) -> String {
     
     input.trim().to_string()       // Trim whitespace and return the input
 }
+
+pub fn ltrim(s: &str) -> String {
+    s.trim_start().to_string()
+}
+
+pub fn rtrim(s: &str) -> String {
+    s.trim_end().to_string()
+}
+
+pub fn trim(s: &str) -> String {
+    s.trim().to_string()
+}
+
+pub fn toupper(s: &str) -> String {
+    s.to_uppercase()
+}
+
+pub fn tolower(s: &str) -> String {
+    s.to_lowercase()
+}

@@ -397,6 +397,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         appendBlockBegin(result);
         incrIndentLevel();
         result.append(visitChildren(ctx));
+        result.append(simpleStatement("process.exit(0)"));
         decrIndentLevel();
         appendBlockEnd(result);
         result.append(simpleStatement("main().catch( e => { console.error(e) } )"));
@@ -511,9 +512,9 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitPrintLineStat(CodegenParser.PrintLineStatContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        result.append("console.log(");
+        result.append("process.stdout.write(");
         result.append(concatExprArrayAsString(ctx.expr()));
-        result.append(')');
+        result.append(" + '\\n')");
         appendStatementEnd(result);
         return indent + result.toString();
     }
@@ -752,6 +753,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         result.append(") "); 
         appendBlockBegin(result);
         incrIndentLevel();
+        result.append(simpleStatement("process.stdout.write(String(" + info.getStyledName() + "))"));
         for (CodegenParser.StatContext s : ctx.stat()) {
             if (ctx.newID() != null && !ctx.newID().getText().equals(id)) {
                 SymbolInfo info2 = addLocalSymbol(type, ctx.newID().getText(), false, null, SymbolStyle.LocalVariable);
@@ -1225,7 +1227,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         }
         matcher.appendTail(result);
         // Replace printf() newline \N with regular newline
-        return result.toString().replaceAll("\\\\N", "");
+        return result.toString().replaceAll("\\\\N", "\\\\n");
     }
 
     @Override public String visitRegex(CodegenParser.RegexContext ctx) {

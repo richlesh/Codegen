@@ -1226,6 +1226,16 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
+    @Override public String visitString(CodegenParser.StringContext ctx) {
+        setCurrentContext(ctx);
+        setNodeType(ctx, "<string>");
+        String s = processEscapes(ctx.STRING().getText());
+        if (s.charAt(0) == '"' || s.charAt(0) == 'f') {
+            return s;
+        }
+        return s.substring(1);
+    }
+
     @Override public String visitStringCast(CodegenParser.StringCastContext ctx) {
         setCurrentContext(ctx);
         setNodeType(ctx, stringType);
