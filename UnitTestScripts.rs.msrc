@@ -2,7 +2,6 @@
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 #[macro_use]
 mod utils;
 
@@ -29,7 +28,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 #[macro_use]
 mod utils;
 use num_enum::IntoPrimitive;
@@ -71,9 +69,11 @@ struct ClassOneTwo {
 }
 impl ClassOneTwo {
 	fn new(x_arg:isize, s_arg:&str) -> ClassOneTwo {
+		let mut an_int_member:isize = x_arg;
+		let mut a_string_member:String = s_arg.to_string();
 		ClassOneTwo {
-			an_int_member: x_arg,
-			a_string_member: s_arg.to_string()
+			a_string_member: a_string_member,
+			an_int_member: an_int_member,
 		}
 	}
 	fn get_int(&self) -> isize {
@@ -104,7 +104,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 
 // This is a comment
 /******************************************************************************
@@ -119,7 +118,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 #[macro_use]
 mod utils;
 use num_enum::IntoPrimitive;
@@ -205,7 +203,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 
 fn main() {
 	println!("True Eval");
@@ -218,7 +215,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 
 fn main() {
 	println!("Hello");
@@ -227,7 +223,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 
 fn main() {
 	let v:Vec<isize> = vec![1, 2, 3, 4];
@@ -246,7 +241,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 
 fn main() {
 	let mut i:isize;
@@ -293,7 +287,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 
 fn func1(a:isize, b:bool) -> isize {
 	return if b { a } else { 0 };
@@ -316,7 +309,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 
 fn func1(f:f64) -> () {
 	if f < 64.0f64 {
@@ -347,7 +339,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 #[macro_use]
 extern crate lazy_static;
 #[macro_use]
@@ -368,10 +359,13 @@ struct Class1 {
 }
 impl Class1 {
 	fn new() -> Class1 {
+		let mut ma:Vec<isize> = vec![];
+		let mut mb:Vec<isize> = vec![1, 2, 3, 4];
+		let mut mc:Vec<isize> = vec![1, 5, 9];
 		Class1 {
-			ma: vec![],
-			mb: vec![1, 2, 3, 4],
-			mc: vec![1, 5, 9]
+			ma: ma,
+			mb: mb,
+			mc: mc,
 		}
 	}
 }
@@ -407,7 +401,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 #[macro_use]
 extern crate lazy_static;
 #[macro_use]
@@ -431,21 +424,26 @@ struct Class1 {
 }
 impl Class1 {
 	fn new() -> Class1 {
-		Class1 {
-			a: [
+		let mut a:HashMap<String, isize> = [
 			(String::from("a"), 1),
 			(String::from("b"), 2),
-			(String::from("c"), 3)].into(),
-			b: [
+			(String::from("c"), 3)].into();
+		let mut b:HashMap<String, isize> = [
 			(String::from("d"), 1),
 			(String::from("e"), 2),
-			(String::from("f"), 3)].into(),
-			c: [
+			(String::from("f"), 3)].into();
+		let mut c:HashMap<String, isize> = [
 			(String::from("g"), 1),
 			(String::from("h"), 5),
-			(String::from("i"), 9)].into(),
-			d: HashMap::new(),
-			e: HashMap::new()
+			(String::from("i"), 9)].into();
+		let mut d:HashMap<String, isize> = HashMap::new();
+		let mut e:HashMap<String, isize> = HashMap::new();
+		Class1 {
+			a: a,
+			b: b,
+			c: c,
+			d: d,
+			e: e,
 		}
 	}
 }
@@ -476,7 +474,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 
 const i:isize = 32;
 const j:isize = -64;
@@ -502,7 +499,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 use std::sync::atomic::AtomicI16;
 use std::sync::atomic::AtomicI64;
 use std::sync::atomic::AtomicIsize;
@@ -533,7 +529,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 
 fn func1(i:isize) -> () {
 	match i {
@@ -596,7 +591,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 #[macro_use]
 mod utils;
 
@@ -636,7 +630,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 #[macro_use]
 extern crate lazy_static;
 #[macro_use]
@@ -653,9 +646,11 @@ struct Class1 {
 }
 impl Class1 {
 	fn new() -> Class1 {
+		let mut c:(isize, f64, String) = (1, 3.1415f64, String::from("hello"));
+		let mut d:(isize, f64, String) = (326, 1.618f64, String::from("goodbye"));
 		Class1 {
-			c: (1, 3.1415f64, String::from("hello")),
-			d: (326, 1.618f64, String::from("goodbye"))
+			c: c,
+			d: d,
 		}
 	}
 }
@@ -676,7 +671,6 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-#![allow(unused_assignments)]
 
 fn main() {
 	let mut i:isize = 10;

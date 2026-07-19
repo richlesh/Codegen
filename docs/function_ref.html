@@ -1,0 +1,1595 @@
+<html><head><meta charset="utf-8"><style>body { font-family: 'Calibri', sans-serif; font-size: 16pt; padding: 10px; line-height: 1.6; overflow-x: hidden; }h1, h2, h3 { color: #333; }code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: 'JetBrains Mono NL', monospace; font-size: 14pt; }pre { background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; font-family: 'JetBrains Mono NL', monospace; font-size: 14pt; line-height: 1.4; }pre code { background: none; padding: 0; border-radius: 0; }blockquote { border-left: 4px solid #ccc; margin-left: 0; padding-left: 16px; color: #666; }table { border-collapse: collapse; margin: 12px auto; }th, td { border: 1px solid #ddd; padding: 6px 12px; }td[align=left], th[align=left] { text-align: left; }td[align=center], th[align=center] { text-align: center; }td[align=right], th[align=right] { text-align: right; }th { background-color: #f0f0f0; font-weight: bold; }tr:nth-child(even) { background-color: #f9f9f9; }img { max-width: 75%; display: block; margin: 12px auto; }a { color: #0366d6; }li { margin: 0; padding: 0; }li p { margin: 0; display: inline; }ul, ol { padding-left: 24px; }input[type=checkbox] { margin-right: 6px; vertical-align: middle; }li:has(> input[type=checkbox]) { list-style-type: none; }mjx-container { overflow: visible !important; display: inline-block; vertical-align: middle; }mjx-container[display=true] { display: block; text-align: center; margin: 1em 0 !important; }mjx-container svg { overflow: visible; }</style><script>MathJax = {  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] },  svg: { fontCache: 'global' }};</script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script><script>window.addEventListener('scroll', function() {  var ratio = window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight);  if(window.java) window.java.onScroll(ratio);});document.addEventListener('click', function(e) {  var a = e.target.closest('a');  if(a && a.href && (a.href.startsWith('http://') || a.href.startsWith('https://'))) {    e.preventDefault();    if(window.java) window.java.openLink(a.href);  }});</script></head><body><link rel="stylesheet" href="styles.css">
+<h1 id="codegen-functions-reference">Codegen Functions Reference</h1>
+<p>This document describes the functions defined in <code>src/main/resources/codegen_funcs.txt</code>.
+Each entry lists the function's <strong>signature</strong> (arguments), its <strong>return value</strong>, and a
+short description. These functions form the generic API that the code generator maps to
+language-specific implementations (C++, Java, JavaScript, Perl, Python, Rust, Swift).</p>
+<h2 id="type-notation">Type Notation</h2>
+<p>The metadata file uses the following type notations:</p>
+<table>
+<thead>
+<tr>
+<th>Notation</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;char&gt;</code></td>
+<td>A single character</td>
+</tr>
+<tr>
+<td><code>&lt;int&gt;</code></td>
+<td>An integer (also <code>&lt;int16&gt;</code>, <code>&lt;int32&gt;</code>, <code>&lt;int64&gt;</code>, <code>&lt;uint&gt;</code>)</td>
+</tr>
+<tr>
+<td><code>&lt;long&gt;</code></td>
+<td>A long integer</td>
+</tr>
+<tr>
+<td><code>&lt;byte&gt;</code></td>
+<td>A single byte</td>
+</tr>
+<tr>
+<td><code>&lt;double&gt;</code></td>
+<td>A double-precision floating point value</td>
+</tr>
+<tr>
+<td><code>&lt;bool&gt;</code></td>
+<td>A boolean value</td>
+</tr>
+<tr>
+<td><code>&lt;string&gt;</code></td>
+<td>A string</td>
+</tr>
+<tr>
+<td><code>&lt;char*&gt;</code></td>
+<td>A string slice / C-style string</td>
+</tr>
+<tr>
+<td><code>&lt;regex&gt;</code></td>
+<td>A regular expression</td>
+</tr>
+<tr>
+<td><code>&lt;codepoint_t&gt;</code></td>
+<td>A Unicode code point</td>
+</tr>
+<tr>
+<td><code>&lt;optional&gt;</code></td>
+<td>An optional (nullable) value</td>
+</tr>
+<tr>
+<td><code>&lt;any&gt;</code> / <code>any</code></td>
+<td>Any type</td>
+</tr>
+<tr>
+<td><code>[type]</code></td>
+<td>A <strong>list</strong> of <code>type</code> (e.g. <code>[double]</code>, <code>[any]</code>)</td>
+</tr>
+<tr>
+<td><code>{type}</code></td>
+<td>A <strong>map</strong> with element type <code>type</code> (e.g. <code>{string|double}</code>)</td>
+</tr>
+<tr>
+<td><code>«type»</code></td>
+<td>A <strong>tuple</strong> (e.g. <code>«int|int|int»</code>)</td>
+</tr>
+<tr>
+<td><code>≤any≥</code></td>
+<td>An <strong>enum</strong> type</td>
+</tr>
+<tr>
+<td><code>...</code></td>
+<td>Varargs (variable-length argument list)</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>Output/reference parameter (value is set by the function)</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>A reference/pointer to the type</td>
+</tr>
+<tr>
+<td><code>void</code></td>
+<td>No return value</td>
+</tr>
+</tbody>
+</table>
+<p>Function variants use suffixes such as <code>@N</code> (an overload taking <code>N</code> arguments) or a
+type qualifier like <code>tohex&lt;char&gt;</code> (a specialization for a particular argument type).</p>
+<hr />
+<h2 id="program--runtime">Program &amp; Runtime</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build_header(&lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Build a source header from the given title.</td>
+</tr>
+<tr>
+<td><code>pass()</code></td>
+<td><code>void</code></td>
+<td>No-op statement (used by Python for empty blocks).</td>
+</tr>
+<tr>
+<td><code>exit(&lt;int&gt;)</code></td>
+<td><code>void</code></td>
+<td>Exit the program with the given return code.</td>
+</tr>
+<tr>
+<td><code>exception_msg(&lt;any&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Get the message text for an exception/error value.</td>
+</tr>
+<tr>
+<td><code>global(any)</code></td>
+<td><code>void</code></td>
+<td>Declare a variable in global scope inside a function (Python <code>global</code>).</td>
+</tr>
+<tr>
+<td><code>todo()</code></td>
+<td><code>void</code></td>
+<td>Placeholder for unimplemented code.</td>
+</tr>
+<tr>
+<td><code>clock_millis()</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Current wall-clock time in milliseconds.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="command-line-arguments">Command-Line Arguments</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>program_args_equal(&lt;int&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if exactly <code>N</code> command-line arguments were supplied.</td>
+</tr>
+<tr>
+<td><code>program_args_not_equal(&lt;int&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the number of arguments is not <code>N</code>.</td>
+</tr>
+<tr>
+<td><code>program_args_equal_or_more(&lt;int&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if at least <code>N</code> arguments were supplied.</td>
+</tr>
+<tr>
+<td><code>program_args_less_than(&lt;int&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if fewer than <code>N</code> arguments were supplied.</td>
+</tr>
+<tr>
+<td><code>program_arg(&lt;int&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Get the program argument at position <code>[1..ARGC]</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="constants--math">Constants &amp; Math</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pi()</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>The mathematical constant π.</td>
+</tr>
+<tr>
+<td><code>e()</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>The mathematical constant e (Euler's number).</td>
+</tr>
+<tr>
+<td><code>sgn(&lt;any&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Sign of a value (<code>-1</code>, <code>0</code>, <code>+1</code>).</td>
+</tr>
+<tr>
+<td><code>abs(&lt;int&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Absolute value of an integer.</td>
+</tr>
+<tr>
+<td><code>fabs(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Absolute value of a double.</td>
+</tr>
+<tr>
+<td><code>ceil(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Round up toward positive infinity.</td>
+</tr>
+<tr>
+<td><code>floor(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Round down toward negative infinity.</td>
+</tr>
+<tr>
+<td><code>round(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Round to the nearest integer.</td>
+</tr>
+<tr>
+<td><code>trunc(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Truncate the fractional part.</td>
+</tr>
+<tr>
+<td><code>max(&lt;int&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Larger of two integers.</td>
+</tr>
+<tr>
+<td><code>min(&lt;int&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Smaller of two integers.</td>
+</tr>
+<tr>
+<td><code>fmax(&lt;double&gt;, &lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Larger of two doubles.</td>
+</tr>
+<tr>
+<td><code>fmin(&lt;double&gt;, &lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Smaller of two doubles.</td>
+</tr>
+<tr>
+<td><code>pow(&lt;double&gt;, &lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td><code>x</code> raised to the power <code>y</code>.</td>
+</tr>
+<tr>
+<td><code>sqrt(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Square root.</td>
+</tr>
+<tr>
+<td><code>exp(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>e raised to the power <code>x</code>.</td>
+</tr>
+<tr>
+<td><code>log(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Natural logarithm.</td>
+</tr>
+<tr>
+<td><code>log10(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Base-10 logarithm.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="trigonometric--hyperbolic">Trigonometric / Hyperbolic</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sin(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Sine.</td>
+</tr>
+<tr>
+<td><code>cos(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Cosine.</td>
+</tr>
+<tr>
+<td><code>tan(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Tangent.</td>
+</tr>
+<tr>
+<td><code>asin(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Arc sine.</td>
+</tr>
+<tr>
+<td><code>acos(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Arc cosine.</td>
+</tr>
+<tr>
+<td><code>atan(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Arc tangent.</td>
+</tr>
+<tr>
+<td><code>atan2(&lt;double&gt;, &lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Arc tangent of <code>y/x</code> using the signs of both.</td>
+</tr>
+<tr>
+<td><code>sinh(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Hyperbolic sine.</td>
+</tr>
+<tr>
+<td><code>cosh(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Hyperbolic cosine.</td>
+</tr>
+<tr>
+<td><code>tanh(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Hyperbolic tangent.</td>
+</tr>
+<tr>
+<td><code>asinh(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Inverse hyperbolic sine.</td>
+</tr>
+<tr>
+<td><code>acosh(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Inverse hyperbolic cosine.</td>
+</tr>
+<tr>
+<td><code>atanh(&lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Inverse hyperbolic tangent.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="random-numbers">Random Numbers</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>srand()</code></td>
+<td><code>void</code></td>
+<td>Seed the random number generator.</td>
+</tr>
+<tr>
+<td><code>irandom(&lt;int&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Random integer in the range <code>[0, x)</code>.</td>
+</tr>
+<tr>
+<td><code>random()</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Random double in the range <code>[0, 1)</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="operators--predicates">Operators &amp; Predicates</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ternary(&lt;any&gt;, &lt;any&gt;, &lt;any&gt;)</code></td>
+<td><code>&lt;any&gt;</code></td>
+<td>Ternary conditional: <code>cond ? a : b</code>.</td>
+</tr>
+<tr>
+<td><code>defined(any)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the value is defined/non-null.</td>
+</tr>
+<tr>
+<td><code>isfinite(&lt;double&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the value is finite.</td>
+</tr>
+<tr>
+<td><code>mask32(&lt;any&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Mask an integer to 32 bits.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="type-casts">Type Casts</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UInt8(&lt;any&gt;)</code></td>
+<td><code>&lt;byte&gt;</code></td>
+<td>Cast to an 8-bit unsigned integer (Swift/Rust).</td>
+</tr>
+<tr>
+<td><code>Char(&lt;any&gt;)</code></td>
+<td><code>&lt;char&gt;</code></td>
+<td>Cast to a character (Swift/Rust).</td>
+</tr>
+<tr>
+<td><code>Int16(&lt;any&gt;)</code></td>
+<td><code>&lt;int16&gt;</code></td>
+<td>Cast to a 16-bit integer (Rust/Swift).</td>
+</tr>
+<tr>
+<td><code>Int32(&lt;any&gt;)</code></td>
+<td><code>&lt;int32&gt;</code></td>
+<td>Cast to a 32-bit integer (Rust/Swift).</td>
+</tr>
+<tr>
+<td><code>Int64(&lt;any&gt;)</code></td>
+<td><code>&lt;int64&gt;</code></td>
+<td>Cast to a 64-bit integer (Rust/Swift).</td>
+</tr>
+<tr>
+<td><code>Short(&lt;any&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Cast to a short integer (Rust/Swift).</td>
+</tr>
+<tr>
+<td><code>Int(&lt;any&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Cast to a native int (Rust/Swift).</td>
+</tr>
+<tr>
+<td><code>Long(&lt;any&gt;)</code></td>
+<td><code>&lt;long&gt;</code></td>
+<td>Cast to a long integer (Rust/Swift).</td>
+</tr>
+<tr>
+<td><code>USize(&lt;any&gt;)</code></td>
+<td><code>&lt;uint&gt;</code></td>
+<td>Cast to a <code>usize</code> (Rust only).</td>
+</tr>
+<tr>
+<td><code>SubscriptInt(&lt;any&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Cast to the subscript-index integer type (Rust/Swift).</td>
+</tr>
+<tr>
+<td><code>Double(&lt;any&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Cast to a double (Rust/Swift).</td>
+</tr>
+<tr>
+<td><code>String(&lt;any&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Cast a string literal to a string (Rust/Swift).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="number--string-conversion">Number ↔ String Conversion</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tohex(&lt;any&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Convert an integer to a hexadecimal string.</td>
+</tr>
+<tr>
+<td><code>tohex&lt;char&gt;(&lt;char&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Convert a character to a hexadecimal string.</td>
+</tr>
+<tr>
+<td><code>tobase(&lt;int&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Convert an integer to a string in a given base (2–16).</td>
+</tr>
+<tr>
+<td><code>frombase(&lt;string&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;long&gt;</code></td>
+<td>Parse a string as an integer in a given base (2–16).</td>
+</tr>
+<tr>
+<td><code>stoi(&lt;string&gt;)</code></td>
+<td><code>&lt;int32&gt;</code></td>
+<td>Parse a string as a 32-bit int (throws on bad format).</td>
+</tr>
+<tr>
+<td><code>stol(&lt;string&gt;)</code></td>
+<td><code>&lt;int64&gt;</code></td>
+<td>Parse a string as a 64-bit int (throws on bad format).</td>
+</tr>
+<tr>
+<td><code>stod(&lt;string&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Parse a string as a double (throws on bad format).</td>
+</tr>
+<tr>
+<td><code>stoi_w_default(&lt;string&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Parse a string as int, returning a default on failure.</td>
+</tr>
+<tr>
+<td><code>stol_w_default(&lt;string&gt;, &lt;long&gt;)</code></td>
+<td><code>&lt;long&gt;</code></td>
+<td>Parse a string as long, returning a default on failure.</td>
+</tr>
+<tr>
+<td><code>stod_w_default(&lt;string&gt;, &lt;double&gt;)</code></td>
+<td><code>&lt;double&gt;</code></td>
+<td>Parse a string as double, returning a default on failure.</td>
+</tr>
+<tr>
+<td><code>optionalToString(&lt;optional&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Convert an optional value to a string.</td>
+</tr>
+<tr>
+<td><code>boolToString(&lt;any&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Convert a boolean to a string.</td>
+</tr>
+<tr>
+<td><code>regexToString(&lt;regex&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Convert a regular expression to a string.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="string-formatting">String Formatting</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>simple_message_format(&lt;string&gt;, ...)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Format a message using a simple format string plus varargs.</td>
+</tr>
+<tr>
+<td><code>sprintf(&lt;string&gt;, ...)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Printf-style formatting to a returned string.</td>
+</tr>
+<tr>
+<td><code>printf(&lt;string&gt;, ...)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Printf-style formatting written to standard output.</td>
+</tr>
+<tr>
+<td><code>padalign(&lt;string&gt;, &lt;int&gt;, &lt;any&gt;, &lt;char&gt;, &lt;string&gt;, &lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Pad/align a string to a width with alignment, pad char, prefix, and front-prefix.</td>
+</tr>
+<tr>
+<td><code>padalign@5(&lt;string&gt;, &lt;int&gt;, &lt;any&gt;, &lt;char&gt;, &lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td><code>padalign</code> variant without the front-prefix argument.</td>
+</tr>
+<tr>
+<td><code>padalign@4(&lt;string&gt;, &lt;int&gt;, &lt;any&gt;, &lt;char&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td><code>padalign</code> variant without prefix arguments.</td>
+</tr>
+<tr>
+<td><code>padalign@3(&lt;string&gt;, &lt;int&gt;, &lt;any&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td><code>padalign</code> variant using default pad character.</td>
+</tr>
+<tr>
+<td><code>padalign@2(&lt;string&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td><code>padalign</code> variant using default alignment and pad char.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The <code>align</code> argument for <code>padalign</code> is a <code>PadAlignType</code> enum constant.</p>
+</blockquote>
+<hr />
+<h2 id="string-inspection--extraction">String Inspection &amp; Extraction</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>strlen(&lt;string&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Number of code points in a string.</td>
+</tr>
+<tr>
+<td><code>char_at(&lt;string&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;char&gt;</code></td>
+<td>Character at the given index.</td>
+</tr>
+<tr>
+<td><code>codepoint_at(&lt;string&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;codepoint_t&gt;</code></td>
+<td>Unicode code point at the given index.</td>
+</tr>
+<tr>
+<td><code>substr(&lt;string&gt;, &lt;int&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Substring from <code>start</code> to <code>end</code>.</td>
+</tr>
+<tr>
+<td><code>substrByLen(&lt;string&gt;, &lt;int&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Substring from <code>start</code> with a given <code>length</code>.</td>
+</tr>
+<tr>
+<td><code>prefix(&lt;string&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>First <code>count</code> characters.</td>
+</tr>
+<tr>
+<td><code>right_tail(&lt;string&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Substring from <code>position</code> to the end.</td>
+</tr>
+<tr>
+<td><code>suffix(&lt;string&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Last <code>count</code> characters.</td>
+</tr>
+<tr>
+<td><code>find(&lt;string&gt;, &lt;string&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Index of the first occurrence of a substring (<code>STRING_NOT_FOUND</code> if absent).</td>
+</tr>
+<tr>
+<td><code>find&lt;string&gt;&lt;codepoint_t&gt;(&lt;string&gt;, &lt;codepoint_t&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Index of the first occurrence of a code point.</td>
+</tr>
+<tr>
+<td><code>rfind(&lt;string&gt;, &lt;string&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Index of the last occurrence of a substring (<code>STRING_NOT_FOUND</code> if absent).</td>
+</tr>
+<tr>
+<td><code>rfind&lt;string&gt;&lt;codepoint_t&gt;(&lt;string&gt;, &lt;codepoint_t&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Index of the last occurrence of a code point.</td>
+</tr>
+<tr>
+<td><code>compareto(&lt;string&gt;, &lt;string&gt;)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Compare strings: <code>&lt;0</code>, <code>0</code>, or <code>&gt;0</code>.</td>
+</tr>
+<tr>
+<td><code>isempty(&lt;string&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the string is empty.</td>
+</tr>
+<tr>
+<td><code>isblank(&lt;string&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the string is empty or only whitespace.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="string-transformation">String Transformation</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ltrim(&lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Remove leading whitespace.</td>
+</tr>
+<tr>
+<td><code>rtrim(&lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Remove trailing whitespace.</td>
+</tr>
+<tr>
+<td><code>trim(&lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Remove leading and trailing whitespace.</td>
+</tr>
+<tr>
+<td><code>repeat(&lt;char&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>A string of a character repeated <code>count</code> times.</td>
+</tr>
+<tr>
+<td><code>repeatString(&lt;string&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>A string repeated <code>count</code> times.</td>
+</tr>
+<tr>
+<td><code>join(&lt;string&gt;, [any])</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Join a list with a separator.</td>
+</tr>
+<tr>
+<td><code>toupper&lt;char&gt;(&lt;char&gt;)</code></td>
+<td><code>&lt;char&gt;</code></td>
+<td>Upper-case a character.</td>
+</tr>
+<tr>
+<td><code>toupper&lt;codepoint_t&gt;(&lt;codepoint_t&gt;)</code></td>
+<td><code>&lt;codepoint_t&gt;</code></td>
+<td>Upper-case a code point.</td>
+</tr>
+<tr>
+<td><code>toupper&lt;string&gt;(&lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Upper-case a string.</td>
+</tr>
+<tr>
+<td><code>tolower&lt;char&gt;(&lt;char&gt;)</code></td>
+<td><code>&lt;char&gt;</code></td>
+<td>Lower-case a character.</td>
+</tr>
+<tr>
+<td><code>tolower&lt;codepoint_t&gt;(&lt;codepoint_t&gt;)</code></td>
+<td><code>&lt;codepoint_t&gt;</code></td>
+<td>Lower-case a code point.</td>
+</tr>
+<tr>
+<td><code>tolower&lt;string&gt;(&lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Lower-case a string.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="regular-expressions">Regular Expressions</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>match(&lt;string&gt;, &lt;regex&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the regex matches anywhere in the string.</td>
+</tr>
+<tr>
+<td><code>findFirst(&lt;string&gt;, &lt;regex&gt;)</code></td>
+<td><code>[string]</code></td>
+<td>First match as an array of groups (group 0 = whole match).</td>
+</tr>
+<tr>
+<td><code>findAll(&lt;string&gt;, &lt;regex&gt;)</code></td>
+<td><code>[string]</code></td>
+<td>All matches as an array.</td>
+</tr>
+<tr>
+<td><code>replaceFirst(&lt;string&gt;, &lt;regex&gt;, &lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Replace the first regex match with a replacement.</td>
+</tr>
+<tr>
+<td><code>replaceAll(&lt;string&gt;, &lt;regex&gt;, &lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Replace all regex matches with a replacement.</td>
+</tr>
+<tr>
+<td><code>split(&lt;string&gt;, &lt;regex&gt;)</code></td>
+<td><code>[string]</code></td>
+<td>Split a string by a regex.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="character-classification--conversion">Character Classification &amp; Conversion</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ord(&lt;char&gt;)</code></td>
+<td><code>&lt;codepoint_t&gt;</code></td>
+<td>Code point of a character.</td>
+</tr>
+<tr>
+<td><code>ord&lt;char*&gt;(&lt;char*&gt;)</code></td>
+<td><code>&lt;codepoint_t&gt;</code></td>
+<td>Code point of the first char of a string slice.</td>
+</tr>
+<tr>
+<td><code>ord&lt;string&gt;(&lt;string&gt;)</code></td>
+<td><code>&lt;codepoint_t&gt;</code></td>
+<td>Code point of the first char of a string.</td>
+</tr>
+<tr>
+<td><code>chr(&lt;codepoint_t&gt;)</code></td>
+<td><code>&lt;char&gt;</code></td>
+<td>Character for a code point.</td>
+</tr>
+<tr>
+<td><code>format_char(&lt;codepoint_t&gt;)</code></td>
+<td><code>&lt;any&gt;</code></td>
+<td>Format a code point for display.</td>
+</tr>
+<tr>
+<td><code>isalpha&lt;char&gt;</code> / <code>isalpha&lt;codepoint_t&gt;</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if alphabetic.</td>
+</tr>
+<tr>
+<td><code>isalnum&lt;char&gt;</code> / <code>isalnum&lt;codepoint_t&gt;</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if alphanumeric.</td>
+</tr>
+<tr>
+<td><code>isctrl&lt;char&gt;</code> / <code>isctrl&lt;codepoint_t&gt;</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if a control character.</td>
+</tr>
+<tr>
+<td><code>isdigit&lt;char&gt;</code> / <code>isdigit&lt;codepoint_t&gt;</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if a decimal digit.</td>
+</tr>
+<tr>
+<td><code>ispunct&lt;char&gt;</code> / <code>ispunct&lt;codepoint_t&gt;</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if punctuation.</td>
+</tr>
+<tr>
+<td><code>isspace&lt;char&gt;</code> / <code>isspace&lt;codepoint_t&gt;</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if whitespace.</td>
+</tr>
+<tr>
+<td><code>isupper&lt;char&gt;</code> / <code>isupper&lt;codepoint_t&gt;</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if upper-case.</td>
+</tr>
+<tr>
+<td><code>islower&lt;char&gt;</code> / <code>islower&lt;codepoint_t&gt;</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if lower-case.</td>
+</tr>
+</tbody>
+</table>
+<p>Each classification function has two variants: one taking a <code>&lt;char&gt;</code> and one taking a
+<code>&lt;codepoint_t&gt;</code>.</p>
+<hr />
+<h2 id="console--stream-io">Console &amp; Stream I/O</h2>
+<h3 id="input">Input</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getbyte(&lt;getbyte_t&gt;?)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>Read one byte from STDIN into the output parameter; <code>false</code> at EOF/error.</td>
+</tr>
+<tr>
+<td><code>getbyte@2(&lt;getbyte_t&gt;?, &lt;ifilehandleBinary&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>Read one byte from a binary file handle; <code>false</code> at EOF/error.</td>
+</tr>
+<tr>
+<td><code>getbyteNoCheck(&lt;getbyte_t&gt;?, &lt;ifilehandleBinary&gt;)</code></td>
+<td><code>void</code></td>
+<td>Read one byte without an EOF/error check.</td>
+</tr>
+<tr>
+<td><code>getcodepoint(&lt;codepoint_t&gt;?)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>Read one code point from STDIN; <code>false</code> at EOF/error.</td>
+</tr>
+<tr>
+<td><code>getcodepoint@2(&lt;codepoint_t&gt;?, &lt;ifilehandle&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>Read one code point from a file handle; <code>false</code> at EOF/error.</td>
+</tr>
+<tr>
+<td><code>getline(&lt;string&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>Read a line from STDIN into the output parameter; <code>false</code> at EOF/error.</td>
+</tr>
+<tr>
+<td><code>getline@2(&lt;string&gt;, &lt;ifilehandle&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>Read a line from a file handle; <code>false</code> at EOF/error.</td>
+</tr>
+<tr>
+<td><code>prompt(&lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Print a prompt and read a line of input.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The <code>?</code> parameters are set by reference. See the source file for the required loop
+idioms per language (Python/Swift/Rust differ).</p>
+</blockquote>
+<h3 id="output">Output</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>putbyte(&lt;byte&gt;)</code></td>
+<td><code>void</code></td>
+<td>Write one byte to STDOUT.</td>
+</tr>
+<tr>
+<td><code>putbyte@2(&lt;byte&gt;, &lt;ofilehandleBinary&gt;)</code></td>
+<td><code>void</code></td>
+<td>Write one byte to a binary file handle.</td>
+</tr>
+<tr>
+<td><code>putchar(&lt;char&gt;)</code></td>
+<td><code>void</code></td>
+<td>Write one character to STDOUT.</td>
+</tr>
+<tr>
+<td><code>putchar@2(&lt;char&gt;, &lt;ofilehandle&gt;)</code></td>
+<td><code>void</code></td>
+<td>Write one character to a file handle.</td>
+</tr>
+<tr>
+<td><code>putcodepoint(&lt;codepoint_t&gt;)</code></td>
+<td><code>void</code></td>
+<td>Write one code point to STDOUT.</td>
+</tr>
+<tr>
+<td><code>putcodepoint@2(&lt;codepoint_t&gt;, &lt;ofilehandle&gt;)</code></td>
+<td><code>void</code></td>
+<td>Write one code point to a file handle.</td>
+</tr>
+<tr>
+<td><code>print@2(&lt;string&gt;, &lt;ofilehandle&gt;)</code></td>
+<td><code>void</code></td>
+<td>Write a string to a file handle.</td>
+</tr>
+<tr>
+<td><code>printLine@2(&lt;string&gt;, &lt;ofilehandle&gt;)</code></td>
+<td><code>void</code></td>
+<td>Write a string plus newline to a file handle.</td>
+</tr>
+<tr>
+<td><code>flush(&lt;any&gt;)</code></td>
+<td><code>void</code></td>
+<td>Flush a stream.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stream-modes">Stream Modes</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>binmode(&lt;any&gt;)</code></td>
+<td><code>void</code></td>
+<td>Put a file handle into binary mode (Perl).</td>
+</tr>
+<tr>
+<td><code>utf8mode(&lt;any&gt;)</code></td>
+<td><code>void</code></td>
+<td>Put a file handle into UTF-8 mode.</td>
+</tr>
+<tr>
+<td><code>imbue(&lt;filehandle&gt;)</code></td>
+<td><code>void</code></td>
+<td>Imbue a file handle with the UTF-8 locale (C++).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="files">Files</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>createFile(&lt;string&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>Create a file with the given name.</td>
+</tr>
+<tr>
+<td><code>openFileRead(&lt;string&gt;)</code></td>
+<td><code>&lt;ifstream&gt;?</code></td>
+<td>Open a text file for reading.</td>
+</tr>
+<tr>
+<td><code>openFileRead@2(&lt;ifilehandle&gt;, &lt;string&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>Open a text file for reading into an existing handle.</td>
+</tr>
+<tr>
+<td><code>openBinaryFileRead(&lt;string&gt;)</code></td>
+<td><code>&lt;ifstream&gt;</code></td>
+<td>Open a binary file for reading.</td>
+</tr>
+<tr>
+<td><code>openBinaryFileRead@2(&lt;ifilehandle&gt;, &lt;string&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>Open a binary file for reading into an existing handle.</td>
+</tr>
+<tr>
+<td><code>openFileWrite(&lt;string&gt;)</code></td>
+<td><code>&lt;ifstream&gt;</code></td>
+<td>Open a text file for writing.</td>
+</tr>
+<tr>
+<td><code>openFileWrite@2(&lt;ifilehandle&gt;, &lt;string&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>Open a text file for writing into an existing handle.</td>
+</tr>
+<tr>
+<td><code>openBinaryFileWrite(&lt;string&gt;)</code></td>
+<td><code>&lt;ifstream&gt;</code></td>
+<td>Open a binary file for writing.</td>
+</tr>
+<tr>
+<td><code>openBinaryFileWrite@2(&lt;ifilehandle&gt;, &lt;string&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>Open a binary file for writing into an existing handle.</td>
+</tr>
+<tr>
+<td><code>isGood(&lt;filehandle&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the file handle is in a good state.</td>
+</tr>
+<tr>
+<td><code>isBad(&lt;filehandle&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the file handle is in an error state.</td>
+</tr>
+<tr>
+<td><code>close&lt;ifilehandle&gt;(&lt;ifilehandle&gt;)</code></td>
+<td><code>void</code></td>
+<td>Close a text input file handle.</td>
+</tr>
+<tr>
+<td><code>close&lt;ifilehandleBinary&gt;(&lt;ifilehandleBinary&gt;)</code></td>
+<td><code>void</code></td>
+<td>Close a binary input file handle.</td>
+</tr>
+<tr>
+<td><code>close&lt;ofilehandle&gt;(&lt;ofilehandle&gt;)</code></td>
+<td><code>void</code></td>
+<td>Close a text output file handle.</td>
+</tr>
+<tr>
+<td><code>close&lt;ofilehandleBinary&gt;(&lt;ofilehandleBinary&gt;)</code></td>
+<td><code>void</code></td>
+<td>Close a binary output file handle.</td>
+</tr>
+<tr>
+<td><code>filesize(&lt;any&gt;)</code></td>
+<td><code>&lt;uint&gt;</code></td>
+<td>Size of an open file handle.</td>
+</tr>
+<tr>
+<td><code>filesize&lt;string&gt;(&lt;string&gt;)</code></td>
+<td><code>&lt;uint&gt;</code></td>
+<td>Size of a file given its path (string).</td>
+</tr>
+<tr>
+<td><code>filesize&lt;char*&gt;(&lt;char*&gt;)</code></td>
+<td><code>&lt;uint&gt;</code></td>
+<td>Size of a file given its path (string slice).</td>
+</tr>
+<tr>
+<td><code>fseek(&lt;any&gt;, &lt;long&gt;, &lt;int&gt;)</code></td>
+<td><code>&lt;uint&gt;</code></td>
+<td>Seek within a file (<code>offset</code>, <code>whence</code>).</td>
+</tr>
+<tr>
+<td><code>ftell(&lt;any&gt;)</code></td>
+<td><code>&lt;uint&gt;</code></td>
+<td>Current position within a file.</td>
+</tr>
+<tr>
+<td><code>fread([any], &lt;uint&gt;, &lt;ifilehandleBinary&gt;)</code></td>
+<td><code>&lt;uint&gt;</code></td>
+<td>Read <code>count</code> elements into a buffer; returns the number read.</td>
+</tr>
+<tr>
+<td><code>fwrite([any], &lt;uint&gt;, &lt;ofilehandleBinary&gt;)</code></td>
+<td><code>&lt;uint&gt;</code></td>
+<td>Write <code>count</code> elements from a buffer; returns the number written.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="byte-buffers">Byte Buffers</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>buffer_get(&lt;byte_buffer&gt;, &lt;uint&gt;)</code></td>
+<td><code>&lt;byte&gt;</code></td>
+<td>Get the byte at an index in a byte buffer.</td>
+</tr>
+<tr>
+<td><code>buffer_set(&lt;byte_buffer&gt;, &lt;uint&gt;, &lt;byte&gt;)</code></td>
+<td><code>&lt;byte&gt;</code></td>
+<td>Set the byte at an index in a byte buffer.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="lists">Lists</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list@0()</code></td>
+<td><code>[any]</code></td>
+<td>Create an empty list.</td>
+</tr>
+<tr>
+<td><code>list(...)</code></td>
+<td><code>[any]</code></td>
+<td>Create a list from the given elements.</td>
+</tr>
+<tr>
+<td><code>isEmptyList([any])</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the list is empty.</td>
+</tr>
+<tr>
+<td><code>listContains([any], &lt;any&gt;)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the list contains a value.</td>
+</tr>
+<tr>
+<td><code>push([any], any)</code></td>
+<td><code>void</code></td>
+<td>Append a value to the end of the list.</td>
+</tr>
+<tr>
+<td><code>pop([any])</code></td>
+<td><code>any</code></td>
+<td>Remove and return the last element.</td>
+</tr>
+<tr>
+<td><code>peek([any])</code></td>
+<td><code>any</code></td>
+<td>Return the last element without removing it.</td>
+</tr>
+<tr>
+<td><code>shift([any])</code></td>
+<td><code>any</code></td>
+<td>Remove and return the first element.</td>
+</tr>
+<tr>
+<td><code>unshift([any], any)</code></td>
+<td><code>void</code></td>
+<td>Insert a value at the front of the list.</td>
+</tr>
+<tr>
+<td><code>peek_front([any])</code></td>
+<td><code>any</code></td>
+<td>Return the first element without removing it.</td>
+</tr>
+<tr>
+<td><code>front([any])</code></td>
+<td><code>any</code></td>
+<td>Return the first element.</td>
+</tr>
+<tr>
+<td><code>back([any])</code></td>
+<td><code>any</code></td>
+<td>Return the last element.</td>
+</tr>
+<tr>
+<td><code>clearList([any])</code></td>
+<td><code>void</code></td>
+<td>Remove all elements from the list.</td>
+</tr>
+<tr>
+<td><code>sort([any])</code></td>
+<td><code>[any]</code></td>
+<td>Sort a list (lexicographic).</td>
+</tr>
+<tr>
+<td><code>sortNumeric([any])</code></td>
+<td><code>[any]</code></td>
+<td>Sort a list numerically.</td>
+</tr>
+<tr>
+<td><code>listToString([any])</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>String representation of a list.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Each of the above has a corresponding reference/pointer variant (suffix <code>[any]*</code>) for
+languages that operate on list references.</p>
+</blockquote>
+<hr />
+<h2 id="maps">Maps</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>map@0()</code></td>
+<td><code>{any}</code></td>
+<td>Create an empty map.</td>
+</tr>
+<tr>
+<td><code>map(...)</code></td>
+<td><code>{any}</code></td>
+<td>Create a map from the given key/value elements.</td>
+</tr>
+<tr>
+<td><code>isEmptyMap({any})</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the map is empty.</td>
+</tr>
+<tr>
+<td><code>mapContains({any}, any)</code></td>
+<td><code>&lt;bool&gt;</code></td>
+<td>True if the map contains a key.</td>
+</tr>
+<tr>
+<td><code>mapRemove({any}, any)</code></td>
+<td><code>void</code></td>
+<td>Remove a key from the map.</td>
+</tr>
+<tr>
+<td><code>clearMap({any})</code></td>
+<td><code>void</code></td>
+<td>Remove all entries from the map.</td>
+</tr>
+<tr>
+<td><code>mapToString({any})</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>String representation of a map.</td>
+</tr>
+<tr>
+<td><code>sortedKeys({any})</code></td>
+<td><code>[...]</code></td>
+<td>Map keys sorted lexicographically.</td>
+</tr>
+<tr>
+<td><code>sortedNumericKeys({any})</code></td>
+<td><code>[...]</code></td>
+<td>Map keys sorted numerically.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Each of the above has a corresponding reference/pointer variant (suffix <code>{any}*</code>).</p>
+</blockquote>
+<hr />
+<h2 id="tuples">Tuples</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tuple(...)</code></td>
+<td><code>«any»</code></td>
+<td>Create a tuple from the given elements.</td>
+</tr>
+<tr>
+<td><code>tupleRef(...)</code></td>
+<td><code>«any»</code></td>
+<td>Create a tuple reference.</td>
+</tr>
+<tr>
+<td><code>tupleToString(«any»)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>String representation of a tuple.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>tupleToString</code> also has a reference variant (suffix <code>«any»*</code>).</p>
+</blockquote>
+<hr />
+<h2 id="enums">Enums</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enumToString(≤any≥)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Name of an enum constant.</td>
+</tr>
+<tr>
+<td><code>enumToInt@1(≤any≥)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Integer value of an enum constant.</td>
+</tr>
+<tr>
+<td><code>enumToInt@2(≤any≥, any)</code></td>
+<td><code>&lt;int&gt;</code></td>
+<td>Integer value of an enum constant, given the enum class as the second argument.</td>
+</tr>
+<tr>
+<td><code>intToEnum(&lt;enumname&gt;, &lt;int&gt;)</code></td>
+<td><code>≤any≥</code></td>
+<td>Convert an integer to an enum constant of the named enum class.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="copying--references">Copying &amp; References</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deepCopy&lt;string&gt;(&lt;string&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Deep copy of a string.</td>
+</tr>
+<tr>
+<td><code>deepCopy[any]([any])</code></td>
+<td><code>[any]</code></td>
+<td>Deep copy of a list (and pointer variant <code>[any]*</code>).</td>
+</tr>
+<tr>
+<td><code>shallowCopy[any]([any])</code></td>
+<td><code>[any]</code></td>
+<td>Shallow copy of a list (and pointer variant <code>[any]*</code>).</td>
+</tr>
+<tr>
+<td><code>deepCopy{any}({any})</code></td>
+<td><code>{any}</code></td>
+<td>Deep copy of a map (and pointer variant <code>{any}*</code>).</td>
+</tr>
+<tr>
+<td><code>shallowCopy{any}({any})</code></td>
+<td><code>{any}</code></td>
+<td>Shallow copy of a map (and pointer variant <code>{any}*</code>).</td>
+</tr>
+<tr>
+<td><code>deepCopy«any»(«any»)</code></td>
+<td><code>«any»</code></td>
+<td>Deep copy of a tuple (and pointer variant <code>«any»*</code>).</td>
+</tr>
+<tr>
+<td><code>shallowCopy«any»(«any»)</code></td>
+<td><code>«any»</code></td>
+<td>Shallow copy of a tuple (and pointer variant <code>«any»*</code>).</td>
+</tr>
+<tr>
+<td><code>toOwned(&lt;char*&gt;)</code></td>
+<td><code>&lt;string&gt;</code></td>
+<td>Convert a string slice to an owned string.</td>
+</tr>
+<tr>
+<td><code>toSlice(&lt;string&gt;)</code></td>
+<td><code>&lt;char*&gt;</code></td>
+<td>Get a string slice view of a string.</td>
+</tr>
+<tr>
+<td><code>ref(any)</code></td>
+<td><code>any</code></td>
+<td>Take a reference to a value.</td>
+</tr>
+<tr>
+<td><code>mutref(any)</code></td>
+<td><code>any</code></td>
+<td>Take a mutable reference to a value.</td>
+</tr>
+<tr>
+<td><code>deref(any)</code></td>
+<td><code>any</code></td>
+<td>Dereference a reference.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="optionals--result-unwrapping">Optionals &amp; Result Unwrapping</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unwrap(any)</code></td>
+<td><code>any</code></td>
+<td>Unwrap an optional value.</td>
+</tr>
+<tr>
+<td><code>unwrapRust(any)</code></td>
+<td><code>any</code></td>
+<td>Unwrap a Rust <code>Option</code>/<code>Result</code>.</td>
+</tr>
+<tr>
+<td><code>unwrapSwift(any)</code></td>
+<td><code>any</code></td>
+<td>Unwrap a Swift optional.</td>
+</tr>
+<tr>
+<td><code>unwrapResult(any)</code></td>
+<td><code>any</code></td>
+<td>Unwrap a result value.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="atomics">Atomics</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>loadAtomic(&lt;any&gt;)</code></td>
+<td><code>&lt;any&gt;</code></td>
+<td>Atomically load a value.</td>
+</tr>
+<tr>
+<td><code>storeAtomic(&lt;any&gt;, &lt;any&gt;)</code></td>
+<td><code>&lt;any&gt;</code></td>
+<td>Atomically store a value; returns the old value.</td>
+</tr>
+<tr>
+<td><code>addAtomic(&lt;any&gt;, &lt;any&gt;)</code></td>
+<td><code>&lt;any&gt;</code></td>
+<td>Atomically add; returns the old value.</td>
+</tr>
+<tr>
+<td><code>subAtomic(&lt;any&gt;, &lt;any&gt;)</code></td>
+<td><code>&lt;any&gt;</code></td>
+<td>Atomically subtract; returns the old value.</td>
+</tr>
+<tr>
+<td><code>cmpAndSwapAtomic(&lt;any&gt;, &lt;any&gt;, &lt;any&gt;)</code></td>
+<td><code>&lt;any&gt;</code></td>
+<td>Atomic compare-and-swap (<code>value</code>, <code>old</code>, <code>new</code>); returns the old value.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="miscellaneous">Miscellaneous</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shared_ptr(≤any≥, ...)</code></td>
+<td><code>≤any≥</code></td>
+<td>Construct a <code>shared_ptr&lt;&gt;</code> (C++) wrapping a new instance; other languages pass through.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>This reference was generated from <code>src/main/resources/codegen_funcs.txt</code>. For the exact
+per-language code templates (C++, Java, JavaScript, Perl, Python, Rust, Swift) and any
+required imports, consult that source file directly.</em></p>
+<p>©2026 Richard Lesh.  All rights reserved.</p>
+<p><a href="https://pureprogrammer.org/Codegen/docs">Codegen</a> | <a href="https://glowingcat.com/CodegenIDE">CodgenIDE</a> | <a href="https://pureprogrammer.org">Pure Programmer</a>    | <a href="https://glowingcat.com">Glowing Cat Software</a></p>
+</body></html>

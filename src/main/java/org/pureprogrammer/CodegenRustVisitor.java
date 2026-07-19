@@ -83,9 +83,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         
         literals = Stream.of(new Object[][] {
             { "NULL", "None" },
-            { "STDIN", "io::stdin()" },
-            { "STDOUT", "io::stdout()" },
-            { "STDERR", "io::stderr()" },
+            { "STDIN", "std::io::stdin()" },
+            { "STDOUT", "std::io::stdout()" },
+            { "STDERR", "std::io::stderr()" },
             { "EOF", "None" },
             { "ARGC", "(args.len() - 1) -> <int>" },
             { "PROGRAM_NAME", "utils::program_name().expect(\"program name should not be empty!\") -> <string>" },
@@ -193,8 +193,13 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 if (type.isStatic && alwaysPrefixStaticClass) {
                     result = type.getCompositeWithScopeStyledName();
                 } else if (!type.isStatic && alwaysPrefixThis && !name.equals("this") && !name.equals("this_")) {
-                    result = varReplacements.get("this") + instanceMemberAccessOp +
-                            ("$".equals(prefix) ? "{" : "") + result + ("$".equals(prefix) ? "}" : "");
+                    if (inConstructor) {
+                        // In constructor, class members are shadowed by local variables
+                        result = ("$".equals(prefix) ? "{" : "") + result + ("$".equals(prefix) ? "}" : "");
+                    } else {
+                        result = varReplacements.get("this") + instanceMemberAccessOp +
+                                ("$".equals(prefix) ? "{" : "") + result + ("$".equals(prefix) ? "}" : "");
+                    }
                 }
             }
         }
@@ -789,13 +794,15 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 
     @Override
     public String visitProgram(CodegenParser.ProgramContext ctx) {
-        requires.add("#![allow(unused_assignments)]");
+//        requires.add("#![allow(unused_assignments)]");
 //        requires.add("#![allow(unused_variables)]");
 //        requires.add("#![allow(unused_mut)]");
         requires.add("#![allow(non_snake_case)]");
 //        requires.add("#![allow(non_camel_case_types)]");
         requires.add("#![allow(non_upper_case_globals)]");
         requires.add("#![allow(dead_code)]");
+        if (pragmaDefined(MAIN_RETURNS_RESULT_PRAGMA))
+            requires.add("#![allow(unused)]");
 
         if (pragmaDefined(USE_UTILS_PRAGMA))
             requires.add(UTILS_IMPORT);
@@ -860,6 +867,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     }
 
     private boolean functionThrows = false;
+    private boolean inConstructor = false;
     // 'BeginFunction:' returnType ID '(' argDeclClause? (',' (argDeclClause | '...'))* ')' NL stat+ 'EndFunction' # FunctionDef
     @Override public String visitSharedFunctionDef(CodegenParser.SharedFunctionDefContext ctx) {
         boolean addVoidReturn = false;
@@ -923,33 +931,212 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 	    appendBlockBegin(result);
 	    incrIndentLevel();
         if (isConstructor) {
-            StringBuilder objectDef = new StringBuilder();
-            objectDef.append(indent + actualClassname + " ");
-            appendBlockBegin(objectDef);
-            boolean isFirst = true;
-            for (CodegenParser.StatContext s : ctx.stat()) {
-                String stmt = s.accept(this);
-                if (s instanceof CodegenParser.AssignStatContext) {
-                    if (!isFirst) {
-                        objectDef.append(",\n");
-                    } else {
-                        isFirst = false;
-                    }
-                    CodegenParser.AssignStatContext asc = (CodegenParser.AssignStatContext)s;
-                    String member = asc.assignExpr().getChild(0).accept(this);
-                    if (member.startsWith("self."))
-                        member = member.substring(5);
-                    String value = asc.assignExpr().getChild(2).accept(this);
-                    incrIndentLevel();
-                    objectDef.append(indent + member + ": " + value);
-                    decrIndentLevel();
-                } else {
-                    result.append(stmt);
+            inConstructor = true;
+            // Collect function parameter names
+            Set<String> paramNames = new HashSet<>();
+            if (ctx.argDeclList() != null) {
+                for (CodegenParser.ArgDeclClauseContext arg : ctx.argDeclList().argDeclClause()) {
+                    paramNames.add(baseName(arg.newID().getText()));
                 }
             }
-            objectDef.append("\n");
-            appendBlockEnd(objectDef);
+            // Get class scope to access member type info
+            SymbolInfo classScope = getScope(1);
+            // First pass: collect all struct field names that need local shadow variables.
+            // Use classFields tracked during struct generation.
+            List<String> memberNames = new ArrayList<>();
+            List<String> fields = classFields.get(classname);
+            if (fields != null) {
+                for (String fieldName : fields) {
+                    if (!paramNames.contains(fieldName)) {
+                        memberNames.add(fieldName);
+                    }
+                }
+            }
+            // Also add members assigned via parameters (for the struct return only)
+            List<String> allMemberNames = new ArrayList<>(memberNames);
+            for (CodegenParser.StatContext s : ctx.stat()) {
+                if (s instanceof CodegenParser.AssignStatContext) {
+                    CodegenParser.AssignStatContext asc = (CodegenParser.AssignStatContext)s;
+                    String lvalueText = asc.assignExpr().getChild(0).getText();
+                    String memberName = null;
+                    if (lvalueText.startsWith("this.")) {
+                        memberName = lvalueText.substring(5);
+                    } else {
+                        String styledLvalue = applyCodeStyle(tempName(lvalueText), SymbolStyle.Member);
+                        if (classScope.getMember(styledLvalue) != null || classScope.getMember(lvalueText) != null) {
+                            memberName = lvalueText;
+                        }
+                    }
+                    if (memberName != null) {
+                        String styledMemberName = applyCodeStyle(tempName(memberName), SymbolStyle.Member);
+                        if (paramNames.contains(styledMemberName) && !allMemberNames.contains(styledMemberName)) {
+                            allMemberNames.add(styledMemberName);
+                        }
+                    }
+                }
+            }
+            // Second pass: process all statements in order
+            // Member assignments become let mut declarations on first occurrence
+            // First, pre-declare any members that aren't directly assigned at the top level
+            // (e.g., assigned inside eval blocks, loops, etc.)
+            Set<String> declaredMembers = new HashSet<>();
+            // Pre-scan to find which members are directly assigned at top level
+            Set<String> directlyAssigned = new HashSet<>();
+            for (CodegenParser.StatContext s : ctx.stat()) {
+                if (s instanceof CodegenParser.AssignStatContext) {
+                    CodegenParser.AssignStatContext asc = (CodegenParser.AssignStatContext)s;
+                    String lvalueText = asc.assignExpr().getChild(0).getText();
+                    String memberName = null;
+                    if (lvalueText.startsWith("this.")) {
+                        memberName = lvalueText.substring(5);
+                    } else {
+                        String styledLvalue = applyCodeStyle(tempName(lvalueText), SymbolStyle.Member);
+                        if (classScope.getMember(styledLvalue) != null || classScope.getMember(lvalueText) != null) {
+                            memberName = lvalueText;
+                        }
+                    }
+                    if (memberName != null) {
+                        directlyAssigned.add(applyCodeStyle(tempName(memberName), SymbolStyle.Member));
+                    }
+                }
+            }
+            // Generate default declarations for members NOT directly assigned at top level
+            for (String memberName : memberNames) {
+                if (!directlyAssigned.contains(memberName)) {
+                    SymbolInfo memberInfo = classScope.getMember(memberName);
+                    if (memberInfo == null && classScope.members != null) {
+                        for (Map.Entry<String, SymbolInfo> entry : classScope.members.entrySet()) {
+                            if (applyCodeStyle(tempName(entry.getKey()), SymbolStyle.Member).equals(memberName)) {
+                                memberInfo = entry.getValue();
+                                break;
+                            }
+                        }
+                    }
+                    if (memberInfo != null) {
+                        String typeStr = memberInfo.getActualTypeName();
+                        // Generate appropriate default for the type
+                        String defaultValue;
+                        if (typeStr.startsWith("Vec<")) {
+                            defaultValue = "Vec::new()";
+                        } else if (typeStr.startsWith("HashMap<")) {
+                            defaultValue = "HashMap::new()";
+                        } else if (typeStr.equals("String")) {
+                            defaultValue = "String::new()";
+                        } else if (typeStr.equals("bool")) {
+                            defaultValue = "false";
+                        } else if (typeStr.equals("f64")) {
+                            defaultValue = "0.0f64";
+                        } else if (typeStr.contains("size") || typeStr.startsWith("i") || typeStr.startsWith("u")) {
+                            defaultValue = "0";
+                        } else {
+                            defaultValue = null; // Can't generate default, skip
+                        }
+                        if (defaultValue != null) {
+                            result.append(indent + "let mut " + memberName + ":" + typeStr + " = " + defaultValue + ";\n");
+                            declaredMembers.add(memberName);
+                        }
+                    }
+                }
+            }
+            // Now process statements in order
+            for (CodegenParser.StatContext s : ctx.stat()) {
+                if (s instanceof CodegenParser.AssignStatContext) {
+                    CodegenParser.AssignStatContext asc = (CodegenParser.AssignStatContext)s;
+                    String lvalueText = asc.assignExpr().getChild(0).getText();
+                    String memberName = null;
+                    if (lvalueText.startsWith("this.")) {
+                        memberName = lvalueText.substring(5);
+                    } else {
+                        String styledLvalue = applyCodeStyle(tempName(lvalueText), SymbolStyle.Member);
+                        if (classScope.getMember(styledLvalue) != null || classScope.getMember(lvalueText) != null) {
+                            memberName = lvalueText;
+                        }
+                    }
+                    if (memberName != null) {
+                        String styledMemberName = applyCodeStyle(tempName(memberName), SymbolStyle.Member);
+                        if (paramNames.contains(styledMemberName)) {
+                            // Parameter already provides the value, skip
+                            continue;
+                        }
+                        String value = asc.assignExpr().getChild(2).accept(this);
+                        if (!declaredMembers.contains(styledMemberName)) {
+                            // First assignment — emit let mut declaration
+                            declaredMembers.add(styledMemberName);
+                            SymbolInfo memberInfo = classScope.getMember(styledMemberName);
+                            if (memberInfo == null) {
+                                // Try finding by unstyled name
+                                if (classScope.members != null) {
+                                    for (Map.Entry<String, SymbolInfo> entry : classScope.members.entrySet()) {
+                                        if (applyCodeStyle(tempName(entry.getKey()), SymbolStyle.Member).equals(styledMemberName)) {
+                                            memberInfo = entry.getValue();
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (memberInfo != null) {
+                                String typeStr = memberInfo.getActualTypeName();
+                                result.append(indent + "let mut " + styledMemberName + ":" + typeStr + " = " + value + ";\n");
+                            } else {
+                                result.append(indent + "let mut " + styledMemberName + " = " + value + ";\n");
+                            }
+                        } else {
+                            // Subsequent assignment — just assign
+                            result.append(indent + styledMemberName + " = " + value + ";\n");
+                        }
+                        continue;
+                    }
+                }
+                // In constructor, replace self.member references with bare member names
+                // and suppress redundant assignments to pre-declared members
+                String stmtOutput = s.accept(this);
+                for (String mn : allMemberNames) {
+                    stmtOutput = stmtOutput.replace("self." + mn, mn);
+                }
+                // Remove lines that are just redundant re-assignments to pre-declared members
+                // e.g., "seeds = Vec::new();" when seeds was already declared with Vec::new()
+                String[] lines = stmtOutput.split("\n", -1);
+                StringBuilder filteredOutput = new StringBuilder();
+                for (int li = 0; li < lines.length; li++) {
+                    String trimmedLine = lines[li].trim();
+                    boolean isRedundantAssign = false;
+                    for (String mn : memberNames) {
+                        if (declaredMembers.contains(mn) && !directlyAssigned.contains(mn)) {
+                            if (trimmedLine.startsWith(mn + " = ") && trimmedLine.endsWith(";")) {
+                                isRedundantAssign = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (!isRedundantAssign) {
+                        if (filteredOutput.length() > 0 || !lines[li].isEmpty()) {
+                            filteredOutput.append(lines[li]);
+                            if (li < lines.length - 1) {
+                                filteredOutput.append("\n");
+                            }
+                        }
+                    }
+                }
+                result.append(filteredOutput);
+            }
+            // Generate struct return at the end
+            StringBuilder objectDef = new StringBuilder();
+            objectDef.append(indent + actualClassname + " {\n");
+            incrIndentLevel();
+            boolean isFirst = true;
+            for (String memberName : allMemberNames) {
+                if (!isFirst) {
+                    objectDef.append(",\n");
+                } else {
+                    isFirst = false;
+                }
+                objectDef.append(indent + memberName + ": " + memberName);
+            }
+            objectDef.append(",\n");
+            decrIndentLevel();
+            objectDef.append(indent + "}\n");
             result.append(objectDef);
+            inConstructor = false;
         } else {
             for (CodegenParser.StatContext s : ctx.stat()) {
                 result.append(s.accept(this));
@@ -998,8 +1185,13 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     public String visitMainBlock(CodegenParser.MainBlockContext ctx) {
         setCurrentContext(ctx);
         newScope(MAIN_SCOPE_TYPE, "");
+        boolean mainReturnsResult = pragmaDefined(MAIN_RETURNS_RESULT_PRAGMA);
         StringBuilder result = new StringBuilder();
-        result.append("fn main() ");
+        if (mainReturnsResult) {
+            result.append("fn main() -> Result<(), Box<dyn std::error::Error>> ");
+        } else {
+            result.append("fn main() ");
+        }
         appendBlockBegin(result);
         incrIndentLevel();
         if (pragmaDefined(USE_CMD_ARGS_PRAGMA)) {
@@ -1007,7 +1199,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         	requires.add("use std::env;");
         }
         result.append(visitChildren(ctx));
-//        result.append(indent + "return 0;\n");
+        if (mainReturnsResult) {
+            result.append(indent + "Ok(())\n");
+        }
         deleteScope();
         decrIndentLevel();
         appendBlockEnd(result);
@@ -1015,6 +1209,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     }
 
     protected Map<String, String> classImpls = new HashMap<String, String>();
+    protected Map<String, List<String>> classFields = new HashMap<String, List<String>>();
 // Lazy Statics are used to implement class variables since they are not supported in Rust
     protected static List<String> lazyStatics = new ArrayList<>();
     protected static List<String> globalAtomics = new ArrayList();
@@ -1031,13 +1226,27 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         result.append("struct ");
         result.append(scope.getStyledName());
         classImpls.put(className, "");
+        classFields.put(className, new ArrayList<String>());
         if (ctx.extendsClause() != null) result.append(" " + ctx.extendsClause().accept(this));
         if (ctx.implementsClause() != null) result.append(" " + ctx.implementsClause().accept(this));
         result.append(" ");
         appendBlockBegin(result);
         incrIndentLevel();
         for (CodegenParser.ClassMemberContext s : ctx.classMember()) {
-            result.append(s.accept(this));
+            String memberOutput = s.accept(this);
+            // Track non-empty, non-comment struct field names
+            if (!memberOutput.isEmpty() && !memberOutput.trim().startsWith("//") && !memberOutput.trim().startsWith("/*")) {
+                // Extract field name from output like "fieldname:type," or "fieldname:type"
+                String trimmed = memberOutput.trim();
+                int colonIdx = trimmed.indexOf(':');
+                if (colonIdx > 0) {
+                    String fieldName = trimmed.substring(0, colonIdx).trim();
+                    if (!fieldName.isEmpty() && !fieldName.contains(" ")) {
+                        classFields.get(className).add(fieldName);
+                    }
+                }
+            }
+            result.append(memberOutput);
         }
         decrIndentLevel();
         appendBlockEnd(result);
@@ -1219,7 +1428,11 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
         String expr = ctx.expr().accept(this);
-        result.append(indent + "while " + expr + " ");
+        if ("true".equals(expr)) {
+            result.append(indent + "loop ");
+        } else {
+            result.append(indent + "while " + expr + " ");
+        }
         appendBlockBegin(result);
         incrIndentLevel();
         newScope("While", expr);

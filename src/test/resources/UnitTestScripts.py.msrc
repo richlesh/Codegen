@@ -162,24 +162,24 @@ while j > 0 :
 	j -= 1
 <<<<<<<<<<<<<<<<<<<< FuncDeclTest
 #!/usr/bin/env python3;
-def Func1(a, b) :
+def func1(a, b) :
 	return a if b else 0
-def Func2(s) :
+def func2(s) :
 	return s + "!"
 
 # Begin Main
-a = Func1(326, True)
+a = func1(326, True)
 print(str(a))
-a = Func1(326, False)
+a = func1(326, False)
 print(str(a))
 s = "Hello"
-s2 = Func2(s)
-s3 = Func2("Goodbye")
+s2 = func2(s)
+s3 = func2("Goodbye")
 print(s2)
 print(s3)
 <<<<<<<<<<<<<<<<<<<< IfTest
 #!/usr/bin/env python3;
-def Func1(f) :
+def func1(f) :
 	if (f < 64.0) :
 		print("Less")
 	if (f < 64.0) :
@@ -195,11 +195,11 @@ def Func1(f) :
 
 # Begin Main
 f = 32.0
-Func1(f)
+func1(f)
 f = 64.0
-Func1(f)
+func1(f)
 f = 65.0
-Func1(f)
+func1(f)
 <<<<<<<<<<<<<<<<<<<< ListDeclTest
 #!/usr/bin/env python3;
 import Utils
@@ -212,9 +212,6 @@ SD = [None] * 10
 SE = []
 
 class Class1 :
-	ma = []
-	mb = []
-	mc = []
 	def __init__(self) :
 		self.ma = []
 		self.mb = [1, 2, 3, 4]
@@ -259,11 +256,6 @@ sd = {}
 se = {}
 
 class Class1 :
-	a = {}
-	b = {}
-	c = {}
-	d = {}
-	e = {}
 	def __init__(self) :
 		self.a = {
 			"a": 1,
@@ -339,20 +331,20 @@ class Class1 :
 f = 32.0
 g = 0.0
 h = -128.0
-print(str(Class1.s) + " " + str(Class1.t) + " " + str(Class1.u))
+print(str(load_atomic(Class1.s)) + " " + str(load_atomic(Class1.t)) + " " + str(load_atomic(Class1.u)))
 print(str(i) + " " + str(j) + " " + str(k) + " " + str(m))
-print(str(f) + " " + str(g) + " " + str(h) + " " + str(Class1.pi))
+print(str(f) + " " + str(g) + " " + str(h) + " " + str(load_atomic(Class1.pi)))
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 #!/usr/bin/env python3;
 import Utils
 
-def Func1(i) :
+def func1(i) :
 	match i :
 		case 1 :
 			print(str(1))
 		case 2 :
 			print(str(2))
-def Func2(c) :
+def func2(c) :
 	match c :
 		case "A"|"B"|"C" :
 			print("ABC")
@@ -360,7 +352,7 @@ def Func2(c) :
 			print("DEF")
 		case _ :
 			print("Default")
-def Func3(s) :
+def func3(s) :
 	match s :
 		case "Hello" :
 			print("Hello")
@@ -371,24 +363,24 @@ def Func3(s) :
 
 # Begin Main
 i = 1
-Func1(i)
+func1(i)
 i = 2
-Func1(i)
+func1(i)
 c = "A"
-Func2(c)
+func2(c)
 c = "B"
-Func2(c)
+func2(c)
 c = "C"
-Func2(c)
-Func2("D")
-Func2("E")
-Func2("F")
-Func2("G")
+func2(c)
+func2("D")
+func2("E")
+func2("F")
+func2("G")
 s = "Hello"
-Func3(s)
+func3(s)
 s = "Adios"
-Func3(s)
-Func3("Nothing")
+func3(s)
+func3("Nothing")
 <<<<<<<<<<<<<<<<<<<< TryCatchTest
 #!/usr/bin/env python3;
 import math

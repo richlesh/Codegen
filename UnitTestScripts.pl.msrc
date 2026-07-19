@@ -325,9 +325,9 @@ package Class1 {
 MAIN:
 {
 	my $a = [(undef) x 16];
-	push($a, 10);
-	push($a, 20);
-	push($a, 30);
+	push(@{$a}, 10);
+	push(@{$a}, 20);
+	push(@{$a}, 30);
 	pop(@{$a});
 	my $b = Clone::clone($a);
 	my $c = [1, 2, 3, 4];

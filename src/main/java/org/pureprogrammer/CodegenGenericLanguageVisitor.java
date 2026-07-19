@@ -224,6 +224,8 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     protected static final String USE_CMD_ARGS_PRAGMA = "UseCmdArgs";
     /** Pragma to include Pure Programmer Utils class */
     protected static final String USE_UTILS_PRAGMA = "UseUtils";
+    /** Pragma to make main function return a Result (Rust Only) */
+    protected static final String MAIN_RETURNS_RESULT_PRAGMA = "MainReturnsResult";
     
 /******************************************************************************
  * Generic scalar value types used in the meta language are:

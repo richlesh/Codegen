@@ -7,6 +7,7 @@
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 #[macro_use]
 extern crate lazy_static;
 #[macro_use]
@@ -65,11 +66,15 @@ impl Temperature {
 		return Temperature_KELVIN_TO_RANKINE;
 	}
 	fn new(temp_in_celsius:f64) -> Temperature {
+		let mut temperature_in_celsius:f64 = temp_in_celsius;
+		let mut private_int:isize = 5;
+		let mut protected_int:isize = 6;
+		let mut public_int:isize = 7;
 		Temperature {
-			temperature_in_celsius: temp_in_celsius,
-			private_int: 5,
-			protected_int: 6,
-			public_int: 7
+			temperature_in_celsius: temperature_in_celsius,
+			private_int: private_int,
+			protected_int: protected_int,
+			public_int: public_int,
 		}
 	}
 	fn get_celsius(&mut self) -> f64 {
@@ -104,8 +109,9 @@ struct Stack {
 }
 impl Stack {
 	fn new() -> Stack {
+		let mut stack:Vec<isize> = Vec::new();
 		Stack {
-			stack: Vec::new()
+			stack: stack,
 		}
 	}
 	fn push(&mut self, i:isize) -> () {
@@ -115,7 +121,7 @@ impl Stack {
 		return self.stack.pop().unwrap();
 	}
 	fn peek(&mut self) -> isize {
-		return *self.stack.last().unwrap();
+		return *self.stack.peek().unwrap();
 	}
 	fn size(&mut self) -> usize {
 		return self.stack.len();
@@ -143,8 +149,9 @@ struct Dictionary {
 }
 impl Dictionary {
 	fn new() -> Dictionary {
+		let mut dictionary:HashMap<String, String> = HashMap::new();
 		Dictionary {
-			dictionary: HashMap::new()
+			dictionary: dictionary,
 		}
 	}
 	fn add(&mut self, name:&str, phone:&str) -> () {
@@ -173,10 +180,12 @@ impl NameAndRank {
 	fn new(name:&str, rank:Rank) -> NameAndRank {
 		let mut d:Dictionary = Dictionary::new();
 		d.add(name, "555-5555");
+		let mut data:(String, Rank) = (name.to_string(), rank);
+		let mut dict:Dictionary = d;
 		NameAndRank {
-			data: (name.to_string(), rank),
+			data: data,
+			dict: dict,
 			rank: rank,
-			dict: d
 		}
 	}
 	fn get(&mut self) -> (String, Rank) {
@@ -186,7 +195,7 @@ impl NameAndRank {
 		return self.rank;
 	}
 	fn to_string(&mut self) -> String {
-		let mut result:&str = "";
+		let mut result:&'static str = "";
 		match self.data.1 {
 			Rank::Private => {
 				result = "Private ";
@@ -197,7 +206,6 @@ impl NameAndRank {
 			Rank::General => {
 				result = "General ";
 			}
-			_ => todo!()
 		}
 		return result.to_string() + &self.data.0;
 	}
@@ -212,7 +220,7 @@ enum Color {
 }
 
 fn pass_color_function(c:Color) -> String {
-	let mut result:&str = "";
+	let mut result:&'static str = "";
 	match c {
 		Color::Red => {
 			result = "red";
@@ -223,7 +231,6 @@ fn pass_color_function(c:Color) -> String {
 		Color::Blue => {
 			result = "blue";
 		}
-		_ => todo!()
 	}
 	return result.to_string();
 }
@@ -248,13 +255,13 @@ fn main() {
 	let mut t:Temperature = Temperature::new(0.0f64);
 
 	t.set_fahrenheit(-40.0f64);
-	println!("Celcius: {0}", t.get_celsius());
-	println!("Kelvin: {0}", t.get_kelvin());
-	println!("Fahrenheit: {0}", t.get_fahrenheit());
-	println!("Rankine: {0}", t.get_rankine());
-	println!("KELVIN_TO_RANKINE: {0}", Temperature_KELVIN_TO_RANKINE);
-	println!("Rankine/Kelvin: {0}", Temperature::ratio_rankine_over_kelvin());
-	println!("");
+	println!("{}", format!("Celcius: {0}", t.get_celsius()));
+	println!("{}", format!("Kelvin: {0}", t.get_kelvin()));
+	println!("{}", format!("Fahrenheit: {0}", t.get_fahrenheit()));
+	println!("{}", format!("Rankine: {0}", t.get_rankine()));
+	println!("{}", format!("KELVIN_TO_RANKINE: {0}", Temperature_KELVIN_TO_RANKINE));
+	println!("{}", format!("Rankine/Kelvin: {0}", Temperature::ratio_rankine_over_kelvin()));
+	println!();
 
 	let mut stack:Stack = Stack::new();
 	stack.push(1);

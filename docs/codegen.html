@@ -1,0 +1,1290 @@
+<html><head><meta charset="utf-8"><style>body { font-family: 'Calibri', sans-serif; font-size: 16pt; padding: 10px; line-height: 1.6; overflow-x: hidden; }h1, h2, h3 { color: #333; }code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: 'JetBrains Mono NL', monospace; font-size: 14pt; }pre { background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; font-family: 'JetBrains Mono NL', monospace; font-size: 14pt; line-height: 1.4; }pre code { background: none; padding: 0; border-radius: 0; }blockquote { border-left: 4px solid #ccc; margin-left: 0; padding-left: 16px; color: #666; }table { border-collapse: collapse; margin: 12px auto; }th, td { border: 1px solid #ddd; padding: 6px 12px; }td[align=left], th[align=left] { text-align: left; }td[align=center], th[align=center] { text-align: center; }td[align=right], th[align=right] { text-align: right; }th { background-color: #f0f0f0; font-weight: bold; }tr:nth-child(even) { background-color: #f9f9f9; }img { max-width: 75%; display: block; margin: 12px auto; }a { color: #0366d6; }li { margin: 0; padding: 0; }li p { margin: 0; display: inline; }ul, ol { padding-left: 24px; }input[type=checkbox] { margin-right: 6px; vertical-align: middle; }li:has(> input[type=checkbox]) { list-style-type: none; }mjx-container { overflow: visible !important; display: inline-block; vertical-align: middle; }mjx-container[display=true] { display: block; text-align: center; margin: 1em 0 !important; }mjx-container svg { overflow: visible; }</style><script>MathJax = {  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] },  svg: { fontCache: 'global' }};</script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script><script>window.addEventListener('scroll', function() {  var ratio = window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight);  if(window.java) window.java.onScroll(ratio);});document.addEventListener('click', function(e) {  var a = e.target.closest('a');  if(a && a.href && (a.href.startsWith('http://') || a.href.startsWith('https://'))) {    e.preventDefault();    if(window.java) window.java.openLink(a.href);  }});</script></head><body><link rel="stylesheet" href="styles.css">
+<h1 id="codegen-language-reference">Codegen Language Reference</h1>
+<p>Codegen is a generic programming language designed to be transpiled into multiple target languages including C++, Java, JavaScript, Perl, Python, Rust, and Swift. Programs are written in <code>.src</code> files using a keyword-prefixed syntax that maps to common programming constructs across all supported targets.</p>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#program-structure">Program Structure</a></li>
+<li><a href="#pragmas">Pragmas</a></li>
+<li><a href="#comments">Comments</a></li>
+<li><a href="#data-types">Data Types</a></li>
+<li><a href="#variable-declarations">Variable Declarations</a></li>
+<li><a href="#operators">Operators</a></li>
+<li><a href="#output">Output</a></li>
+<li><a href="#control-flow">Control Flow</a></li>
+<li><a href="#loops">Loops</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#classes">Classes</a></li>
+<li><a href="#enumerations">Enumerations</a></li>
+<li><a href="#exception-handling">Exception Handling</a></li>
+<li><a href="#conditional-compilation">Conditional Compilation</a></li>
+<li><a href="#built-in-functions">Built-in Functions</a></li>
+<li><a href="#passthrough">Passthrough</a></li>
+</ul>
+<hr />
+<h2 id="program-structure">Program Structure</h2>
+<p>Every Codegen program has a standard structure:</p>
+<pre><code>BeginProgram: ProgramName
+
+BeginMain:
+    ... statements ...
+EndMain
+EndProgram
+</code></pre>
+<p>Global declarations (variables, functions, classes, enums) can appear between <code>BeginProgram:</code> and <code>BeginMain:</code>.</p>
+<h3 id="example">Example</h3>
+<pre><code>BeginProgram: HelloWorld
+
+BeginMain:
+    PrintLine: &quot;Hello, World!&quot;
+EndMain
+EndProgram
+</code></pre>
+<hr />
+<h2 id="pragmas">Pragmas</h2>
+<p>Pragmas configure compiler behavior and are placed at the top of the file, before <code>BeginProgram:</code>.</p>
+<pre><code>Pragma: Name
+Pragma: Name = Value
+</code></pre>
+<h3 id="common-pragmas">Common Pragmas</h3>
+<table>
+<thead>
+<tr>
+<th>Pragma</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UseUnicode</code></td>
+<td>Enable Unicode/codepoint support</td>
+</tr>
+<tr>
+<td><code>UseCmdArgs</code></td>
+<td>Enable command-line argument handling</td>
+</tr>
+<tr>
+<td><code>UseUtils</code></td>
+<td>Include utility functions</td>
+</tr>
+</tbody>
+</table>
+<h3 id="example-1">Example</h3>
+<pre><code>Pragma: UseUnicode
+Pragma: UseCmdArgs
+Pragma: UseUtils
+
+BeginProgram: MyProgram
+...
+</code></pre>
+<hr />
+<h2 id="comments">Comments</h2>
+<h3 id="single-line-comment">Single-line Comment</h3>
+<p>Single line comments are passed through to the transpiled code.</p>
+<pre><code>Comment: This is a single-line comment
+</code></pre>
+<h3 id="block-comment">Block Comment</h3>
+<p>Block comments are passed through to the transpiled code.</p>
+<pre><code>BeginComment:
+This is a multi-line comment.
+It can span several lines.
+EndComment
+</code></pre>
+<h3 id="codegen-comments">Codegen Comments</h3>
+<p>Lines beginning with <code>#</code> (at column 0) are treated as Codegen source comments and are skipped.  They do not get put in the transpiled code.  These comments can also be placed at the end of code lines.</p>
+<pre><code># This is a single-line comment that gets discarded
+expr # inline comment
+</code></pre>
+<hr />
+<h2 id="data-types">Data Types</h2>
+<h3 id="scalar-types">Scalar Types</h3>
+<p>Scalar types are denoted with angle brackets:</p>
+<table>
+<thead>
+<tr>
+<th>Syntax</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;int&gt;</code></td>
+<td>Integer</td>
+</tr>
+<tr>
+<td><code>&lt;long&gt;</code></td>
+<td>Long integer</td>
+</tr>
+<tr>
+<td><code>&lt;double&gt;</code></td>
+<td>Double-precision floating point</td>
+</tr>
+<tr>
+<td><code>&lt;float&gt;</code></td>
+<td>Floating point</td>
+</tr>
+<tr>
+<td><code>&lt;string&gt;</code></td>
+<td>String</td>
+</tr>
+<tr>
+<td><code>&lt;char&gt;</code></td>
+<td>Character</td>
+</tr>
+<tr>
+<td><code>&lt;char*&gt;</code></td>
+<td>Character pointer / mutable string reference</td>
+</tr>
+<tr>
+<td><code>&lt;bool&gt;</code></td>
+<td>Boolean</td>
+</tr>
+<tr>
+<td><code>&lt;byte&gt;</code></td>
+<td>Byte</td>
+</tr>
+<tr>
+<td><code>&lt;short&gt;</code></td>
+<td>Short integer</td>
+</tr>
+<tr>
+<td><code>&lt;codepoint_t&gt;</code></td>
+<td>Unicode codepoint</td>
+</tr>
+<tr>
+<td><code>&lt;ifilehandle&gt;</code></td>
+<td>Input file handle</td>
+</tr>
+<tr>
+<td><code>&lt;ofilehandle&gt;</code></td>
+<td>Output file handle</td>
+</tr>
+<tr>
+<td><code>&lt;io_exception&gt;</code></td>
+<td>I/O exception type</td>
+</tr>
+</tbody>
+</table>
+<h3 id="optional-types">Optional Types</h3>
+<p>Append <code>?</code> to make any type optional (nullable):</p>
+<pre><code>&lt;int&gt;?        // optional int
+&lt;string&gt;?     // optional string
+≤Complex≥?    // optional user type
+</code></pre>
+<p>Use <code>!</code> to force-unwrap an optional value:</p>
+<pre><code>variable!
+</code></pre>
+<h3 id="list-types">List Types</h3>
+<p>Lists use square bracket notation:</p>
+<pre><code>[&lt;int&gt;]          // list of int
+[&lt;string&gt;]       // list of string
+[[&lt;int&gt;]?]       // list of optional lists of int (nested)
+</code></pre>
+<h3 id="map-types">Map Types</h3>
+<p>Maps use curly brace notation with key and value types separated by <code>|</code>:</p>
+<pre><code>{&lt;string&gt;|&lt;string&gt;}    // map from string to string
+{&lt;int&gt;|&lt;double&gt;}       // map from int to double
+</code></pre>
+<h3 id="tuple-types">Tuple Types</h3>
+<p>Tuples use angle-quote notation (<code>«»</code>) with types separated by <code>|</code>:</p>
+<pre><code>«&lt;string&gt;|&lt;int&gt;»             // tuple of string and int
+«&lt;int&gt;|&lt;double&gt;|&lt;string&gt;»    // tuple of int, double, and string
+</code></pre>
+<h3 id="user-defined-types">User-Defined Types</h3>
+<p>User types use the <code>≤≥</code> delimiters:</p>
+<pre><code>≤Complex≥       // user type Complex
+≤CompassPoint≥  // user type CompassPoint
+</code></pre>
+<hr />
+<h2 id="variable-declarations">Variable Declarations</h2>
+<h3 id="scalar-variables">Scalar Variables</h3>
+<pre><code>ScalarDecl: &lt;type&gt; name = value
+ScalarDecl: const &lt;type&gt; name = value
+ScalarDecl: final &lt;type&gt; name = value
+ScalarDecl: static &lt;type&gt; name = value
+</code></pre>
+<p>Multiple variables can be declared in one statement:</p>
+<pre><code>ScalarDecl: &lt;int&gt; x = 0, y = 1, z = 2
+</code></pre>
+<h3 id="modifiers">Modifiers</h3>
+<table>
+<thead>
+<tr>
+<th>Modifier</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>const</code> / <code>final</code></td>
+<td>Immutable variable</td>
+</tr>
+<tr>
+<td><code>static</code></td>
+<td>Static (class-level or global)</td>
+</tr>
+<tr>
+<td><code>auto</code></td>
+<td>Auto-inferred type (used in loops)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="list-variables">List Variables</h3>
+<p>Lists can be declared in various ways.  The first form creates an empty expandable list.  The second form creates a list initialized with values.  The third form is used to assign one list to another.  The final form declares a fixed size list.</p>
+<pre><code>ListDecl: [&lt;type&gt;] name                        // empty list
+ListDecl: [&lt;type&gt;] name := val1, val2, val3    // initialized list
+ListDecl: [&lt;type&gt;] name = expr                 // assign from expression
+ListDecl: [&lt;type&gt;] name[size]                  // sized list
+</code></pre>
+<h3 id="map-variables">Map Variables</h3>
+<p>Maps can be declared in various ways.  The first form declares an empty map.  The second creates a map that is pre-initialized with values.  The final form is for assigning one map to another.</p>
+<pre><code>MapDecl: {&lt;keyType&gt;|&lt;valueType&gt;} name               // empty map
+MapDecl: {&lt;keyType&gt;|&lt;valueType&gt;} name := k1=&gt;v1, k2=&gt;v2   // initialized map
+MapDecl: {&lt;keyType&gt;|&lt;valueType&gt;} name = expr         // assign from expression
+</code></pre>
+<h3 id="tuple-variables">Tuple Variables</h3>
+<p>Tuples are immutable so they must be intialized with values or with another tuple.</p>
+<pre><code>TupleDecl: «&lt;type1&gt;|&lt;type2&gt;» name := val1, val2
+TupleDecl: «&lt;type1&gt;|&lt;type2&gt;|&lt;type3&gt;» name = expr
+</code></pre>
+<h3 id="user-type-variables">User Type Variables</h3>
+<p>User defined variable types must be initialized with a value/args that would be passed to the constructor.  The <code>new</code> form creates a dynamically allocated object.</p>
+<pre><code>UserTypeDecl: ≤TypeName≥ name = new TypeName(args)
+UserTypeDecl: const ≤TypeName≥ name = value
+</code></pre>
+<h3 id="tuple-unpacking">Tuple Unpacking</h3>
+<pre><code>UnpackTuple: tupleExpr -&gt; var1, var2, var3
+</code></pre>
+<hr />
+<h2 id="operators">Operators</h2>
+<h3 id="assignment">Assignment</h3>
+<pre><code>Assign: variable = expr
+Assign: variable += expr
+Assign: variable -= expr
+Assign: variable *= expr
+Assign: variable /= expr
+Assign: variable %= expr
+Assign: variable &lt;&lt;= expr
+Assign: variable &gt;&gt;= expr
+Assign: variable &amp;= expr
+Assign: variable |= expr
+Assign: variable ^= expr
+Assign: variable &amp;&amp;&amp;= expr    // string concatenation assignment
+</code></pre>
+<h3 id="arithmetic-operators">Arithmetic Operators</h3>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+</code></td>
+<td>Addition</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>Subtraction</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>Multiplication</td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td>Division</td>
+</tr>
+<tr>
+<td><code>//</code></td>
+<td>Integer division</td>
+</tr>
+<tr>
+<td><code>%</code></td>
+<td>Modulus</td>
+</tr>
+<tr>
+<td><code>**</code></td>
+<td>Exponentiation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="comparison-operators-numeric">Comparison Operators (Numeric)</h3>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>==</code></td>
+<td>Equal to</td>
+</tr>
+<tr>
+<td><code>!=</code></td>
+<td>Not equal to</td>
+</tr>
+<tr>
+<td><code>&lt;</code></td>
+<td>Less than</td>
+</tr>
+<tr>
+<td><code>&gt;</code></td>
+<td>Greater than</td>
+</tr>
+<tr>
+<td><code>&lt;=</code></td>
+<td>Less than or equal</td>
+</tr>
+<tr>
+<td><code>&gt;=</code></td>
+<td>Greater than or equal</td>
+</tr>
+</tbody>
+</table>
+<h3 id="comparison-operators-string">Comparison Operators (String)</h3>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eq</code></td>
+<td>String equal</td>
+</tr>
+<tr>
+<td><code>ne</code></td>
+<td>String not equal</td>
+</tr>
+<tr>
+<td><code>lt</code></td>
+<td>String less than</td>
+</tr>
+<tr>
+<td><code>gt</code></td>
+<td>String greater than</td>
+</tr>
+<tr>
+<td><code>le</code></td>
+<td>String less than or equal</td>
+</tr>
+<tr>
+<td><code>ge</code></td>
+<td>String greater than or equal</td>
+</tr>
+</tbody>
+</table>
+<h3 id="regular-expression-operators">Regular Expression Operators</h3>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=~</code></td>
+<td>Matches regex</td>
+</tr>
+<tr>
+<td><code>!~</code></td>
+<td>Does not match regex</td>
+</tr>
+</tbody>
+</table>
+<h3 id="logical-operators">Logical Operators</h3>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>Logical AND</td>
+</tr>
+<tr>
+<td><code>||</code></td>
+<td>Logical OR</td>
+</tr>
+<tr>
+<td><code>!</code></td>
+<td>Logical NOT</td>
+</tr>
+</tbody>
+</table>
+<h3 id="bitwise-operators">Bitwise Operators</h3>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;</code></td>
+<td>Bitwise AND</td>
+</tr>
+<tr>
+<td><code>|</code></td>
+<td>Bitwise OR</td>
+</tr>
+<tr>
+<td><code>^</code></td>
+<td>Bitwise XOR</td>
+</tr>
+<tr>
+<td><code>~</code></td>
+<td>Bitwise NOT</td>
+</tr>
+<tr>
+<td><code>&lt;&lt;</code></td>
+<td>Left shift</td>
+</tr>
+<tr>
+<td><code>&gt;&gt;</code></td>
+<td>Arithmetic right shift</td>
+</tr>
+<tr>
+<td><code>&gt;&gt;&gt;</code></td>
+<td>Logical right shift</td>
+</tr>
+</tbody>
+</table>
+<h3 id="string-concatenation">String Concatenation</h3>
+<p>The <code>&amp;&amp;&amp;</code> operator concatenates strings:</p>
+<pre><code>ScalarDecl: &lt;string&gt; full = first &amp;&amp;&amp; &quot; &quot; &amp;&amp;&amp; last
+</code></pre>
+<h3 id="ternary-operator">Ternary Operator</h3>
+<pre><code>condition ? trueExpr : falseExpr
+</code></pre>
+<hr />
+<h2 id="output">Output</h2>
+<h3 id="print-no-newline">Print (no newline)</h3>
+<pre><code>Print: expr
+Print: expr1, expr2, expr3
+</code></pre>
+<h3 id="printline-with-newline">PrintLine (with newline)</h3>
+<pre><code>PrintLine: expr
+PrintLine: expr1, expr2, expr3
+PrintLine:                        // prints just a newline
+</code></pre>
+<h3 id="formatted-output">Formatted Output</h3>
+<p>Use the <code>format()</code> function with positional format specifiers:</p>
+<pre><code>PrintLine: format(&quot;{0:d} + {1:d} = {2:d}&quot;, a, b, a + b)
+PrintLine: format(&quot;{0:s} is {1:.2f}&quot;, name, value)
+</code></pre>
+<p>Format specifiers follow the pattern <code>{index:format}</code>:</p>
+<ul>
+<li><code>d</code> — integer</li>
+<li><code>f</code> — floating point</li>
+<li><code>.Nf</code> — floating point with N decimal places</li>
+<li><code>s</code> — string</li>
+<li><code>c</code> — character</li>
+<li><code>x</code> — hexadecimal</li>
+</ul>
+<hr />
+<h2 id="control-flow">Control Flow</h2>
+<h3 id="if--elseif--else">If / ElseIf / Else</h3>
+<pre><code>BeginIf: condition
+    ... statements ...
+ElseIf: condition
+    ... statements ...
+Else:
+    ... statements ...
+EndIf
+</code></pre>
+<h3 id="switch--case">Switch / Case</h3>
+<pre><code>BeginSwitch: expr
+    Case: value1
+        ... statements ...
+    Case: value2, value3
+        ... statements ...
+    Default:
+        ... statements ...
+EndSwitch
+</code></pre>
+<h3 id="break-and-continue">Break and Continue</h3>
+<pre><code>Break:
+Continue:
+</code></pre>
+<hr />
+<h2 id="loops">Loops</h2>
+<h3 id="for-loop-with-range">For Loop with Range</h3>
+<pre><code>BeginFor: auto i in XRANGE(start, end)
+    ... statements ...
+EndFor
+
+BeginFor: &lt;int&gt; i in IRANGE(start, end)
+    ... statements ...
+EndFor
+
+BeginFor: &lt;int&gt; i in IRANGE(start, end, step)
+    ... statements ...
+EndFor
+</code></pre>
+<p><strong>Range functions:</strong></p>
+<ul>
+<li><code>XRANGE(start, end)</code> — exclusive of end (like Python's <code>range</code>)</li>
+<li><code>XRANGE(start, end, step)</code> — exclusive of end with step</li>
+<li><code>IRANGE(start, end)</code> — inclusive of end</li>
+<li><code>IRANGE(start, end, step)</code> — inclusive with step</li>
+<li><code>FRANGE(start, end, step)</code> — floating-point range</li>
+</ul>
+<h3 id="c-style-for-loop">C-style For Loop</h3>
+<pre><code>BeginFor: initExpr; condExpr; incrExpr
+    ... statements ...
+EndFor
+</code></pre>
+<h3 id="for-each-loop">For-Each Loop</h3>
+<pre><code>BeginForEach: auto item in collection
+    ... statements ...
+EndForEach
+</code></pre>
+<h3 id="while-loop">While Loop</h3>
+<pre><code>BeginWhile: condition
+    ... statements ...
+EndWhile
+</code></pre>
+<h3 id="do-while-loop">Do-While Loop</h3>
+<pre><code>BeginDoWhile:
+    ... statements ...
+EndDoWhile: condition
+</code></pre>
+<hr />
+<h2 id="functions">Functions</h2>
+<h3 id="function-definition">Function Definition</h3>
+<pre><code>BeginFunction: returnType functionName(argType1 arg1, argType2 arg2)
+    ... statements ...
+    Return: value
+EndFunction
+</code></pre>
+<h3 id="void-functions">Void Functions</h3>
+<pre><code>BeginFunction: void doSomething(&lt;int&gt; x)
+    PrintLine: x
+EndFunction
+</code></pre>
+<h3 id="static-functions">Static Functions</h3>
+<pre><code>BeginFunction: static void helper(&lt;int&gt; n)
+    ... statements ...
+EndFunction
+</code></pre>
+<h3 id="async-functions">Async Functions</h3>
+<pre><code>BeginFunction: async void readFile(&lt;string&gt; path) throws &lt;io_exception&gt;
+    ... statements ...
+EndFunction
+</code></pre>
+<h3 id="function-calls">Function Calls</h3>
+<pre><code>Statement: functionName(arg1, arg2)
+Expression: functionName(arg1, arg2)
+</code></pre>
+<h3 id="functions-returning-collections">Functions Returning Collections</h3>
+<pre><code>BeginFunction: [&lt;string&gt;] reverseList([&lt;string&gt;] x)
+    ListDecl: [&lt;string&gt;] y
+    ...
+    Return: y
+EndFunction
+</code></pre>
+<h3 id="inout-parameters">Inout Parameters</h3>
+<p>Use <code>inout</code> for pass-by-reference parameters:</p>
+<pre><code>BeginFunction: void swap(inout &lt;int&gt; a, inout &lt;int&gt; b)
+    ...
+EndFunction
+</code></pre>
+<h3 id="variadic-arguments">Variadic Arguments</h3>
+<pre><code>BeginFunction: void printAll(&lt;string&gt; first, ...)
+    ...
+EndFunction
+</code></pre>
+<hr />
+<h2 id="classes">Classes</h2>
+<h3 id="class-definition">Class Definition</h3>
+<pre><code>BeginClass: ClassName
+Private:
+    ScalarDecl: &lt;type&gt; field1
+    ScalarDecl: &lt;type&gt; field2
+
+Public:
+    BeginFunction: void __INIT(&lt;type&gt; param1, &lt;type&gt; param2)
+        Assign: field1 = param1
+        Assign: field2 = param2
+    EndFunction
+
+    BeginFunction: &lt;type&gt; methodName()
+        Return: field1
+    EndFunction
+EndClass
+</code></pre>
+<h3 id="key-features">Key Features</h3>
+<ul>
+<li><strong>Constructor:</strong> Named <code>__INIT</code></li>
+<li><strong>Access modifiers:</strong> <code>Public:</code>, <code>Private:</code>, <code>Protected:</code></li>
+<li><strong>Inheritance:</strong> <code>BeginClass: Child extends Parent</code></li>
+<li><strong>Interfaces:</strong> <code>BeginClass: MyClass implements Interface1, Interface2</code></li>
+<li><strong><code>this</code> keyword:</strong> Reference the current object</li>
+</ul>
+<h3 id="object-creation-and-method-calls">Object Creation and Method Calls</h3>
+<pre><code>UserTypeDecl: ≤ClassName≥ obj = new ClassName(arg1, arg2)
+Statement: obj.methodName()
+ScalarDecl: &lt;type&gt; result = obj.methodName()
+PrintLine: obj.toString()
+</code></pre>
+<h3 id="method-chaining">Method Chaining</h3>
+<pre><code>PrintLine: a.add(b).toString()
+</code></pre>
+<hr />
+<h2 id="enumerations">Enumerations</h2>
+<h3 id="enum-definition">Enum Definition</h3>
+<pre><code>BeginEnum: EnumName := VALUE1, VALUE2, VALUE3
+</code></pre>
+<h3 id="enum-with-explicit-values">Enum with Explicit Values</h3>
+<pre><code>BeginEnum: Color := RED = 1, GREEN = 2, YELLOW = 3, BLUE = 4
+</code></pre>
+<h3 id="enum-usage">Enum Usage</h3>
+<pre><code>UserTypeDecl: ≤EnumName≥ var = EnumName::VALUE1
+</code></pre>
+<h3 id="static-enum-access">Static Enum Access</h3>
+<pre><code>CompassPoint::NORTH
+Color::RED
+</code></pre>
+<h3 id="enum-utility-functions">Enum Utility Functions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enumToString(e)</code></td>
+<td>Convert enum value to string</td>
+</tr>
+<tr>
+<td><code>enumToInt(e)</code></td>
+<td>Convert enum value to integer</td>
+</tr>
+<tr>
+<td><code>intToEnum(&quot;EnumName&quot;, n)</code></td>
+<td>Convert integer to enum value</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="exception-handling">Exception Handling</h2>
+<h3 id="try--catch">Try / Catch</h3>
+<pre><code>BeginTry:
+    CanThrow: riskyOperation()
+Catch: &lt;exception_type&gt; variableName
+    ... handle error ...
+Catch: ...
+    ... catch-all handler ...
+EndTry
+</code></pre>
+<h3 id="throwing-exceptions">Throwing Exceptions</h3>
+<pre><code>Throw: &lt;io_exception&gt; : &quot;Error message&quot;
+</code></pre>
+<h3 id="finally--defer">Finally / Defer</h3>
+<pre><code>BeginTry:
+    BeginFinally:
+        ... cleanup code ...
+    EndFinally
+    CanThrow: riskyOperation()
+Catch: &lt;io_exception&gt; ex
+    PrintLine: exception_msg(ex)
+EndTry
+</code></pre>
+<h3 id="functions-that-throw">Functions That Throw</h3>
+<pre><code>BeginFunction: void readFile(&lt;string&gt; path) throws &lt;io_exception&gt;
+    ...
+EndFunction
+</code></pre>
+<h3 id="canthrow-statement">CanThrow Statement</h3>
+<p>Use <code>CanThrow:</code> to mark expressions that may throw exceptions:</p>
+<pre><code>CanThrow: await readTextFile(filespec)
+CanThrow: result = dangerousFunction()
+</code></pre>
+<hr />
+<h2 id="conditional-compilation">Conditional Compilation</h2>
+<p>The <code>BeginEval</code> / <code>EndEval</code> construct allows language-specific code paths. This is essential because target languages sometimes require different approaches for the same operation.</p>
+<pre><code>BeginEval: language =~ m/py|swift/
+    ... Python/Swift specific code ...
+ElseIfEval: language =~ m/cpp|java/
+    ... C++/Java specific code ...
+ElseEval:
+    ... default code for other languages ...
+EndEval
+</code></pre>
+<h3 id="eval-expressions">Eval Expressions</h3>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>language =~ m/pattern/</code></td>
+<td>Language matches regex</td>
+</tr>
+<tr>
+<td><code>language !~ m/pattern/</code></td>
+<td>Language doesn't match regex</td>
+</tr>
+<tr>
+<td><code>pragma_name</code></td>
+<td>Pragma is defined/true</td>
+</tr>
+<tr>
+<td><code>!pragma_name</code></td>
+<td>Pragma is not defined/false</td>
+</tr>
+<tr>
+<td><code>pragma == value</code></td>
+<td>Pragma equals integer value</td>
+</tr>
+<tr>
+<td><code>pragma eq &quot;value&quot;</code></td>
+<td>Pragma equals string value</td>
+</tr>
+<tr>
+<td><code>true</code> / <code>false</code></td>
+<td>Boolean literals</td>
+</tr>
+</tbody>
+</table>
+<h3 id="language-codes">Language Codes</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Language</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cpp</code></td>
+<td>C++</td>
+</tr>
+<tr>
+<td><code>java</code></td>
+<td>Java</td>
+</tr>
+<tr>
+<td><code>js</code></td>
+<td>JavaScript</td>
+</tr>
+<tr>
+<td><code>pl</code></td>
+<td>Perl</td>
+</tr>
+<tr>
+<td><code>py</code></td>
+<td>Python</td>
+</tr>
+<tr>
+<td><code>rs</code></td>
+<td>Rust</td>
+</tr>
+<tr>
+<td><code>swift</code></td>
+<td>Swift</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="built-in-functions">Built-in Functions</h2>
+<h3 id="type-casting">Type Casting</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>string(expr)</code></td>
+<td>Convert to string</td>
+</tr>
+<tr>
+<td><code>int(expr)</code></td>
+<td>Convert to int</td>
+</tr>
+<tr>
+<td><code>long(expr)</code></td>
+<td>Convert to long</td>
+</tr>
+<tr>
+<td><code>double(expr)</code></td>
+<td>Convert to double</td>
+</tr>
+<tr>
+<td><code>char(expr)</code></td>
+<td>Convert to char</td>
+</tr>
+<tr>
+<td><code>byte(expr)</code></td>
+<td>Convert to byte</td>
+</tr>
+<tr>
+<td><code>short(expr)</code></td>
+<td>Convert to short</td>
+</tr>
+<tr>
+<td><code>int16(expr)</code></td>
+<td>Convert to 16-bit int</td>
+</tr>
+<tr>
+<td><code>int32(expr)</code></td>
+<td>Convert to 32-bit int</td>
+</tr>
+<tr>
+<td><code>int64(expr)</code></td>
+<td>Convert to 64-bit int</td>
+</tr>
+</tbody>
+</table>
+<h3 id="null-check">Null Check</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>isNull(expr)</code></td>
+<td>Check if value is null</td>
+</tr>
+</tbody>
+</table>
+<h3 id="collection-functions">Collection Functions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>listsize(list)</code></td>
+<td>Get list size</td>
+</tr>
+<tr>
+<td><code>mapsize(map)</code></td>
+<td>Get map size</td>
+</tr>
+<tr>
+<td><code>mapkeys(map)</code></td>
+<td>Get map keys</td>
+</tr>
+<tr>
+<td><code>mapkeysAsList(map)</code></td>
+<td>Get map keys as a list</td>
+</tr>
+<tr>
+<td><code>push(list, value)</code></td>
+<td>Append to list</td>
+</tr>
+<tr>
+<td><code>isEmptyMap(map)</code></td>
+<td>Check if map is empty</td>
+</tr>
+<tr>
+<td><code>mapContains(map, key)</code></td>
+<td>Check if map contains key</td>
+</tr>
+<tr>
+<td><code>mapRemove(map, key)</code></td>
+<td>Remove key from map</td>
+</tr>
+<tr>
+<td><code>listToString(list)</code></td>
+<td>Convert list to string</td>
+</tr>
+<tr>
+<td><code>mapToString(map)</code></td>
+<td>Convert map to string</td>
+</tr>
+<tr>
+<td><code>tupleToString(tuple)</code></td>
+<td>Convert tuple to string</td>
+</tr>
+<tr>
+<td><code>tuple(v1, v2, ...)</code></td>
+<td>Create a tuple</td>
+</tr>
+</tbody>
+</table>
+<h3 id="string-functions">String Functions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>strlen(str)</code></td>
+<td>Get string length</td>
+</tr>
+<tr>
+<td><code>find(str, substr)</code></td>
+<td>Find substring position</td>
+</tr>
+<tr>
+<td><code>char_at(str, index)</code></td>
+<td>Get character at index</td>
+</tr>
+<tr>
+<td><code>codepoint_at(str, index)</code></td>
+<td>Get codepoint at index</td>
+</tr>
+<tr>
+<td><code>tolower(c)</code></td>
+<td>Convert to lowercase</td>
+</tr>
+<tr>
+<td><code>toupper(c)</code></td>
+<td>Convert to uppercase</td>
+</tr>
+<tr>
+<td><code>format(fmt, ...)</code></td>
+<td>Formatted string</td>
+</tr>
+</tbody>
+</table>
+<h3 id="conversion-functions">Conversion Functions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stoi_w_default(str, default)</code></td>
+<td>String to int with default</td>
+</tr>
+<tr>
+<td><code>stol_w_default(str, default)</code></td>
+<td>String to long with default</td>
+</tr>
+<tr>
+<td><code>stod_w_default(str, default)</code></td>
+<td>String to double with default</td>
+</tr>
+<tr>
+<td><code>Double(x)</code></td>
+<td>Cast to double</td>
+</tr>
+</tbody>
+</table>
+<h3 id="math-functions">Math Functions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sqrt(x)</code></td>
+<td>Square root</td>
+</tr>
+<tr>
+<td><code>pow(x, y)</code></td>
+<td>Power</td>
+</tr>
+<tr>
+<td><code>exp(x)</code></td>
+<td>Exponential</td>
+</tr>
+<tr>
+<td><code>log(x)</code></td>
+<td>Natural logarithm</td>
+</tr>
+<tr>
+<td><code>sin(x)</code></td>
+<td>Sine</td>
+</tr>
+<tr>
+<td><code>cos(x)</code></td>
+<td>Cosine</td>
+</tr>
+<tr>
+<td><code>atan(x)</code></td>
+<td>Arctangent</td>
+</tr>
+<tr>
+<td><code>abs(x)</code></td>
+<td>Absolute value</td>
+</tr>
+<tr>
+<td><code>max(a, b)</code></td>
+<td>Maximum</td>
+</tr>
+<tr>
+<td><code>min(a, b)</code></td>
+<td>Minimum</td>
+</tr>
+<tr>
+<td><code>sgn(x)</code></td>
+<td>Sign function</td>
+</tr>
+<tr>
+<td><code>pi()</code></td>
+<td>Pi constant</td>
+</tr>
+</tbody>
+</table>
+<h3 id="io-functions">I/O Functions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>openFileRead(path)</code></td>
+<td>Open file for reading</td>
+</tr>
+<tr>
+<td><code>close(handle)</code></td>
+<td>Close file handle</td>
+</tr>
+<tr>
+<td><code>getcodepoint(var, handle)</code></td>
+<td>Read a codepoint</td>
+</tr>
+<tr>
+<td><code>putcodepoint(cp)</code></td>
+<td>Write a codepoint</td>
+</tr>
+<tr>
+<td><code>utf8mode(handle)</code></td>
+<td>Set UTF-8 mode</td>
+</tr>
+<tr>
+<td><code>isBad(handle)</code></td>
+<td>Check if file handle is invalid</td>
+</tr>
+</tbody>
+</table>
+<h3 id="program-functions">Program Functions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>program_arg(n)</code></td>
+<td>Get command-line argument n</td>
+</tr>
+<tr>
+<td><code>program_args_equal(n)</code></td>
+<td>Check if arg count equals n</td>
+</tr>
+<tr>
+<td><code>program_args_not_equal(n)</code></td>
+<td>Check if arg count doesn't equal n</td>
+</tr>
+<tr>
+<td><code>exit(code)</code></td>
+<td>Exit program with code</td>
+</tr>
+<tr>
+<td><code>toOwned(expr)</code></td>
+<td>Create an owned copy of value</td>
+</tr>
+<tr>
+<td><code>global(var)</code></td>
+<td>Declare access to global variable</td>
+</tr>
+</tbody>
+</table>
+<h3 id="constants">Constants</h3>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PROGRAM_NAME</code></td>
+<td>Program name</td>
+</tr>
+<tr>
+<td><code>ARGC</code></td>
+<td>Argument count</td>
+</tr>
+<tr>
+<td><code>EOF</code></td>
+<td>End of file marker</td>
+</tr>
+<tr>
+<td><code>STRING_NOT_FOUND</code></td>
+<td>String search not-found sentinel</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="passthrough">Passthrough</h2>
+<p>Passthrough allows embedding target-language-specific code directly:</p>
+<pre><code>Statement: @@@target_language_code@@@
+</code></pre>
+<p>This is typically used within <code>BeginEval</code> blocks for language-specific operations.</p>
+<hr />
+<h2 id="subscript-access">Subscript Access</h2>
+<h3 id="list-subscript">List Subscript</h3>
+<pre><code>list[index]
+</code></pre>
+<h3 id="map-lookup">Map Lookup</h3>
+<pre><code>map{key}
+</code></pre>
+<h3 id="tuple-subscript">Tuple Subscript</h3>
+<p>Tuples use 1-based indexing with angle quotes:</p>
+<pre><code>tuple«1»    // first element
+tuple«2»    // second element
+</code></pre>
+<hr />
+<h2 id="object-instantiation">Object Instantiation</h2>
+<pre><code>new ClassName(arg1, arg2)
+new List [&lt;type&gt;](args)
+new Map {&lt;keyType&gt;|&lt;valueType&gt;}(entries)
+</code></pre>
+<hr />
+<h2 id="static-members">Static Members</h2>
+<p>Static members and methods are accessed with the <code>::</code> operator:</p>
+<pre><code>ClassName::MEMBER
+ClassName::methodName(args)
+</code></pre>
+<hr />
+<h2 id="assertions-and-contracts">Assertions and Contracts</h2>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Assertion: expr</code></td>
+<td>Runtime assertion</td>
+</tr>
+<tr>
+<td><code>Assertion: expr : &quot;message&quot;</code></td>
+<td>Assertion with message</td>
+</tr>
+<tr>
+<td><code>Precondition: expr : &quot;message&quot;</code></td>
+<td>Function precondition</td>
+</tr>
+<tr>
+<td><code>Postcondition: expr : &quot;message&quot;</code></td>
+<td>Function postcondition</td>
+</tr>
+<tr>
+<td><code>Invariant: expr : &quot;message&quot;</code></td>
+<td>Loop/class invariant</td>
+</tr>
+</tbody>
+</table>
+<h3 id="example-2">Example</h3>
+<pre><code>BeginFunction: ≤Complex≥ recip()
+    ScalarDecl: final &lt;double&gt; magSquared = real * real + imaginary * imaginary
+    Precondition: magSquared != 0. : &quot;Can't compute reciprocal of 0+0i&quot;
+    Return: new Complex(real / magSquared, -imaginary / magSquared)
+EndFunction
+</code></pre>
+<hr />
+<h2 id="blocks">Blocks</h2>
+<p>Group statements in a block:</p>
+<pre><code>BeginBlock:
+    ... statements ...
+EndBlock
+</code></pre>
+<hr />
+<h2 id="debug-statement">Debug Statement</h2>
+<pre><code>Debug: expr
+Debug: condition : expr1, expr2
+</code></pre>
+<hr />
+<h2 id="delete-statement">Delete Statement</h2>
+<pre><code>Delete: object
+</code></pre>
+<hr />
+<h2 id="complete-example">Complete Example</h2>
+<pre><code>BeginComment:
+This program demonstrates the Chromatic Scale using
+math and list operations.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: ChromaticScale
+
+ScalarDecl: const &lt;double&gt; A0_frequency = 27.5
+ListDecl: [&lt;string&gt;] chromatic_scale := &quot;A&quot;,&quot;A#&quot;,&quot;B&quot;,&quot;C&quot;,&quot;C#&quot;,&quot;D&quot;,&quot;D#&quot;,&quot;E&quot;,&quot;F&quot;,&quot;F#&quot;,&quot;G&quot;,&quot;G#&quot;
+ScalarDecl: const &lt;string&gt; output_fmt = &quot;{0:s}{1:d} = {2:.4f} Hz&quot;
+
+BeginMain:
+    ScalarDecl: &lt;int&gt; octave = 4
+    BeginIf: program_args_equal(1)
+        Assign: octave = stoi_w_default(program_arg(1), 0)
+    EndIf
+
+    ScalarDecl: const &lt;double&gt; half_step = pow(2.0, 1.0/12.0)
+    ScalarDecl: &lt;double&gt; frequency = A0_frequency
+    BeginIf: octave &gt; 0
+        Assign: frequency *= pow(2.0, Double(octave))
+    EndIf
+    BeginFor: &lt;int&gt; i in XRANGE(0, 12)
+        BeginIf: chromatic_scale[i] eq &quot;C&quot;
+            Assign: octave += 1
+        EndIf
+        PrintLine: format(output_fmt, chromatic_scale[i], octave, frequency)
+        Assign: frequency *= half_step
+    EndFor
+    PrintLine: format(output_fmt, chromatic_scale[0], octave, frequency)
+EndMain
+EndProgram
+</code></pre>
+<hr />
+<h2 id="code-generation">Code Generation</h2>
+<p>To generate target language source from a <code>.src</code> file:</p>
+<pre><code class="language-bash">./codegen.sh ProgramName cpp|java|js|pl|py|rs|swift
+</code></pre>
+<p>To compile and run the generated code:</p>
+<pre><code class="language-bash">./compile_and_run.sh ProgramName cpp|java|js|pl|py|rs|swift
+</code></pre>
+<p>©2026 Richard Lesh.  All rights reserved.</p>
+<p><a href="https://pureprogrammer.org/Codegen/docs">Codegen</a> | <a href="https://glowingcat.com/CodegenIDE">CodgenIDE</a> | <a href="https://pureprogrammer.org">Pure Programmer</a>    | <a href="https://glowingcat.com">Glowing Cat Software</a></p>
+</body></html>

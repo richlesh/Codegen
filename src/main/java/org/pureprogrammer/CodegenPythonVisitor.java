@@ -187,7 +187,13 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
             else if (singleInitializer != null)
                 result.append(" = " + singleInitializer);
         } else if (type.isListType()) {
-            if (isConst) result.append(CONST + info.getStyledName());
+            if (isClassDefScope()) {
+                if (isStatic) {
+                    result.append(info.getStyledName());
+                } else {
+                    return "";
+                }
+            } else if (isConst) result.append(CONST + info.getStyledName());
             else if (isStatic) result.append(GLOBAL + info.getStyledName());
             else result.append(LOCAL + info.getStyledName());
             if (initializerList != null) {
@@ -199,7 +205,13 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
                 result.append(singleInitializer);
             }
         } else if (type.isMapType()) {
-            if (isConst) result.append(CONST + info.getStyledName());
+            if (isClassDefScope()) {
+                if (isStatic) {
+                    result.append(info.getStyledName());
+                } else {
+                    return "";
+                }
+            } else if (isConst) result.append(CONST + info.getStyledName());
             else if (isStatic) result.append(GLOBAL + info.getStyledName());
             else result.append(LOCAL + info.getStyledName());
             if (initializerList != null) {
@@ -213,7 +225,13 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
                 result.append(singleInitializer); 
             }
         } else if (type.isTupleType()) {
-            if (isConst) result.append(CONST + info.getStyledName());
+            if (isClassDefScope()) {
+                if (isStatic) {
+                    result.append(info.getStyledName());
+                } else {
+                    return "";
+                }
+            } else if (isConst) result.append(CONST + info.getStyledName());
             else if (isStatic) result.append(GLOBAL + info.getStyledName());
             else result.append(LOCAL + info.getStyledName());
             if (initializerList != null) {
@@ -659,10 +677,6 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         result.append(" ");
         appendBlockBegin(result);
         incrIndentLevel();
-        newScope("For", ctx.range().getText());
-        if (loopVarType != null) {
-            addLocalSymbol(loopVarType, loopVar, false, null, SymbolStyle.LocalVariable);
-        }
         for (CodegenParser.StatContext s : ctx.stat()) {
             result.append(s.accept(this));
         }

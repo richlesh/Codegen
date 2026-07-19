@@ -27,7 +27,21 @@ INT func1AndFunc2(INT anInt, BOOLEAN aBool) noexcept {
 	return aBool ? anInt : 0;
 }
 enum ColorRedGreenBlue {
-	RED_GREEN,GREEN_BLUE,BLUE_GREEN,RED = 10,GREEN,BLUE
+	RED_GREEN,GREEN_BLUE,BLUE_GREEN,RED = 10,GREEN,BLUE;
+
+	private static Map<Integer, Color_red_green_blue_C> byValue = new HashMap<>();
+	static {
+	    for (Color_red_green_blue_C e: values()) {
+	        byValue.put(e.value, e);
+	    }
+	}
+	public final int value;
+	private Color_red_green_blue_C(int v) { value = v; }
+	public int value() { return value; }
+	public static Color_red_green_blue_C valueOf(int i) {
+	    Color_red_green_blue_C result = byValue.get(i);
+	    return result;
+	}
 }
 class ClassOneTwo {
 public:
@@ -76,10 +90,38 @@ MAIN {
 }
 <<<<<<<<<<<<<<<<<<<< EnumDeclTest
 enum ColorRedGreenBlue {
-	RED_GREEN,GREEN_BLUE,BLUE_GREEN,RED = 10,GREEN,BLUE
+	RED_GREEN,GREEN_BLUE,BLUE_GREEN,RED = 10,GREEN,BLUE;
+
+	private static Map<Integer, Color_red_green_blue_C> byValue = new HashMap<>();
+	static {
+	    for (Color_red_green_blue_C e: values()) {
+	        byValue.put(e.value, e);
+	    }
+	}
+	public final int value;
+	private Color_red_green_blue_C(int v) { value = v; }
+	public int value() { return value; }
+	public static Color_red_green_blue_C valueOf(int i) {
+	    Color_red_green_blue_C result = byValue.get(i);
+	    return result;
+	}
 }
 enum DaysOfWeek {
-	MONDAY = 0,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY
+	MONDAY = 0,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY;
+
+	private static Map<Integer, Days_of_Week_C> byValue = new HashMap<>();
+	static {
+	    for (Days_of_Week_C e: values()) {
+	        byValue.put(e.value, e);
+	    }
+	}
+	public final int value;
+	private Days_of_Week_C(int v) { value = v; }
+	public int value() { return value; }
+	public static Days_of_Week_C valueOf(int i) {
+	    Days_of_Week_C result = byValue.get(i);
+	    return result;
+	}
 }
 MAIN {
 	PRINTLINE ColorRedGreenBlue.GREEN_BLUE;
@@ -91,21 +133,21 @@ MAIN {
 	PRINTLINE DaysOfWeek.TUESDAY;
 	value = enumToInt(DaysOfWeek.THURSDAY);
 	PRINTLINE TO_STRING(value);
-	const DaysOfWeek dow = DaysOfWeek.WEDNESDAY;
-	PRINTLINE dow;
-	value = enumToInt(dow);
+	const DaysOfWeek DOW = DaysOfWeek.WEDNESDAY;
+	PRINTLINE DOW;
+	value = enumToInt(DOW);
 	PRINTLINE TO_STRING(value);
-	const ColorRedGreenBlue color = intToEnum(ColorRedGreenBlue,12);
-	PRINTLINE color;
-	value = enumToInt(color);
+	const ColorRedGreenBlue COLOR = intToEnum(ColorRedGreenBlue,12);
+	PRINTLINE COLOR;
+	value = enumToInt(COLOR);
 	PRINTLINE TO_STRING(value);
-	const DaysOfWeek dow2 = intToEnum(DaysOfWeek,3);
-	PRINTLINE dow2;
-	value = enumToInt(dow2);
+	const DaysOfWeek DOW2 = intToEnum(DaysOfWeek,3);
+	PRINTLINE DOW2;
+	value = enumToInt(DOW2);
 	PRINTLINE TO_STRING(value);
-	BOOLEAN b = dow == dow2;
+	BOOLEAN b = DOW == DOW2;
 	PRINTLINE (b ? "TRUE" : "FALSE");
-	b = dow == DaysOfWeek.WEDNESDAY;
+	b = DOW == DaysOfWeek.WEDNESDAY;
 	PRINTLINE (b ? "TRUE" : "FALSE");
 }
 <<<<<<<<<<<<<<<<<<<< EvalTest
@@ -160,25 +202,25 @@ MAIN {
 	}
 }
 <<<<<<<<<<<<<<<<<<<< FuncDeclTest
-INT Func1(INT a, BOOLEAN b) noexcept {
+INT func1(INT a, BOOLEAN b) noexcept {
 	return b ? a : 0;
 }
-STRING Func2(STRING s) noexcept {
+STRING func2(STRING s) noexcept {
 	return s + "!";
 }
 MAIN {
-	INT a = Func1(326, true);
+	INT a = func1(326, true);
 	PRINTLINE TO_STRING(a);
-	a = Func1(326, false);
+	a = func1(326, false);
 	PRINTLINE TO_STRING(a);
 	const STRING s = "Hello";
-	const STRING s2 = Func2(s);
-	const STRING s3 = Func2("Goodbye");
+	const STRING s2 = func2(s);
+	const STRING s3 = func2("Goodbye");
 	PRINTLINE s2;
 	PRINTLINE s3;
 }
 <<<<<<<<<<<<<<<<<<<< IfTest
-VOID Func1(DOUBLE f) noexcept {
+VOID func1(DOUBLE f) noexcept {
 	if (f < 64.0) {
 		PRINTLINE "Less";
 	}
@@ -197,11 +239,11 @@ VOID Func1(DOUBLE f) noexcept {
 }
 MAIN {
 	DOUBLE f = 32.0;
-	Func1(f);
+	func1(f);
 	f = 64.0;
-	Func1(f);
+	func1(f);
 	f = 65.0;
-	Func1(f);
+	func1(f);
 }
 <<<<<<<<<<<<<<<<<<<< ListDeclTest
 #include "Utils.hpp"
@@ -304,7 +346,7 @@ MAIN {
 	PRINTLINE Utils.mapToString(mb);
 	PRINTLINE Utils.mapToString(mc);
 	PRINTLINE Utils.mapToString(md);
-	PRINTLINE TO_STRING(mb{"blue"});
+	PRINTLINE mb{"blue"};
 	PRINTLINE (mapContains(mb,"green") ? "TRUE" : "FALSE");
 }
 <<<<<<<<<<<<<<<<<<<< PrintTest
@@ -343,12 +385,12 @@ MAIN {
 	const DOUBLE f = 32.0;
 	const DOUBLE g = 0.0;
 	const DOUBLE h = -128.0;
-	PRINTLINE TO_STRING(Class1.s) + " " + TO_STRING(Class1.t) + " " + TO_STRING(Class1.u);
+	PRINTLINE TO_STRING(loadAtomic(Class1.s)) + " " + TO_STRING(loadAtomic(Class1.t)) + " " + TO_STRING(loadAtomic(Class1.u));
 	PRINTLINE TO_STRING(i) + " " + TO_STRING(j) + " " + TO_STRING(k) + " " + TO_STRING(m);
-	PRINTLINE TO_STRING(f) + " " + TO_STRING(g) + " " + TO_STRING(h) + " " + TO_STRING(Class1.pi);
+	PRINTLINE TO_STRING(f) + " " + TO_STRING(g) + " " + TO_STRING(h) + " " + TO_STRING(loadAtomic(Class1.pi));
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
-VOID Func1(INT i) noexcept {
+VOID func1(INT i) noexcept {
 	switch (i) {
 		case 1:
 			PRINTLINE TO_STRING(1);
@@ -358,7 +400,7 @@ VOID Func1(INT i) noexcept {
 			break;
 	}
 }
-VOID Func2(CHAR c) noexcept {
+VOID func2(CHAR c) noexcept {
 	switch (c) {
 		case "A":
 		case "B":
@@ -375,7 +417,7 @@ VOID Func2(CHAR c) noexcept {
 			break;
 	}
 }
-VOID Func3(STRING s) noexcept {
+VOID func3(STRING s) noexcept {
 	switch (s) {
 		case "Hello":
 			PRINTLINE "Hello";
@@ -391,24 +433,24 @@ VOID Func3(STRING s) noexcept {
 }
 MAIN {
 	INT i = 1;
-	Func1(i);
+	func1(i);
 	i = 2;
-	Func1(i);
+	func1(i);
 	CHAR c = "A";
-	Func2(c);
+	func2(c);
 	c = "B";
-	Func2(c);
+	func2(c);
 	c = "C";
-	Func2(c);
-	Func2("D");
-	Func2("E");
-	Func2("F");
-	Func2("G");
+	func2(c);
+	func2("D");
+	func2("E");
+	func2("F");
+	func2("G");
 	STRING s = "Hello";
-	Func3(s);
+	func3(s);
 	s = "Adios";
-	Func3(s);
-	Func3("Nothing");
+	func3(s);
+	func3("Nothing");
 }
 <<<<<<<<<<<<<<<<<<<< TryCatchTest
 DOUBLE testfunc(DOUBLE i) {

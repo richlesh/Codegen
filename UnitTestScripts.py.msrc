@@ -212,9 +212,6 @@ SD = [None] * 10
 SE = []
 
 class Class1 :
-	ma = []
-	mb = []
-	mc = []
 	def __init__(self) :
 		self.ma = []
 		self.mb = [1, 2, 3, 4]
@@ -259,11 +256,6 @@ sd = {}
 se = {}
 
 class Class1 :
-	a = {}
-	b = {}
-	c = {}
-	d = {}
-	e = {}
 	def __init__(self) :
 		self.a = {
 			"a": 1,

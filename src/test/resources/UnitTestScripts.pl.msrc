@@ -1,7 +1,7 @@
 <<<<<<<<<<<<<<<<<<<< AssertionsTest
 #!/usr/bin/env perl
 use utf8;
-use Devel::Assert 'on';
+use Carp::Assert;
 use strict;
 use warnings;
 
@@ -19,7 +19,7 @@ MAIN:
 	::assert($i > 0.0);
 	::assert($i > 0.0);
 	::assert($i > 0.0);
-	::assert($i < 0.0);
+	::assert($i < 0.0, "i must be negative!");
 }
 <<<<<<<<<<<<<<<<<<<< ClassDeclTest
 #!/usr/bin/env perl
@@ -145,21 +145,21 @@ MAIN:
 	print Utils::enumToString(DaysOfWeek::TUESDAY), "\n";
 	$value = DaysOfWeek::THURSDAY->ordinal;
 	print $value, "\n";
-	my $dow = DaysOfWeek::WEDNESDAY;
-	print Utils::enumToString($dow), "\n";
-	$value = $dow->ordinal;
+	my $DOW = DaysOfWeek::WEDNESDAY;
+	print Utils::enumToString($DOW), "\n";
+	$value = $DOW->ordinal;
 	print $value, "\n";
-	my $color = ColorRedGreenBlue->from_ordinal(12);
-	print Utils::enumToString($color), "\n";
-	$value = $color->ordinal;
+	my $COLOR = ColorRedGreenBlue->from_ordinal(12);
+	print Utils::enumToString($COLOR), "\n";
+	$value = $COLOR->ordinal;
 	print $value, "\n";
-	my $dow2 = DaysOfWeek->from_ordinal(3);
-	print Utils::enumToString($dow2), "\n";
-	$value = $dow2->ordinal;
+	my $DOW2 = DaysOfWeek->from_ordinal(3);
+	print Utils::enumToString($DOW2), "\n";
+	$value = $DOW2->ordinal;
 	print $value, "\n";
-	my $b = $dow == $dow2;
+	my $b = $DOW == $DOW2;
 	print(($b ? "TRUE" : "FALSE"), "\n");
-	$b = $dow == DaysOfWeek::WEDNESDAY;
+	$b = $DOW == DaysOfWeek::WEDNESDAY;
 	print(($b ? "TRUE" : "FALSE"), "\n");
 }
 <<<<<<<<<<<<<<<<<<<< EvalTest
@@ -243,23 +243,23 @@ use utf8;
 use strict;
 use warnings;
 
-sub Func1 {
+sub func1 {
 	my ($a, $b) = @_;
 	return $b ? $a : 0;
 }
-sub Func2 {
+sub func2 {
 	my ($s) = @_;
 	return $s . "!";
 }
 MAIN:
 {
-	my $a = Func1(326, 1);
+	my $a = func1(326, 1);
 	print $a, "\n";
-	$a = Func1(326, 0);
+	$a = func1(326, 0);
 	print $a, "\n";
 	my $s = "Hello";
-	my $s2 = Func2($s);
-	my $s3 = Func2("Goodbye");
+	my $s2 = func2($s);
+	my $s3 = func2("Goodbye");
 	print $s2, "\n";
 	print $s3, "\n";
 }
@@ -269,7 +269,7 @@ use utf8;
 use strict;
 use warnings;
 
-sub Func1 {
+sub func1 {
 	my ($f) = @_;
 	if ($f < 64.0) {
 		print "Less\n";
@@ -290,11 +290,11 @@ sub Func1 {
 MAIN:
 {
 	my $f = 32.0;
-	Func1($f);
+	func1($f);
 	$f = 64.0;
-	Func1($f);
+	func1($f);
 	$f = 65.0;
-	Func1($f);
+	func1($f);
 }
 <<<<<<<<<<<<<<<<<<<< ListDeclTest
 #!/usr/bin/env perl
@@ -410,7 +410,7 @@ MAIN:
 	print Utils::mapToString($mc), "\n";
 	print Utils::mapToString($md), "\n";
 	print $mb->{"blue"}, "\n";
-	print((exists $mb->{"green"} ? "TRUE" : "FALSE"), "\n");
+	print((exists $mb{"green"} ? "TRUE" : "FALSE"), "\n");
 }
 <<<<<<<<<<<<<<<<<<<< PrintTest
 #!/usr/bin/env perl
@@ -460,9 +460,9 @@ MAIN:
 	my $f = 32.0;
 	my $g = 0.0;
 	my $h = -128.0;
-	print $Class1::s, " ", $Class1::t, " ", $Class1::u, "\n";
+	print load_atomic($Class1::s), " ", load_atomic($Class1::t), " ", load_atomic($Class1::u), "\n";
 	print $i, " ", $j, " ", $k, " ", $m, "\n";
-	print $f, " ", $g, " ", $h, " ", $Class1::pi, "\n";
+	print $f, " ", $g, " ", $h, " ", load_atomic($Class1::pi), "\n";
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 #!/usr/bin/env perl
@@ -470,7 +470,7 @@ use utf8;
 use strict;
 use warnings;
 
-sub Func1 {
+sub func1 {
 	my ($i) = @_;
 	if ($i == 1) {
 		print 1, "\n";
@@ -478,7 +478,7 @@ sub Func1 {
 		print 2, "\n";
 	}
 }
-sub Func2 {
+sub func2 {
 	my ($c) = @_;
 	if ($c eq "A" || $c eq "B" || $c eq "C") {
 		print "ABC\n";
@@ -488,7 +488,7 @@ sub Func2 {
 		print "Default\n";
 	}
 }
-sub Func3 {
+sub func3 {
 	my ($s) = @_;
 	if ($s eq "Hello") {
 		print "Hello\n";
@@ -501,24 +501,24 @@ sub Func3 {
 MAIN:
 {
 	my $i = 1;
-	Func1($i);
+	func1($i);
 	$i = 2;
-	Func1($i);
+	func1($i);
 	my $c = "A";
-	Func2($c);
+	func2($c);
 	$c = "B";
-	Func2($c);
+	func2($c);
 	$c = "C";
-	Func2($c);
-	Func2("D");
-	Func2("E");
-	Func2("F");
-	Func2("G");
+	func2($c);
+	func2("D");
+	func2("E");
+	func2("F");
+	func2("G");
 	my $s = "Hello";
-	Func3($s);
+	func3($s);
 	$s = "Adios";
-	Func3($s);
-	Func3("Nothing");
+	func3($s);
+	func3("Nothing");
 }
 <<<<<<<<<<<<<<<<<<<< TryCatchTest
 #!/usr/bin/env perl

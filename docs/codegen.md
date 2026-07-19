@@ -1,3 +1,5 @@
+<link rel="stylesheet" href="styles.css">
+
 # Codegen Language Reference
 
 Codegen is a generic programming language designed to be transpiled into multiple target languages including C++, Java, JavaScript, Perl, Python, Rust, and Swift. Programs are written in `.src` files using a keyword-prefixed syntax that maps to common programming constructs across all supported targets.
@@ -1016,3 +1018,7 @@ To compile and run the generated code:
 ```bash
 ./compile_and_run.sh ProgramName cpp|java|js|pl|py|rs|swift
 ```
+
+©2026 Richard Lesh.  All rights reserved.
+
+[Codegen](https://pureprogrammer.org/Codegen/docs) | [CodgenIDE](https://glowingcat.com/CodegenIDE) | [Pure Programmer](https://pureprogrammer.org)    | [Glowing Cat Software](https://glowingcat.com)

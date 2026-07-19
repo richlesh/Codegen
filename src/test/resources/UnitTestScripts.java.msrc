@@ -152,21 +152,21 @@ public class EnumDeclTest {
 		System.out.println(DaysOfWeek.TUESDAY);
 		value = DaysOfWeek.THURSDAY.value();
 		System.out.println(value);
-		final DaysOfWeek dow = DaysOfWeek.WEDNESDAY;
-		System.out.println(dow);
-		value = dow.value();
+		final DaysOfWeek DOW = DaysOfWeek.WEDNESDAY;
+		System.out.println(DOW);
+		value = DOW.value();
 		System.out.println(value);
-		final ColorRedGreenBlue color = ColorRedGreenBlue.valueOf(12);
-		System.out.println(color);
-		value = color.value();
+		final ColorRedGreenBlue COLOR = ColorRedGreenBlue.valueOf(12);
+		System.out.println(COLOR);
+		value = COLOR.value();
 		System.out.println(value);
-		final DaysOfWeek dow2 = DaysOfWeek.valueOf(3);
-		System.out.println(dow2);
-		value = dow2.value();
+		final DaysOfWeek DOW2 = DaysOfWeek.valueOf(3);
+		System.out.println(DOW2);
+		value = DOW2.value();
 		System.out.println(value);
-		boolean b = dow == dow2;
+		boolean b = DOW == DOW2;
 		System.out.println((b ? "TRUE" : "FALSE"));
-		b = dow == DaysOfWeek.WEDNESDAY;
+		b = DOW == DaysOfWeek.WEDNESDAY;
 		System.out.println((b ? "TRUE" : "FALSE"));
 	}
 }
@@ -239,27 +239,27 @@ public class ForTest {
 import org.pureprogrammer.Utils;
 
 public class FuncDeclTest {
-	static int Func1(int a, boolean b) {
+	static int func1(int a, boolean b) {
 		return b ? a : 0;
 	}
-	static String Func2(String s) {
+	static String func2(String s) {
 		return Utils.join("", s, "!");
 	}
 	public static void main(String[] args) {
-		int a = Func1(326, true);
+		int a = func1(326, true);
 		System.out.println(a);
-		a = Func1(326, false);
+		a = func1(326, false);
 		System.out.println(a);
 		final String s = "Hello";
-		final String s2 = Func2(s);
-		final String s3 = Func2("Goodbye");
+		final String s2 = func2(s);
+		final String s3 = func2("Goodbye");
 		System.out.println(s2);
 		System.out.println(s3);
 	}
 }
 <<<<<<<<<<<<<<<<<<<< IfTest
 public class IfTest {
-	static void Func1(double f) {
+	static void func1(double f) {
 		if (f < 64.0) {
 			System.out.println("Less");
 		}
@@ -278,11 +278,11 @@ public class IfTest {
 	}
 	public static void main(String[] args) {
 		double f = 32.0;
-		Func1(f);
+		func1(f);
 		f = 64.0;
-		Func1(f);
+		func1(f);
 		f = 65.0;
-		Func1(f);
+		func1(f);
 	}
 }
 <<<<<<<<<<<<<<<<<<<< ListDeclTest
@@ -439,14 +439,14 @@ public class ScalarDeclTest {
 		final double f = 32.0;
 		final double g = 0.0;
 		final double h = -128.0;
-		System.out.println(Utils.join("", Class1.s, " ", Class1.t, " ", Class1.u));
+		System.out.println(Utils.join("", loadAtomic(Class1.s), " ", loadAtomic(Class1.t), " ", loadAtomic(Class1.u)));
 		System.out.println(Utils.join("", i, " ", j, " ", k, " ", m));
-		System.out.println(Utils.join("", f, " ", g, " ", h, " ", Class1.pi));
+		System.out.println(Utils.join("", f, " ", g, " ", h, " ", loadAtomic(Class1.pi)));
 	}
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 public class SwitchTest {
-	static void Func1(int i) {
+	static void func1(int i) {
 		switch (i) {
 			case 1:
 				System.out.println(1);
@@ -456,7 +456,7 @@ public class SwitchTest {
 				break;
 		}
 	}
-	static void Func2(String c) {
+	static void func2(String c) {
 		switch (c) {
 			case "A":
 			case "B":
@@ -473,7 +473,7 @@ public class SwitchTest {
 				break;
 		}
 	}
-	static void Func3(String s) {
+	static void func3(String s) {
 		switch (s) {
 			case "Hello":
 				System.out.println("Hello");
@@ -489,24 +489,24 @@ public class SwitchTest {
 	}
 	public static void main(String[] args) {
 		int i = 1;
-		Func1(i);
+		func1(i);
 		i = 2;
-		Func1(i);
+		func1(i);
 		String c = "A";
-		Func2(c);
+		func2(c);
 		c = "B";
-		Func2(c);
+		func2(c);
 		c = "C";
-		Func2(c);
-		Func2("D");
-		Func2("E");
-		Func2("F");
-		Func2("G");
+		func2(c);
+		func2("D");
+		func2("E");
+		func2("F");
+		func2("G");
 		String s = "Hello";
-		Func3(s);
+		func3(s);
 		s = "Adios";
-		Func3(s);
-		Func3("Nothing");
+		func3(s);
+		func3("Nothing");
 	}
 }
 <<<<<<<<<<<<<<<<<<<< TryCatchTest
@@ -528,6 +528,8 @@ public class TryCatchTest {
 			System.out.println("Runtime Exception");
 		} catch (Exception ex) {
 			System.out.println("Basic Exception");
+		} catch (Exception ex) {
+			System.out.println("... Exception");
 		}
 	}
 }

@@ -587,10 +587,6 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         result.append(") ");
         appendBlockBegin(result);
         incrIndentLevel();
-        newScope("For", ctx.range().getText());
-        if (loopVarType != null) {
-            addLocalSymbol(loopVarType, loopVar, false, null, SymbolStyle.LocalVariable);
-        }
         for (CodegenParser.StatContext s : ctx.stat()) {
             result.append(s.accept(this));
         }

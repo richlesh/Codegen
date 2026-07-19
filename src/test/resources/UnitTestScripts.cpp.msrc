@@ -39,8 +39,8 @@ using namespace Utils;
 using namespace std;
 
 static int const AN_INT_CONST = 3;
-int func1AndFunc2(int anInt, bool aBool) noexcept {
-	return aBool ? anInt : 0;
+int func1_and_func2(int an_int, bool a_bool) noexcept {
+	return a_bool ? an_int : 0;
 }
 enum class ColorRedGreenBlue {
 	RED_GREEN,
@@ -66,20 +66,20 @@ wostream &operator<<(wostream& os, ColorRedGreenBlue e ) {
 }
 class ClassOneTwo {
 public:
-	wstring aStringMember;
+	wstring a_string_member;
 private:
-	int anIntMember;
-	static constexpr int aClassMember = 326;
+	int an_int_member;
+	static constexpr int a_class_member = 326;
 public:
-	ClassOneTwo(int xArg, wstring sArg) noexcept {
-		anIntMember = xArg;
-		this->aStringMember = sArg;
+	ClassOneTwo(int x_arg, wstring s_arg) noexcept {
+		an_int_member = x_arg;
+		this->a_string_member = s_arg;
 	}
-	int getInt() noexcept {
-		return anIntMember;
+	int get_int() noexcept {
+		return an_int_member;
 	}
-	wstring getString() noexcept {
-		return aStringMember;
+	wstring get_string() noexcept {
+		return a_string_member;
 	}
 };
 int main(int argc, char **argv) {
@@ -87,20 +87,20 @@ int main(int argc, char **argv) {
 	wcout.imbue(utf8loc);
 	wcin.imbue(utf8loc);
 
-	int abcDef = func1AndFunc2(326, true);
-	wcout << abcDef << endl;
-	abcDef = func1AndFunc2(326, false);
-	wcout << abcDef << endl;
-	abcDef = AN_INT_CONST;
-	wcout << abcDef << endl;
-	shared_ptr<ClassOneTwo> const anObject(new ClassOneTwo(3, L"Hello"));
-	int const anInt = anObject->getInt();
-	wstring const aString = anObject->getString();
-	ColorRedGreenBlue const colorRedGreenBlue = ColorRedGreenBlue::GREEN_BLUE;
-	wcout << abcDef << endl;
-	wcout << anInt << endl;
-	wcout << aString << endl;
-	wcout << to_wstring(colorRedGreenBlue) << endl;
+	int abc_def = func1_and_func2(326, true);
+	wcout << abc_def << endl;
+	abc_def = func1_and_func2(326, false);
+	wcout << abc_def << endl;
+	abc_def = AN_INT_CONST;
+	wcout << abc_def << endl;
+	shared_ptr<ClassOneTwo> const an_object(new ClassOneTwo(3, L"Hello"));
+	int const an_int = an_object->get_int();
+	wstring const a_string = an_object->get_string();
+	ColorRedGreenBlue const color_red_green_blue = ColorRedGreenBlue::GREEN_BLUE;
+	wcout << abc_def << endl;
+	wcout << an_int << endl;
+	wcout << a_string << endl;
+	wcout << to_wstring(color_red_green_blue) << endl;
 	wcout << static_cast<int>(ColorRedGreenBlue::BLUE) << endl;
 	return 0;
 }
@@ -187,21 +187,21 @@ int main(int argc, char **argv) {
 	cout << to_string(DaysOfWeek::TUESDAY) << endl;
 	value = static_cast<int>(DaysOfWeek::THURSDAY);
 	cout << value << endl;
-	DaysOfWeek const dow = DaysOfWeek::WEDNESDAY;
-	cout << to_string(dow) << endl;
-	value = static_cast<int>(dow);
+	DaysOfWeek const DOW = DaysOfWeek::WEDNESDAY;
+	cout << to_string(DOW) << endl;
+	value = static_cast<int>(DOW);
 	cout << value << endl;
-	ColorRedGreenBlue const color = static_cast<ColorRedGreenBlue>(12);
-	cout << to_string(color) << endl;
-	value = static_cast<int>(color);
+	ColorRedGreenBlue const COLOR = static_cast<ColorRedGreenBlue>(12);
+	cout << to_string(COLOR) << endl;
+	value = static_cast<int>(COLOR);
 	cout << value << endl;
-	DaysOfWeek const dow2 = static_cast<DaysOfWeek>(3);
-	cout << to_string(dow2) << endl;
-	value = static_cast<int>(dow2);
+	DaysOfWeek const DOW2 = static_cast<DaysOfWeek>(3);
+	cout << to_string(DOW2) << endl;
+	value = static_cast<int>(DOW2);
 	cout << value << endl;
-	bool b = dow == dow2;
+	bool b = DOW == DOW2;
 	cout << (b ? "TRUE" : "FALSE") << endl;
-	b = dow == DaysOfWeek::WEDNESDAY;
+	b = DOW == DaysOfWeek::WEDNESDAY;
 	cout << (b ? "TRUE" : "FALSE") << endl;
 	return 0;
 }
@@ -297,20 +297,20 @@ int main(int argc, char **argv) {
 
 using namespace std;
 
-int Func1(int a, bool b) noexcept {
+int func1(int a, bool b) noexcept {
 	return b ? a : 0;
 }
-string Func2(string s) noexcept {
+string func2(string s) noexcept {
 	return s + string("!");
 }
 int main(int argc, char **argv) {
-	int a = Func1(326, true);
+	int a = func1(326, true);
 	cout << a << endl;
-	a = Func1(326, false);
+	a = func1(326, false);
 	cout << a << endl;
 	string const s = "Hello";
-	string const s2 = Func2(s);
-	string const s3 = Func2("Goodbye");
+	string const s2 = func2(s);
+	string const s3 = func2("Goodbye");
 	cout << s2 << endl;
 	cout << s3 << endl;
 	return 0;
@@ -323,7 +323,7 @@ int main(int argc, char **argv) {
 
 using namespace std;
 
-void Func1(double f) noexcept {
+void func1(double f) noexcept {
 	if (f < 64.0) {
 		cout << "Less" << endl;
 	}
@@ -342,11 +342,11 @@ void Func1(double f) noexcept {
 }
 int main(int argc, char **argv) {
 	double f = 32.0;
-	Func1(f);
+	func1(f);
 	f = 64.0;
-	Func1(f);
+	func1(f);
 	f = 65.0;
-	Func1(f);
+	func1(f);
 	return 0;
 }
 <<<<<<<<<<<<<<<<<<<< ListDeclTest
@@ -516,21 +516,21 @@ static int const m = 326 / 2;
 class Class1 {
 public:
 	static int pi;
-	static unsigned char s;
-	static short t;
-	static long u;
+	static uint8_t s;
+	static int16_t t;
+	static int64_t u;
 };
 int Class1::pi = 3;
-unsigned char Class1::s = 40;
-short Class1::t = 326;
-long Class1::u = 3261963;
+uint8_t Class1::s = 40;
+int16_t Class1::t = 326;
+int64_t Class1::u = 3261963;
 int main(int argc, char **argv) {
 	double const f = 32.0;
 	double const g = 0.0;
 	double const h = -128.0;
-	cout << Class1::s << " " << Class1::t << " " << Class1::u << endl;
+	cout << load_atomic(Class1::s) << " " << load_atomic(Class1::t) << " " << load_atomic(Class1::u) << endl;
 	cout << i << " " << j << " " << k << " " << m << endl;
-	cout << f << " " << g << " " << h << " " << Class1::pi << endl;
+	cout << f << " " << g << " " << h << " " << load_atomic(Class1::pi) << endl;
 	return 0;
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
@@ -541,7 +541,7 @@ int main(int argc, char **argv) {
 
 using namespace std;
 
-void Func1(int i) noexcept {
+void func1(int i) noexcept {
 	switch (i) {
 		case 1:
 			cout << 1 << endl;
@@ -551,7 +551,7 @@ void Func1(int i) noexcept {
 			break;
 	}
 }
-void Func2(char c) noexcept {
+void func2(char c) noexcept {
 	switch (c) {
 		case 'A':
 		case 'B':
@@ -568,7 +568,7 @@ void Func2(char c) noexcept {
 			break;
 	}
 }
-void Func3(string s) noexcept {
+void func3(string s) noexcept {
 	if (s == "Hello") {
 		cout << "Hello" << endl;
 	} else if (s == "Goodbye" || s == "Adios") {
@@ -579,24 +579,24 @@ void Func3(string s) noexcept {
 }
 int main(int argc, char **argv) {
 	int i = 1;
-	Func1(i);
+	func1(i);
 	i = 2;
-	Func1(i);
+	func1(i);
 	char c = 'A';
-	Func2(c);
+	func2(c);
 	c = 'B';
-	Func2(c);
+	func2(c);
 	c = 'C';
-	Func2(c);
-	Func2('D');
-	Func2('E');
-	Func2('F');
-	Func2('G');
+	func2(c);
+	func2('D');
+	func2('E');
+	func2('F');
+	func2('G');
 	string s = "Hello";
-	Func3(s);
+	func3(s);
 	s = "Adios";
-	Func3(s);
-	Func3("Nothing");
+	func3(s);
+	func3("Nothing");
 	return 0;
 }
 <<<<<<<<<<<<<<<<<<<< TryCatchTest
