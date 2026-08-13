@@ -2,6 +2,8 @@
  * (c) 2026 Richard Lesh
  */
 
+package com.glowingcat;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;

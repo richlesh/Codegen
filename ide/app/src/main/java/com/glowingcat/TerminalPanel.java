@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+
+package com.glowingcat;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;

@@ -1,3 +1,5 @@
+package com.glowingcat;
+
 import org.fife.ui.rsyntaxtextarea.*;
 import javax.swing.text.Segment;
 import java.io.*;

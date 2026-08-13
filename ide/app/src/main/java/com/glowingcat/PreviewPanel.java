@@ -1,3 +1,5 @@
+package com.glowingcat;
+
 import org.fife.ui.rsyntaxtextarea.*;
 import org.fife.ui.rtextarea.*;
 import javax.swing.*;
@@ -34,7 +36,7 @@ public class PreviewPanel extends JPanel {
 
         // Register Swift syntax style
         AbstractTokenMakerFactory atmf = (AbstractTokenMakerFactory) TokenMakerFactory.getDefaultInstance();
-        atmf.putMapping(SWIFT_SYNTAX, "SwiftTokenMaker");
+        atmf.putMapping(SWIFT_SYNTAX, "com.glowingcat.SwiftTokenMaker");
 
         textArea = new RSyntaxTextArea();
         textArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_CPLUSPLUS);

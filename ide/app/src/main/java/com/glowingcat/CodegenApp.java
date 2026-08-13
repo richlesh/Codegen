@@ -1,3 +1,5 @@
+package com.glowingcat;
+
 import javax.swing.*;
 import javax.swing.event.*;
 import java.awt.*;
@@ -10,6 +12,9 @@ import java.util.List;
 import java.util.regex.*;
 import org.fife.ui.rsyntaxtextarea.*;
 import org.fife.ui.rtextarea.*;
+import com.glowingcat.aichat.AIChatPanel;
+import com.glowingcat.aichat.AIChatPreferences;
+import com.glowingcat.aichat.AIChatPreferencesDialog;
 
 public class CodegenApp {
     private static final boolean IS_MAC = System.getProperty("os.name").toLowerCase().contains("mac");
@@ -81,6 +86,7 @@ public class CodegenApp {
     private volatile Process currentProcess;
     private JMenuItem stopItem;
     private AIChatPanel aiChatPanel;
+    private AIChatPreferences aiPreferences;
     private JSplitPane aiSplit;
     private PreviewPanel previewPanel;
     private JSplitPane editorPreviewSplit;
@@ -229,6 +235,15 @@ public class CodegenApp {
             SettingsDialog.show(frame, codeEditor, console, settings);
             applySettings();
         };
+        Runnable aiSettingsAction = () -> {
+            AIChatPreferencesDialog dlg = new AIChatPreferencesDialog(frame, aiPreferences);
+            dlg.setVisible(true);
+            if (dlg.isConfirmed()) {
+                dlg.applyTo(aiPreferences);
+                aiPreferences.save();
+                if (aiChatPanel != null) aiChatPanel.updateFont();
+            }
+        };
         Runnable quitAction = () -> {
             for (Window w : Window.getWindows()) {
                 if (w instanceof JFrame && w.isVisible()) {
@@ -256,6 +271,9 @@ public class CodegenApp {
             JMenuItem settingsItem = new JMenuItem("Settings");
             settingsItem.addActionListener(e -> settingsAction.run());
             appMenu.add(settingsItem);
+            JMenuItem aiSettingsItem = new JMenuItem("AI Settings...");
+            aiSettingsItem.addActionListener(e -> aiSettingsAction.run());
+            appMenu.add(aiSettingsItem);
             appMenu.addSeparator();
             JMenuItem licenseItem = new JMenuItem("License Key...");
             licenseItem.addActionListener(e -> LicenseDialog.show(frame, settings));
@@ -297,6 +315,9 @@ public class CodegenApp {
             JMenuItem licenseItem = new JMenuItem("License Key...");
             licenseItem.addActionListener(e -> LicenseDialog.show(frame, settings));
             fileMenu.add(licenseItem);
+            JMenuItem aiSettingsItem = new JMenuItem("AI Settings...");
+            aiSettingsItem.addActionListener(e -> aiSettingsAction.run());
+            fileMenu.add(aiSettingsItem);
         }
 
         // Edit menu
@@ -622,7 +643,21 @@ public class CodegenApp {
         mainSplit.setResizeWeight(0.7);
 
         // AI Chat panel (right side)
-        aiChatPanel = new AIChatPanel(codeEditor, previewPanel, console, settings);
+        aiPreferences = AIChatPreferences.load();
+        aiChatPanel = AIChatPanel.builder()
+            .editor(new com.glowingcat.aichat.DocumentEditor() {
+                @Override public String getText() { return codeEditor.getText(); }
+                @Override public void setText(String text) { codeEditor.setText(text); }
+            })
+            .preferences(aiPreferences)
+            .contextProvider("Generated code", () -> {
+                String pv = previewPanel.getTextArea().getText();
+                return (pv != null && !pv.isEmpty() && !pv.startsWith("// No generated"))
+                    ? previewPanel.getSelectedLanguageName() + ":\n" + pv : null;
+            })
+            .contextProvider("Console output", () -> console.getText())
+            .onPromptNag(() -> { if (!LicenseDialog.isLicensed(settings)) SplashScreen.show(); })
+            .build();
         aiSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, mainSplit, aiChatPanel);
         aiSplit.setResizeWeight(1.0);
         if (!settings.aiVisible) {

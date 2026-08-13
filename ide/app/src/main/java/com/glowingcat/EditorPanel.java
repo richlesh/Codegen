@@ -1,3 +1,5 @@
+package com.glowingcat;
+
 import org.fife.ui.rsyntaxtextarea.*;
 import org.fife.ui.rtextarea.*;
 import javax.swing.*;
@@ -21,7 +23,7 @@ public class EditorPanel extends JPanel {
 
         // Register custom syntax style for Codegen
         AbstractTokenMakerFactory atmf = (AbstractTokenMakerFactory) TokenMakerFactory.getDefaultInstance();
-        atmf.putMapping("text/codegen", "CodegenTokenMaker");
+        atmf.putMapping("text/codegen", "com.glowingcat.CodegenTokenMaker");
 
         textArea = new RSyntaxTextArea();
         textArea.setSyntaxEditingStyle("text/codegen");

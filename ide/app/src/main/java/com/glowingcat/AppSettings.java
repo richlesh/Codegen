@@ -1,5 +1,6 @@
+package com.glowingcat;
+
 import java.awt.Color;
-import java.awt.Font;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
@@ -11,32 +12,9 @@ public class AppSettings {
 
     public String fontName = "Monospaced";
     public int fontSize = 14;
-    public String aiFontName = detectAIFont();
-    public int aiFontSize = 14;
-
-    private static String detectAIFont() {
-        String os = System.getProperty("os.name", "").toLowerCase();
-        String[] candidates;
-        if (os.contains("linux")) candidates = new String[]{"DejaVu Sans", "Arial", "Helvetica", "SansSerif"};
-        else if (os.contains("win")) candidates = new String[]{"Calibri", "Arial", "Helvetica", "SansSerif"};
-        else candidates = new String[]{"Arial", "Helvetica", "SansSerif"};
-        for (String name : candidates) {
-            Font f = new Font(name, Font.PLAIN, 14);
-            if (!f.getFamily().equals("Dialog")) return name;
-        }
-        return "SansSerif";
-    }
 
     public String licenseEmail = null;
     public String licenseKey = null;
-    public String llmVendor = "OpenAI";
-    public String llmModel = "gpt-4o";
-    public String llmApiKey = null;
-    public String llmEndpoint = "";
-    public Color userPromptColor = new Color(0x99, 0xCC, 0xFF);
-    public Color userTextColor = new Color(0x00, 0x00, 0x00);
-    public Color aiResponseColor = new Color(0x00, 0x33, 0x99);
-    public Color aiTextColor = new Color(0xFF, 0xFF, 0xFF);
     public Color consoleFg = new Color(0xBB, 0xBB, 0xBB);
     public Color consoleBg = new Color(0, 0, 0);
     public boolean aiVisible = false;
@@ -71,18 +49,8 @@ public class AppSettings {
             StringBuilder sb = new StringBuilder("{\n");
             sb.append("  \"fontName\": \"").append(escape(fontName)).append("\",\n");
             sb.append("  \"fontSize\": ").append(fontSize).append(",\n");
-            sb.append("  \"aiFontName\": \"").append(escape(aiFontName)).append("\",\n");
-            sb.append("  \"aiFontSize\": ").append(aiFontSize).append(",\n");
             if (licenseEmail != null) sb.append("  \"licenseEmail\": \"").append(escape(licenseEmail)).append("\",\n");
             if (licenseKey != null) sb.append("  \"licenseKey\": \"").append(escape(licenseKey)).append("\",\n");
-            if (llmVendor != null) sb.append("  \"llmVendor\": \"").append(escape(llmVendor)).append("\",\n");
-            if (llmModel != null) sb.append("  \"llmModel\": \"").append(escape(llmModel)).append("\",\n");
-            if (llmApiKey != null) sb.append("  \"llmApiKey\": \"").append(escape(llmApiKey)).append("\",\n");
-            if (!llmEndpoint.isEmpty()) sb.append("  \"llmEndpoint\": \"").append(escape(llmEndpoint)).append("\",\n");
-            sb.append("  \"userPromptColor\": \"").append(colorToHex(userPromptColor)).append("\",\n");
-            sb.append("  \"userTextColor\": \"").append(colorToHex(userTextColor)).append("\",\n");
-            sb.append("  \"aiResponseColor\": \"").append(colorToHex(aiResponseColor)).append("\",\n");
-            sb.append("  \"aiTextColor\": \"").append(colorToHex(aiTextColor)).append("\",\n");
             sb.append("  \"consoleFg\": \"").append(colorToHex(consoleFg)).append("\",\n");
             sb.append("  \"consoleBg\": \"").append(colorToHex(consoleBg)).append("\",\n");
             sb.append("  \"aiVisible\": ").append(aiVisible).append(",\n");
@@ -123,32 +91,8 @@ public class AppSettings {
             Integer size = extractInt(json, "fontSize");
             if (size != null) s.fontSize = size;
 
-            String aiFont = extractString(json, "aiFontName");
-            if (aiFont != null) s.aiFontName = aiFont;
-
-            Integer aiSize = extractInt(json, "aiFontSize");
-            if (aiSize != null) s.aiFontSize = aiSize;
-
             s.licenseEmail = extractString(json, "licenseEmail");
             s.licenseKey = extractString(json, "licenseKey");
-
-            String vendor = extractString(json, "llmVendor");
-            if (vendor != null) s.llmVendor = vendor;
-            String model = extractString(json, "llmModel");
-            if (model != null) s.llmModel = model;
-            s.llmApiKey = extractString(json, "llmApiKey");
-
-            String endpoint = extractString(json, "llmEndpoint");
-            if (endpoint != null) s.llmEndpoint = endpoint;
-
-            String upc = extractString(json, "userPromptColor");
-            if (upc != null) s.userPromptColor = hexToColor(upc);
-            String utc = extractString(json, "userTextColor");
-            if (utc != null) s.userTextColor = hexToColor(utc);
-            String arc = extractString(json, "aiResponseColor");
-            if (arc != null) s.aiResponseColor = hexToColor(arc);
-            String atc = extractString(json, "aiTextColor");
-            if (atc != null) s.aiTextColor = hexToColor(atc);
 
             String cfg = extractString(json, "consoleFg");
             if (cfg != null) s.consoleFg = hexToColor(cfg);
