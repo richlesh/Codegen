@@ -17,3 +17,6 @@ replay_pid*
 .*
 target/
 classes/
+
+# Generated program output (e.g. src/test/resources/gen/)
+gen/
