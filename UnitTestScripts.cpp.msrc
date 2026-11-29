@@ -528,9 +528,9 @@ int main(int argc, char **argv) {
 	double const f = 32.0;
 	double const g = 0.0;
 	double const h = -128.0;
-	cout << load_atomic(Class1::s) << " " << load_atomic(Class1::t) << " " << load_atomic(Class1::u) << endl;
+	cout << Class1::s << " " << Class1::t << " " << Class1::u << endl;
 	cout << i << " " << j << " " << k << " " << m << endl;
-	cout << f << " " << g << " " << h << " " << load_atomic(Class1::pi) << endl;
+	cout << f << " " << g << " " << h << " " << Class1::pi << endl;
 	return 0;
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest

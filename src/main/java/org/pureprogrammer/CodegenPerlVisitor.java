@@ -187,13 +187,15 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String composeDereference(String expr, TypeData type) {
         String result = expr;
+        // Anything more complicated than a variable, such as a function call, needs a block: @{ ... }
+        String operand = expr.matches("\\$\\w+") ? expr : "{" + expr + "}";
         if (type.isReferenceType()) {
             if (type.isListType()) {
-               result = "@" + expr + "";
+               result = "@" + operand + "";
             } else if (type.isMapType()) {
-                result = "%" + expr + "";
+                result = "%" + operand + "";
             } else if (type.isTupleType()) {
-                result = "@" + expr + "";
+                result = "@" + operand + "";
             }
         }
         return result;
@@ -477,7 +479,8 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
         newScope(FUNCTION_DEF_SCOPE_TYPE, name);
         if (isConstructor) {
             result.append(simpleStatement("my $class = shift @_"));
-            result.append(simpleStatement("my $self = {}"));
+            // A derived class starts with the object built by the base class constructor
+            result.append(simpleStatement(getScope(1).superclass != null ? "my $self = $class->SUPER::new()" : "my $self = {}"));
             for (CodegenParser.ArgDeclClauseContext decl : ctx.argDeclList().argDeclClause()) {
                 decl.anyType().accept(this);
                 TypeData argType = getNodeType(decl.anyType());
@@ -532,8 +535,28 @@ public class CodegenPerlVisitor extends CodegenGenericLanguageVisitor
             }
         }
 
+        // Scalar 'inout' arguments alias the caller's variable through $_[n]
+        int aliasCount = 0;
+        if (!isConstructor && ctx.argDeclList() != null && ctx.argDeclList().vararg == null) {
+            int offset = (isClassDefScope && ctx.isStatic == null) ? 1 : 0;
+            List<CodegenParser.ArgDeclClauseContext> decls = ctx.argDeclList().argDeclClause();
+            for (int i = 0; i < decls.size(); ++i) {
+                CodegenParser.ArgDeclClauseContext decl = decls.get(i);
+                TypeData argType = getNodeType(decl.anyType());
+                if (decl.isInOut != null && argType.isScalarType()) {
+                    String argName = getSymbolInfo(decl.newID().getText()).getStyledName();
+                    result.append(indent + "for my $" + argName + " ($_[" + (i + offset) + "]) {\n");
+                    incrIndentLevel();
+                    ++aliasCount;
+                }
+            }
+        }
         for (CodegenParser.StatContext s : ctx.stat()) {
             result.append(s.accept(this));
+        }
+        for (int i = 0; i < aliasCount; ++i) {
+            decrIndentLevel();
+            result.append(indent + "}\n");
         }
         if (isConstructor) {
             result.append(simpleStatement("bless $self, $class"));
@@ -609,6 +632,15 @@ sub setFirstName {
 }
 */
     
+    @Override public String visitExtendsClause(CodegenParser.ExtendsClauseContext ctx) {
+        return "\n" + indent + "\tour @ISA = ('" + registerSuperclass(ctx) + "');\n";
+    }
+
+    @Override public String visitImplementsClause(CodegenParser.ImplementsClauseContext ctx) {
+        // Perl has no interfaces
+        return "";
+    }
+
     @Override public String visitSharedClassDef(CodegenParser.SharedClassDefContext ctx) {
         setCurrentContext(ctx);
         String className = ctx.newID().accept(this);
@@ -739,6 +771,8 @@ sub setFirstName {
             boolean first = true;
             for (int i = 0; i < ctx.expr().size(); ++i) {
                 String text = ctx.expr(i).accept(this);
+                if (getNodeType(ctx.expr(i)).isBooleanType())
+                    text = "(" + text + " ? \"true\" : \"false\")";
                 if (first) {
                     result.append(text);  
                     first = false;
@@ -759,6 +793,8 @@ sub setFirstName {
             boolean first = true;
             for (int i = 0; i < ctx.expr().size(); ++i) {
                 String text = ctx.expr(i).accept(this);
+                if (getNodeType(ctx.expr(i)).isBooleanType())
+                    text = "(" + text + " ? \"true\" : \"false\")";
                 if (first) {
                     result.append(text);  
                     first = false;

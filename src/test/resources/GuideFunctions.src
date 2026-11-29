@@ -1,0 +1,69 @@
+Pragma: UseUtils
+
+BeginProgram: GuideFunctions
+
+Comment: A function that returns a value
+BeginFunction: <int> square(<int> x)
+	Return: x * x
+EndFunction
+
+Comment: A recursive function
+BeginFunction: <long> factorial(<int> n)
+	BeginIf: n <= 1
+		Return: 1L
+	EndIf
+	Return: long(n) * factorial(n - 1)
+EndFunction
+
+Comment: A void function has no return value
+BeginFunction: void greet(<string> name)
+	PrintLine: "Hello, ", name, "!"
+EndFunction
+
+Comment: Functions can take lists and return new lists
+BeginFunction: [<int>] doubled([<int>] values)
+	ListDecl: [<int>] result
+	BeginForEach: auto v in values
+		Statement: push(result, v * 2)
+	EndForEach
+	Return: result
+EndFunction
+
+Comment: inout lets a function change a list that the caller owns
+BeginFunction: void doubleAll(inout [<int>] values)
+	BeginFor: <uint> i in XRANGE(0, listsize(values))
+		Assign: values[i] = values[i] * 2
+	EndFor
+EndFunction
+
+Comment: A function can return a list
+BeginFunction: [<int>] firstSquares(<int> count)
+	ListDecl: [<int>] result
+	BeginFor: <int> i in IRANGE(1, count)
+		Statement: push(result, square(i))
+	EndFor
+	Return: result
+EndFunction
+
+BeginFunction: <int> sum([<int>] values)
+	ScalarDecl: <int> total = 0
+	BeginForEach: auto v in values
+		Assign: total += v
+	EndForEach
+	Return: total
+EndFunction
+
+BeginMain:
+	PrintLine: "square(7) = ", square(7)
+	PrintLine: "factorial(10) = ", factorial(10)
+	Statement: greet("Codegen")
+
+	ListDecl: [<int>] squares = firstSquares(6)
+	PrintLine: "Squares: ", listToString(squares)
+	PrintLine: "Sum: ", sum(ref(squares))
+	ListDecl: [<int>] twice = doubled(ref(squares))
+	PrintLine: "Doubled: ", listToString(twice)
+	Statement: doubleAll(&squares)
+	PrintLine: "Doubled in place: ", listToString(squares)
+EndMain
+EndProgram

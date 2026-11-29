@@ -42,6 +42,7 @@ cp utils/utils.rs test/rs_proj/src/bin/
 
 echo "Swift"
 swiftc -emit-library -emit-module -parse-as-library Utils/Utils.swift
+cp utils/Utils.swift test
 cp libUtils.dylib test
 cp Utils.swift?* test
 cp libUtils.dylib ../swift/examples

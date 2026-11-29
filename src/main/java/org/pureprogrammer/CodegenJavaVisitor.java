@@ -33,6 +33,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         hasAuto = false;
         hasSwitchOnStrings = true;
         hasFunctionDefThrows = true;
+        supportsInoutScalars = false;
         hasFunctionDefNoExcept = false;
         hasStaticGlobalFunctions = true;  // These will be static member functions
         hasClassAccessPrefix = true;
@@ -911,7 +912,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         String expr = ctx.expr().accept(this);
         TypeData type = getNodeType(ctx.expr());
         if (type.isCharType()) {
-            return "String.valueOf(Character.toChars(" + expr + "))";
+            return expr;       // A <char> is already a String in Java
         } else if (type.isStringType()) {
             return expr;
         } else {

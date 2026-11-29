@@ -1,4 +1,4 @@
-<html><head><meta charset="utf-8"><style>body { font-family: 'Calibri', sans-serif; font-size: 16pt; padding: 10px; line-height: 1.6; overflow-x: hidden; }h1, h2, h3 { color: #333; }code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: 'JetBrains Mono NL', monospace; font-size: 14pt; }pre { background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; font-family: 'JetBrains Mono NL', monospace; font-size: 14pt; line-height: 1.4; }pre code { background: none; padding: 0; border-radius: 0; }blockquote { border-left: 4px solid #ccc; margin-left: 0; padding-left: 16px; color: #666; }table { border-collapse: collapse; margin: 12px auto; }th, td { border: 1px solid #ddd; padding: 6px 12px; }td[align=left], th[align=left] { text-align: left; }td[align=center], th[align=center] { text-align: center; }td[align=right], th[align=right] { text-align: right; }th { background-color: #f0f0f0; font-weight: bold; }tr:nth-child(even) { background-color: #f9f9f9; }img { max-width: 75%; display: block; margin: 12px auto; }a { color: #0366d6; }li { margin: 0; padding: 0; }li p { margin: 0; display: inline; }ul, ol { padding-left: 24px; }input[type=checkbox] { margin-right: 6px; vertical-align: middle; }li:has(> input[type=checkbox]) { list-style-type: none; }mjx-container { overflow: visible !important; display: inline-block; vertical-align: middle; }mjx-container[display=true] { display: block; text-align: center; margin: 1em 0 !important; }mjx-container svg { overflow: visible; }</style><script>MathJax = {  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] },  svg: { fontCache: 'global' }};</script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script><script>window.addEventListener('scroll', function() {  var ratio = window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight);  if(window.java) window.java.onScroll(ratio);});document.addEventListener('click', function(e) {  var a = e.target.closest('a');  if(a && a.href && (a.href.startsWith('http://') || a.href.startsWith('https://'))) {    e.preventDefault();    if(window.java) window.java.openLink(a.href);  }});</script></head><body><link rel="stylesheet" href="styles.css">
+<html><head><meta charset="utf-8"><style>body { font-family: 'Calibri', sans-serif; font-size: 16pt; padding: 10px; line-height: 1.6; overflow-x: hidden; }h1, h2, h3 { color: #333; }code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: 'JetBrains Mono NL', monospace; font-size: 14pt; }pre { background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; font-family: 'JetBrains Mono NL', monospace; font-size: 14pt; line-height: 1.4; }pre code { background: none; padding: 0; border-radius: 0; }blockquote { border-left: 4px solid #ccc; margin-left: 0; padding-left: 16px; color: #666; }table { border-collapse: collapse; margin: 12px auto; }th, td { border: 1px solid #ddd; padding: 6px 12px; }td[align=left], th[align=left] { text-align: left; }td[align=center], th[align=center] { text-align: center; }td[align=right], th[align=right] { text-align: right; }th { background-color: #f0f0f0; font-weight: bold; }tr:nth-child(even) { background-color: #f9f9f9; }img { max-width: 75%; display: block; margin: 12px auto; }a { color: #0366d6; }li { margin: 0; padding: 0; }li p { margin: 0; display: inline; }ul, ol { padding-left: 24px; }input[type=checkbox] { margin-right: 6px; vertical-align: middle; }li:has(> input[type=checkbox]) { list-style-type: none; }mjx-container { overflow: visible !important; display: inline-block; vertical-align: middle; }mjx-container[display=true] { display: block; text-align: center; margin: 1em 0 !important; }mjx-container svg { overflow: visible; }</style><script>MathJax = {  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] },  svg: { fontCache: 'global' }};</script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script></head><body><link rel="stylesheet" href="styles.css">
 <h1 id="codegen-language-reference">Codegen Language Reference</h1>
 <p>Codegen is a generic programming language designed to be transpiled into multiple target languages including C++, Java, JavaScript, Perl, Python, Rust, and Swift. Programs are written in <code>.src</code> files using a keyword-prefixed syntax that maps to common programming constructs across all supported targets.</p>
 <hr />
@@ -11,7 +11,7 @@
 <li><a href="#variable-declarations">Variable Declarations</a></li>
 <li><a href="#operators">Operators</a></li>
 <li><a href="#output">Output</a></li>
-<li><a href="#control-flow">Control Flow</a></li>
+<li><a href="#flow-control">Flow Control</a></li>
 <li><a href="#loops">Loops</a></li>
 <li><a href="#functions">Functions</a></li>
 <li><a href="#classes">Classes</a></li>
@@ -19,7 +19,15 @@
 <li><a href="#exception-handling">Exception Handling</a></li>
 <li><a href="#conditional-compilation">Conditional Compilation</a></li>
 <li><a href="#built-in-functions">Built-in Functions</a></li>
-<li><a href="#passthrough">Passthrough</a></li>
+<li><a href="#subscript-access">Subscript Access</a></li>
+<li><a href="#object-instantiation">Object Instantiation</a></li>
+<li><a href="#static-members">Static Members</a></li>
+<li><a href="#assertions-and-contracts">Assertions and Contracts</a></li>
+<li><a href="#blocks">Blocks</a></li>
+<li><a href="#debug-statement">Debug Statement</a></li>
+<li><a href="#delete-statement">Delete Statement</a></li>
+<li><a href="#complete-examples">Complete Examples</a></li>
+<li><a href="#code-generation">Code Generation</a></li>
 </ul>
 <hr />
 <h2 id="program-structure">Program Structure</h2>
@@ -32,7 +40,7 @@ EndMain
 EndProgram
 </code></pre>
 <p>Global declarations (variables, functions, classes, enums) can appear between <code>BeginProgram:</code> and <code>BeginMain:</code>.</p>
-<h3 id="example">Example</h3>
+<h3 id="example-helloworldsrc">Example: HelloWorld.src</h3>
 <pre><code>BeginProgram: HelloWorld
 
 BeginMain:
@@ -69,7 +77,7 @@ Pragma: Name = Value
 </tr>
 </tbody>
 </table>
-<h3 id="example-1">Example</h3>
+<h3 id="example">Example</h3>
 <pre><code>Pragma: UseUnicode
 Pragma: UseCmdArgs
 Pragma: UseUtils
@@ -108,48 +116,48 @@ expr # inline comment
 </thead>
 <tbody>
 <tr>
+<td><code>&lt;byte&gt;</code></td>
+<td>Byte (8-bit signed)</td>
+</tr>
+<tr>
+<td><code>&lt;short&gt;</code></td>
+<td>Short integer (16-bit signed)</td>
+</tr>
+<tr>
 <td><code>&lt;int&gt;</code></td>
-<td>Integer</td>
+<td>Integer (32-bit signed)</td>
 </tr>
 <tr>
 <td><code>&lt;long&gt;</code></td>
-<td>Long integer</td>
-</tr>
-<tr>
-<td><code>&lt;double&gt;</code></td>
-<td>Double-precision floating point</td>
+<td>Long integer (64-bit signed)</td>
 </tr>
 <tr>
 <td><code>&lt;float&gt;</code></td>
-<td>Floating point</td>
+<td>Single-precision (32-bit) Floating point</td>
+</tr>
+<tr>
+<td><code>&lt;double&gt;</code></td>
+<td>Double-precision (64-bit) floating point</td>
 </tr>
 <tr>
 <td><code>&lt;string&gt;</code></td>
-<td>String</td>
+<td>String (UTF-8)</td>
 </tr>
 <tr>
 <td><code>&lt;char&gt;</code></td>
-<td>Character</td>
+<td>Character (language specific)</td>
 </tr>
 <tr>
 <td><code>&lt;char*&gt;</code></td>
-<td>Character pointer / mutable string reference</td>
+<td>Immutable string reference</td>
 </tr>
 <tr>
 <td><code>&lt;bool&gt;</code></td>
 <td>Boolean</td>
 </tr>
 <tr>
-<td><code>&lt;byte&gt;</code></td>
-<td>Byte</td>
-</tr>
-<tr>
-<td><code>&lt;short&gt;</code></td>
-<td>Short integer</td>
-</tr>
-<tr>
 <td><code>&lt;codepoint_t&gt;</code></td>
-<td>Unicode codepoint</td>
+<td>Unicode codepoint (32-bit)</td>
 </tr>
 <tr>
 <td><code>&lt;ifilehandle&gt;</code></td>
@@ -191,9 +199,10 @@ expr # inline comment
 «&lt;int&gt;|&lt;double&gt;|&lt;string&gt;»    // tuple of int, double, and string
 </code></pre>
 <h3 id="user-defined-types">User-Defined Types</h3>
-<p>User types use the <code>≤≥</code> delimiters:</p>
+<p>User types and Enumerations use the <code>≤≥</code> delimiters:</p>
 <pre><code>≤Complex≥       // user type Complex
 ≤CompassPoint≥  // user type CompassPoint
+≤Color≥         // Enum type Color
 </code></pre>
 <hr />
 <h2 id="variable-declarations">Variable Declarations</h2>
@@ -294,7 +303,7 @@ Assign: variable &amp;&amp;&amp;= expr    // string concatenation assignment
 </tr>
 <tr>
 <td><code>/</code></td>
-<td>Division</td>
+<td>Floating Point Division</td>
 </tr>
 <tr>
 <td><code>//</code></td>
@@ -449,7 +458,7 @@ Assign: variable &amp;&amp;&amp;= expr    // string concatenation assignment
 </tr>
 <tr>
 <td><code>&lt;&lt;</code></td>
-<td>Left shift</td>
+<td>Arithmetic/Logical Left shift</td>
 </tr>
 <tr>
 <td><code>&gt;&gt;</code></td>
@@ -494,7 +503,7 @@ PrintLine: format(&quot;{0:s} is {1:.2f}&quot;, name, value)
 <li><code>x</code> — hexadecimal</li>
 </ul>
 <hr />
-<h2 id="control-flow">Control Flow</h2>
+<h2 id="flow-control">Flow Control</h2>
 <h3 id="if--elseif--else">If / ElseIf / Else</h3>
 <pre><code>BeginIf: condition
     ... statements ...
@@ -580,6 +589,7 @@ EndFunction
 EndFunction
 </code></pre>
 <h3 id="async-functions">Async Functions</h3>
+<p>Needed for async JavaScript functions.  Has no meaning in other languages.</p>
 <pre><code>BeginFunction: async void readFile(&lt;string&gt; path) throws &lt;io_exception&gt;
     ... statements ...
 EndFunction
@@ -609,7 +619,7 @@ EndFunction
 <hr />
 <h2 id="classes">Classes</h2>
 <h3 id="class-definition">Class Definition</h3>
-<pre><code>BeginClass: ClassName
+<pre><code>BeginClass: ClassName extends SomeOtherClass
 Private:
     ScalarDecl: &lt;type&gt; field1
     ScalarDecl: &lt;type&gt; field2
@@ -695,6 +705,7 @@ EndTry
 <pre><code>Throw: &lt;io_exception&gt; : &quot;Error message&quot;
 </code></pre>
 <h3 id="finally--defer">Finally / Defer</h3>
+<p>Finally is not supported by all target languages so often used in a conditional language eval.</p>
 <pre><code>BeginTry:
     BeginFinally:
         ... cleanup code ...
@@ -815,22 +826,6 @@ EndEval
 </thead>
 <tbody>
 <tr>
-<td><code>string(expr)</code></td>
-<td>Convert to string</td>
-</tr>
-<tr>
-<td><code>int(expr)</code></td>
-<td>Convert to int</td>
-</tr>
-<tr>
-<td><code>long(expr)</code></td>
-<td>Convert to long</td>
-</tr>
-<tr>
-<td><code>double(expr)</code></td>
-<td>Convert to double</td>
-</tr>
-<tr>
 <td><code>char(expr)</code></td>
 <td>Convert to char</td>
 </tr>
@@ -843,6 +838,14 @@ EndEval
 <td>Convert to short</td>
 </tr>
 <tr>
+<td><code>int(expr)</code></td>
+<td>Convert to int</td>
+</tr>
+<tr>
+<td><code>long(expr)</code></td>
+<td>Convert to long</td>
+</tr>
+<tr>
 <td><code>int16(expr)</code></td>
 <td>Convert to 16-bit int</td>
 </tr>
@@ -853,6 +856,14 @@ EndEval
 <tr>
 <td><code>int64(expr)</code></td>
 <td>Convert to 64-bit int</td>
+</tr>
+<tr>
+<td><code>double(expr)</code></td>
+<td>Convert to double</td>
+</tr>
+<tr>
+<td><code>string(expr)</code></td>
+<td>Convert to string</td>
 </tr>
 </tbody>
 </table>
@@ -867,7 +878,7 @@ EndEval
 <tbody>
 <tr>
 <td><code>isNull(expr)</code></td>
-<td>Check if value is null</td>
+<td>Check if value is null or optional value has no value</td>
 </tr>
 </tbody>
 </table>
@@ -941,7 +952,7 @@ EndEval
 <tbody>
 <tr>
 <td><code>strlen(str)</code></td>
-<td>Get string length</td>
+<td>Get string length (language specific)</td>
 </tr>
 <tr>
 <td><code>find(str, substr)</code></td>
@@ -989,10 +1000,6 @@ EndEval
 <tr>
 <td><code>stod_w_default(str, default)</code></td>
 <td>String to double with default</td>
-</tr>
-<tr>
-<td><code>Double(x)</code></td>
-<td>Cast to double</td>
 </tr>
 </tbody>
 </table>
@@ -1081,8 +1088,12 @@ EndEval
 <td>Write a codepoint</td>
 </tr>
 <tr>
+<td><code>binmode(handle)</code></td>
+<td>Set binary file I/O mode</td>
+</tr>
+<tr>
 <td><code>utf8mode(handle)</code></td>
-<td>Set UTF-8 mode</td>
+<td>Set UTF-8 text file I/O mode</td>
 </tr>
 <tr>
 <td><code>isBad(handle)</code></td>
@@ -1112,16 +1123,16 @@ EndEval
 <td>Check if arg count doesn't equal n</td>
 </tr>
 <tr>
+<td><code>program_args_less_than(n)</code></td>
+<td>Check if arg count &lt; n</td>
+</tr>
+<tr>
+<td><code>program_args_equal_or_more(n)</code></td>
+<td>Check if arg count ≥ n</td>
+</tr>
+<tr>
 <td><code>exit(code)</code></td>
 <td>Exit program with code</td>
-</tr>
-<tr>
-<td><code>toOwned(expr)</code></td>
-<td>Create an owned copy of value</td>
-</tr>
-<tr>
-<td><code>global(var)</code></td>
-<td>Declare access to global variable</td>
 </tr>
 </tbody>
 </table>
@@ -1152,7 +1163,7 @@ EndEval
 </tr>
 </tbody>
 </table>
-<hr />
+<h2 id="see-codegen-functions-reference-for-additional-available-functions">See <a href="function_ref.html">Codegen Functions Reference</a> for additional available functions.</h2>
 <h2 id="passthrough">Passthrough</h2>
 <p>Passthrough allows embedding target-language-specific code directly:</p>
 <pre><code>Statement: @@@target_language_code@@@
@@ -1215,7 +1226,7 @@ ClassName::methodName(args)
 </tr>
 </tbody>
 </table>
-<h3 id="example-2">Example</h3>
+<h3 id="example-1">Example</h3>
 <pre><code>BeginFunction: ≤Complex≥ recip()
     ScalarDecl: final &lt;double&gt; magSquared = real * real + imaginary * imaginary
     Precondition: magSquared != 0. : &quot;Can't compute reciprocal of 0+0i&quot;
@@ -1239,44 +1250,148 @@ Debug: condition : expr1, expr2
 <pre><code>Delete: object
 </code></pre>
 <hr />
-<h2 id="complete-example">Complete Example</h2>
-<pre><code>BeginComment:
-This program demonstrates the Chromatic Scale using
-math and list operations.
-
-Copyright © 2017 Richard Lesh.  All rights reserved.
-EndComment
-
-Pragma: UseUtils
-
-BeginProgram: ChromaticScale
-
-ScalarDecl: const &lt;double&gt; A0_frequency = 27.5
-ListDecl: [&lt;string&gt;] chromatic_scale := &quot;A&quot;,&quot;A#&quot;,&quot;B&quot;,&quot;C&quot;,&quot;C#&quot;,&quot;D&quot;,&quot;D#&quot;,&quot;E&quot;,&quot;F&quot;,&quot;F#&quot;,&quot;G&quot;,&quot;G#&quot;
-ScalarDecl: const &lt;string&gt; output_fmt = &quot;{0:s}{1:d} = {2:.4f} Hz&quot;
-
-BeginMain:
-    ScalarDecl: &lt;int&gt; octave = 4
-    BeginIf: program_args_equal(1)
-        Assign: octave = stoi_w_default(program_arg(1), 0)
-    EndIf
-
-    ScalarDecl: const &lt;double&gt; half_step = pow(2.0, 1.0/12.0)
-    ScalarDecl: &lt;double&gt; frequency = A0_frequency
-    BeginIf: octave &gt; 0
-        Assign: frequency *= pow(2.0, Double(octave))
-    EndIf
-    BeginFor: &lt;int&gt; i in XRANGE(0, 12)
-        BeginIf: chromatic_scale[i] eq &quot;C&quot;
-            Assign: octave += 1
-        EndIf
-        PrintLine: format(output_fmt, chromatic_scale[i], octave, frequency)
-        Assign: frequency *= half_step
-    EndFor
-    PrintLine: format(output_fmt, chromatic_scale[0], octave, frequency)
-EndMain
-EndProgram
-</code></pre>
+<h2 id="complete-examples">Complete Examples</h2>
+<ul>
+<li>
+<p>Sequence:
+<a href="../../examples/HelloWorld.src">HelloWorld.src</a> |
+<a href="../../examples/HelloWorlds.src">HelloWorlds.src</a> |
+<a href="../../examples/Sequence1.src">Sequence1.src</a> |
+<a href="../../examples/Sequence2.src">Sequence2.src</a></p>
+</li>
+<li>
+<p>Selection:
+<a href="../../examples/Selection1.src">Selection1.src</a> |
+<a href="../../examples/Selection2.src">Selection2.src</a> |
+<a href="../../examples/Selection3.src">Selection3.src</a> |
+<a href="../../examples/Selection4.src">Selection4.src</a> |
+<a href="../../examples/Selection5.src">Selection5.src</a></p>
+</li>
+<li>
+<p>Iteration:
+<a href="../../examples/Iteration1.src">Iteration1.src</a> |
+<a href="../../examples/Iteration2.src">Iteration2.src</a> |
+<a href="../../examples/Iteration3.src">Iteration3.src</a> |
+<a href="../../examples/Iteration4.src">Iteration4.src</a> |
+<a href="../../examples/Iteration5.src">Iteration5.src</a> |
+<a href="../../examples/Iteration6.src">Iteration6.src</a></p>
+</li>
+<li>
+<p>Assertions:
+<a href="../../examples/Assertions1.src">Assertions1.src</a> |
+<a href="../../examples/Assertions2.src">Assertions2.src</a> |
+<a href="../../examples/Assertions3.src">Assertions3.src</a></p>
+</li>
+<li>
+<p>Command Line Arguments:
+<a href="../../examples/CmdLineArgs1.src">CmdLineArgs1.src</a> |
+<a href="../../examples/CmdLineArgs2.src">CmdLineArgs2.src</a> |
+<a href="../../examples/CmdLineArgs3.src">CmdLineArgs3.src</a></p>
+</li>
+<li>
+<p>Console Input:
+<a href="../../examples/ConsoleInput1.src">ConsoleInput1.src</a> |
+<a href="../../examples/ConsoleInput2.src">ConsoleInput2.src</a></p>
+</li>
+<li>
+<p>Enumerations:
+<a href="../../examples/Enums1.src">Enums1.src</a> |
+<a href="../../examples/Enums2.src">Enums2.src</a></p>
+</li>
+<li>
+<p>Exceptions:
+<a href="../../examples/Exceptions1.src">Exceptions1.src</a> |
+<a href="../../examples/Exceptions2.src">Exceptions2.src</a> |
+<a href="../../examples/Exceptions3.src">Exceptions3.src</a> |
+<a href="../../examples/Exceptions4.src">Exceptions4.src</a> |
+<a href="../../examples/Exceptions5.src">Exceptions5.src</a></p>
+</li>
+<li>
+<p>File I/O:
+<a href="../../examples/FileIO1.src">FileIO1.src</a> |
+<a href="../../examples/FileIO2.src">FileIO2.src</a> |
+<a href="../../examples/FileIO3.src">FileIO3.src</a> |
+<a href="../../examples/FileIO4.src">FileIO4.src</a> |
+<a href="../../examples/FileIO5.src">FileIO5.src</a> |
+<a href="../../examples/FileIO6.src">FileIO6.src</a> |
+<a href="../../examples/FileIO7.src">FileIO7.src</a> |
+<a href="../../examples/FileIO8.src">FileIO8.src</a> |
+<a href="../../examples/FileIO9.src">FileIO9.src</a> |
+<a href="../../examples/FileIO10.src">FileIO10.src</a></p>
+</li>
+<li>
+<p>Functions:
+<a href="../../examples/Functions1.src">Functions1.src</a> |
+<a href="../../examples/Functions2.src">Functions2.src</a> |
+<a href="../../examples/Functions3.src">Functions3.src</a> |
+<a href="../../examples/Functions4.src">Functions4.src</a> |
+<a href="../../examples/Functions5.src">Functions5.src</a></p>
+</li>
+<li>
+<p>Lists:
+<a href="../../examples/Lists1.src">Lists1.src</a> |
+<a href="../../examples/Lists2.src">Lists2.src</a> |
+<a href="../../examples/Lists3.src">Lists3.src</a> |
+<a href="../../examples/Lists4.src">Lists4.src</a> |
+<a href="../../examples/Lists5.src">Lists5.src</a> |
+<a href="../../examples/Lists6.src">Lists6.src</a></p>
+</li>
+<li>
+<p>Maps/Dictionaries:
+<a href="../../examples/Maps1.src">Maps1.src</a> |
+<a href="../../examples/Maps2.src">Maps2.src</a> |
+<a href="../../examples/Maps3.src">Maps3.src</a></p>
+</li>
+<li>
+<p>Math:
+<a href="../../examples/Math1.src">Math1.src</a> |
+<a href="../../examples/Math2.src">Math2.src</a></p>
+</li>
+<li>
+<p>Operators:
+<a href="../../examples/Operators1.src">Operators1.src</a> |
+<a href="../../examples/Operators2.src">Operators2.src</a> |
+<a href="../../examples/Operators3.src">Operators3.src</a> |
+<a href="../../examples/Operators4.src">Operators4.src</a> |
+<a href="../../examples/Operators5.src">Operators5.src</a> |
+<a href="../../examples/Operators6.src">Operators6.src</a> |
+<a href="../../examples/Operators7.src">Operators7.src</a> |
+<a href="../../examples/Operators8.src">Operators8.src</a></p>
+</li>
+<li>
+<p>Output Formatting:
+<a href="../../examples/OutputFormatting1.src">OutputFormatting1.src</a> |
+<a href="../../examples/OutputFormatting2.src">OutputFormatting2.src</a> |
+<a href="../../examples/OutputFormatting3.src">OutputFormatting3.src</a> |
+<a href="../../examples/OutputFormatting4.src">OutputFormatting4.src</a></p>
+</li>
+<li>
+<p>Regular Expressions:
+<a href="../../examples/RegEx1.src">RegEx1.src</a> |
+<a href="../../examples/RegEx2.src">RegEx2.src</a> |
+<a href="../../examples/RegEx3.src">RegEx3.src</a></p>
+</li>
+<li>
+<p>Stream I/O:
+<a href="../../examples/StreamIO1.src">StreamIO1.src</a> |
+<a href="../../examples/StreamIO2.src">StreamIO2.src</a> |
+<a href="../../examples/StreamIO3.src">StreamIO3.src</a></p>
+</li>
+<li>
+<p>Strings:
+<a href="../../examples/Strings1.src">Strings1.src</a> |
+<a href="../../examples/Strings2.src">Strings2.src</a> |
+<a href="../../examples/Strings3.src">Strings3.src</a> |
+<a href="../../examples/Strings4.src">Strings4.src</a></p>
+</li>
+<li>
+<p>Tuples:
+<a href="../../examples/Tuples1.src">Tuples1.src</a> |
+<a href="../../examples/Tuples2.src">Tuples2.src</a> |
+<a href="../../examples/Tuples3.src">Tuples3.src</a> |
+<a href="../../examples/Tuples4.src">Tuples4.src</a></p>
+</li>
+</ul>
 <hr />
 <h2 id="code-generation">Code Generation</h2>
 <p>To generate target language source from a <code>.src</code> file:</p>
@@ -1286,5 +1401,5 @@ EndProgram
 <pre><code class="language-bash">./compile_and_run.sh ProgramName cpp|java|js|pl|py|rs|swift
 </code></pre>
 <p>©2026 Richard Lesh.  All rights reserved.</p>
-<p><a href="https://pureprogrammer.org/Codegen/docs">Codegen</a> | <a href="https://glowingcat.com/CodegenIDE">CodgenIDE</a> | <a href="https://pureprogrammer.org">Pure Programmer</a>    | <a href="https://glowingcat.com">Glowing Cat Software</a></p>
+<p><a href="https://pureprogrammer.org/Codegen/docs/">Codegen</a> | <a href="https://pureprogrammer.org/CodegenIDE/docs/">CodgenIDE</a> | <a href="https://pureprogrammer.org">Pure Programmer</a>    | <a href="https://glowingcat.com">Glowing Cat Software</a></p>
 </body></html>

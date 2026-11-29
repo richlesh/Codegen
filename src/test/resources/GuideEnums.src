@@ -1,0 +1,38 @@
+Pragma: UseUtils
+
+BeginProgram: GuideEnums
+
+BeginEnum: Color := RED, GREEN, BLUE
+BeginEnum: Level := LOW = 1, MEDIUM = 5, HIGH = 10
+
+BeginFunction: <string> describe(≤Color≥ c)
+	ScalarDecl: <string> result = ""
+	BeginSwitch: c
+		Case: Color::RED
+			Assign: result = "warm"
+		Case: Color::GREEN
+			Assign: result = "natural"
+		Case: Color::BLUE
+			Assign: result = "cool"
+	EndSwitch
+	Return: toOwned(result)
+EndFunction
+
+BeginMain:
+	UserTypeDecl: ≤Color≥ favorite = Color::GREEN
+	PrintLine: "favorite: ", enumToString(favorite)
+	ScalarDecl: <string> favoriteName = enumToString(favorite)
+	PrintLine: "name has ", strlen(favoriteName), " letters"
+	PrintLine: "described as: ", describe(favorite)
+
+	BeginIf: favorite == Color::GREEN
+		PrintLine: "It is green"
+	EndIf
+
+	UserTypeDecl: ≤Level≥ level = Level::MEDIUM
+	ScalarDecl: <int> mediumValue = enumToInt(level)
+	ScalarDecl: <int> highValue = enumToInt(Level::HIGH)
+	PrintLine: "MEDIUM has value ", mediumValue
+	PrintLine: "HIGH has value ", highValue
+EndMain
+EndProgram

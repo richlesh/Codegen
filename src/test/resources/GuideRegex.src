@@ -1,0 +1,15 @@
+Pragma: UseUtils
+
+BeginProgram: GuideRegex
+
+BeginMain:
+	ScalarDecl: const <string> s = "Four score and seven years ago..."
+
+	PrintLine: "match score:  ", boolToString(match(s, qr/score/))
+	PrintLine: "match SCORE:  ", boolToString(match(s, qr/SCORE/))
+	PrintLine: "match SCORE (ignore case): ", boolToString(match(s, qr/SCORE/i))
+	PrintLine: "replace dots: ", replaceAll(s, qr/\./g, "!")
+	PrintLine: "words: ", listToString(findAll(s, qr/\w+/g))
+	PrintLine: "split on spaces: ", listToString(split(s, qr/ /))
+EndMain
+EndProgram

@@ -1,0 +1,52 @@
+Pragma: UseUtils
+
+BeginProgram: GuideInheritance
+
+BeginClass: Shape
+Protected:
+    ScalarDecl: <double> size
+
+Public:
+    BeginFunction: void __INIT()
+        Assign: this.size = 1.0
+    EndFunction
+
+    BeginFunction: <double> area()
+        Return: 0.0
+    EndFunction
+
+    BeginFunction: <string> label()
+        Return: "shape"
+    EndFunction
+
+    BeginFunction: <double> getSize()
+        Return: size
+    EndFunction
+EndClass
+
+BeginClass: Square extends Shape
+Private:
+    ScalarDecl: <int> sides
+
+Public:
+    BeginFunction: void __INIT(<int> sideCount, <double> side)
+        Assign: this.sides = sideCount
+        Assign: this.size = side
+    EndFunction
+
+    Comment: Redefining a method in the derived class overrides it
+    BeginFunction: <double> area()
+        Return: size * size
+    EndFunction
+
+    BeginFunction: <int> getSides()
+        Return: sides
+    EndFunction
+EndClass
+
+BeginMain:
+    UserTypeDecl: ≤Square≥ sq = new Square(4, 3.0)
+    PrintLine: sq.label(), " with ", sq.getSides(), " sides"
+    PrintLine: "size ", format("{0:.1f}", sq.getSize()), ", area ", format("{0:.1f}", sq.area())
+EndMain
+EndProgram

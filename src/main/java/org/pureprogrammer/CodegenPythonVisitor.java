@@ -35,6 +35,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         hasAuto = false;
         hasSwitchOnStrings = true;
         hasFunctionDefThrows = false;
+        supportsInoutScalars = false;
         hasFunctionDefNoExcept = false;
         hasNoAccess = true;
         useFullyQualifiedMemberAccess = true;
@@ -390,6 +391,8 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         TypeData type = getNodeType(ctx.anyType());
         String name = applyCodeStyle(ctx.newID().getText(), SymbolStyle.FunctionArgument);
         setNodeType(ctx, type);
+        fatal(ctx.isInOut != null && type.isScalarType() && !supportsInoutScalars,
+            "'inout' parameter " + name + " is a scalar. " + language + " can't pass numbers, strings or booleans by reference. Return the new value instead.");
         return name;
     }
 
@@ -426,8 +429,17 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
             }
         }
         incrIndentLevel();
+        // A derived class constructor calls the base class constructor first
+        if (isConstructor && getScope(1).superclass != null && !ctx.getText().contains("super(")) {
+            result.append(simpleStatement("super().__init__()"));
+        }
+        int bodyStart = result.length();
         for (CodegenParser.StatContext s : ctx.stat()) {
             result.append(s.accept(this));
+        }
+        // Python needs at least one statement in every block
+        if (result.substring(bodyStart).trim().isEmpty()) {
+            result.append(simpleStatement("pass"));
         }
         decrIndentLevel();
         appendBlockEnd(result);
@@ -445,6 +457,20 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
     
+    @Override public String visitExtendsClause(CodegenParser.ExtendsClauseContext ctx) {
+        List<String> bases = new ArrayList<>();
+        bases.add(registerSuperclass(ctx));
+        CodegenParser.ImplementsClauseContext impl = ((CodegenParser.SharedClassDefContext) ctx.getParent()).implementsClause();
+        if (impl != null) bases.addAll(implementsNames(impl));
+        return "(" + String.join(", ", bases) + ")";
+    }
+
+    @Override public String visitImplementsClause(CodegenParser.ImplementsClauseContext ctx) {
+        // Interfaces become additional base classes
+        if (classHasExtends(ctx)) return "";
+        return "(" + String.join(", ", implementsNames(ctx)) + ")";
+    }
+
     @Override public String visitSharedClassDef(CodegenParser.SharedClassDefContext ctx) {
         setCurrentContext(ctx);
         String className = ctx.newID().accept(this);
@@ -1420,7 +1446,9 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         for (int i = 0; i < expr.size(); ++i) {
         	String s = expr.get(i).accept(this);
             TypeData type = getNodeType(expr.get(i));
-            if (!type.isStringType())
+            if (type.isBooleanType())
+            	s = "(\"true\" if " + s + " else \"false\")";
+            else if (!type.isStringType())
             	s = "str(" + s + ")";
             if (i != 0)
             	result.append(" + ");

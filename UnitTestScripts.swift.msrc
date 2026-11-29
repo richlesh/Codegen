@@ -33,6 +33,16 @@ enum ColorRedGreenBlue : Int {
 	case Red = 10
 	case Green
 	case Blue
+	var name:String {
+		switch self {
+		case .RedGreen: return "RED_GREEN_E"
+		case .GreenBlue: return "green_blue_E"
+		case .BlueGreen: return "Blue_Green_E"
+		case .Red: return "RED_E"
+		case .Green: return "GREEN_E"
+		case .Blue: return "BLUE_E"
+		}
+	}
 }
 class ClassOneTwo {
 	public var aStringMember:String
@@ -65,7 +75,7 @@ class ClassOneTwo {
 		print(String(abcDef))
 		print(String(anInt))
 		print(aString)
-		print(String(describing: colorRedGreenBlue))
+		print(colorRedGreenBlue.name)
 		print(String(ColorRedGreenBlue.Blue.rawValue))
 		exit(EXIT_SUCCESS)
 	}
@@ -96,6 +106,16 @@ enum ColorRedGreenBlue : Int {
 	case Red = 10
 	case Green
 	case Blue
+	var name:String {
+		switch self {
+		case .RedGreen: return "RED_GREEN_E"
+		case .GreenBlue: return "green_blue_E"
+		case .BlueGreen: return "Blue_Green_E"
+		case .Red: return "RED_E"
+		case .Green: return "GREEN_E"
+		case .Blue: return "BLUE_E"
+		}
+	}
 }
 enum DaysOfWeek : Int {
 	case Monday = 0
@@ -105,29 +125,40 @@ enum DaysOfWeek : Int {
 	case Friday
 	case Saturday
 	case Sunday
+	var name:String {
+		switch self {
+		case .Monday: return "Monday_E"
+		case .Tuesday: return "Tuesday_E"
+		case .Wednesday: return "Wednesday_E"
+		case .Thursday: return "Thursday_E"
+		case .Friday: return "Friday_E"
+		case .Saturday: return "Saturday_E"
+		case .Sunday: return "Sunday_E"
+		}
+	}
 }
 
 @main struct App {
 	static func main() {
-		print(String(describing: ColorRedGreenBlue.GreenBlue))
+		print(ColorRedGreenBlue.GreenBlue.name)
 		var value:Int = ColorRedGreenBlue.GreenBlue.rawValue
 		print(String(value))
-		print(String(describing: ColorRedGreenBlue.Blue))
+		print(ColorRedGreenBlue.Blue.name)
 		value = ColorRedGreenBlue.Blue.rawValue
 		print(String(value))
-		print(String(describing: DaysOfWeek.Tuesday))
+		print(DaysOfWeek.Tuesday.name)
 		value = DaysOfWeek.Thursday.rawValue
 		print(String(value))
 		let DOW:DaysOfWeek = DaysOfWeek.Wednesday
-		print(String(describing: DOW))
+		print(DOW.name)
 		value = DOW.rawValue
 		print(String(value))
 		let COLOR:ColorRedGreenBlue = ColorRedGreenBlue(rawValue: 12)
-		print(String(describing: COLOR))
+		print(COLOR.name)
 		value = COLOR.rawValue
 		print(String(value))
 		let DOW2:DaysOfWeek = DaysOfWeek(rawValue: 3)
-		print(String(describing: DOW2))
+		print(DOW2.name)
 		value = DOW2.rawValue
 		print(String(value))
 		var b:Bool = DOW == DOW2
@@ -173,7 +204,7 @@ import Foundation
 			print(String(i))
 		}
 		for c in s {
-			print(c)
+			print(String(c))
 		}
 		exit(EXIT_SUCCESS)
 	}
@@ -424,9 +455,9 @@ class Class1 {
 		let f:Double = 32.0
 		let g:Double = 0.0
 		let h:Double = -128.0
-		print(loadAtomic(Class1.s) + " " + loadAtomic(Class1.t) + " " + loadAtomic(Class1.u))
+		print(String(Class1.s) + " " + String(Class1.t) + " " + String(Class1.u))
 		print(String(i) + " " + String(j) + " " + String(k) + " " + String(m))
-		print(String(f) + " " + String(g) + " " + String(h) + " " + loadAtomic(Class1.pi))
+		print(String(f) + " " + String(g) + " " + String(h) + " " + String(Class1.pi))
 		exit(EXIT_SUCCESS)
 	}
 }

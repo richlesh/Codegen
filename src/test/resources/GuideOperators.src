@@ -1,0 +1,65 @@
+Pragma: UseUtils
+
+BeginProgram: GuideOperators
+
+BeginMain:
+	ScalarDecl: <int> a = 17
+	ScalarDecl: <int> b = 5
+
+	Comment: Arithmetic
+	PrintLine: "a + b  = ", a + b
+	PrintLine: "a - b  = ", a - b
+	PrintLine: "a * b  = ", a * b
+	PrintLine: "a / b  = ", format("{0:.2f}", a / b)
+	PrintLine: "a // b = ", a // b
+	PrintLine: "a % b  = ", a % b
+	PrintLine: "2 ** 10 = ", 2 ** 10
+
+	Comment: Compound assignment
+	Assign: a += 3
+	Assign: a *= 2
+	PrintLine: "a = ", a
+
+	Comment: Numeric and string comparison
+	ScalarDecl: <string> s1 = "apple"
+	ScalarDecl: <string> s2 = "banana"
+	PrintLine: "a > b: ", boolToString(a > b)
+	PrintLine: "a == b: ", boolToString(a == b)
+	PrintLine: "s1 eq s2: ", boolToString(s1 eq s2)
+	PrintLine: "s1 lt s2: ", boolToString(s1 lt s2)
+
+	Comment: Logical operators
+	PrintLine: "&&: ", boolToString(a > 10 && b > 10)
+	PrintLine: "||: ", boolToString(a > 10 || b > 10)
+	PrintLine: "!:  ", boolToString(!(a > 10))
+
+	Comment: Bitwise operators
+	ScalarDecl: <int> flags = 0x0F
+	PrintLine: "flags & 0x3C = ", (flags & 0x3C)
+	PrintLine: "flags | 0x30 = ", (flags | 0x30)
+	PrintLine: "flags ^ 0xFF = ", (flags ^ 0xFF)
+	PrintLine: "flags << 4    = ", (flags << 4)
+	PrintLine: "flags >> 2    = ", (flags >> 2)
+
+	Comment: Ternary operator
+	ScalarDecl: <string> size = a > 20 ? "big" : "small"
+	PrintLine: "size = ", size
+
+	Comment: String concatenation
+	ScalarDecl: <string> full = "Hello" &&& ", " &&& "World" &&& " #" &&& 42
+	PrintLine: full
+	Assign: full &&&= "!"
+	PrintLine: full
+
+	Comment: Regular expression match
+	ScalarDecl: <string> word = "Codegen"
+	PrintLine: "Starts with C: ", boolToString(word =~ qr/^C/)
+	PrintLine: "Contains a digit: ", boolToString(word =~ qr/[0-9]/)
+	PrintLine: "No digits: ", boolToString(word !~ qr/[0-9]/)
+
+	Comment: Casts
+	ScalarDecl: <double> pi = 3.99
+	PrintLine: "int(pi) = ", int(pi)
+	PrintLine: "double(a) / 4 = ", format("{0:.2f}", double(a) / 4.0)
+EndMain
+EndProgram

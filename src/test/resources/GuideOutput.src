@@ -1,0 +1,36 @@
+Pragma: UseUtils
+
+BeginProgram: GuideOutput
+
+BeginMain:
+	ScalarDecl: const <string> item = "Widget"
+	ScalarDecl: const <int> quantity = 12
+	ScalarDecl: const <double> price = 3.5
+
+	Print: "No newline, "
+	Print: "so this continues the line"
+	PrintLine:
+	PrintLine: "Several ", "values ", "in one ", "statement: ", quantity
+	PrintLine: "Tab\tseparated and a quote: \""
+
+	PrintLine: format("{0} x {1} at {2:.2f} each", item, quantity, price)
+	PrintLine: format("Total: {0:.2f}", double(quantity) * price)
+	PrintLine: format("{1} comes before {0}", "world", "hello")
+
+	Comment: Width, alignment and padding
+	PrintLine: format("|{0:10s}|", item)
+	PrintLine: format("|{0:<10s}|", item)
+	PrintLine: format("|{0:>10s}|", item)
+	PrintLine: format("|{0:^10s}|", item)
+	PrintLine: format("|{0:*^10s}|", item)
+	PrintLine: format("|{0:6d}|", quantity)
+	PrintLine: format("|{0:06d}|", quantity)
+	PrintLine: format("|{0:+d}|", quantity)
+
+	Comment: Number bases and floating point styles
+	PrintLine: format("hex {0:x}, HEX {0:X}, binary {0:b}, octal {0:o}", 255)
+	PrintLine: format("prefixed {0:#x} {0:#b}", 255)
+	PrintLine: format("{0:.3f} | {0:.1f} | {0:.0f}", 1234.5678)
+	PrintLine: format("{0:10.2f}|", 3.14159)
+EndMain
+EndProgram

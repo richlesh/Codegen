@@ -1,0 +1,26 @@
+BeginProgram: GuideTypes
+
+BeginMain:
+	ScalarDecl: <int> count = 42
+	ScalarDecl: <long> big = 9000000000L
+	ScalarDecl: <double> ratio = 0.75
+	ScalarDecl: <bool> done = false
+	ScalarDecl: <char> grade = 'A'
+	ScalarDecl: <string> name = "Codegen"
+	ScalarDecl: const <double> TAX_RATE = 0.0825
+	ScalarDecl: <int> x = 1, y = 2, z = 3
+
+	PrintLine: "count = ", count
+	PrintLine: "big   = ", big
+	PrintLine: "ratio = ", ratio
+	PrintLine: "done  = ", done
+	PrintLine: "grade = ", grade
+	PrintLine: "name  = ", name
+	PrintLine: "TAX_RATE = ", TAX_RATE
+	PrintLine: "x, y, z = ", x, ", ", y, ", ", z
+
+	Assign: count = count + 1
+	Assign: done = true
+	PrintLine: "count = ", count, ", done = ", done
+EndMain
+EndProgram

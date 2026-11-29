@@ -15,13 +15,19 @@ classpath=../utils/Utils.jar
 
 pushd $dest_path > /dev/null
 
+# Extra include/library paths for the fmt library when it comes from Homebrew
+cppflags=""
+if [[ -d /opt/homebrew/include/fmt ]]; then
+	cppflags="-I/opt/homebrew/include -L/opt/homebrew/lib"
+fi
+
 if [[ $2 == "cpp" ]]; then
 	echo ============================================================
 	echo Compile and Run C++ $1
 	echo ============================================================
 	if [[ -e $1 ]]; then rm $1; fi
 	echo -e "$ \x01g++ -std=c++20 $1.cpp -o $1 -lfmt\x01" > output/$1.$2.out
-	g++ -std=c++20 -w $1.cpp -o $1 -lfmt 2>&1 | tee -a output/$1.$2.out
+	g++ -std=c++20 -w $cppflags $1.cpp -o $1 -lfmt 2>&1 | tee -a output/$1.$2.out
 #	g++ $1.cpp -o $1
 	if [[ -e $1 ]]; then 
 		echo -e "$ \x01./$1 $3 $4 $5 $6 $7 $8 $9\x01" >> output/$1.$2.out
@@ -92,7 +98,7 @@ elif [[ $2 == "rs" ]]; then
 	echo ============================================================
 	echo Compile and Run Rust $1
 	echo ============================================================
-	if [[ -e /opt/local/bin/rustc ]]; then
+	if command -v rustc > /dev/null; then
 		if [[ -e $1.rs ]]; then
 			cp "$1.$2" rs_proj/src/bin
 			echo -e "$ \x01rustc $1.rs\x01" > output/$1.$2.out
@@ -120,11 +126,11 @@ elif [[ $2 == "swift" ]]; then
 	echo ============================================================
 	echo Compile and Run Swift $1
 	echo ============================================================
-	if [[ -e /usr/bin/swiftc ]]; then
+	if command -v swiftc > /dev/null; then
 		if [[ -e $1.swift ]]; then
-			echo -e "$ \x01swiftc $1.swift -I . -L . -lUtils\x01" > output/$1.$2.out
+			echo -e "$ \x01swiftc -parse-as-library $1.swift Utils.swift -o $1\x01" > output/$1.$2.out
 			if [[ -e "$1" ]]; then rm $1; fi
-				swiftc $1.swift -I . -L . -lUtils  2>&1 | tee -a output/$1.$2.out
+				swiftc -parse-as-library $1.swift Utils.swift -o $1 2>&1 | tee -a output/$1.$2.out
 			if [[ -e "$1" ]]; then
 				echo -e "$ \x01./$1 $3 $4 $5 $6 $7 $8 $9\x01" >> output/$1.$2.out
 				./$1 $3 $4 $5 $6 $7 $8 $9 2>&1 | tee -a output/$1.$2.out

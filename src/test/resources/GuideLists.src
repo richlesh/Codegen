@@ -1,0 +1,41 @@
+Pragma: UseUtils
+
+BeginProgram: GuideLists
+
+BeginMain:
+	Comment: An initialized list, an empty list, and a fixed-size list
+	ListDecl: [<int>] primes := 2, 3, 5, 7, 11
+	ListDecl: [<string>] words
+	ListDecl: [<double>] zeros[3]
+
+	PrintLine: "primes: ", listToString(primes)
+	PrintLine: "size: ", listsize(primes)
+	PrintLine: "first: ", primes[0], ", last: ", primes[listsize(primes) - 1]
+
+	Statement: push(primes, 13)
+	Assign: primes[0] = 1
+	PrintLine: "after push and assign: ", listToString(primes)
+	PrintLine: "contains 7? ", boolToString(listContains(primes, 7))
+	PrintLine: "popped: ", pop(primes)
+	PrintLine: "front: ", front(primes), ", back: ", back(primes)
+
+	Statement: push(words, "pear")
+	Statement: push(words, "apple")
+	Statement: push(words, "fig")
+	PrintLine: "words: ", listToString(words)
+	PrintLine: "empty? ", boolToString(isEmptyList(words))
+
+	BeginFor: <uint> i in XRANGE(0, listsize(words))
+		PrintLine: i, ": ", words[i]
+	EndFor
+
+	ListDecl: [<int>] jumbled := 5, 3, 9, 1
+	ListDecl: [<int>] ordered = sort(jumbled)
+	PrintLine: "sorted copy: ", listToString(ordered)
+
+	BeginForEach: auto p in primes
+		Print: p * p, " "
+	EndForEach
+	PrintLine: ""
+EndMain
+EndProgram

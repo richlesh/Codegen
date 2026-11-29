@@ -8,9 +8,21 @@ JavaScript, Perl, Python, Rust, and Swift.
 
 Use the links below to explore the documentation.
 
-## Documentation
+# Documentation
 
-# [Codegen Language Reference](codegen.html)
+## [Codegen Programmer Guide](programmer_guide.html)
+
+An introductory tutorial. Start here if you are new to Codegen. It begins with
+HelloWorld and shows how to generate and run the program in every target
+language. It then covers the basics step by step:
+
+- **Types, variables, operators**, output formatting, decisions and loops
+- **Functions**, collections, strings, classes, enumerations and exceptions
+- **Input, command-line arguments and files**
+- **Handling differences** between the target languages
+- A complete worked example and a keyword cheat sheet
+
+## [Codegen Language Reference](codegen.html)
 
 The complete language reference. This is the place to start if you want to learn
 how to write Codegen programs. It covers:
@@ -24,7 +36,7 @@ how to write Codegen programs. It covers:
 - **Exception handling** and conditional compilation
 - **Built-in functions** and passthrough code
 
-# [Codegen Functions Reference](function_ref.html)
+## [Codegen Functions Reference](function_ref.html)
 
 A detailed reference for the **built-in functions** available in Codegen, generated
 from the code generator's function metadata. For each function it documents the
@@ -44,4 +56,4 @@ It also explains the **type notation** (`<int>`, `[list]`, `{map}`, `«tuple»`,
 
 ©2026 Richard Lesh.  All rights reserved.
 
-[CodgenIDE](https://glowingcat.com/CodegenIDE) | [Pure Programmer](https://pureprogrammer.org) | [Glowing Cat Software](https://glowingcat.com)
+[CodgenIDE](https://pureprogrammer.org/CodegenIDE/docs/) | [Pure Programmer](https://pureprogrammer.org) | [Glowing Cat Software](https://glowingcat.com)

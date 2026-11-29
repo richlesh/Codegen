@@ -76,7 +76,7 @@ public class ClassDeclTest {
 		System.out.println(abcDef);
 		System.out.println(anInt);
 		System.out.println(aString);
-		System.out.println(colorRedGreenBlue);
+		System.out.println(colorRedGreenBlue.name());
 		System.out.println(ColorRedGreenBlue.BLUE.value());
 	}
 }
@@ -143,25 +143,25 @@ public class EnumDeclTest {
 		}
 	}
 	public static void main(String[] args) {
-		System.out.println(ColorRedGreenBlue.GREEN_BLUE);
+		System.out.println(ColorRedGreenBlue.GREEN_BLUE.name());
 		int value = ColorRedGreenBlue.GREEN_BLUE.value();
 		System.out.println(value);
-		System.out.println(ColorRedGreenBlue.BLUE);
+		System.out.println(ColorRedGreenBlue.BLUE.name());
 		value = ColorRedGreenBlue.BLUE.value();
 		System.out.println(value);
-		System.out.println(DaysOfWeek.TUESDAY);
+		System.out.println(DaysOfWeek.TUESDAY.name());
 		value = DaysOfWeek.THURSDAY.value();
 		System.out.println(value);
 		final DaysOfWeek DOW = DaysOfWeek.WEDNESDAY;
-		System.out.println(DOW);
+		System.out.println(DOW.name());
 		value = DOW.value();
 		System.out.println(value);
 		final ColorRedGreenBlue COLOR = ColorRedGreenBlue.valueOf(12);
-		System.out.println(COLOR);
+		System.out.println(COLOR.name());
 		value = COLOR.value();
 		System.out.println(value);
 		final DaysOfWeek DOW2 = DaysOfWeek.valueOf(3);
-		System.out.println(DOW2);
+		System.out.println(DOW2.name());
 		value = DOW2.value();
 		System.out.println(value);
 		boolean b = DOW == DOW2;
@@ -439,9 +439,9 @@ public class ScalarDeclTest {
 		final double f = 32.0;
 		final double g = 0.0;
 		final double h = -128.0;
-		System.out.println(Utils.join("", loadAtomic(Class1.s), " ", loadAtomic(Class1.t), " ", loadAtomic(Class1.u)));
+		System.out.println(Utils.join("", Class1.s, " ", Class1.t, " ", Class1.u));
 		System.out.println(Utils.join("", i, " ", j, " ", k, " ", m));
-		System.out.println(Utils.join("", f, " ", g, " ", h, " ", loadAtomic(Class1.pi)));
+		System.out.println(Utils.join("", f, " ", g, " ", h, " ", Class1.pi));
 	}
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest

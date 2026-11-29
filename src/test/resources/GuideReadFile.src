@@ -1,0 +1,42 @@
+Pragma: UseUtils
+
+BeginProgram: GuideReadFile
+
+BeginFunction: async void readDemo(<string> filename) throws <io_exception>
+	ScalarDecl: <ifilehandle> infile
+BeginEval: language =~ m/pl/
+	Statement: openFileRead(infile, filename)
+ElseEval
+	Assign: infile = openFileRead(filename)
+EndEval
+	ScalarDecl: <int32> count = 0
+BeginEval: language =~ m/py|swift/
+	ScalarDecl: <string>? line
+	BeginFor: getline(line, infile); line != EOF; getline(line, infile)
+		Assign: count += 1
+		PrintLine: count, ": ", line!
+	EndFor
+ElseEval
+	ScalarDecl: <string> line = ""
+	BeginWhile: getline(line, infile)
+		Assign: count += 1
+		Assign: line = rtrim(line)
+		PrintLine: count, ": ", line
+BeginEval: language =~ m/rs/
+		Statement: line.clear()
+EndEval
+	EndWhile
+EndEval
+	Statement: close(infile)
+EndFunction
+
+BeginMain:
+	BeginTry:
+		CanThrow: await readDemo("guide_files_demo.txt")
+	Catch: <io_exception> ex
+		PrintLine: "Could not read the file"
+	Catch: ...
+		PrintLine: "Something else went wrong"
+	EndTry
+EndMain
+EndProgram

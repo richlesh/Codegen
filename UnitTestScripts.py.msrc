@@ -54,7 +54,7 @@ color_red_green_blue = ColorRedGreenBlue.GREEN_BLUE
 print(str(abc_def))
 print(str(an_int))
 print(a_string)
-print(str(color_red_green_blue))
+print(color_red_green_blue.name)
 print(str(ColorRedGreenBlue.BLUE.value))
 <<<<<<<<<<<<<<<<<<<< CommentsTest
 #!/usr/bin/env python3;
@@ -88,25 +88,25 @@ class DaysOfWeek(Enum):
 	SUNDAY = auto()
 
 # Begin Main
-print(str(ColorRedGreenBlue.GREEN_BLUE))
+print(ColorRedGreenBlue.GREEN_BLUE.name)
 value = ColorRedGreenBlue.GREEN_BLUE.value
 print(str(value))
-print(str(ColorRedGreenBlue.BLUE))
+print(ColorRedGreenBlue.BLUE.name)
 value = ColorRedGreenBlue.BLUE.value
 print(str(value))
-print(str(DaysOfWeek.TUESDAY))
+print(DaysOfWeek.TUESDAY.name)
 value = DaysOfWeek.THURSDAY.value
 print(str(value))
 dow = DaysOfWeek.WEDNESDAY
-print(str(dow))
+print(dow.name)
 value = dow.value
 print(str(value))
 color = ColorRedGreenBlue(12)
-print(str(color))
+print(color.name)
 value = color.value
 print(str(value))
 dow2 = DaysOfWeek(3)
-print(str(dow2))
+print(dow2.name)
 value = dow2.value
 print(str(value))
 b = dow == dow2
@@ -331,9 +331,9 @@ class Class1 :
 f = 32.0
 g = 0.0
 h = -128.0
-print(str(load_atomic(Class1.s)) + " " + str(load_atomic(Class1.t)) + " " + str(load_atomic(Class1.u)))
+print(str(Class1.s) + " " + str(Class1.t) + " " + str(Class1.u))
 print(str(i) + " " + str(j) + " " + str(k) + " " + str(m))
-print(str(f) + " " + str(g) + " " + str(h) + " " + str(load_atomic(Class1.pi)))
+print(str(f) + " " + str(g) + " " + str(h) + " " + str(Class1.pi))
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 #!/usr/bin/env python3;
 import Utils

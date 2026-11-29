@@ -1,0 +1,24 @@
+Pragma: UseUtils
+
+BeginProgram: GuideTuples
+
+Comment: A function can return several values as a tuple
+BeginFunction: «<int>|<int>» divide(<int> a, <int> b)
+	TupleDecl: final «<int>|<int>» result := a // b, a % b
+	Return: result
+EndFunction
+
+BeginMain:
+	TupleDecl: «<string>|<int>» person := o"Alice", 30
+	PrintLine: "name: ", person«1»
+	PrintLine: "age:  ", person«2»
+	PrintLine: tupleToString(person)
+
+	TupleDecl: «<int>|<int>» qr = divide(17, 5)
+	PrintLine: "17 / 5 = ", qr«1», " remainder ", qr«2»
+
+	ScalarDecl: <int> quotient = 0, remainder = 0
+	UnpackTuple: divide(100, 7) -> quotient, remainder
+	PrintLine: "100 / 7 = ", quotient, " remainder ", remainder
+EndMain
+EndProgram

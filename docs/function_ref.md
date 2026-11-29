@@ -7,6 +7,8 @@ Each entry lists the function's **signature** (arguments), its **return value**,
 short description. These functions form the generic API that the code generator maps to
 language-specific implementations (C++, Java, JavaScript, Perl, Python, Rust, Swift).
 
+For an introduction to writing Codegen programs, see the [Codegen Programmer Guide](programmer_guide.html). The [Codegen Language Reference](codegen.html) describes the language itself.
+
 ## Type Notation
 
 The metadata file uses the following type notations:
@@ -20,7 +22,7 @@ The metadata file uses the following type notations:
 | `<double>`      | A double-precision floating point value                       |
 | `<bool>`        | A boolean value                                               |
 | `<string>`      | A string                                                      |
-| `<char*>`       | A string slice / C-style string                              |
+| `<char*>`       | A string slice / immutable string                              |
 | `<regex>`       | A regular expression                                          |
 | `<codepoint_t>` | A Unicode code point                                          |
 | `<optional>`    | An optional (nullable) value                                  |
@@ -30,7 +32,7 @@ The metadata file uses the following type notations:
 | `«type»`        | A **tuple** (e.g. `«int\|int\|int»`)                          |
 | `≤any≥`         | An **enum** type                                              |
 | `...`           | Varargs (variable-length argument list)                       |
-| `?`             | Output/reference parameter (value is set by the function)     |
+| `?`             | Optional/nullable variable used for output/reference parameter (value is set by the function)     |
 | `*`             | A reference/pointer to the type                               |
 | `void`          | No return value                                               |
 
@@ -461,4 +463,4 @@ required imports, consult that source file directly.*
 
 ©2026 Richard Lesh.  All rights reserved.
 
-[Codegen](https://pureprogrammer.org/Codegen/docs) | [CodgenIDE](https://glowingcat.com/CodegenIDE) | [Pure Programmer](https://pureprogrammer.org)    | [Glowing Cat Software](https://glowingcat.com)
+[Codegen](https://pureprogrammer.org/Codegen/docs/) | [CodgenIDE](https://pureprogrammer.org/CodegenIDE/docs/) | [Pure Programmer](https://pureprogrammer.org)    | [Glowing Cat Software](https://glowingcat.com)

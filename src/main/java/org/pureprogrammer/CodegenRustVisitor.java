@@ -311,6 +311,37 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
+    /** True if the named variable is the target of a '&&&=' assignment in the enclosing function or main. */
+    private boolean isStringAppendTarget(org.antlr.v4.runtime.ParserRuleContext decl, String name) {
+        org.antlr.v4.runtime.tree.ParseTree scope = decl;
+        while (scope.getParent() != null && !(scope instanceof CodegenParser.FunctionDefContext)
+                && !(scope instanceof CodegenParser.MainBlockContext)) {
+            scope = scope.getParent();
+        }
+        return findStringAppend(scope, name);
+    }
+
+    private boolean findStringAppend(org.antlr.v4.runtime.tree.ParseTree node, String name) {
+        if (node instanceof CodegenParser.AssignExprContext) {
+            CodegenParser.AssignExprContext a = (CodegenParser.AssignExprContext) node;
+            if (a.getChild(1).getText().equals("&&&=") && a.lvalue().getText().equals(name)) {
+                return true;
+            }
+        }
+        // getline(line, ...) reads into the string so it must own its storage
+        if (node instanceof CodegenParser.FunctionCallContext) {
+            CodegenParser.FunctionCallContext f = (CodegenParser.FunctionCallContext) node;
+            if (f.existingID().getText().equals("getline") && !f.expr0List().expr().isEmpty()
+                    && f.expr0List().expr(0).getText().equals(name)) {
+                return true;
+            }
+        }
+        for (int i = 0; i < node.getChildCount(); ++i) {
+            if (findStringAppend(node.getChild(i), name)) return true;
+        }
+        return false;
+    }
+
     @Override public String visitScalarInit(CodegenParser.ScalarInitContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
@@ -325,7 +356,12 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 expr = ctx.expr().accept(this);
                 TypeData exprType = getNodeType(ctx.expr());
                 if (scalarInitType.isOwnedStringType() && !exprType.isOwnedStringType() && !expr.equals("None")) {
-                    initType = new TypeData("<char*>", this);
+                    if (isStringAppendTarget(ctx, ctx.newID().getText())) {
+                        // The variable is later extended with &&&= so it must own its string
+                        expr = "String::from(" + expr + ")";
+                    } else {
+                        initType = new TypeData("<char*>", this);
+                    }
                 }
 /*            } else if (!isClassDefScope()) {
                 if (scalarInitType.isBooleanType())
@@ -863,6 +899,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             type = getNodeType(ctx);
         }
         SymbolInfo info = addLocalSymbol(type, name, false, null, SymbolStyle.FunctionArgument);
+        if (isInOut && !type.isCompoundType()) inoutScalarArgs.add(info);
         return info.getStyledName() + ":" + (isInOut ? "&mut " : (type.isCompoundType() & !type.isEnumType()) ? "&" : "") + argType;
     }
 
@@ -1055,7 +1092,15 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                     if (memberName != null) {
                         String styledMemberName = applyCodeStyle(tempName(memberName), SymbolStyle.Member);
                         if (paramNames.contains(styledMemberName)) {
-                            // Parameter already provides the value, skip
+                            // Parameter already provides the value.  A string parameter is a &str
+                            // so the field needs its own copy.
+                            SymbolInfo paramMember = classScope.getMember(styledMemberName);
+                            if (paramMember == null) paramMember = classScope.getMember(lvalueText);
+                            if (paramMember != null && paramMember.getTypeData().isOwnedStringType()
+                                    && !declaredMembers.contains(styledMemberName)) {
+                                declaredMembers.add(styledMemberName);
+                                result.append(indent + "let " + styledMemberName + ":String = " + styledMemberName + ".to_string();\n");
+                            }
                             continue;
                         }
                         String value = asc.assignExpr().getChild(2).accept(this);
@@ -1132,7 +1177,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 }
                 objectDef.append(indent + memberName + ": " + memberName);
             }
-            objectDef.append(",\n");
+            if (!isFirst) objectDef.append(",\n");
             decrIndentLevel();
             objectDef.append(indent + "}\n");
             result.append(objectDef);
@@ -1168,6 +1213,10 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             }
         }
         String result = ctx.expr().accept(this);
+        // Returning a String field would move it out of the object, so return a copy
+        if (getNodeType(ctx.expr()).isOwnedStringType() && result.matches("self\\.\\w+")) {
+            result = result + ".clone()";
+        }
         if (functionThrows) {
             if (getNodeType(ctx.expr()).isStringType() && !getNodeType(ctx.expr()).isOwnedStringType())
                 return simpleStatement("return Ok(" + result + ".to_string())");
@@ -1213,6 +1262,32 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 // Lazy Statics are used to implement class variables since they are not supported in Rust
     protected static List<String> lazyStatics = new ArrayList<>();
     protected static List<String> globalAtomics = new ArrayList();
+    @Override
+    protected void adjustMacroArgs(String name, List<CodegenParser.ExprContext> exprs, List<String> allArgs) {
+        // Pushing a borrowed string into a list of Strings needs an owned copy
+        if ((name.equals("push") || name.equals("unshift")) && exprs.size() == 2) {
+            TypeData listType = getNodeType(exprs.get(0));
+            TypeData valueType = getNodeType(exprs.get(1));
+            if (listType != null && listType.isListType() && valueType != null
+                    && listType.getSubtype(1).isOwnedStringType()
+                    && valueType.isStringType() && !valueType.isOwnedStringType()) {
+                allArgs.set(1, allArgs.get(1) + ".to_string()");
+            }
+        }
+    }
+
+    @Override
+    public String visitExtendsClause(CodegenParser.ExtendsClauseContext ctx) {
+        fatal(true, "Rust does not support class inheritance ('extends').");
+        return "";
+    }
+
+    @Override
+    public String visitImplementsClause(CodegenParser.ImplementsClauseContext ctx) {
+        fatal(true, "Rust does not support class inheritance ('implements').");
+        return "";
+    }
+
     @Override
     public String visitSharedClassDef(CodegenParser.SharedClassDefContext ctx) {
  //       lazyStatics.clear();
@@ -1311,6 +1386,12 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         String result = super.visitSharedEnumDef(ctx);
 //        result = result.replaceAll(":"+ctx.id().accept(this), "");
         result = result.replaceAll("(\\s*)\\}", ",$1}");
+        // Pass the names used in the Codegen source so enumToString() returns them unchanged
+        for (CodegenParser.ScalarInitContext init : ctx.scalarInit()) {
+            String original = init.newID().getText();
+            String styled = applyCodeStyle(original, SymbolStyle.EnumConstant);
+            result = result.replaceAll("(?m)^(\\s*" + Pattern.quote(styled) + " = [^,\\n}]+)", "$1" + Matcher.quoteReplacement(" => \"" + original + "\""));
+        }
         return "enum_str! {\n" + result + "}\n";
     }
 
@@ -1325,7 +1406,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             for (int i = 0; i < ctx.expr().size(); ++i) {
                 String text = ctx.expr(i).accept(this);
                 TypeData type = getNodeType(ctx.expr(i));
-                if (text.charAt(0) == '"') {
+                if (text.matches("\"([^\"\\\\]|\\\\.)*\"")) {
                     text = text.substring(1, text.length() - 1);
                     text = text.replace("{", "{{");
                     text = text.replace("}", "}}");
@@ -1337,7 +1418,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                     args.append(text);
                 }
             }
-            if ("{}".contentEquals(format) && args.charAt(2) == '"') {
+            if ("{}".contentEquals(format) && args.toString().matches(", \"([^\"\\\\]|\\\\.)*\"")) {
                 result.append(args.substring(2));
             } else {
                 result.append("\"");
@@ -1363,7 +1444,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 String text = ctx.expr(i).accept(this);
                 TypeData type = getNodeType(ctx.expr(i));
                 if (text.length() == 0) continue;
-                if (text.charAt(0) == '"') {
+                if (text.matches("\"([^\"\\\\]|\\\\.)*\"")) {
                 	text = text.substring(1, text.length() - 1);
                 	text = text.replace("{", "{{");
                 	text = text.replace("}", "}}");
@@ -1375,7 +1456,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 	               	args.append(text);
                 }
             }
-            if ("{}".contentEquals(format) && args.charAt(2) == '"') {
+            if ("{}".contentEquals(format) && args.toString().matches(", \"([^\"\\\\]|\\\\.)*\"")) {
                 result.append(args.substring(2));
             } else {
                 result.append("\"");
@@ -1731,6 +1812,15 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 incrStmt = loop_ctx.forexpr2().incrExpr.accept(this);
                 return simpleStatement(incrStmt) + simpleStatement("continue");
             }
+        } else if (parent instanceof CodegenParser.DoForRangeContext) {
+            // Range loops are generated as 'while' loops, so Continue must step the loop variable
+            CodegenParser.DoForRangeContext loop_ctx = (CodegenParser.DoForRangeContext) parent;
+            SymbolInfo loopInfo = getSymbolInfo(loop_ctx.newID().getText());
+            String rangeType = loop_ctx.range().getChild(0).getText();
+            String step = loop_ctx.range().expr(2) == null ?
+                ("FRANGE".equals(rangeType) ? "1.0" : "1") :
+                loop_ctx.range().expr(2).accept(this);
+            return simpleStatement(loopInfo.getStyledName() + " += " + step) + simpleStatement("continue");
         }
         return simpleStatement("continue");
     }
@@ -2002,9 +2092,15 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 // General Rules
 //////////////////////////////////////////////////////////////////////////////
 
+    /** Scalar 'inout' arguments are &mut references and must be dereferenced when used. */
+    private final java.util.Set<SymbolInfo> inoutScalarArgs = new java.util.HashSet<>();
+
     @Override
     public String visitVariable(CodegenParser.VariableContext ctx) {
         String result = super.visitVariable(ctx);
+        SymbolInfo varInfo = getSymbolInfo(ctx.existingID().getText());
+        if (varInfo != null && inoutScalarArgs.contains(varInfo))
+            result = "*" + result;
         if (ctx.forceUnwrap != null)
             result += ".unwrap()";
         return result;
@@ -2040,7 +2136,10 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     public String visitStaticMemberAccess(CodegenParser.StaticMemberAccessContext ctx) {
         String result = super.visitStaticMemberAccess(ctx);
         TypeData nodetype = getNodeType(ctx);
-        SymbolInfo info = getSymbolInfoByFullyQualifiedName(result.split("[:.]+"));
+        List<String> names = ctx.existingID().stream().map(e -> e.getText()).collect(Collectors.toList());
+        SymbolInfo info = names.size() == 2 ? getSymbolInfo(names.get(1), names.get(0)) : null;
+        if (info == null)
+            info = getSymbolInfoByFullyQualifiedName(names.toArray(new String[0]));
         if (info != null && info.isStatic() && !nodetype.isEnumType()) {
             if (!nodetype.isNumberType()) {
                 result = "*" + result;
@@ -2169,6 +2268,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 
     @Override
     public String visitIsNull(CodegenParser.IsNullContext ctx) {
+        String mapResult = isNullOfMapLookup(ctx);
+        if (mapResult != null) return mapResult;
         setNodeType(ctx, "<bool>");
         String op = ctx.expr().accept(this);
         TypeData opType = getNodeType(ctx.expr());
@@ -2200,14 +2301,14 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 result.append(") as ");
                 result.append(opType1.getActualTypeName());
                 return result.toString();
-            } else if (opType1.isStringType() && !opType1.isOwnedStringType() && opType2.isOwnedStringType()) {
+            } else if (op.equals("=") && opType1.isStringType() && !opType1.isOwnedStringType() && opType2.isOwnedStringType()) {
                 StringBuilder result = new StringBuilder();
                 result.append(op1);
                 result.append(" = &(");
                 result.append(op2);
                 result.append(")");
                 return result.toString();
-            } else if (opType1.isOwnedStringType() && !opType2.isOwnedStringType()) {
+            } else if (op.equals("=") && opType1.isOwnedStringType() && !opType1.isOptionalType() && !opType2.isOwnedStringType()) {
                 StringBuilder result = new StringBuilder();
                 result.append(op1);
                 result.append(" = String::from(");
@@ -2291,7 +2392,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         } else if (type.isStringType()) {
             return expr;
         } else {
-            return expr + ".to_string()";
+            // Parenthesize so that a method call applies to the whole expression
+            return (expr.matches("[\\w.]+") ? expr : "(" + expr + ")") + ".to_string()";
         }
     }
 
@@ -2409,8 +2511,15 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         setNodeType(ctx, "<double>");
         StringBuilder result = new StringBuilder();
-        result.append(ctx.expr(0).accept(this));
+        String base = ctx.expr(0).accept(this);
         TypeData opType1 = getNodeType(ctx.expr(0));
+        // A bare literal has no type yet, so Rust can't call a method on it
+        if (base.matches("\\d+")) {
+            base += "_" + opType1.getActualTypeName();
+        } else if (base.matches("\\d+\\.\\d*")) {
+            base += "_f64";
+        }
+        result.append(base);
         result.append(opType1.isDoubleType() ? ".powf(" : ".pow(");
         result.append(removeParens(ctx.expr(1).accept(this)));
         result.append(')');
@@ -2476,6 +2585,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 	                s = "String::from(" + s + ")";
 	            } else if (!type.isStringType()) {
 	                s = s + ".to_string()";
+	            } else if (type.isOwnedStringType() && s.matches("[\\w.]+")) {
+	                // '+' consumes its left operand, so don't move a variable or field
+	                s = s + ".clone()";
 	            }
             } else {
             	result.append(" + ");
@@ -2734,7 +2846,10 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     public String visitScalarType(CodegenParser.ScalarTypeContext ctx) {
         String actualType = super.visitScalarType(ctx);
         String genericType = getNodeType(ctx).getGenericTypeName();
-        if (ctx.isOptional != null) actualType = "Option<" + actualType + ">";
+        if (ctx.isOptional != null) {
+            actualType = "Option<" + actualType + ">";
+            genericType = genericType + "?";
+        }
         setNodeType(ctx, new TypeData(ctx, this, actualType, genericType));
         return actualType;
     }
@@ -2743,7 +2858,10 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     public String visitUserType(CodegenParser.UserTypeContext ctx) {
         String actualType = super.visitUserType(ctx);
         String genericType = getNodeType(ctx).getGenericTypeName();
-        if (ctx.isOptional != null) actualType = "Option<" + actualType + ">";
+        if (ctx.isOptional != null) {
+            actualType = "Option<" + actualType + ">";
+            genericType = genericType + "?";
+        }
         setNodeType(ctx, new TypeData(ctx, this, actualType, genericType));
         return actualType;
     }

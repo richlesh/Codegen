@@ -1,0 +1,44 @@
+Pragma: UseUtils
+
+BeginProgram: GuideStrings
+
+BeginMain:
+	ScalarDecl: <string> text = "  Hello, Codegen World!  "
+	ScalarDecl: <string> trimmed = trim(text)
+
+	PrintLine: "[", trimmed, "]"
+	PrintLine: "length: ", strlen(trimmed)
+	PrintLine: "upper:  ", toupper(trimmed)
+	PrintLine: "lower:  ", tolower(trimmed)
+	PrintLine: "substr(0, 5): ", substr(trimmed, 0, 5)
+	PrintLine: "prefix(5): ", prefix(trimmed, 5)
+	PrintLine: "suffix(6): ", suffix(trimmed, 6)
+	PrintLine: "repeated: ", repeatString(trimmed, 2)
+
+	Comment: find() returns the index, or STRING_NOT_FOUND
+	PrintLine: "find Codegen: ", find(trimmed, "Codegen")
+	PrintLine: "find Python:  ", find(trimmed, "Python")
+	ScalarDecl: <bool> hasPython = find(trimmed, "Python") != STRING_NOT_FOUND
+	PrintLine: "contains Python? ", hasPython
+
+	Comment: Split a string into a list and join it back together
+	ListDecl: [<string>] parts = split("red,green,blue", qr/,/)
+	PrintLine: "parts: ", listToString(parts)
+	PrintLine: "part count: ", listsize(parts)
+	PrintLine: "joined: ", join(" | ", parts)
+
+	Comment: Comparing strings
+	PrintLine: "eq: ", "abc" eq "abc", ", lt: ", "abc" lt "abd"
+
+	Comment: Characters
+	ScalarDecl: <char> c = char_at(trimmed, 7)
+	PrintLine: "char at 7: ", c
+	PrintLine: "isalpha: ", isalpha(c), ", isdigit: ", isdigit(c), ", isupper: ", isupper(c)
+
+	Comment: Converting between strings and numbers
+	ScalarDecl: <int32> n = stoi_w_default("42", 0)
+	ScalarDecl: <int32> bad = stoi_w_default("oops", -1)
+	PrintLine: "n + 1 = ", n + 1, ", bad = ", bad
+	PrintLine: "as string: ", string(n * 2)
+EndMain
+EndProgram

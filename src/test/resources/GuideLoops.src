@@ -1,0 +1,82 @@
+Pragma: UseUtils
+
+BeginProgram: GuideLoops
+
+BeginMain:
+	PrintLine: "XRANGE(1, 5) excludes the end:"
+	BeginFor: <int> i in XRANGE(1, 5)
+		Print: i, " "
+	EndFor
+	PrintLine: ""
+
+	PrintLine: "IRANGE(1, 5) includes the end:"
+	BeginFor: <int> i in IRANGE(1, 5)
+		Print: i, " "
+	EndFor
+	PrintLine: ""
+
+	PrintLine: "IRANGE(10, 50, 10) steps by ten:"
+	BeginFor: <int> i in IRANGE(10, 50, 10)
+		Print: i, " "
+	EndFor
+	PrintLine: ""
+
+	PrintLine: "IRANGE(5, 1, -1) counts down:"
+	BeginFor: <int> i in IRANGE(5, 1, -1)
+		Print: i, " "
+	EndFor
+	PrintLine: ""
+
+	PrintLine: "FRANGE(0.0, 1.0, 0.25) uses doubles:"
+	BeginFor: <double> x in FRANGE(0.0, 1.0, 0.25)
+		Print: format("{0:.2f} ", x)
+	EndFor
+	PrintLine: ""
+
+	PrintLine: "ForEach over a list:"
+	ListDecl: [<string>] fruits := toOwned("apple"), toOwned("banana"), toOwned("cherry")
+	BeginForEach: auto fruit in fruits
+		PrintLine: "  ", fruit
+	EndForEach
+
+	PrintLine: "While loop:"
+	ScalarDecl: <int> n = 1
+	BeginWhile: n < 100
+		Assign: n *= 3
+		Print: n, " "
+	EndWhile
+	PrintLine: ""
+
+	PrintLine: "Do-While runs at least once:"
+	ScalarDecl: <int> countdown = 3
+	BeginDoWhile:
+		Print: countdown, " "
+		Assign: countdown -= 1
+	EndDoWhile: countdown > 0
+	PrintLine: ""
+
+	PrintLine: "Break stops a loop early:"
+	BeginFor: <int> i in IRANGE(1, 20)
+		BeginIf: i * i > 50
+			Break
+		EndIf
+		Print: i, " "
+	EndFor
+	PrintLine: ""
+
+	PrintLine: "Continue skips to the next pass:"
+	BeginFor: <int> i in IRANGE(1, 8)
+		BeginIf: i % 2 == 0
+			Continue
+		EndIf
+		Print: i, " "
+	EndFor
+	PrintLine: ""
+
+	PrintLine: "C-style for loop:"
+	BeginFor: <int> i = 0; i < 10; i += 3
+		Print: i, " "
+	EndFor
+	PrintLine: ""
+EndMain
+EndProgram

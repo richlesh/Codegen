@@ -3,6 +3,7 @@ package org.pureprogrammer;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -314,8 +315,21 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         String result = super.visitScalarDecl(ctx);
         if (!Pattern.compile("^(\\s*(bool|char|int|double) (\\w+)) = \\2\\(").matcher(result).find()) {
-            // Simplify type var = type(..) idiom to type var(...) 
-            result = Pattern.compile("^(\\s*(\\w+) (\\w+)) = \\2\\(").matcher(result).replaceFirst("$1(");
+            // Simplify type var = type(..) idiom to type var(...), but only if the
+            // call is the whole initializer and not just the start of a longer expression
+            Matcher m = Pattern.compile("^(\\s*(\\w+) (\\w+)) = \\2\\(").matcher(result);
+            if (m.find()) {
+                int depth = 1;
+                int i = m.end();
+                while (i < result.length() && depth > 0) {
+                    char c = result.charAt(i++);
+                    if (c == '(') ++depth;
+                    else if (c == ')') --depth;
+                }
+                String rest = result.substring(i).replace(";", "").trim();
+                if (depth == 0 && rest.isEmpty())
+                    result = m.replaceFirst("$1(");
+            }
         }
         return result;
     }
@@ -379,10 +393,18 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         setNodeType(ctx, type);
         String decoration = "";
         if (!type.isScalarType() && !type.isEnumType() ||
-                type.getGenericTypeName().contains("filehandle"))
+                type.getGenericTypeName().contains("filehandle") ||
+                ctx.isInOut != null)
             decoration = "&";
-        return composeVarDecl(decoration + name, type, SymbolStyle.FunctionArgument, false,
+        String decl = composeVarDecl(decoration + name, type, SymbolStyle.FunctionArgument, false,
                 false, !type.isScalarType() && ctx.isInOut == null, false, false, null, null);
+        if (!decoration.isEmpty()) {
+            // composeVarDecl drops the reference marker, so put it back in front of the name
+            String styled = getLocalSymbol(removePrefix(name, "&")).getStyledName();
+            int at = decl.lastIndexOf(styled);
+            if (at >= 0) decl = decl.substring(0, at) + decoration + decl.substring(at);
+        }
+        return decl;
     }
 
     @Override
@@ -403,6 +425,17 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         decrIndentLevel();
         appendBlockEnd(result);
         return result.toString();
+    }
+
+    @Override
+    public String visitExtendsClause(CodegenParser.ExtendsClauseContext ctx) {
+        return ": public " + registerSuperclass(ctx);
+    }
+
+    @Override
+    public String visitImplementsClause(CodegenParser.ImplementsClauseContext ctx) {
+        String bases = implementsNames(ctx).stream().map(n -> "public " + n).collect(Collectors.joining(", "));
+        return (classHasExtends(ctx) ? ", " : ": ") + bases;
     }
 
     @Override
@@ -560,15 +593,43 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
+    /** Operators that bind more loosely than << need parentheses when used as an output argument. */
+    private String printArg(ExprContext e) {
+        String text = e.accept(this);
+        boolean loose = e instanceof CodegenParser.BitShiftOpsContext
+            || e instanceof CodegenParser.ComparisonOpsContext
+            || e instanceof CodegenParser.StringCompOpsContext
+            || e instanceof CodegenParser.EquivalenceOpsContext
+            || e instanceof CodegenParser.StringEquivOpsContext
+            || e instanceof CodegenParser.BitwiseAndContext
+            || e instanceof CodegenParser.BitwiseOrContext
+            || e instanceof CodegenParser.BitwiseXorContext
+            || e instanceof CodegenParser.LogicalAndContext
+            || e instanceof CodegenParser.LogicalOrContext
+            || e instanceof CodegenParser.TernaryContext;
+        return loose && !text.startsWith("(") ? "(" + text + ")" : text;
+    }
+
+    /** Prefix that makes bool values print as true/false when the statement prints any bool. */
+    private String boolalphaIfNeeded(List<ExprContext> exprs) {
+        for (ExprContext e : exprs) {
+            TypeData type = getNodeType(e);
+            if (type != null && type.isBooleanType()) return " << boolalpha";
+        }
+        return "";
+    }
+
     @Override
     public String visitPrintStat(CodegenParser.PrintStatContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
-        result.append(pragmaDefined(UNICODE_PRAGMA) ? "wcout << " : "cout << ");
-        result.append(ctx.expr(0).accept(this));
-        for (int i = 1; i < ctx.expr().size(); ++i) {
+        List<String> args = new ArrayList<>();
+        for (ExprContext e : ctx.expr()) args.add(printArg(e));
+        result.append(pragmaDefined(UNICODE_PRAGMA) ? "wcout" : "cout");
+        result.append(boolalphaIfNeeded(ctx.expr()));
+        for (String arg : args) {
             result.append(" << ");
-            result.append(ctx.expr(i).accept(this));
+            result.append(arg);
         }
         appendStatementEnd(result);
         return indent + result.toString();
@@ -578,10 +639,13 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
     public String visitPrintLineStat(CodegenParser.PrintLineStatContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
+        List<String> args = new ArrayList<>();
+        for (ExprContext e : ctx.expr()) args.add(printArg(e));
         result.append(pragmaDefined(UNICODE_PRAGMA) ? "wcout" : "cout");
-        for (int i = 0; i < ctx.expr().size(); ++i) {
+        result.append(boolalphaIfNeeded(ctx.expr()));
+        for (String arg : args) {
             result.append(" << ");
-            result.append(ctx.expr(i).accept(this));
+            result.append(arg);
         }
         result.append(" << endl");
         appendStatementEnd(result);
@@ -904,6 +968,8 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
 
     @Override
     public String visitIsNull(CodegenParser.IsNullContext ctx) {
+        String mapResult = isNullOfMapLookup(ctx);
+        if (mapResult != null) return mapResult;
         setNodeType(ctx, "<bool>");
         String op = ctx.expr().accept(this);
         TypeData opType = getNodeType(ctx.expr());
@@ -1139,6 +1205,8 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
             } else if (type.isStringType() && type.isReferenceType()) {
                 String typecast = getPragma(UNICODE_PRAGMA) != null ? "wstring" : "string";
                 s = typecast + "(" + s + ")";
+            } else if (type.isBooleanType()) {
+                s = getPragma(UNICODE_PRAGMA) != null ? "wstring(" + s + " ? L\"true\" : L\"false\")" : "string(" + s + " ? \"true\" : \"false\")";
             } else if (!type.isStringType()) {
                 String typecast = getPragma(UNICODE_PRAGMA) != null ? "to_wstring" : "to_string";
                 s = typecast + "(" + s + ")";

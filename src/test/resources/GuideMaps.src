@@ -1,0 +1,40 @@
+Pragma: UseUtils
+
+BeginProgram: GuideMaps
+
+BeginMain:
+	MapDecl: {<string>|<int>} ages
+	MapDecl: {<string>|<double>} prices
+
+	Assign: ages{string("Alice")} = 30
+	Assign: ages{string("Bob")} = 25
+	Assign: ages{string("Carol")} = 41
+	Assign: prices{string("tea")} = 2.5
+
+	PrintLine: "ages has ", mapsize(ages), " entries"
+	PrintLine: "Alice is ", ages{"Alice"}!
+	PrintLine: "tea costs ", format("{0:.2f}", prices{"tea"}!)
+
+	Comment: Update a value by assigning to the same key
+	Assign: ages{string("Alice")} = ages{"Alice"}! + 1
+	PrintLine: "Alice is now ", ages{"Alice"}!
+
+	Comment: Asking for a missing key gives an optional with no value
+	BeginIf: isNull(ages{"Zed"})
+		PrintLine: "Zed is not in the map"
+	EndIf
+
+	Comment: Map order differs between languages, so ask for sorted keys when order matters
+	ListDecl: [<string>] sortedNames = sortedKeys(ages)
+	PrintLine: "sorted keys: ", listToString(sortedNames)
+
+	Comment: Visit every key
+	ListDecl: [<string>] names = mapkeysAsList(ages)
+	PrintLine: "key count: ", listsize(names)
+	ScalarDecl: <int> total = 0
+	BeginForEach: <string> name in names
+		Assign: total += ages{toSlice(name)}!
+	EndForEach
+	PrintLine: "sum of ages: ", total
+EndMain
+EndProgram

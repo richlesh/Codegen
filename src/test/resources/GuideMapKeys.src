@@ -1,0 +1,18 @@
+Pragma: UseUtils
+
+BeginProgram: GuideMapKeys
+
+BeginMain:
+	MapDecl: {<string>|<int>} stock
+	Assign: stock{string("apples")} = 10
+	Assign: stock{string("pears")} = 4
+
+	PrintLine: "has apples? ", boolToString(mapContains(stock, "apples"))
+	PrintLine: "has plums? ", boolToString(mapContains(stock, "plums"))
+	Statement: mapRemove(stock, "pears")
+	PrintLine: "after removing pears: ", mapsize(stock), " entry"
+	PrintLine: "is empty? ", boolToString(isEmptyMap(stock))
+	Statement: clearMap(stock)
+	PrintLine: "after clearing, is empty? ", boolToString(isEmptyMap(stock))
+EndMain
+EndProgram

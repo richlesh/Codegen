@@ -1,0 +1,28 @@
+Pragma: UseUtils
+
+BeginProgram: GuideErrors
+
+BeginFunction: <int> safeDivide(<int> a, <int> b) throws <runtime_exception>
+	BeginIf: b == 0
+		Throw: <runtime_exception> : "Division by zero"
+	EndIf
+	Return: a // b
+EndFunction
+
+BeginMain:
+	BeginTry:
+		ScalarDecl: <int> good = 0
+		CanThrow: good = safeDivide(84, 2)
+		PrintLine: "84 / 2 = ", good
+		ScalarDecl: <int> bad = 0
+		CanThrow: bad = safeDivide(1, 0)
+		PrintLine: "This line is never reached"
+	Catch: <runtime_exception> ex
+		PrintLine: "Caught a runtime exception"
+		PrintLine: "Message: ", exception_msg(ex)
+	Catch: ...
+		PrintLine: "Caught something else"
+	EndTry
+	PrintLine: "Program continues"
+EndMain
+EndProgram

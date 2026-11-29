@@ -41,6 +41,8 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     protected boolean hasSwitchOnStrings = true;
     /** True if language has throws clause on function definition. */
     protected boolean hasFunctionDefThrows = false;
+    /** False for languages that pass numbers and strings by value only (Java, JavaScript, Python). */
+    protected boolean supportsInoutScalars = true;
     /** True if language has noexcept clause when function doesn't throw. */
     protected boolean hasFunctionDefNoExcept = true;
     /** True if global functions should be static. */
@@ -899,6 +901,8 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         public SymbolStyle style;
         public Map<String, SymbolInfo> members;
         public SymbolInfo parent = null;
+        /** For a class scope, the scope of the class it extends (or null). */
+        public SymbolInfo superclass = null;
         public CodegenGenericLanguageVisitor visitor;
 //        public String aka;
         public SymbolInfo(TypeData type, String name, Boolean isStatic, String access, SymbolStyle style) {
@@ -960,9 +964,12 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             info.parent = this;
         }
         public SymbolInfo getMember(String name) {
+            SymbolInfo found = null;
             if (members != null)
-                return members.get(visitor.baseName(name));
-            else return null;
+                found = members.get(visitor.baseName(name));
+            if (found == null && superclass != null && !"this".equals(visitor.baseName(name)) && !"this_".equals(visitor.baseName(name)))
+                found = superclass.getMember(name);
+            return found;
         }
         public SymbolInfo getParent() {
             return parent;
@@ -1809,6 +1816,8 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         TypeData type = getNodeType(ctx.anyType());
         String name = ctx.newID().accept(this);
         setNodeType(ctx, type);
+        fatal(ctx.isInOut != null && type.isScalarType() && !supportsInoutScalars,
+            "'inout' parameter " + name + " is a scalar. " + language + " can't pass numbers, strings or booleans by reference. Return the new value instead.");
         return composeVarDecl(name, type, SymbolStyle.FunctionArgument, false, false,
             !type.isScalarType() && ctx.isInOut == null, false, true, null, null);
     }
@@ -1895,6 +1904,41 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     public String visitBlock(CodegenParser.BlockContext ctx) {
         setCurrentContext(ctx);
         return simpleBlock("", ctx.stat(), BLOCK_SCOPE_TYPE, "");
+    }
+
+    /** The names listed in an 'implements' clause. */
+    protected List<String> implementsNames(CodegenParser.ImplementsClauseContext ctx) {
+        return ctx.existingID().stream().map(e -> e.accept(this)).collect(Collectors.toList());
+    }
+
+    /** True if the class that owns this clause also has an 'extends' clause. */
+    protected boolean classHasExtends(org.antlr.v4.runtime.ParserRuleContext clause) {
+        return ((CodegenParser.SharedClassDefContext) clause.getParent()).extendsClause() != null;
+    }
+
+    /** Records the parent class of the class being defined so inherited members can be found. */
+    protected String registerSuperclass(CodegenParser.ExtendsClauseContext ctx) {
+        String parentName = ctx.existingID().getText();
+        SymbolInfo parentScope = getGlobalScope().getMember(parentName);
+        if (parentScope == null || !parentScope.isClassDef()) {
+            for (int i = 0; i < scopes.size() && parentScope == null; ++i) {
+                SymbolInfo m = getScope(i).getMember(parentName);
+                if (m != null && m.isClassDef()) parentScope = m;
+            }
+        }
+        fatal(parentScope == null, "Class " + parentName + " must be defined before it is extended.");
+        getScope(0).superclass = parentScope;
+        return ctx.existingID().accept(this);
+    }
+
+    @Override
+    public String visitExtendsClause(CodegenParser.ExtendsClauseContext ctx) {
+        return "extends " + registerSuperclass(ctx);
+    }
+
+    @Override
+    public String visitImplementsClause(CodegenParser.ImplementsClauseContext ctx) {
+        return "implements " + String.join(", ", implementsNames(ctx));
     }
 
     @Override
@@ -3065,19 +3109,27 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     }
 
     public Tuple.T2<String, String> substituteMacro(CodegenParser.FunctionCallContext ctx) {
-        String name = ctx.existingID().getText();
+        return substituteMacro(ctx.existingID().getText(), ctx.expr0List().expr(), ctx);
+    }
+
+    /** Lets a language adjust the generated argument text before it is put into a function macro. */
+    protected void adjustMacroArgs(String name, List<CodegenParser.ExprContext> exprs, List<String> allArgs) {
+    }
+
+    public Tuple.T2<String, String> substituteMacro(String name, List<CodegenParser.ExprContext> exprs, org.antlr.v4.runtime.ParserRuleContext ctx) {
         // Build up function arguments
         StringBuilder result = new StringBuilder();
         List<String> allArgs = new ArrayList<>();
         List<String> argTypes = new ArrayList<>();
         List<String> specificTypes = new ArrayList<>();
-        for (CodegenParser.ExprContext e : ctx.expr0List().expr()) {
+        for (CodegenParser.ExprContext e : exprs) {
             String arg = e.accept(this);
             allArgs.add(arg);
             TypeData type = getNodeType(e);
             argTypes.add(type.getGenericTypeName());
             specificTypes.add(type.getActualTypeName());
         }
+        adjustMacroArgs(name, exprs, allArgs);
         MacrodefFileVisitor.MacroDef macroDef = null;
         if (!(ctx.getParent() instanceof CodegenParser.MethodAccessContext) && 
             !(ctx.getParent() instanceof CodegenParser.StaticMethodAccessContext))
@@ -3087,7 +3139,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             List<String> varArgs = new ArrayList<>();
             boolean foundVarArg = false;
             int which = 0;
-            for (CodegenParser.ExprContext e : ctx.expr0List().expr()) {
+            for (CodegenParser.ExprContext e : exprs) {
                 if (which < macroDef.formalArgTypes.length && "...".equals(macroDef.formalArgTypes[which])) foundVarArg = true;
                 if (foundVarArg) {
                     String arg = e.accept(this);
@@ -3132,7 +3184,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
                     } else if (which == 0) {
                         matcher.appendReplacement(result, Matcher.quoteReplacement(String.join(", ", allArgs)));
                     } else {
-                        precondition(ctx.expr0List().expr().size() > which - 1, "Macro " + name + " missing argument " + which);
+                        precondition(exprs.size() > which - 1, "Macro " + name + " missing argument " + which);
                         String replacement = allArgs.get(which - 1);
                         // \{1} pattern removes first char of perl replacement
                         if (matcher.group(0).startsWith("\\") && (replacement.startsWith("$") || replacement.startsWith("@") || replacement.startsWith("%"))) {
@@ -3522,8 +3574,24 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         return type + "(" + ctx.expr().accept(this) + ")";
     }
 
+    /** isNull(map{key}) means the key is missing.  Looking up a missing key fails in many languages.
+     *  Returns null if the argument of isNull() is not a map lookup. */
+    protected String isNullOfMapLookup(CodegenParser.IsNullContext ctx) {
+        if (ctx.expr() instanceof CodegenParser.MapLookupRValueContext) {
+            CodegenParser.MapLookupRValueContext lookup = (CodegenParser.MapLookupRValueContext) ctx.expr();
+            Tuple.T2<String, String> macro = substituteMacro("mapContains", lookup.expr(), lookup);
+            if (macro != null) {
+                setNodeType(ctx, "<bool>");
+                return operandConversions.get("!") + "(" + macro.first() + ")";
+            }
+        }
+        return null;
+    }
+
     @Override
     public String visitIsNull(CodegenParser.IsNullContext ctx) {
+        String mapResult = isNullOfMapLookup(ctx);
+        if (mapResult != null) return mapResult;
         setNodeType(ctx, "<bool>");
         return ctx.expr().accept(this) + " == " + getLiteral("NULL");
     }
@@ -3700,6 +3768,21 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         TypeData opType1 = getNodeType(ctx.expr(0));
         TypeData opType2 = getNodeType(ctx.expr(1));
         precondition(opType1.isNumberType() && opType2.isNumberType(), "Exponentiation operands must be numbers not " + opType1 + " and " + opType2);
+        return result;
+    }
+
+    /** expr '=~' expr  and  expr '!~' expr.  Generated as a call to the match() function. */
+    @Override
+    public String visitRegexCompareOps(CodegenParser.RegexCompareOpsContext ctx) {
+        setCurrentContext(ctx);
+        String op = ctx.getChild(1).getText();
+        Tuple.T2<String, String> macro = substituteMacro("match", ctx.expr(), ctx);
+        fatal(macro == null, "Regular expression operators need the match() function to be defined");
+        setNodeType(ctx, "<bool>");
+        String result = macro.first();
+        if (op.equals("!~")) {
+            result = operandConversions.get("!") + "(" + result + ")";
+        }
         return result;
     }
 

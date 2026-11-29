@@ -1,0 +1,14 @@
+Pragma: UseUnicode
+
+BeginProgram: HelloWorld
+
+BeginMain:
+    PrintLine: "English:    Hello, World!"
+    PrintLine: "Spanish:    ¡Hola, Mundo!"
+    PrintLine: "French:     Bonjour, Monde!"
+    PrintLine: "German:     Hallo, Welt!"
+    PrintLine: "Japanese:   こんにちは、世界!"
+    PrintLine: "Chinese:    你好，世界!"
+    PrintLine: "Russian:    Привет, Мир!"
+EndMain
+EndProgram

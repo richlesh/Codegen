@@ -1,0 +1,60 @@
+Pragma: UseUtils
+
+BeginProgram: GuideClasses
+
+BeginClass: Account
+Private:
+    ScalarDecl: <string> owner
+    ScalarDecl: <double> balance
+    ScalarDecl: static <int> accountCount = 0
+
+Public:
+    ScalarDecl: static const <double> MINIMUM_DEPOSIT = 1.0
+
+    # The constructor is always named __INIT
+    BeginFunction: void __INIT(<string> owner, <double> openingBalance)
+        Assign: this.owner = owner
+        Assign: this.balance = openingBalance
+        Statement: addAtomic(Account::accountCount, 1)
+    EndFunction
+
+    BeginFunction: <string> getOwner()
+        Return: this.owner
+    EndFunction
+
+    BeginFunction: <double> getBalance()
+        Return: this.balance
+    EndFunction
+
+    BeginFunction: void deposit(<double> amount)
+        BeginIf: amount >= Account::MINIMUM_DEPOSIT
+            Assign: this.balance = this.balance + amount
+        EndIf
+    EndFunction
+
+    BeginFunction: <string> toString()
+        Return: this.owner &&& ": " &&& format("{0:.2f}", this.balance)
+    EndFunction
+
+    BeginFunction: static <int> getAccountCount()
+        Return: loadAtomic(Account::accountCount)
+    EndFunction
+
+    BeginFunction: static <double> getMinimumDeposit()
+        Return: Account::MINIMUM_DEPOSIT
+    EndFunction
+EndClass
+
+BeginMain:
+    UserTypeDecl: ≤Account≥ first = new Account("Alice", 100.0)
+    UserTypeDecl: ≤Account≥ second = new Account("Bob", 25.5)
+
+    Statement: first.deposit(50.0)
+    Statement: second.deposit(0.25)
+    PrintLine: first.toString()
+    PrintLine: second.toString()
+    PrintLine: "Owner of first: ", first.getOwner()
+    PrintLine: "Accounts opened: ", Account::getAccountCount()
+    PrintLine: "Minimum deposit: ", format("{0:.2f}", Account::getMinimumDeposit())
+EndMain
+EndProgram

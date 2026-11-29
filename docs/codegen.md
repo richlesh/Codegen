@@ -4,6 +4,8 @@
 
 Codegen is a generic programming language designed to be transpiled into multiple target languages including C++, Java, JavaScript, Perl, Python, Rust, and Swift. Programs are written in `.src` files using a keyword-prefixed syntax that maps to common programming constructs across all supported targets.
 
+New to Codegen? The [Codegen Programmer Guide](programmer_guide.html) is a step-by-step tutorial with worked examples.
+
 ---
 
 ## Table of Contents
@@ -15,7 +17,7 @@ Codegen is a generic programming language designed to be transpiled into multipl
 - [Variable Declarations](#variable-declarations)
 - [Operators](#operators)
 - [Output](#output)
-- [Control Flow](#control-flow)
+- [Flow Control](#flow-control)
 - [Loops](#loops)
 - [Functions](#functions)
 - [Classes](#classes)
@@ -23,7 +25,15 @@ Codegen is a generic programming language designed to be transpiled into multipl
 - [Exception Handling](#exception-handling)
 - [Conditional Compilation](#conditional-compilation)
 - [Built-in Functions](#built-in-functions)
-- [Passthrough](#passthrough)
+- [Subscript Access](#subscript-access)
+- [Object Instantiation](#object-instantiation)
+- [Static Members](#static-members)
+- [Assertions and Contracts](#assertions-and-contracts)
+- [Blocks](#blocks)
+- [Debug Statement](#debug-statement)
+- [Delete Statement](#delete-statement)
+- [Complete Examples](#complete-examples)
+- [Code Generation](#code-generation)
 
 ---
 
@@ -42,7 +52,7 @@ EndProgram
 
 Global declarations (variables, functions, classes, enums) can appear between `BeginProgram:` and `BeginMain:`.
 
-### Example
+### Example: HelloWorld.src
 
 ```
 BeginProgram: HelloWorld
@@ -125,17 +135,17 @@ Scalar types are denoted with angle brackets:
 
 | Syntax | Description |
 |--------|-------------|
-| `<int>` | Integer |
-| `<long>` | Long integer |
-| `<double>` | Double-precision floating point |
-| `<float>` | Floating point |
-| `<string>` | String |
-| `<char>` | Character |
-| `<char*>` | Character pointer / mutable string reference |
+| `<byte>` | Byte (8-bit signed) |
+| `<short>` | Short integer (16-bit signed) |
+| `<int>` | Integer (32-bit signed) |
+| `<long>` | Long integer (64-bit signed) |
+| `<float>` | Single-precision (32-bit) Floating point |
+| `<double>` | Double-precision (64-bit) floating point |
+| `<string>` | String (UTF-8) |
+| `<char>` | Character (language specific) |
+| `<char*>` | Immutable string reference |
 | `<bool>` | Boolean |
-| `<byte>` | Byte |
-| `<short>` | Short integer |
-| `<codepoint_t>` | Unicode codepoint |
+| `<codepoint_t>` | Unicode codepoint (32-bit) |
 | `<ifilehandle>` | Input file handle |
 | `<ofilehandle>` | Output file handle |
 | `<io_exception>` | I/O exception type |
@@ -186,11 +196,12 @@ Tuples use angle-quote notation (`«»`) with types separated by `|`:
 
 ### User-Defined Types
 
-User types use the `≤≥` delimiters:
+User types and Enumerations use the `≤≥` delimiters:
 
 ```
 ≤Complex≥       // user type Complex
 ≤CompassPoint≥  // user type CompassPoint
+≤Color≥         // Enum type Color
 ```
 
 ---
@@ -293,7 +304,7 @@ Assign: variable &&&= expr    // string concatenation assignment
 | `+` | Addition |
 | `-` | Subtraction |
 | `*` | Multiplication |
-| `/` | Division |
+| `/` | Floating Point Division |
 | `//` | Integer division |
 | `%` | Modulus |
 | `**` | Exponentiation |
@@ -343,7 +354,7 @@ Assign: variable &&&= expr    // string concatenation assignment
 | `\|` | Bitwise OR |
 | `^` | Bitwise XOR |
 | `~` | Bitwise NOT |
-| `<<` | Left shift |
+| `<<` | Arithmetic/Logical Left shift |
 | `>>` | Arithmetic right shift |
 | `>>>` | Logical right shift |
 
@@ -399,7 +410,7 @@ Format specifiers follow the pattern `{index:format}`:
 
 ---
 
-## Control Flow
+## Flow Control
 
 ### If / ElseIf / Else
 
@@ -523,6 +534,7 @@ EndFunction
 
 ### Async Functions
 
+Needed for async JavaScript functions.  Has no meaning in other languages.
 ```
 BeginFunction: async void readFile(<string> path) throws <io_exception>
     ... statements ...
@@ -571,7 +583,7 @@ EndFunction
 ### Class Definition
 
 ```
-BeginClass: ClassName
+BeginClass: ClassName extends SomeOtherClass
 Private:
     ScalarDecl: <type> field1
     ScalarDecl: <type> field2
@@ -672,6 +684,7 @@ Throw: <io_exception> : "Error message"
 
 ### Finally / Defer
 
+Finally is not supported by all target languages so often used in a conditional language eval.
 ```
 BeginTry:
     BeginFinally:
@@ -748,22 +761,23 @@ EndEval
 
 | Function | Description |
 |----------|-------------|
-| `string(expr)` | Convert to string |
-| `int(expr)` | Convert to int |
-| `long(expr)` | Convert to long |
-| `double(expr)` | Convert to double |
 | `char(expr)` | Convert to char |
 | `byte(expr)` | Convert to byte |
 | `short(expr)` | Convert to short |
+| `int(expr)` | Convert to int |
+| `long(expr)` | Convert to long |
 | `int16(expr)` | Convert to 16-bit int |
 | `int32(expr)` | Convert to 32-bit int |
 | `int64(expr)` | Convert to 64-bit int |
+| `double(expr)` | Convert to double |
+| `string(expr)` | Convert to string |
+
 
 ### Null Check
 
 | Function | Description |
 |----------|-------------|
-| `isNull(expr)` | Check if value is null |
+| `isNull(expr)` | Check if value is null or optional value has no value |
 
 ### Collection Functions
 
@@ -786,7 +800,7 @@ EndEval
 
 | Function | Description |
 |----------|-------------|
-| `strlen(str)` | Get string length |
+| `strlen(str)` | Get string length (language specific) |
 | `find(str, substr)` | Find substring position |
 | `char_at(str, index)` | Get character at index |
 | `codepoint_at(str, index)` | Get codepoint at index |
@@ -801,7 +815,6 @@ EndEval
 | `stoi_w_default(str, default)` | String to int with default |
 | `stol_w_default(str, default)` | String to long with default |
 | `stod_w_default(str, default)` | String to double with default |
-| `Double(x)` | Cast to double |
 
 ### Math Functions
 
@@ -828,7 +841,8 @@ EndEval
 | `close(handle)` | Close file handle |
 | `getcodepoint(var, handle)` | Read a codepoint |
 | `putcodepoint(cp)` | Write a codepoint |
-| `utf8mode(handle)` | Set UTF-8 mode |
+| `binmode(handle)` | Set binary file I/O mode |
+| `utf8mode(handle)` | Set UTF-8 text file I/O mode |
 | `isBad(handle)` | Check if file handle is invalid |
 
 ### Program Functions
@@ -838,9 +852,10 @@ EndEval
 | `program_arg(n)` | Get command-line argument n |
 | `program_args_equal(n)` | Check if arg count equals n |
 | `program_args_not_equal(n)` | Check if arg count doesn't equal n |
+| `program_args_less_than(n)` | Check if arg count < n |
+| `program_args_equal_or_more(n)` | Check if arg count ≥ n |
 | `exit(code)` | Exit program with code |
-| `toOwned(expr)` | Create an owned copy of value |
-| `global(var)` | Declare access to global variable |
+
 
 ### Constants
 
@@ -851,6 +866,7 @@ EndEval
 | `EOF` | End of file marker |
 | `STRING_NOT_FOUND` | String search not-found sentinel |
 
+See [Codegen Functions Reference](function_ref.html) for additional available functions. The [Codegen Programmer Guide](programmer_guide.html) shows how to use them in complete programs.
 ---
 
 ## Passthrough
@@ -962,46 +978,127 @@ Delete: object
 
 ---
 
-## Complete Example
+## Complete Examples
 
-```
-BeginComment:
-This program demonstrates the Chromatic Scale using
-math and list operations.
+* Sequence: 
+[HelloWorld.src](../../examples/HelloWorld.src) |
+[HelloWorlds.src](../../examples/HelloWorlds.src) |
+[Sequence1.src](../../examples/Sequence1.src) |
+[Sequence2.src](../../examples/Sequence2.src)
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
-EndComment
+* Selection:
+[Selection1.src](../../examples/Selection1.src) |
+[Selection2.src](../../examples/Selection2.src) |
+[Selection3.src](../../examples/Selection3.src) |
+[Selection4.src](../../examples/Selection4.src) |
+[Selection5.src](../../examples/Selection5.src)
 
-Pragma: UseUtils
+* Iteration:
+[Iteration1.src](../../examples/Iteration1.src) |
+[Iteration2.src](../../examples/Iteration2.src) |
+[Iteration3.src](../../examples/Iteration3.src) |
+[Iteration4.src](../../examples/Iteration4.src) |
+[Iteration5.src](../../examples/Iteration5.src) |
+[Iteration6.src](../../examples/Iteration6.src)
 
-BeginProgram: ChromaticScale
+* Assertions: 
+[Assertions1.src](../../examples/Assertions1.src) |
+[Assertions2.src](../../examples/Assertions2.src) |
+[Assertions3.src](../../examples/Assertions3.src)
 
-ScalarDecl: const <double> A0_frequency = 27.5
-ListDecl: [<string>] chromatic_scale := "A","A#","B","C","C#","D","D#","E","F","F#","G","G#"
-ScalarDecl: const <string> output_fmt = "{0:s}{1:d} = {2:.4f} Hz"
+* Command Line Arguments: 
+[CmdLineArgs1.src](../../examples/CmdLineArgs1.src) |
+[CmdLineArgs2.src](../../examples/CmdLineArgs2.src) |
+[CmdLineArgs3.src](../../examples/CmdLineArgs3.src)
 
-BeginMain:
-    ScalarDecl: <int> octave = 4
-    BeginIf: program_args_equal(1)
-        Assign: octave = stoi_w_default(program_arg(1), 0)
-    EndIf
+* Console Input: 
+[ConsoleInput1.src](../../examples/ConsoleInput1.src) |
+[ConsoleInput2.src](../../examples/ConsoleInput2.src)
 
-    ScalarDecl: const <double> half_step = pow(2.0, 1.0/12.0)
-    ScalarDecl: <double> frequency = A0_frequency
-    BeginIf: octave > 0
-        Assign: frequency *= pow(2.0, Double(octave))
-    EndIf
-    BeginFor: <int> i in XRANGE(0, 12)
-        BeginIf: chromatic_scale[i] eq "C"
-            Assign: octave += 1
-        EndIf
-        PrintLine: format(output_fmt, chromatic_scale[i], octave, frequency)
-        Assign: frequency *= half_step
-    EndFor
-    PrintLine: format(output_fmt, chromatic_scale[0], octave, frequency)
-EndMain
-EndProgram
-```
+* Enumerations: 
+[Enums1.src](../../examples/Enums1.src) |
+[Enums2.src](../../examples/Enums2.src)
+
+* Exceptions: 
+[Exceptions1.src](../../examples/Exceptions1.src) |
+[Exceptions2.src](../../examples/Exceptions2.src) |
+[Exceptions3.src](../../examples/Exceptions3.src) |
+[Exceptions4.src](../../examples/Exceptions4.src) |
+[Exceptions5.src](../../examples/Exceptions5.src)
+
+* File I/O: 
+[FileIO1.src](../../examples/FileIO1.src) |
+[FileIO2.src](../../examples/FileIO2.src) |
+[FileIO3.src](../../examples/FileIO3.src) |
+[FileIO4.src](../../examples/FileIO4.src) |
+[FileIO5.src](../../examples/FileIO5.src) |
+[FileIO6.src](../../examples/FileIO6.src) |
+[FileIO7.src](../../examples/FileIO7.src) |
+[FileIO8.src](../../examples/FileIO8.src) |
+[FileIO9.src](../../examples/FileIO9.src) |
+[FileIO10.src](../../examples/FileIO10.src)
+
+* Functions: 
+[Functions1.src](../../examples/Functions1.src) |
+[Functions2.src](../../examples/Functions2.src) |
+[Functions3.src](../../examples/Functions3.src) |
+[Functions4.src](../../examples/Functions4.src) |
+[Functions5.src](../../examples/Functions5.src)
+
+* Lists: 
+[Lists1.src](../../examples/Lists1.src) |
+[Lists2.src](../../examples/Lists2.src) |
+[Lists3.src](../../examples/Lists3.src) |
+[Lists4.src](../../examples/Lists4.src) |
+[Lists5.src](../../examples/Lists5.src) |
+[Lists6.src](../../examples/Lists6.src)
+
+* Maps/Dictionaries: 
+[Maps1.src](../../examples/Maps1.src) |
+[Maps2.src](../../examples/Maps2.src) |
+[Maps3.src](../../examples/Maps3.src)
+
+* Math: 
+[Math1.src](../../examples/Math1.src) |
+[Math2.src](../../examples/Math2.src)
+
+* Operators: 
+[Operators1.src](../../examples/Operators1.src) |
+[Operators2.src](../../examples/Operators2.src) |
+[Operators3.src](../../examples/Operators3.src) |
+[Operators4.src](../../examples/Operators4.src) |
+[Operators5.src](../../examples/Operators5.src) |
+[Operators6.src](../../examples/Operators6.src) |
+[Operators7.src](../../examples/Operators7.src) |
+[Operators8.src](../../examples/Operators8.src)
+
+* Output Formatting: 
+[OutputFormatting1.src](../../examples/OutputFormatting1.src) |
+[OutputFormatting2.src](../../examples/OutputFormatting2.src) |
+[OutputFormatting3.src](../../examples/OutputFormatting3.src) |
+[OutputFormatting4.src](../../examples/OutputFormatting4.src)
+
+* Regular Expressions: 
+[RegEx1.src](../../examples/RegEx1.src) |
+[RegEx2.src](../../examples/RegEx2.src) |
+[RegEx3.src](../../examples/RegEx3.src)
+
+* Stream I/O: 
+[StreamIO1.src](../../examples/StreamIO1.src) |
+[StreamIO2.src](../../examples/StreamIO2.src) |
+[StreamIO3.src](../../examples/StreamIO3.src)
+
+* Strings: 
+[Strings1.src](../../examples/Strings1.src) |
+[Strings2.src](../../examples/Strings2.src) |
+[Strings3.src](../../examples/Strings3.src) |
+[Strings4.src](../../examples/Strings4.src)
+
+* Tuples: 
+[Tuples1.src](../../examples/Tuples1.src) |
+[Tuples2.src](../../examples/Tuples2.src) |
+[Tuples3.src](../../examples/Tuples3.src) |
+[Tuples4.src](../../examples/Tuples4.src)
 
 ---
 
@@ -1021,4 +1118,4 @@ To compile and run the generated code:
 
 ©2026 Richard Lesh.  All rights reserved.
 
-[Codegen](https://pureprogrammer.org/Codegen/docs) | [CodgenIDE](https://glowingcat.com/CodegenIDE) | [Pure Programmer](https://pureprogrammer.org)    | [Glowing Cat Software](https://glowingcat.com)
+[Codegen](https://pureprogrammer.org/Codegen/docs/) | [CodgenIDE](https://pureprogrammer.org/CodegenIDE/docs/) | [Pure Programmer](https://pureprogrammer.org)    | [Glowing Cat Software](https://glowingcat.com)

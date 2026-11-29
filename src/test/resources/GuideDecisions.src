@@ -1,0 +1,48 @@
+BeginProgram: GuideDecisions
+
+BeginFunction: <string> describeTemperature(<int> degrees)
+	ScalarDecl: <string> result = "mild"
+	BeginIf: degrees < 0
+		Assign: result = "freezing"
+	ElseIf: degrees < 15
+		Assign: result = "cold"
+	ElseIf: degrees > 30
+		Assign: result = "hot"
+	Else:
+		Assign: result = "mild"
+	EndIf
+	Return: toOwned(result)
+EndFunction
+
+BeginFunction: <string> dayType(<int> day)
+	ScalarDecl: <string> result = ""
+	BeginSwitch: day
+		Case: 1, 7
+			Assign: result = "weekend"
+		Case: 2, 3, 4, 5, 6
+			Assign: result = "weekday"
+		Default:
+			Assign: result = "invalid"
+	EndSwitch
+	Return: toOwned(result)
+EndFunction
+
+BeginMain:
+	BeginFor: <int> t in IRANGE(-10, 40, 25)
+		PrintLine: t, " degrees is ", describeTemperature(t)
+	EndFor
+
+	BeginFor: <int> d in IRANGE(0, 7, 1)
+		PrintLine: "Day ", d, " is a ", dayType(d)
+	EndFor
+
+	Comment: Logical operators combine conditions
+	ScalarDecl: <int> age = 25
+	ScalarDecl: <bool> hasTicket = true
+	BeginIf: age >= 18 && hasTicket
+		PrintLine: "Admitted"
+	Else:
+		PrintLine: "Denied"
+	EndIf
+EndMain
+EndProgram

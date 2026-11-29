@@ -410,7 +410,7 @@ MAIN:
 	print Utils::mapToString($mc), "\n";
 	print Utils::mapToString($md), "\n";
 	print $mb->{"blue"}, "\n";
-	print((exists $mb{"green"} ? "TRUE" : "FALSE"), "\n");
+	print((exists $mb->{"green"} ? "TRUE" : "FALSE"), "\n");
 }
 <<<<<<<<<<<<<<<<<<<< PrintTest
 #!/usr/bin/env perl
@@ -460,9 +460,9 @@ MAIN:
 	my $f = 32.0;
 	my $g = 0.0;
 	my $h = -128.0;
-	print load_atomic($Class1::s), " ", load_atomic($Class1::t), " ", load_atomic($Class1::u), "\n";
+	print $Class1::s, " ", $Class1::t, " ", $Class1::u, "\n";
 	print $i, " ", $j, " ", $k, " ", $m, "\n";
-	print $f, " ", $g, " ", $h, " ", load_atomic($Class1::pi), "\n";
+	print $f, " ", $g, " ", $h, " ", $Class1::pi, "\n";
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 #!/usr/bin/env perl

@@ -1,0 +1,56 @@
+Pragma: UseUtils
+Pragma: MaxItems = 3
+
+BeginProgram: GuideEval
+
+BeginMain:
+	Comment: Which language was this program generated for?
+BeginEval: language eq "cpp"
+	PrintLine: "Generated for C++"
+ElseIfEval: language eq "java"
+	PrintLine: "Generated for Java"
+ElseIfEval: language eq "js"
+	PrintLine: "Generated for JavaScript"
+ElseIfEval: language eq "pl"
+	PrintLine: "Generated for Perl"
+ElseIfEval: language eq "py"
+	PrintLine: "Generated for Python"
+ElseIfEval: language eq "rs"
+	PrintLine: "Generated for Rust"
+ElseEval
+	PrintLine: "Generated for Swift"
+EndEval
+
+	Comment: A regular expression can group several languages
+BeginEval: language =~ m/py|pl|js/
+	PrintLine: "A dynamically typed language"
+ElseEval
+	PrintLine: "A statically typed language"
+EndEval
+
+	Comment: Pragmas can be tested too
+BeginEval: UseUtils
+	PrintLine: "UseUtils is on"
+EndEval
+BeginEval: MaxItems == 3
+	PrintLine: "MaxItems is three"
+EndEval
+
+	Comment: Passthrough code is copied into the output unchanged
+BeginEval: language eq "cpp"
+	Statement: @@@ cout << "Passthrough from C++" << endl @@@
+ElseIfEval: language eq "java"
+	Statement: @@@ System.out.println("Passthrough from Java") @@@
+ElseIfEval: language eq "js"
+	Statement: @@@ console.log("Passthrough from JavaScript") @@@
+ElseIfEval: language eq "pl"
+	Statement: @@@ print "Passthrough from Perl\n" @@@
+ElseIfEval: language eq "py"
+	Statement: @@@ print("Passthrough from Python") @@@
+ElseIfEval: language eq "rs"
+	Statement: @@@ println!("Passthrough from Rust") @@@
+ElseEval
+	Statement: @@@ print("Passthrough from Swift") @@@
+EndEval
+EndMain
+EndProgram

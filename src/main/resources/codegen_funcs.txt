@@ -70,7 +70,7 @@ defined(any) => <bool>
 	js:			Utils.defined({1})
 	pl:			defined({1})
 	py:			Utils.defined({1})
-	rs:			true
+	rs:			{1}.is_some()
 	swift:		Utils.defined({1})
 
 # isfinite(x)
@@ -317,7 +317,7 @@ simple_message_format(<string>,...) => <string>
 # optionalToString(Optional)
 optionalToString(<optional>) => <string>
 	default:	{1}
-	rs:			{1}.unwrap_or_else(o"<None>").to_string()
+	rs:			{1}.as_deref().unwrap_or("<None>")
 	swift:		String({1} ?? "<Nil>")
 
 # All args will be in {0}
@@ -450,23 +450,23 @@ rfind<string><codepoint_t>(<string>, <codepoint_t>) => <int>
 # Find first occurrence of string
 # find(string, search)	Return STRING_NOT_FOUND if not found
 find(<string>, <string>) => <int>
-	cpp:		{1}.find({2})
+	cpp:		static_cast<int>({1}.find({2}))
 	java:		Utils.cpIndexOf({1}, {2})
 	js:			Utils.cpIndexOf({1}, {2})
 	pl:			index({1}, {2})
 	py:			{1}.find({2})
-	rs:         utils::find_str({1}, {2})
+	rs:         utils::find_str(&{1}, {2})
 	swift:		{1}.indexOf({2})
 
 # Find last occurrence of string
 # rfind(string, search)	 Return STRING_NOT_FOUND if not found
 rfind(<string>, <string>) => <int>
-	cpp:		{1}.rfind({2})
+	cpp:		static_cast<int>({1}.rfind({2}))
 	java:		Utils.cpLastIndexOf({1}, {2})
 	js:			Utils.cpLastIndexOf({1}, {2})
 	pl:			rindex({1}, {2})
 	py:			{1}.rfind({2})
-	rs:         utils::rfind_str({1}, {2})
+	rs:         utils::rfind_str(&{1}, {2})
 	swift:		{1}.lastIndexOf({2})
 
 # compare(string, string)	- less than, 0 equal, + greater than
@@ -578,9 +578,16 @@ split(<string>, <regex>) => [string]
 # join(separator, list)
 join(<string>, [any]) => <string>
 	cpp:		Utils::join({1}, {2})
+	java:		String.join({1}, {2})
+	js:			{2}.join({1})
+	pl:			join({1}, @{2})
+	py:			{1}.join({2})
+	rs:			{2}.join({1})
+	swift:		{2}.joined(separator: {1})
 	
 # repeat(char, count)
 repeat(<char>, <int>) => <string>
+	rs:			{1}.to_string().repeat({2} as usize)
 	cpp:		string({2}, {1})
 	cppU:		wstring({2}, {1})
 	java:		{1}.repeat({2})
@@ -591,6 +598,7 @@ repeat(<char>, <int>) => <string>
 
 # repeat(string, count)
 repeatString(<string>, <int>) => <string>
+	rs:			{1}.repeat({2} as usize)
 	cpp:		Utils::repeat({1}, {2})
 	cppU:		Utils::repeat({1}, {2})
 	java:		{1}.repeat({2})
@@ -652,7 +660,7 @@ getbyte@2(<getbyte_t>?, <ifilehandleBinary>) => <bool>
 	py:		{1} = Utils.getbyte({2})
 	rs:		{1} = utils::get_byte(&mut {2})
 	rsRequire:	use std::io::{BufReader};
-	swift:	{1} = Utils.getbyte({2})
+	swift:	{1} = Utils.getbyte({2}!)
 
 getbyteNoCheck(<getbyte_t>?, <ifilehandleBinary>) => void
 	cpp:	Utils::getbytes({2}, {1})
@@ -661,7 +669,7 @@ getbyteNoCheck(<getbyte_t>?, <ifilehandleBinary>) => void
 	pl:		{1} = Utils::getbyte(*{2})
 	py:		{1} = Utils.getbyte({2})
 	rs:		{1} = utils::get_byte(&mut {2})
-	swift:	{1} = Utils.getbyte({2})
+	swift:	{1} = Utils.getbyte({2}!)
 
 # getcodepoint(<codepoint_t>?)
 # Takes an <codepoint_t> variable to set and returns FALSE if 
@@ -710,7 +718,7 @@ getcodepoint@2(<codepoint_t>?, <ifilehandle>) => <bool>
 #	pyRecuire:	import readchar
 	rs:			{1} = utils::get_codepoint(&mut {2})
 # Compare to EOF for end of file
-	swift:		{1} = {2}.getCodepoint()
+	swift:		{1} = {2}!.getCodepoint()
 
 # getline(<string>?)
 # Takes an <string> variable to set and returns FALSE if 
@@ -761,9 +769,9 @@ getline@2(<string>, <ifilehandle>) => <bool>
 	pl:			{1} = <{2}>
 	py:			{1} = Utils.getline({2})
 	rs:			{2}.read_line(&mut {1}).unwrap_or(0) != 0
-	rsRequire:	use std::io::{BufReader};
+	rsRequire:	use std::io::{BufReader, BufRead};
 # returns optional
-	swift:		{1} = {2}.getLine()
+	swift:		{1} = {2}!.getLine()
 
 # putbyte(<byte>)
 putbyte(<byte>) => void
@@ -797,7 +805,7 @@ putbyte@2(<byte>, <ofilehandleBinary>) => void
 	rs:			{2}.write_all(&[{1}])?
 	rsRequire:	use std::io::{Write};
 #	swift:		{2}.write(Data([{1}]))
-	swift:		{2}.write(Data([UInt8({1})]))
+	swift:		{2}!.write(Data([UInt8({1})]))
 
 # putchar@2(<char>, <ofilehandle>)
 putchar@2(<char>, <ofilehandle>) => void
@@ -811,8 +819,8 @@ putchar@2(<char>, <ofilehandle>) => void
 	rsRequire:	use std::io::{Write};
 #	swift:		{2}.print({1}, terminator: "")
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
-#	swift: 		{2}.write(contentsOf: {1})
-	swift:		{2}.write({1}.data(using: .utf8)!)
+#	swift: 		{2}!.write(contentsOf: {1})
+	swift:		{2}!.write({1}.data(using: .utf8)!)
 
 # putcodepoint(<codepoint_t>)
 putcodepoint(<codepoint_t>) => void
@@ -837,7 +845,7 @@ putcodepoint@2(<codepoint_t>, <ofilehandle>) => void
 #	swift:		{2}.print(Utils.chr({1}), terminator: "")
 #	swift:		Utils.chr({1}).write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
 #	swift: 		{2}.write(contentsOf: Utils.chr({1}))
-	swift:		{2}.write(Utils.chr({1}).data(using: .utf8)!)
+	swift:		{2}!.write(Utils.chr({1}).data(using: .utf8)!)
 
 # fread([any] buffer, <uint> count, <ifilehandleBinary> ifh) => <uint>
 fread([any], <uint>, <ifilehandleBinary>) => <uint>
@@ -909,8 +917,8 @@ print@2(<string>, <ofilehandle>) => void
 	py:			print({1}, file={2}, end="")
 #	swift:		{2}.print({1}, terminator: "")
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
-	swift: 		{2}.write(contentsOf: {1})
-	swift:		{2}.write({1}.data(using: .utf8)!)
+	swift: 		{2}!.write(contentsOf: {1})
+	swift:		{2}!.write({1}.data(using: .utf8)!)
 
 # printLine@2(<string>, <ofilehandle>)
 printLine@2(<string>, <ofilehandle>) => void
@@ -924,8 +932,8 @@ printLine@2(<string>, <ofilehandle>) => void
 	rsRequire:	use std::io::{Write};
 #	swift:		{2}.print({1}, terminator: "\n")
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
-	swift: 		{2}.write(contentsOf: {1} + "\n")
-	swift:		{2}.write({1}.data(using: .utf8)!);{2}.write("\n".data(using: .utf8)!)
+	swift: 		{2}!.write(contentsOf: {1} + "\n")
+	swift:		{2}!.write({1}.data(using: .utf8)!);{2}!.write("\n".data(using: .utf8)!)
 
 # flush(stream)
 flush(<any>) => void
@@ -988,21 +996,22 @@ format_char(<codepoint_t>) => <any>
 
 # isalpha(<char>)
 isalpha<char>(<char>) => <bool>
-	cpp:		isalpha({1})
+	cpp:		(isalpha({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswalpha({1})
+	cppU:		(iswalpha({1}) != 0)
 	cppRequire: #include <cwctype>
 	java:		Character.isLetter({1}.codePointAt(0))
 	js:			{1}.match(/^\p{Letter}/u) != null
 	pl:			{1} =~ m/^\p{Letter}/
 	py:			{1}.isalpha()
-	swift:		{1}.first!.isLetter
+	swift:		{1}.isLetter
+	rs:			{1}.is_alphabetic()
 
 # isalpha(<codepoint_t>)
 isalpha<codepoint_t>(<codepoint_t>) => <bool>
-	cpp:		isalpha({1})
+	cpp:		(isalpha({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswalpha({1})
+	cppU:		(iswalpha({1}) != 0)
 	cppRequire: #include <cwctype>
 	java:		Character.isLetter({1})
 	js:			String.fromCodePoint({1}).match(/^\p{Letter}/u) != null
@@ -1012,21 +1021,22 @@ isalpha<codepoint_t>(<codepoint_t>) => <bool>
 
 # isalnum(<char>)
 isalnum<char>(<char>) => <bool>
-	cpp:		isalnum({1})
+	cpp:		(isalnum({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswalnum({1})
+	cppU:		(iswalnum({1}) != 0)
 	cppURequire:	#include <cwctype>
 	java:		Character.isLetterOrDigit({1}.codePointAt(0))
 	js:			{1}.match(/^[\p{Letter}\p{Decimal_Number}]/u) != null
 	pl:			{1} =~ m/^[\p{Letter}\p{Decimal_Number}]/
 	py:			{1}.isalpha() or {1}.isdigit()
-	swift:		{1}.first!.isLetter || {1}.first!.isWholeNumber
+	swift:		{1}.isLetter || {1}.isWholeNumber
+	rs:			{1}.is_alphanumeric()
 
 # isalnum(<codepoint_t>)
 isalnum<codepoint_t>(<codepoint_t>) => <bool>
-	cpp:		isalnum({1})
+	cpp:		(isalnum({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswalnum({1})
+	cppU:		(iswalnum({1}) != 0)
 	cppURequire:	#include <cwctype>
 	java:		Character.isLetterOrDigit({1})
 	js:			String.fromCodePoint({1}).match(/^[\p{Letter}\p{Decimal_Number}]/u) != null
@@ -1036,9 +1046,9 @@ isalnum<codepoint_t>(<codepoint_t>) => <bool>
 
 # isctrl(<char>)
 isctrl<char>(<char>) => <bool>
-	cpp:		iscntrl({1})
+	cpp:		(iscntrl({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswcntrl({1})
+	cppU:		(iswcntrl({1}) != 0)
 	cppURequire:	#include <cwctype>
 	java:		Character.isISOControl({1}.codePointAt(0))
 	js:			{1}.match(/^\p{Control}/u) != null
@@ -1046,12 +1056,13 @@ isctrl<char>(<char>) => <bool>
 	py:			re.match("^[\x00-\x1f\x7f\u0080-\u009f]",{1})
 	pyRequire:	import re
 	swift:		CharacterSet.controlCharacters.contains({1}.unicodeScalars.first!)
+	rs:			{1}.is_control()
 
 # isctrl(<codepoint_t>)
 isctrl<codepoint_t>(<codepoint_t>) => <bool>
-	cpp:		iscntrl({1})
+	cpp:		(iscntrl({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswcntrl({1})
+	cppU:		(iswcntrl({1}) != 0)
 	cppURequire:	#include <cwctype>
 	java:		Character.isISOControl({1})
 	js:			String.fromCodePoint({1}).match(/^\p{Control}/u) != null
@@ -1062,21 +1073,22 @@ isctrl<codepoint_t>(<codepoint_t>) => <bool>
 
 # isdigit(<char>)
 isdigit<char>(<char>) => <bool>
-	cpp:		isdigit({1})
+	cpp:		(isdigit({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswdigit({1})
+	cppU:		(iswdigit({1}) != 0)
 	cppURequire:	#include <cwctype>
 	java:		Character.isDigit({1}.codePointAt(0))
 	js:			{1}.match(/^\p{Decimal_Number}/u) != null
 	pl:			{1} =~ m/^\p{Decimal_Number}/
 	py:			{1}.isdigit()
-	swift:		{1}.first!.isWholeNumber
+	swift:		{1}.isWholeNumber
+	rs:			{1}.is_numeric()
 
 # isdigit(<codepoint_t>)
 isdigit<codepoint_t>(<codepoint_t>) => <bool>
-	cpp:		isdigit({1})
+	cpp:		(isdigit({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswdigit({1})
+	cppU:		(iswdigit({1}) != 0)
 	cppURequire:	#include <cwctype>
 	java:		Character.isDigit({1})
 	js:			String.fromCodePoint({1}).match(/^\p{Decimal_Number}/u) != null
@@ -1086,21 +1098,22 @@ isdigit<codepoint_t>(<codepoint_t>) => <bool>
 
 # ispunct(<char>)
 ispunct<char>(<char>) => <bool>
-	cpp:		ispunct({1})
+	cpp:		(ispunct({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswpunct({1})
+	cppU:		(iswpunct({1}) != 0)
 	cppURequire:	#include <cwctype>
 	java:		(!Character.isLetterOrDigit({1}.codePointAt(0)) && !Character.isWhitespace({1}.codePointAt(0))	&& !Character.isISOControl({1}.codePointAt(0))) 
 	js:			{1}.match(/^\p{P}/u) != null
 	pl:			{1} =~ m/^\p{P}/
 	py:			(not {1}.isalpha() and not {1}.isdigit() and not {1}.isspace() and not re.match("^[\x00-\x1f\x7f\u0080-\u009f]",{1}))
-	swift:		{1}.first!.isPunctuation
+	swift:		{1}.isPunctuation
+	rs:			{1}.is_ascii_punctuation()
 
 # ispunct(<codepoint_t>)
 ispunct<codepoint_t>(<codepoint_t>) => <bool>
-	cpp:		ispunct({1})
+	cpp:		(ispunct({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswpunct({1})
+	cppU:		(iswpunct({1}) != 0)
 	cppURequire:	#include <cwctype>
 	java:		(!Character.isLetterOrDigit({1}) && !Character.isWhitespace({1})  && !Character.isISOControl({1})) 
 	js:			String.fromCodePoint({1}).match(/^\p{P}/u) != null
@@ -1110,21 +1123,22 @@ ispunct<codepoint_t>(<codepoint_t>) => <bool>
 
 # isspace(<char>)
 isspace<char>(<char>) => <bool>
-	cpp:		isspace({1})
+	cpp:		(isspace({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswspace({1})
+	cppU:		(iswspace({1}) != 0)
 	cppURequire:	#include <cwctype>
 	java:		Character.isWhitespace({1}.codePointAt(0))
 	js:			{1}.match(/^\p{White_Space}/u) != null
 	pl:			{1} =~ m/^\p{White Space}/
 	py:			{1}.isspace()
-	swift:		{1}.first!.isWhitespace
+	swift:		{1}.isWhitespace
+	rs:			{1}.is_whitespace()
 
 # isspace(<codepoint_t>)
 isspace<codepoint_t>(<codepoint_t>) => <bool>
-	cpp:		isspace({1})
+	cpp:		(isspace({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswspace({1})
+	cppU:		(iswspace({1}) != 0)
 	cppURequire:	#include <cwctype>
 	java:		Character.isWhitespace({1})
 	js:			String.fromCodePoint({1}).match(/^\p{White_Space}/u) != null
@@ -1134,21 +1148,22 @@ isspace<codepoint_t>(<codepoint_t>) => <bool>
 
 # isupper(<char>)
 isupper<char>(<char>) => <bool>
-	cpp:		isupper({1})
+	cpp:		(isupper({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswupper({1})
+	cppU:		(iswupper({1}) != 0)
 	cppRequire: #include <cwctype>
 	java:		Character.isUpperCase({1}.codePointAt(0))
 	js:			{1}.match(/^\p{Upper}/u) != null
 	pl:			{1} =~ m/^\p{Upper}/
 	py:			{1}.isupper()
-	swift:		{1}.first!.isUppercase
+	swift:		{1}.isUppercase
+	rs:			{1}.is_uppercase()
 
 # isupper(<codepoint_t>)
 isupper<codepoint_t>(<codepoint_t>) => <bool>
-	cpp:		isupper({1})
+	cpp:		(isupper({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswupper({1})
+	cppU:		(iswupper({1}) != 0)
 	cppRequire: #include <cwctype>
 	java:		Character.isUpperCase({1})
 	js:			String.fromCodePoint({1}).match(/^\p{Upper}/u) != null
@@ -1158,21 +1173,22 @@ isupper<codepoint_t>(<codepoint_t>) => <bool>
 
 # islower(<char>)
 islower<char>(<char>) => <bool>
-	cpp:		islower({1})
+	cpp:		(islower({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswlower({1})
+	cppU:		(iswlower({1}) != 0)
 	cppRequire: #include <cwctype>
 	java:		Character.isLowerCase({1}.codePointAt(0))
 	js:			{1}.match(/^\p{Lower}/u) != null
 	pl:			{1} =~ m/^\p{Lower}/
 	py:			{1}.islower()
-	swift:		{1}.first!.isLowercase
+	swift:		{1}.isLowercase
+	rs:			{1}.is_lowercase()
 
 # islower(<codepoint_t>)
 islower<codepoint_t>(<codepoint_t>) => <bool>
-	cpp:		islower({1})
+	cpp:		(islower({1}) != 0)
 	cppRequire: #include <cctype>
-	cppU:		iswlower({1})
+	cppU:		(iswlower({1}) != 0)
 	cppRequire: #include <cwctype>
 	java:		Character.isLowerCase({1})
 	js:			String.fromCodePoint({1}).match(/^\p{Lower}/u) != null
@@ -1915,6 +1931,7 @@ sort([any]) => [any]
 	js:			Array.from({1}).sort()
 	pl:			[sort @{1}]
 	py:			sorted({1})
+	rs:			{ let mut v = {1}.to_vec(); v.sort(); v }
 	swift:		{1}.sorted()
 
 #sortNumeric([any]) sort a list
@@ -1924,6 +1941,7 @@ sortNumeric([any]) => [any]
 	js:			Array.from({1}).sort((a,b) => a-b)
 	pl:			[sort { $a <=> $b } @{1}]
 	py:			sorted({1}, key = float)
+	rs:			{ let mut v = {1}.to_vec(); v.sort_by(|a, b| a.partial_cmp(b).unwrap()); v }
 	swift:		{1}.sorted()
 
 # boolToString(b)
@@ -1974,7 +1992,7 @@ isEmptyMap({any}) => <bool>
 	cpp:		{1}.empty()
 	java:		{1}.isEmpty()
 	js:			Utils.isEmpty({1})
-	pl:			!scalar({1})
+	pl:			!scalar(%{1})
 	py:			not {1}
 	rs:			{1}.is_empty()
 	swift:		{1}.isEmpty
@@ -1987,7 +2005,7 @@ mapContains({any}, any) => <bool>
 	cpp:		{1}.count({2})
 	java:		{1}.containsKey({2})
 	js:			{1}.has({2})
-	pl:			exists $\{1}{{2}}
+	pl:			exists {1}->{{2}}
 	py:			({2} in {1}.keys())
 	rs:			{1}.contains_key({2})
 	swift:		{1}.keys.contains({2})
@@ -2000,7 +2018,7 @@ mapRemove({any}, any) => void
 	cpp:		{1}.erase({2})
 	java:		{1}.remove({2})
 	js:			{1}.delete({2})
-	pl:			delete($\{1}{{2}})
+	pl:			delete({1}->{{2}})
 	py:			Utils.mapRemove({1}, {2})
 	rs:			{1}.remove({2})
 	swift:		{1}.removeValue(forKey: {2})
@@ -2010,7 +2028,7 @@ mapRemove{any}*any({any}*, any) => void
 
 # clearMap(map)
 clearMap({any}) => void
-	pl:			{1} = ()
+	pl:			{1} = {}
 	swift:		{1}.removeAll()
 	default:	{1}.clear()
 
@@ -2036,9 +2054,7 @@ sortedKeys({any}) => {any}
 	pl:			[sort keys({1})]
 	py:			sorted({1}.keys())
 #	py:			Utils.sortList(list({1}.keys()))
-# sort() not working in Rust
-#	rs:			{1}.keys().cloned().collect().sort()
-	rs:			{1}.keys().cloned().collect()
+	rs:			{ let mut k: Vec<_> = {1}.keys().cloned().collect(); k.sort(); k }
 	swift:		{1}.keys.sorted()
 
 sortedKeys{any}*({any}*) => {any}*
@@ -2051,7 +2067,7 @@ sortedNumericKeys({any}) => {any}
 	js:			Array.from({1}.keys()).sort((a,b) => a-b)
 	pl:			[sort { $a <=> $b } keys({1})]
 	py:			sorted({1}.keys(), key = int)
-	rs:			{1}.keys().cloned().sorted().collect()
+	rs:			{ let mut k: Vec<_> = {1}.keys().cloned().collect(); k.sort_by(|a, b| a.partial_cmp(b).unwrap()); k }
 	swift:		{1}.keys.sorted()
 
 sortedNumericKeys{any}*({any}*) => {any}*
@@ -2090,9 +2106,10 @@ enumToString(≤any≥) => <string>
 	cppU:		to_wstring({1})
 	js:			Utils.intToEnum(†{1}, {1})
 	pl:			Utils::enumToString({1})
-	py:			str({1})
-	rs:			{1}.name()
-	swift:		String(describing: {1})
+	java:		{1}.name()
+	py:			{1}.name
+	rs:			{1}.name().to_string()
+	swift:		{1}.name
 	default:	{1}
 
 # enumToInt(≤any≥)	Convert enumeration constant to integer
@@ -2375,6 +2392,11 @@ ref(any) => any
 	rs:			&{1}
 	default:	{1}
 
+# as_ref(any)
+as_ref(any) => any
+	rs:			{1}.as_ref()
+	default:	{1}
+
 # mutref(any)
 mutref(any) => any
 	rs:			&mut {1}
@@ -2386,8 +2408,9 @@ deref(any) => any
 	default:	{1}
 
 # some(any) Optional value in Rust
-    rs:         Some({1})
-    default:    {1}
+some(any) => any
+	rs:			Some({1})
+	default:	{1}
 
 # unwrap(any)
 unwrap(any) => any

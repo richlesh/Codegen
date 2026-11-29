@@ -1,0 +1,19 @@
+Pragma: UseCmdArgs
+Pragma: UseUtils
+
+BeginProgram: GuideArgs
+
+BeginMain:
+	PrintLine: "Number of arguments: ", ARGC
+	BeginIf: program_args_equal_or_more(1)
+		PrintLine: "First argument: ", program_arg(1)
+	Else:
+		PrintLine: "Usage: GuideArgs name [name ...]"
+		Statement: exit(1)
+	EndIf
+
+	BeginFor: <uint> i in IRANGE(1, ARGC)
+		PrintLine: "Hello, ", program_arg(i), "!"
+	EndFor
+EndMain
+EndProgram

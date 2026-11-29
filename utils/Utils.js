@@ -141,7 +141,9 @@ module.exports = {
     },
 
     isEmpty: function(s) {
-        return !module.exports.defined(s) || s.length == 0;
+        if (!module.exports.defined(s)) return true;
+        if (s instanceof Map || s instanceof Set) return s.size == 0;
+        return s.length == 0;
 //        return Object.keys(s).length === 0;
     },
 
@@ -150,7 +152,9 @@ module.exports = {
     },
 
     isEmpty: function(s) {
-        return !module.exports.defined(s) || s.length == 0;
+        if (!module.exports.defined(s)) return true;
+        if (s instanceof Map || s instanceof Set) return s.size == 0;
+        return s.length == 0;
     },
     
     isBlank: function(s) {

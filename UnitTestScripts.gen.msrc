@@ -385,9 +385,9 @@ MAIN {
 	const DOUBLE f = 32.0;
 	const DOUBLE g = 0.0;
 	const DOUBLE h = -128.0;
-	PRINTLINE TO_STRING(loadAtomic(Class1.s)) + " " + TO_STRING(loadAtomic(Class1.t)) + " " + TO_STRING(loadAtomic(Class1.u));
+	PRINTLINE TO_STRING(Class1.s) + " " + TO_STRING(Class1.t) + " " + TO_STRING(Class1.u);
 	PRINTLINE TO_STRING(i) + " " + TO_STRING(j) + " " + TO_STRING(k) + " " + TO_STRING(m);
-	PRINTLINE TO_STRING(f) + " " + TO_STRING(g) + " " + TO_STRING(h) + " " + TO_STRING(loadAtomic(Class1.pi));
+	PRINTLINE TO_STRING(f) + " " + TO_STRING(g) + " " + TO_STRING(h) + " " + TO_STRING(Class1.pi);
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 VOID func1(INT i) noexcept {

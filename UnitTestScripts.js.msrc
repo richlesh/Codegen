@@ -367,9 +367,9 @@ const main = async () => {
 	process.stdout.write([f, " ", h].join('') + '\n');
 	process.stdout.write(s + '\n');
 	process.stdout.write([i, " ", s, " ", f].join(''));
-	process.stdout.write( + '\n');
+	process.stdout.write('\n');
 	process.stdout.write([s, " ", h, " ", j].join(''));
-	process.stdout.write( + '\n');
+	process.stdout.write('\n');
 	process.stdout.write([i, " ", j, " ", "Goodbye"].join('') + '\n');
 	process.stdout.write(["Goodbye", " ", h, " ", f].join('') + '\n');
 	process.exit(0);
@@ -391,9 +391,9 @@ const main = async () => {
 	const f = 32.0;
 	const g = 0.0;
 	const h = -128.0;
-	process.stdout.write([loadAtomic(Class1.s), " ", loadAtomic(Class1.t), " ", loadAtomic(Class1.u)].join('') + '\n');
+	process.stdout.write([Class1.s, " ", Class1.t, " ", Class1.u].join('') + '\n');
 	process.stdout.write([i, " ", j, " ", k, " ", m].join('') + '\n');
-	process.stdout.write([f, " ", g, " ", h, " ", loadAtomic(Class1.pi)].join('') + '\n');
+	process.stdout.write([f, " ", g, " ", h, " ", Class1.pi].join('') + '\n');
 	process.exit(0);
 }
 main().catch( e => { console.error(e) } );
@@ -480,19 +480,15 @@ const main = async () => {
 		process.stdout.write(i + '\n');
 	} catch (ex) {
 		if (ex instanceof Utils.InvalidArgumentError) {
-			process.stdout.write(String(ex));
 			let ex = ex;
 			process.stdout.write("Invalid Argument Exception" + '\n');
 		} else if (ex instanceof Utils.RuntimeError) {
-			process.stdout.write(String(ex));
 			let ex = ex;
 			process.stdout.write("Runtime Exception" + '\n');
 		} else if (ex instanceof Error) {
-			process.stdout.write(String(ex));
 			let ex = ex;
 			process.stdout.write("Basic Exception" + '\n');
 		} else if (ex instanceof Error) {
-			process.stdout.write(String(ex));
 			process.stdout.write("... Exception" + '\n');
 		}
 	}

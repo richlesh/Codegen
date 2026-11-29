@@ -1,0 +1,12 @@
+Pragma: UseUtils
+
+BeginProgram: GuideInput
+
+BeginMain:
+	ScalarDecl: <string> name = prompt("What is your name? ")
+	ScalarDecl: <string> answer = prompt("Enter a whole number: ")
+	ScalarDecl: <int32> number = stoi_w_default(answer, 0)
+	PrintLine: ""
+	PrintLine: "Hello, ", name, "! Twice your number is ", number * 2
+EndMain
+EndProgram

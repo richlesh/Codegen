@@ -41,12 +41,12 @@ fn func1_and_func2(an_int:isize, a_bool:bool) -> isize {
 }
 enum_str! {
 enum ColorRedGreenBlue {
-	RedGreen = 0,
-	GreenBlue = 1,
-	BlueGreen = 2,
-	Red = 10,
-	Green = 11,
-	Blue = 12;
+	RedGreen = 0 => "RED_GREEN_E",
+	GreenBlue = 1 => "green_blue_E",
+	BlueGreen = 2 => "Blue_Green_E",
+	Red = 10 => "RED_E",
+	Green = 11 => "GREEN_E",
+	Blue = 12; => "BLUE_E"
 
 	private static Map<Integer, Color_red_green_blue_C> byValue = new HashMap<>();
 	static {
@@ -97,7 +97,7 @@ fn main() {
 	println!("{}", abc_def);
 	println!("{}", an_int);
 	println!("{}", a_string);
-	println!("{}", color_red_green_blue.name());
+	println!("{}", color_red_green_blue.name().to_string());
 	println!("{}", <ColorRedGreenBlue as Into<isize>>::into(ColorRedGreenBlue::Blue));
 }
 <<<<<<<<<<<<<<<<<<<< CommentsTest
@@ -125,12 +125,12 @@ use num_enum::TryFromPrimitive;
 
 enum_str! {
 enum ColorRedGreenBlue {
-	RedGreen = 0,
-	GreenBlue = 1,
-	BlueGreen = 2,
-	Red = 10,
-	Green = 11,
-	Blue = 12;
+	RedGreen = 0 => "RED_GREEN_E",
+	GreenBlue = 1 => "green_blue_E",
+	BlueGreen = 2 => "Blue_Green_E",
+	Red = 10 => "RED_E",
+	Green = 11 => "GREEN_E",
+	Blue = 12; => "BLUE_E"
 
 	private static Map<Integer, Color_red_green_blue_C> byValue = new HashMap<>();
 	static {
@@ -149,13 +149,13 @@ enum ColorRedGreenBlue {
 }
 enum_str! {
 enum DaysOfWeek {
-	Monday = 0,
-	Tuesday = 1,
-	Wednesday = 2,
-	Thursday = 3,
-	Friday = 4,
-	Saturday = 5,
-	Sunday = 6;
+	Monday = 0 => "Monday_E",
+	Tuesday = 1 => "Tuesday_E",
+	Wednesday = 2 => "Wednesday_E",
+	Thursday = 3 => "Thursday_E",
+	Friday = 4 => "Friday_E",
+	Saturday = 5 => "Saturday_E",
+	Sunday = 6; => "Sunday_E"
 
 	private static Map<Integer, Days_of_Week_C> byValue = new HashMap<>();
 	static {
@@ -173,25 +173,25 @@ enum DaysOfWeek {
 }
 }
 fn main() {
-	println!("{}", ColorRedGreenBlue::GreenBlue.name());
+	println!("{}", ColorRedGreenBlue::GreenBlue.name().to_string());
 	let mut value:isize = ColorRedGreenBlue::GreenBlue.into();
 	println!("{}", value);
-	println!("{}", ColorRedGreenBlue::Blue.name());
+	println!("{}", ColorRedGreenBlue::Blue.name().to_string());
 	value = ColorRedGreenBlue::Blue.into();
 	println!("{}", value);
-	println!("{}", DaysOfWeek::Tuesday.name());
+	println!("{}", DaysOfWeek::Tuesday.name().to_string());
 	value = DaysOfWeek::Thursday.into();
 	println!("{}", value);
 	let dow:DaysOfWeek = DaysOfWeek::Wednesday;
-	println!("{}", dow.name());
+	println!("{}", dow.name().to_string());
 	value = dow.into();
 	println!("{}", value);
 	let color:ColorRedGreenBlue = ColorRedGreenBlue::try_from(12).ok();
-	println!("{}", color.name());
+	println!("{}", color.name().to_string());
 	value = color.into();
 	println!("{}", value);
 	let dow2:DaysOfWeek = DaysOfWeek::try_from(3).ok();
-	println!("{}", dow2.name());
+	println!("{}", dow2.name().to_string());
 	value = dow2.into();
 	println!("{}", value);
 	let mut b:bool = dow == dow2;
@@ -503,6 +503,7 @@ use std::sync::atomic::AtomicI16;
 use std::sync::atomic::AtomicI64;
 use std::sync::atomic::AtomicIsize;
 use std::sync::atomic::AtomicU8;
+use std::sync::atomic::{Ordering};
 
 const i:isize = 32;
 const j:isize = -64;
@@ -521,9 +522,9 @@ fn main() {
 	let f:f64 = 32.0f64;
 	let g:f64 = 0.0f64;
 	let h:f64 = -128.0f64;
-	println!("{} {} {}", load_atomic(Class1_s), load_atomic(Class1_t), load_atomic(Class1_u));
+	println!("{} {} {}", Class1_s.load(Ordering::Relaxed), Class1_t.load(Ordering::Relaxed), Class1_u.load(Ordering::Relaxed));
 	println!("{} {} {} {}", i, j, k, m);
-	println!("{} {} {} {}", f, g, h, load_atomic(Class1_pi));
+	println!("{} {} {} {}", f, g, h, Class1_pi.load(Ordering::Relaxed));
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 #![allow(dead_code)]

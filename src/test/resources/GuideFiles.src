@@ -1,0 +1,27 @@
+Pragma: UseUtils
+
+BeginProgram: GuideFiles
+
+BeginFunction: async void writeDemo(<string> filename) throws <io_exception>
+	ScalarDecl: <ofilehandle> outfile
+BeginEval: language =~ m/pl/
+	Statement: openFileWrite(outfile, filename)
+ElseEval
+	Assign: outfile = openFileWrite(filename)
+EndEval
+	Statement: printLine("first line", outfile)
+	Statement: printLine("second line", outfile)
+	Statement: close(outfile)
+EndFunction
+
+BeginMain:
+	BeginTry:
+		CanThrow: await writeDemo("guide_files_demo.txt")
+		PrintLine: "Wrote the file"
+	Catch: <io_exception> ex
+		PrintLine: "Could not write the file"
+	Catch: ...
+		PrintLine: "Something else went wrong"
+	EndTry
+EndMain
+EndProgram

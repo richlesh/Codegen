@@ -1,0 +1,77 @@
+Comment: Reads numbers from the command line and prints a small statistics report.
+Pragma: UseCmdArgs
+Pragma: UseUtils
+
+BeginProgram: StatsReport
+
+BeginClass: NumberStats
+Private:
+	ListDecl: [<double>] values
+
+Public:
+	BeginFunction: void __INIT()
+		Assign: this.values = list()
+	EndFunction
+
+	BeginFunction: void add(<double> value)
+		Statement: push(values, value)
+	EndFunction
+
+	BeginFunction: <int> numberCount()
+		Return: int(listsize(values))
+	EndFunction
+
+	BeginFunction: <double> total()
+		ScalarDecl: <double> sum = 0.0
+		BeginFor: <uint> i in XRANGE(0, listsize(values))
+			Assign: sum += values[i]
+		EndFor
+		Return: sum
+	EndFunction
+
+	BeginFunction: <double> mean()
+		Precondition: numberCount() > 0 : "mean() needs at least one value"
+		Return: total() / double(numberCount())
+	EndFunction
+
+	BeginFunction: <double> smallest()
+		ScalarDecl: <double> result = values[0]
+		BeginFor: <uint> i in XRANGE(0, listsize(values))
+			BeginIf: values[i] < result
+				Assign: result = values[i]
+			EndIf
+		EndFor
+		Return: result
+	EndFunction
+
+	BeginFunction: <double> largest()
+		ScalarDecl: <double> result = values[0]
+		BeginFor: <uint> i in XRANGE(0, listsize(values))
+			BeginIf: values[i] > result
+				Assign: result = values[i]
+			EndIf
+		EndFor
+		Return: result
+	EndFunction
+EndClass
+
+BeginMain:
+	BeginIf: program_args_equal(0)
+		PrintLine: "Usage: StatsReport number [number ...]"
+		Statement: exit(1)
+	EndIf
+
+	UserTypeDecl: ≤NumberStats≥ stats = new NumberStats()
+	BeginFor: <uint> i in IRANGE(1, ARGC)
+		Statement: stats.add(stod_w_default(program_arg(i), 0.0))
+	EndFor
+
+	PrintLine: format("{0:<10s}{1:>10s}", "Statistic", "Value")
+	PrintLine: repeatString("-", 20)
+	PrintLine: format("{0:<10s}{1:>10d}", "Count", stats.numberCount())
+	PrintLine: format("{0:<10s}{1:>10.2f}", "Total", stats.total())
+	PrintLine: format("{0:<10s}{1:>10.2f}", "Mean", stats.mean())
+	PrintLine: format("{0:<10s}{1:>10.2f}", "Smallest", stats.smallest())
+	PrintLine: format("{0:<10s}{1:>10.2f}", "Largest", stats.largest())
+EndMain
+EndProgram

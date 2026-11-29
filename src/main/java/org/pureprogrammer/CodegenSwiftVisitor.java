@@ -1,7 +1,9 @@
 package org.pureprogrammer;
 
 import java.text.MessageFormat;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
@@ -67,11 +69,11 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
             { "invalid_argument_exception", "InvalidArgumentError" },
             { "io_exception", "RuntimeError" },
             { "regex", "NSRegularExpression" },
-            { "filehandle", "FileHandle" },
-            { "ifilehandle", "StreamReader" },
-            { "ofilehandle", "FileHandle" },
-            { "ifilehandleBinary", "FileHandle" },
-            { "ofilehandleBinary", "FileHandle" },
+            { "filehandle", "FileHandle?" },
+            { "ifilehandle", "StreamReader?" },
+            { "ofilehandle", "FileHandle?" },
+            { "ifilehandleBinary", "FileHandle?" },
+            { "ofilehandleBinary", "FileHandle?" },
         });
         
         literals = Utils.map(new Object[][] {
@@ -137,6 +139,17 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
     }
 
     // takes the reference of an expression
+    @Override
+    public String visitExtendsClause(CodegenParser.ExtendsClauseContext ctx) {
+        return ": " + registerSuperclass(ctx);
+    }
+
+    @Override
+    public String visitImplementsClause(CodegenParser.ImplementsClauseContext ctx) {
+        // Protocols follow the superclass in the same list
+        return (classHasExtends(ctx) ? ", " : ": ") + String.join(", ", implementsNames(ctx));
+    }
+
     @Override
     public String composeReference(String expr) {
         String result = "&" + expr;
@@ -461,6 +474,17 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
     }
 
     // 'BeginFunction:' returnType ID '(' argDeclClause? (',' (argDeclClause | '...'))* ')' NL stat+ 'EndFunction' # FunctionDef
+    /** True if the statement assigns to a stored property declared in the class being defined. */
+    private boolean isOwnPropertyAssignment(CodegenParser.StatContext st) {
+        if (!(st instanceof CodegenParser.AssignStatContext)) return false;
+        String target = ((CodegenParser.AssignStatContext) st).assignExpr().getChild(0).getText();
+        if (target.startsWith("this.")) target = target.substring(5);
+        SymbolInfo own = getScope(1).members == null ? null : getScope(1).members.get(baseName(target));
+        return own != null && own.style == SymbolStyle.Member;
+    }
+
+    protected Map<String, Integer> constructorArgCounts = new HashMap<>();
+
     @Override public String visitSharedFunctionDef(CodegenParser.SharedFunctionDefContext ctx) {
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
@@ -481,6 +505,23 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         if (isStatic) result.append("static ");
         boolean isConstructor = isClassDefScope() && CONSTRUCTOR_NAME.equals(name);
         debug(true, "isConstructor: " + isConstructor);
+        SymbolInfo superScope = getScope(0).superclass;
+        // Methods that redefine an inherited method need 'override'
+        if (superScope != null && !isConstructor && !isStatic) {
+            SymbolInfo inherited = superScope.getMember(name);
+            if (inherited != null && inherited.style == SymbolStyle.Function) {
+                result.append("override ");
+            }
+        }
+        if (superScope != null && isConstructor) {
+            // A derived initializer with the same parameter list as the base initializer overrides it
+            Integer baseCount = constructorArgCounts.get(superScope.name);
+            int count = ctx.argDeclList() == null ? 0 : ctx.argDeclList().argDeclClause().size();
+            if (baseCount != null && baseCount == count) result.append("override ");
+        }
+        if (isConstructor) {
+            constructorArgCounts.put(getScope(0).name, ctx.argDeclList() == null ? 0 : ctx.argDeclList().argDeclClause().size());
+        }
         result.append(isConstructor ? "init" : "func " + info.getStyledName());
         result.append("(");
         newScope(FUNCTION_DEF_SCOPE_TYPE, name);
@@ -505,9 +546,18 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
             }
         }
         incrIndentLevel();
-        for (CodegenParser.StatContext s : ctx.stat()) {
-            result.append(s.accept(this));
+        // A derived class initializer must call the base class initializer, after it has set
+        // its own stored properties and before it touches anything inherited
+        boolean addSuperInit = isConstructor && superScope != null && !ctx.getText().contains("super.init(");
+        boolean superInitDone = !addSuperInit;
+        for (CodegenParser.StatContext st : ctx.stat()) {
+            if (!superInitDone && !isOwnPropertyAssignment(st)) {
+                result.append(simpleStatement("super.init()"));
+                superInitDone = true;
+            }
+            result.append(st.accept(this));
         }
+        if (!superInitDone) result.append(simpleStatement("super.init()"));
         decrIndentLevel();
         appendBlockEnd(result);
         deleteScope();
@@ -563,6 +613,19 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
             isFirst = false;
         }
         result.append("\n");
+        // The case names are restyled, so keep the original names for enumToString()
+        result.append(indent + "var name:String ");
+        appendBlockBegin(result);
+        incrIndentLevel();
+        result.append(indent + "switch self ");
+        appendBlockBegin(result);
+        for (int i = 0; i < ctx.scalarInit().size(); ++i) {
+            String enumname = ctx.scalarInit(i).newID().getText();
+            result.append(indent + "case ." + applyCodeStyle(enumname, SymbolStyle.EnumConstant) + ": return \"" + enumname + "\"\n");
+        }
+        appendBlockEnd(result);
+        decrIndentLevel();
+        appendBlockEnd(result);
         decrIndentLevel();
         appendBlockEnd(result);
         scalarInitType = null;
@@ -1529,7 +1592,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         for (int i = 0; i < expr.size(); ++i) {
         	String s = expr.get(i).accept(this);
             TypeData type = getNodeType(expr.get(i));
-            if (type.isNumberType() || type.isBooleanType())
+            if (type.isNumberType() || type.isBooleanType() || type.isCharType())
                 s = "String(" + s + ")";
             if (i != 0)
             	result.append(" + ");

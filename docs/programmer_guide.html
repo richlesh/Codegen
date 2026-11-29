@@ -1,0 +1,3608 @@
+<!DOCTYPE html><html><head><title>programmer_guide.md</title><meta http-equiv="content-type" content="text/html; charset=utf-8"><style>body { font-family: 'Calibri', sans-serif; font-size: 16pt; }code, pre { font-family: 'JetBrains Mono NL', monospace; font-size: 14pt; }::selection { background: #b482ff; }</style><style>/* Preview Panel Styles */
+
+::-webkit-scrollbar {
+    width: 11px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f0f0f0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c0c0c0;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a0a0a0;
+}
+
+body {
+    padding: 10px;
+    padding-right: 18px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    direction: auto;
+}
+
+p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th {
+    unicode-bidi: plaintext;
+}
+
+h1, h2, h3 {
+    color: #333;
+}
+
+code {
+    color: #333333;
+    background: #f5eee2;
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+
+pre {
+    color: #333333;
+    background: #f5eee2;
+    padding: 10px;
+    border-radius: 5px;
+    overflow-x: auto;
+    line-height: 1.4;
+}
+
+pre code {
+    background: none;
+    padding: 0;
+    border-radius: 0;
+}
+
+pre code.hljs {
+    background: inherit;
+    padding: 0;
+}
+
+blockquote {
+    border-left: 4px solid #ccc;
+    margin-left: 0;
+    padding-left: 16px;
+    color: #333333;
+}
+
+table {
+    color: #333333;
+    border-collapse: collapse;
+    margin: 12px auto;
+    display: table;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    table-layout: auto;
+}
+
+th, td {
+    border: 1px solid #cbcbcb;
+    padding: 6px 12px;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
+td[align=left], th[align=left] { text-align: left; }
+td[align=center], th[align=center] { text-align: center; }
+td[align=right], th[align=right] { text-align: right; }
+
+th {
+    color: #ffffff;
+    background-color: #888888;
+    font-weight: bold;
+}
+
+tr:nth-child(even) {
+    background-color: #f7f7f7;
+}
+
+tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+img {
+    max-width: 75%;
+    display: inline;
+    margin: 12px 0;
+}
+
+img[width] {
+    max-width: none;
+}
+
+figure {
+    margin: 16px 0;
+    padding: 0;
+}
+
+figure img {
+    display: inline;
+}
+
+figcaption {
+    font-style: italic;
+    color: #666666;
+    margin-top: 6px;
+    font-size: 0.9em;
+}
+
+a {
+    color: #0366d6;
+}
+
+li {
+    margin: 0;
+    padding: 0;
+}
+
+li p {
+    margin: 0;
+    display: inline;
+}
+
+ul, ol {
+    padding-left: 24px;
+}
+
+input[type=checkbox] {
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+li:has(> input[type=checkbox]) {
+    list-style-type: none;
+}
+
+mjx-container {
+    overflow: visible !important;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+mjx-container[display=true] {
+    display: block;
+    text-align: center;
+    margin: 1em 0 !important;
+}
+
+mjx-container svg {
+    overflow: visible;
+}
+
+@media print {
+    a[href^="http"]:not(.url-link)::after {
+        content: " (" attr(href) ")";
+        font-size: 0.85em;
+        word-break: break-all;
+    }
+}
+
+/* GitHub-style alerts / callouts (> [!NOTE] etc.) */
+.markdown-alert {
+    border-left: 4px solid #888;
+    padding: 8px 16px;
+    margin: 16px 0;
+    border-radius: 4px;
+}
+.markdown-alert > p {
+    margin: 4px 0;
+}
+.markdown-alert-title {
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+}
+.markdown-alert-note        { border-left-color: #0969da; }
+.markdown-alert-note .markdown-alert-title        { color: #0969da; }
+.markdown-alert-tip         { border-left-color: #1a7f37; }
+.markdown-alert-tip .markdown-alert-title         { color: #1a7f37; }
+.markdown-alert-important   { border-left-color: #8250df; }
+.markdown-alert-important .markdown-alert-title   { color: #8250df; }
+.markdown-alert-warning     { border-left-color: #9a6700; }
+.markdown-alert-warning .markdown-alert-title     { color: #9a6700; }
+.markdown-alert-caution     { border-left-color: #cf222e; }
+.markdown-alert-caution .markdown-alert-title     { color: #cf222e; }
+</style><style>img.emoji { height: 1.2em; width: 1.2em; vertical-align: -0.2em; margin: 0 0.05em; display: inline-block; }</style><script>function emojiFallback(img){var a=img.getAttribute('data-fallbacks')||'';var f=a.length?a.split('|'):[];if(f.length){img.src=f.shift();img.setAttribute('data-fallbacks',f.join('|'));}else{img.onerror=null;}}</script><style>img.kbd-symbol{margin:0;max-width:none;display:inline-block;vertical-align:baseline;background:transparent;}body.dark-mode img.kbd-symbol{filter:invert(1);}</style><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/styles/github.min.css"><script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script><script>/*
+ * highlight.js language definition for the Codegen language.
+ *
+ * Browser / WebView: load this file after highlight.js.  It registers the
+ * language as "codegen" (alias "cg"), so a fenced block such as
+ *
+ *     ```codegen
+ *     BeginProgram: HelloWorld
+ *     ...
+ *
+ * is highlighted.
+ *
+ * Node.js:  const hljs = require('highlight.js');
+ *           hljs.registerLanguage('codegen', require('./codegen.js'));
+ *
+ * The token rules follow src/main/grammar/Codegen.g4.
+ */
+(function () {
+  'use strict';
+
+  function codegen(hljs) {
+    // Statements that open or close a block, or start a section of one
+    const STRUCTURE = [
+      'BeginProgram', 'EndProgram', 'BeginMain', 'EndMain', 'BeginBlock', 'EndBlock',
+      'BeginFunction', 'EndFunction', 'BeginClass', 'EndClass', 'BeginEnum', 'EndEnum',
+      'BeginIf', 'ElseIf', 'Else', 'EndIf', 'BeginEval', 'ElseIfEval', 'ElseEval', 'EndEval',
+      'BeginSwitch', 'Case', 'Default', 'EndSwitch', 'BeginWhile', 'EndWhile',
+      'BeginDoWhile', 'EndDoWhile', 'BeginFor', 'EndFor', 'BeginForEach', 'EndForEach',
+      'BeginTry', 'Catch', 'EndTry', 'BeginFinally', 'EndFinally', 'BeginDefer', 'EndDefer',
+      'EndListDecl', 'EndMapDecl', 'EndTupleDecl', 'Public', 'Private', 'Protected'
+    ];
+
+    // Statements that do something
+    const STATEMENTS = [
+      'Pragma', 'ScalarDecl', 'ListDecl', 'MapDecl', 'TupleDecl', 'UserTypeDecl',
+      'UnpackTuple', 'Statement', 'Expression', 'Assign', 'Print', 'PrintLine',
+      'Return', 'Break', 'Continue', 'CanThrow', 'Throw', 'Assertion', 'Invariant',
+      'Precondition', 'Postcondition', 'Debug', 'Delete'
+    ];
+
+    // Longest first so that PrintLine wins over Print and ElseIfEval over ElseIf
+    const alternation = (words) =>
+      words.slice().sort((a, b) => b.length - a.length).join('|');
+
+    const STRUCTURE_KEYWORD = {
+      scope: 'keyword',
+      begin: new RegExp('\\b(?:' + alternation(STRUCTURE) + ')\\b:?')
+    };
+
+    const STATEMENT_KEYWORD = {
+      scope: 'built_in',
+      begin: new RegExp('\\b(?:' + alternation(STATEMENTS) + ')\\b:?')
+    };
+
+    const ESCAPE = {
+      scope: 'char.escape',
+      match: /\\(?:[\\"'0bNnrt]|u\{[0-9A-Fa-f]+\})/
+    };
+
+    // {0}, {1:.2f}, {2:>10s}: positions in format() templates
+    const FORMAT_FIELD = {
+      scope: 'subst',
+      match: /\{\d+(?::[^}"\\]*)?\}/
+    };
+
+    const STRING = {
+      scope: 'string',
+      variants: [
+        { begin: /\b[fo]"/, end: /"/ },
+        { begin: /"/, end: /"/ }
+      ],
+      contains: [ESCAPE, FORMAT_FIELD]
+    };
+
+    const CHAR = {
+      scope: 'string',
+      begin: /'(?:\\(?:[\\"'0bNnrt]|u\{[0-9A-Fa-f]+\})|[^'\\\n])'/
+    };
+
+    const BACKTICK = {
+      scope: 'string',
+      begin: /`/,
+      end: /`/,
+      contains: [ESCAPE]
+    };
+
+    // qr/pattern/gi and m/pattern/ (also used in BeginEval conditions)
+    const REGEX = {
+      scope: 'regexp',
+      begin: /\b(?:qr|m)\//,
+      end: /\/[gi]{0,2}/,
+      contains: [{ begin: /\\./ }]
+    };
+
+    // @@@ code in the target language @@@
+    const PASSTHROUGH = {
+      scope: 'meta',
+      begin: /@@@/,
+      end: /@@@/
+    };
+
+    // Comments that are copied into the generated code
+    const COMMENT_STATEMENT = hljs.COMMENT(/\bComment:/, /$/);
+    const BLOCK_COMMENT_STATEMENT = hljs.COMMENT(/^[ \t]*BeginComment:/, /^[ \t]*EndComment:?/);
+
+    // Comments that are discarded: # to end of line, /# ... #/ (nestable), /* ... */
+    const HASH_COMMENT = hljs.COMMENT(/#(?!\/)/, /$/);
+    const NESTED_COMMENT = hljs.COMMENT(/\/#/, /#\//, { contains: ['self'] });
+
+    const NUMBER = {
+      scope: 'number',
+      relevance: 0,
+      variants: [
+        { match: /\b0[xX][0-9A-Fa-f]+\b/ },
+        { match: /\b\d+(?:\.\d*)?(?:[eE][+-]?\d+)?L?\b/ }
+      ]
+    };
+
+    // <int>  <char*>  <string>?  and  ≤ClassName≥
+    const SCALAR_TYPE = {
+      scope: 'type',
+      match: /<[A-Za-z_]\w*\*?>[?!]*/
+    };
+
+    const USER_TYPE = {
+      scope: 'type',
+      match: /≤[A-Za-z_]\w*≥[?!]*/
+    };
+
+    const TUPLE_BRACKETS = {
+      scope: 'punctuation',
+      match: /[«»]/
+    };
+
+    const OPERATOR = {
+      scope: 'operator',
+      relevance: 0,
+      match: /&&&=?|=>|->|::|[=!]~|\*\*|\/\/|\.\.\./
+    };
+
+    const CONSTANT = {
+      scope: 'variable.constant',
+      relevance: 0,
+      match: /\b[A-Z][A-Z0-9_]{2,}\b/
+    };
+
+    // BeginProgram: Name   BeginClass: Name   BeginEnum: Name
+    const NAMED_DEFINITION = {
+      match: [/\b(?:BeginProgram|BeginClass|BeginEnum):/, /[ \t]+/, /[A-Za-z_]\w*/],
+      scope: { 1: 'keyword', 3: 'title.class' }
+    };
+
+    // name(   in definitions and calls
+    const FUNCTION_CALL = {
+      scope: 'title.function.invoke',
+      relevance: 0,
+      begin: /\b[A-Za-z_]\w*(?=\()/
+    };
+
+    return {
+      name: 'Codegen',
+      aliases: ['cg'],
+      case_insensitive: false,
+      keywords: {
+        $pattern: /[A-Za-z_]\w*/,
+        keyword: [
+          'const', 'final', 'Const', 'Final', 'static', 'auto', 'inout', 'new', 'extends',
+          'implements', 'async', 'await', 'throws', 'try', 'let', 'in', 'void', 'this',
+          'eq', 'ne', 'lt', 'gt', 'le', 'ge', 'List', 'Map', 'language'
+        ],
+        literal: ['true', 'false'],
+        built_in: ['XRANGE', 'IRANGE', 'FRANGE', 'ARGC', 'PROGRAM_NAME', 'EOF', 'STRING_NOT_FOUND']
+      },
+      contains: [
+        BLOCK_COMMENT_STATEMENT,
+        COMMENT_STATEMENT,
+        NESTED_COMMENT,
+        hljs.C_BLOCK_COMMENT_MODE,
+        HASH_COMMENT,
+        PASSTHROUGH,
+        STRING,
+        CHAR,
+        BACKTICK,
+        REGEX,
+        NAMED_DEFINITION,
+        STRUCTURE_KEYWORD,
+        STATEMENT_KEYWORD,
+        SCALAR_TYPE,
+        USER_TYPE,
+        TUPLE_BRACKETS,
+        NUMBER,
+        OPERATOR,
+        FUNCTION_CALL,
+        CONSTANT
+      ]
+    };
+  }
+
+  if (typeof hljs !== 'undefined' && hljs.registerLanguage) {
+    hljs.registerLanguage('codegen', codegen);
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = codegen;
+  }
+})();
+</script><script src="https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.min.js"></script><script>if(window.mermaid){mermaid.initialize({startOnLoad: false, theme: 'default'});}document.addEventListener('DOMContentLoaded', function(){if(window.mermaid){document.querySelectorAll('pre code.language-mermaid').forEach(function(el){var pre=el.parentElement;var div=document.createElement('div');div.className='mermaid';div.textContent=el.textContent;div.setAttribute('data-src',el.textContent);pre.parentElement.replaceChild(div,pre);});mermaid.run();}if(window.hljs){hljs.highlightAll();}});</script><style>/* Lightbox overlay for images and Mermaid diagrams */
+.lightbox-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(240, 240, 240, 0.95);
+    z-index: 99999;
+    cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+    .lightbox-overlay {
+        background: rgba(0, 0, 0, 0.9);
+    }
+}
+body.dark-mode .lightbox-overlay {
+    background: rgba(0, 0, 0, 0.9);
+}
+.lightbox-overlay.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.lightbox-toolbar {
+    position: fixed;
+    top: 10pt;
+    right: 10pt;
+    z-index: 100000;
+    display: flex;
+    gap: 8px;
+}
+.lightbox-toolbar button {
+    background: rgba(0,0,0,0.1);
+    border: 1px solid rgba(0,0,0,0.2);
+    color: #333;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+}
+.lightbox-toolbar button:hover {
+    background: rgba(0,0,0,0.2);
+}
+body.dark-mode .lightbox-toolbar button {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+}
+body.dark-mode .lightbox-toolbar button:hover {
+    background: rgba(255,255,255,0.3);
+}
+.lightbox-container {
+    overflow: auto;
+    width: calc(100vw - 20pt);
+    height: calc(100vh - 20pt);
+    margin: 10pt;
+    cursor: grab;
+}
+.lightbox-container.grabbing {
+    cursor: grabbing;
+}
+.lightbox-wrapper {
+    flex-shrink: 0;
+    min-width: min-content;
+    min-height: min-content;
+}
+.lightbox-wrapper img,
+.lightbox-wrapper svg {
+    display: block;
+    max-width: none;
+    max-height: none;
+}
+</style><script>/* Lightbox viewer for images and Mermaid diagrams.
+ * Activated by right-clicking on an image or mermaid diagram.
+ * Supports zoom in/out, scroll, and drag-to-pan.
+ */
+(function() {
+    'use strict';
+
+    var overlay, container, wrapper, toolbar, currentScale, isDragging, startX, startY, scrollLeftStart, scrollTopStart;
+    var naturalW, naturalH;
+    var MIN_SCALE = 0.1;
+    var MAX_SCALE = 5.0;
+    var SCALE_STEP = 0.25;
+    var WHEEL_STEP = 0.1;
+
+    function createOverlay() {
+        if (overlay) return;
+
+        overlay = document.createElement('div');
+        overlay.className = 'lightbox-overlay';
+
+        toolbar = document.createElement('div');
+        toolbar.className = 'lightbox-toolbar';
+
+        var zoomIn = document.createElement('button');
+        zoomIn.innerHTML = '+';
+        zoomIn.title = 'Zoom In';
+        zoomIn.onclick = function(e) { e.stopPropagation(); zoom(SCALE_STEP); };
+
+        var zoomOut = document.createElement('button');
+        zoomOut.innerHTML = '\u2212'; // minus sign
+        zoomOut.title = 'Zoom Out';
+        zoomOut.onclick = function(e) { e.stopPropagation(); zoom(-SCALE_STEP); };
+
+        var fitBtn = document.createElement('button');
+        fitBtn.innerHTML = '\u2922'; // fit/reset icon
+        fitBtn.title = 'Fit to Window';
+        fitBtn.onclick = function(e) { e.stopPropagation(); fitToWindow(); };
+
+        var closeBtn = document.createElement('button');
+        closeBtn.innerHTML = '\u00d7'; // × close
+        closeBtn.title = 'Close';
+        closeBtn.onclick = function(e) { e.stopPropagation(); closeLightbox(); };
+
+        toolbar.appendChild(zoomIn);
+        toolbar.appendChild(zoomOut);
+        toolbar.appendChild(fitBtn);
+        toolbar.appendChild(closeBtn);
+
+        container = document.createElement('div');
+        container.className = 'lightbox-container';
+
+        wrapper = document.createElement('div');
+        wrapper.className = 'lightbox-wrapper';
+        container.appendChild(wrapper);
+
+        overlay.appendChild(toolbar);
+        overlay.appendChild(container);
+        document.body.appendChild(overlay);
+
+        // Close on click outside the content
+        overlay.addEventListener('click', function(e) {
+            if (e.target === overlay) closeLightbox();
+        });
+
+        // Close on Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && overlay.classList.contains('active')) {
+                closeLightbox();
+            }
+        });
+
+        // Mouse wheel zoom
+        container.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            var delta = e.deltaY < 0 ? WHEEL_STEP : -WHEEL_STEP;
+            zoom(delta);
+        }, { passive: false });
+
+        // Drag to pan
+        container.addEventListener('mousedown', function(e) {
+            if (e.button !== 0) return;
+            isDragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            scrollLeftStart = container.scrollLeft;
+            scrollTopStart = container.scrollTop;
+            container.classList.add('grabbing');
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isDragging) return;
+            var dx = e.clientX - startX;
+            var dy = e.clientY - startY;
+            container.scrollLeft = scrollLeftStart - dx;
+            container.scrollTop = scrollTopStart - dy;
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (isDragging) {
+                isDragging = false;
+                container.classList.remove('grabbing');
+            }
+        });
+    }
+
+    function zoom(delta) {
+        var newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, currentScale + delta));
+        if (newScale === currentScale) return;
+
+        // Remember scroll center before zoom
+        var cx = (container.scrollLeft + container.clientWidth / 2) / (naturalW * currentScale);
+        var cy = (container.scrollTop + container.clientHeight / 2) / (naturalH * currentScale);
+
+        currentScale = newScale;
+        applyScale();
+
+        // Restore scroll center after zoom
+        container.scrollLeft = cx * naturalW * currentScale - container.clientWidth / 2;
+        container.scrollTop = cy * naturalH * currentScale - container.clientHeight / 2;
+    }
+
+    function applyScale() {
+        var w = Math.round(naturalW * currentScale);
+        var h = Math.round(naturalH * currentScale);
+        wrapper.style.width = w + 'px';
+        wrapper.style.height = h + 'px';
+        wrapper.style.minWidth = w + 'px';
+        wrapper.style.minHeight = h + 'px';
+        var content = wrapper.querySelector('img, svg');
+        if (content) {
+            content.style.width = w + 'px';
+            content.style.height = h + 'px';
+        }
+        // Center the wrapper when smaller than the container
+        var cw = container.clientWidth;
+        var ch = container.clientHeight;
+        var padX = Math.max(0, (cw - w) / 2);
+        var padY = Math.max(0, (ch - h) / 2);
+        wrapper.style.marginLeft = padX + 'px';
+        wrapper.style.marginRight = padX + 'px';
+        wrapper.style.marginTop = padY + 'px';
+        wrapper.style.marginBottom = padY + 'px';
+    }
+
+    function fitToWindow() {
+        var vw = container.clientWidth;
+        var vh = container.clientHeight;
+        currentScale = Math.min(vw / naturalW, vh / naturalH, MAX_SCALE);
+        applyScale();
+        // Center the content
+        container.scrollLeft = (container.scrollWidth - container.clientWidth) / 2;
+        container.scrollTop = (container.scrollHeight - container.clientHeight) / 2;
+    }
+
+    function openLightbox(element) {
+        createOverlay();
+        wrapper.innerHTML = '';
+        currentScale = 1.0;
+
+        if (element.tagName === 'IMG') {
+            var img = document.createElement('img');
+            img.src = element.src;
+            img.alt = element.alt || '';
+            wrapper.appendChild(img);
+
+            var doFit = function() {
+                naturalW = img.naturalWidth || img.width;
+                naturalH = img.naturalHeight || img.height;
+                // Delay fitToWindow to next frame so container has layout dimensions
+                requestAnimationFrame(function() { fitToWindow(); });
+            };
+
+            overlay.classList.add('active');
+            if (img.complete && img.naturalWidth > 0) {
+                doFit();
+            } else {
+                img.onload = doFit;
+            }
+        } else if (element.tagName === 'svg' || (element.closest && element.closest('.mermaid'))) {
+            var svg = element.tagName === 'svg' ? element : element.closest('.mermaid').querySelector('svg');
+            if (!svg) return;
+            var clone = svg.cloneNode(true);
+            // Get the natural size from the SVG's rendered size in the document
+            var rect = svg.getBoundingClientRect();
+            naturalW = rect.width || 600;
+            naturalH = rect.height || 400;
+            // Also check viewBox for a better natural size
+            var vb = svg.getAttribute('viewBox');
+            if (vb) {
+                var parts = vb.split(/[\s,]+/);
+                if (parts.length === 4) {
+                    naturalW = parseFloat(parts[2]) || naturalW;
+                    naturalH = parseFloat(parts[3]) || naturalH;
+                }
+            }
+            clone.removeAttribute('style');
+            clone.style.width = '100%';
+            clone.style.height = '100%';
+            wrapper.appendChild(clone);
+            overlay.classList.add('active');
+            // Delay to let layout settle
+            setTimeout(function() { fitToWindow(); }, 50);
+        }
+    }
+
+    function closeLightbox() {
+        if (overlay) {
+            overlay.classList.remove('active');
+            wrapper.innerHTML = '';
+        }
+    }
+
+    // Intercept right-click on images and mermaid diagrams
+    document.addEventListener('contextmenu', function(e) {
+        var target = e.target;
+
+        // Check if right-clicking on an image (but not emoji)
+        if (target.tagName === 'IMG' && !target.classList.contains('emoji')) {
+            e.preventDefault();
+            e.stopPropagation();
+            openLightbox(target);
+            return;
+        }
+
+        // Check if right-clicking on a mermaid SVG or element inside one
+        var mermaidEl = target.closest('.mermaid');
+        if (mermaidEl) {
+            var svg = mermaidEl.querySelector('svg');
+            if (svg) {
+                e.preventDefault();
+                e.stopPropagation();
+                openLightbox(svg);
+                return;
+            }
+        }
+
+        // Check if right-clicking directly on an SVG inside a mermaid div
+        if (target.tagName === 'svg' || target.closest('svg')) {
+            var parentMermaid = (target.tagName === 'svg' ? target : target.closest('svg')).closest('.mermaid');
+            if (parentMermaid) {
+                e.preventDefault();
+                e.stopPropagation();
+                openLightbox(target.tagName === 'svg' ? target : target.closest('svg'));
+                return;
+            }
+        }
+    }, true); // Use capture phase to fire before other contextmenu handlers
+})();
+</script></head><body dir="auto"><link rel="stylesheet" href="styles.css">
+<h1 id="codegen-programmer-guide">Codegen Programmer Guide</h1>
+<p>An introduction to writing programs in the Codegen language.</p>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol>
+<li>
+<p><a href="#1-introduction">Introduction</a></p>
+</li>
+<li>
+<p><a href="#2-your-first-program-helloworld">Your First Program: HelloWorld</a></p>
+</li>
+<li>
+<p><a href="#3-program-structure-and-style">Program Structure and Style</a></p>
+</li>
+<li>
+<p><a href="#4-data-types-and-variables">Data Types and Variables</a></p>
+</li>
+<li>
+<p><a href="#5-expressions-and-operators">Expressions and Operators</a></p>
+</li>
+<li>
+<p><a href="#6-output-and-formatting">Output and Formatting</a></p>
+</li>
+<li>
+<p><a href="#7-making-decisions">Making Decisions</a></p>
+</li>
+<li>
+<p><a href="#8-repeating-things">Repeating Things</a></p>
+</li>
+<li>
+<p><a href="#9-functions">Functions</a></p>
+</li>
+<li>
+<p><a href="#10-collections">Collections</a></p>
+</li>
+<li>
+<p><a href="#11-strings-and-characters">Strings and Characters</a></p>
+</li>
+<li>
+<p><a href="#12-classes-and-objects">Classes and Objects</a></p>
+</li>
+<li>
+<p><a href="#13-enumerations">Enumerations</a></p>
+</li>
+<li>
+<p><a href="#14-errors-assertions-and-contracts">Errors, Assertions and Contracts</a></p>
+</li>
+<li>
+<p><a href="#15-input-command-line-arguments-and-files">Input, Command-Line Arguments and Files</a></p>
+</li>
+<li>
+<p><a href="#16-handling-language-differences">Handling Language Differences</a></p>
+</li>
+<li>
+<p><a href="#17-worked-example-a-statistics-report">Worked Example: A Statistics Report</a></p>
+</li>
+<li>
+<p><a href="#18-where-to-go-next">Where to Go Next</a></p>
+</li>
+</ol>
+<hr />
+<h2 id="1-introduction">1. Introduction</h2>
+<p>Codegen is a programming language that exists to be translated into other
+programming languages. You write a program once in a <code>.src</code> file. The Codegen
+generator reads it and writes equivalent source code for any of seven targets:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cpp</code></td>
+<td>C++</td>
+</tr>
+<tr>
+<td><code>java</code></td>
+<td>Java</td>
+</tr>
+<tr>
+<td><code>js</code></td>
+<td>JavaScript (Node.js)</td>
+</tr>
+<tr>
+<td><code>pl</code></td>
+<td>Perl</td>
+</tr>
+<tr>
+<td><code>py</code></td>
+<td>Python</td>
+</tr>
+<tr>
+<td><code>rs</code></td>
+<td>Rust</td>
+</tr>
+<tr>
+<td><code>swift</code></td>
+<td>Swift</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-mermaid">flowchart LR
+    src[&quot;HelloWorld.src&quot;] --&gt; gen[&quot;Codegen&quot;]
+    gen --&gt; cpp[&quot;HelloWorld.cpp&quot;] --&gt; cppc[&quot;compile&quot;] --&gt; cppr[&quot;run&quot;]
+    gen --&gt; java[&quot;HelloWorld.java&quot;] --&gt; javac[&quot;compile&quot;] --&gt; javar[&quot;run&quot;]
+    gen --&gt; js[&quot;HelloWorld.js&quot;] --&gt; jsr[&quot;run&quot;]
+    gen --&gt; pl[&quot;HelloWorld.pl&quot;] --&gt; plr[&quot;run&quot;]
+    gen --&gt; py[&quot;HelloWorld.py&quot;] --&gt; pyr[&quot;run&quot;]
+    gen --&gt; rs[&quot;HelloWorld.rs&quot;] --&gt; rsc[&quot;compile&quot;] --&gt; rsr[&quot;run&quot;]
+    gen --&gt; swift[&quot;HelloWorld.swift&quot;] --&gt; swiftc[&quot;compile&quot;] --&gt; swiftr[&quot;run&quot;]
+</code></pre>
+<p>This is useful when you want the same algorithm in several languages, when you
+teach programming concepts without tying them to one language, or when you
+want to compare how the same program looks in each target.</p>
+<h3 id="what-codegen-programs-look-like">What Codegen programs look like</h3>
+<p>Every statement starts with a keyword followed by a colon. Blocks open with a
+<code>Begin...</code> keyword and close with a matching <code>End...</code> keyword. Types are
+written in brackets that show what kind of type they are.</p>
+<pre><code class="language-codegen">BeginIf: count &gt; 10
+    PrintLine: &quot;Big&quot;
+Else:
+    PrintLine: &quot;Small&quot;
+EndIf
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Notation</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;int&gt;</code></td>
+<td>A scalar type</td>
+</tr>
+<tr>
+<td><code>[&lt;int&gt;]</code></td>
+<td>A list of ints</td>
+</tr>
+<tr>
+<td><code>{&lt;string&gt;|&lt;int&gt;}</code></td>
+<td>A map from string to int</td>
+</tr>
+<tr>
+<td><code>«&lt;string&gt;|&lt;int&gt;»</code></td>
+<td>A tuple</td>
+</tr>
+<tr>
+<td><code>≤Color≥</code></td>
+<td>A user-defined type (class or enum)</td>
+</tr>
+</tbody>
+</table>
+<p>Indentation is not significant. The examples in this guide indent with tabs
+and show them as four spaces.</p>
+<h3 id="what-to-expect-from-the-generated-code">What to expect from the generated code</h3>
+<p>Codegen translates your program. It does not hide the differences between the
+targets. A Codegen program is portable when it uses the common subset of the
+seven languages, and this guide points out where you need to be careful. Look
+for the <strong>Portability</strong> notes.</p>
+<p>Most generated programs rely on small support libraries (<code>Utils</code>) that ship
+with Codegen. You switch them on with <code>Pragma: UseUtils</code> (see
+<a href="#3-program-structure-and-style">chapter 3</a>). Most examples in this guide use it.</p>
+<h3 id="how-to-use-this-guide">How to use this guide</h3>
+<p>Each chapter introduces a few ideas and shows a complete program. The
+programs are in <code>src/test/resources/</code> and are named <code>HelloWorld.src</code>,
+<code>Guide*.src</code> and <code>StatsReport.src</code>. Each one was
+generated for all seven targets and run. The output shown after a program is
+the real output. Where a language behaves differently, the text says so. A
+block marked <em>syntax only</em> comes from the language reference and was not run.</p>
+<p>This guide teaches the language step by step. The two reference documents
+cover everything in full:</p>
+<ul>
+<li>
+<p><a href="codegen.html">Codegen Language Reference</a> lists every statement and operator.</p>
+</li>
+<li>
+<p><a href="function_ref.html">Codegen Functions Reference</a> lists every built-in function.</p>
+</li>
+</ul>
+<hr />
+<h2 id="2-your-first-program-helloworld">2. Your First Program: HelloWorld</h2>
+<p>Create the file <code>src/test/resources/HelloWorld.src</code>:</p>
+<pre><code class="language-codegen">BeginProgram: HelloWorld
+
+BeginMain:
+    PrintLine: &quot;Hello, World!&quot;
+EndMain
+EndProgram
+</code></pre>
+<p>A Codegen program has three parts:</p>
+<ul>
+<li>
+<p><code>BeginProgram: HelloWorld</code> names the program. The name must match the file
+name, because it becomes the class or module name in some targets.</p>
+</li>
+<li>
+<p><code>BeginMain:</code> and <code>EndMain</code> hold the statements that run when the program starts.</p>
+</li>
+<li>
+<p><code>EndProgram</code> closes the program.</p>
+</li>
+</ul>
+<p><code>PrintLine:</code> writes its arguments followed by a newline.</p>
+<h3 id="generating-source-code">Generating source code</h3>
+<p>The <code>codegen.sh</code> script takes the program name (without <code>.src</code>) and a target
+code. Run it from the project root:</p>
+<pre><code class="language-bash">./codegen.sh HelloWorld cpp
+./codegen.sh HelloWorld java
+./codegen.sh HelloWorld js
+./codegen.sh HelloWorld pl
+./codegen.sh HelloWorld py
+./codegen.sh HelloWorld rs
+./codegen.sh HelloWorld swift
+</code></pre>
+<p>The script reads <code>src/test/resources/HelloWorld.src</code> and writes
+<code>test/HelloWorld.&lt;target&gt;</code>. Here is what it produces for each target.</p>
+<p><strong>Python</strong> (<code>test/HelloWorld.py</code>)</p>
+<pre><code class="language-python">#!/usr/bin/env python3;
+# Begin Main
+print(&quot;Hello, World!&quot;)
+</code></pre>
+<p><strong>Java</strong> (<code>test/HelloWorld.java</code>)</p>
+<pre><code class="language-java">public class HelloWorld {
+
+    public static void main(String[] args) {
+        System.out.println(&quot;Hello, World!&quot;);
+    }
+}
+</code></pre>
+<p><strong>C++</strong> (<code>test/HelloWorld.cpp</code>)</p>
+<pre><code class="language-cpp">#undef NDEBUG
+
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+using namespace std;
+
+int main(int argc, char **argv) {
+    cout &lt;&lt; &quot;Hello, World!&quot; &lt;&lt; endl;
+    return 0;
+}
+</code></pre>
+<p><strong>JavaScript</strong> (<code>test/HelloWorld.js</code>)</p>
+<pre><code class="language-javascript">#!/usr/bin/env node;
+const main = async () =&gt; {
+    process.stdout.write(&quot;Hello, World!&quot; + '\n');
+    process.exit(0);
+}
+main().catch( e =&gt; { console.error(e) } );
+</code></pre>
+<p><strong>Perl</strong> (<code>test/HelloWorld.pl</code>)</p>
+<pre><code class="language-perl">#!/usr/bin/env perl
+use utf8;
+use strict;
+use warnings;
+
+MAIN:
+{
+    print &quot;Hello, World!\n&quot;;
+}
+</code></pre>
+<p><strong>Rust</strong> (<code>test/HelloWorld.rs</code>)</p>
+<pre><code class="language-rust">#![allow(dead_code)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+
+fn main() {
+    println!(&quot;Hello, World!&quot;);
+}
+</code></pre>
+<p><strong>Swift</strong> (<code>test/HelloWorld.swift</code>)</p>
+<pre><code class="language-swift">import Foundation
+
+@main struct App {
+    static func main() {
+        print(&quot;Hello, World!&quot;)
+        exit(EXIT_SUCCESS)
+    }
+}
+</code></pre>
+<p>One Codegen statement became idiomatic code in each language: a <code>main</code>
+function, the right output call, and the right program exit.</p>
+<h3 id="compiling-and-running">Compiling and running</h3>
+<p><code>compile_and_run.sh</code> takes the same two arguments, compiles the generated file
+if the target needs it, and runs it. It also saves the output in
+<code>test/output/HelloWorld.&lt;target&gt;.out</code>.</p>
+<pre><code class="language-bash">./compile_and_run.sh HelloWorld py
+</code></pre>
+<pre><code class="language-text">Hello, World!
+</code></pre>
+<p>Command-line arguments for the program go after the target code:
+<code>./compile_and_run.sh GuideArgs py Ann Bob</code>.</p>
+<h3 id="folder-layout">Folder layout</h3>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/test/resources/</code></td>
+<td>Your <code>.src</code> programs (input)</td>
+</tr>
+<tr>
+<td><code>test/</code></td>
+<td>Generated source, compiled programs, and the <code>Utils</code> support files</td>
+</tr>
+<tr>
+<td><code>test/output/</code></td>
+<td>Captured output from <code>compile_and_run.sh</code></td>
+</tr>
+<tr>
+<td><code>lib/</code></td>
+<td>The Codegen generator and its libraries (jar files)</td>
+</tr>
+<tr>
+<td><code>utils/</code></td>
+<td>The source of the <code>Utils</code> support libraries</td>
+</tr>
+</tbody>
+</table>
+<h3 id="prerequisites">Prerequisites</h3>
+<p>Codegen itself is a Java program, so you need a Java runtime. Each target
+needs its own tool chain to compile or run the result. You only need the
+tools for the targets you use.</p>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C++</td>
+<td>A C++20 compiler and the <code>fmt</code> library (the script links with <code>-lfmt</code>)</td>
+</tr>
+<tr>
+<td>Java</td>
+<td>A JDK (<code>javac</code>, <code>java</code>)</td>
+</tr>
+<tr>
+<td>JavaScript</td>
+<td>Node.js. Programs that use <code>Utils</code> also need <code>npm install sprintf-js</code> in <code>test/</code></td>
+</tr>
+<tr>
+<td>Perl</td>
+<td>Perl 5</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>Python 3. Programs that use <code>FRANGE</code> need <code>numpy</code></td>
+</tr>
+<tr>
+<td>Rust</td>
+<td><code>rustc</code> and <code>cargo</code>. The <code>test/rs_proj</code> project lists the crates the generated code uses</td>
+</tr>
+<tr>
+<td>Swift</td>
+<td><code>swiftc</code>. The script builds the program together with <code>test/Utils.swift</code></td>
+</tr>
+</tbody>
+</table>
+<p>The <code>Utils</code> files in <code>test/</code> are copies of the files in <code>utils/</code>.
+<code>compile_all_utils.sh</code> refreshes them.</p>
+<p><code>compile_and_run.sh</code> finds <code>rustc</code> and <code>swiftc</code> on your <code>PATH</code>. For C++ it adds
+the Homebrew <code>fmt</code> locations (<code>/opt/homebrew</code>) when they exist. If your
+libraries live somewhere else, adjust the <code>cppflags</code> line near the top of the
+script.</p>
+<hr />
+<h2 id="3-program-structure-and-style">3. Program Structure and Style</h2>
+<h3 id="the-shape-of-a-program">The shape of a program</h3>
+<pre><code class="language-codegen">Pragma: ...                  (optional, before BeginProgram)
+
+BeginProgram: Name
+    ... global constants, functions, classes, enums ...
+BeginMain:
+    ... statements ...
+EndMain
+EndProgram
+</code></pre>
+<p>Global declarations go between <code>BeginProgram:</code> and <code>BeginMain:</code>. Functions,
+classes and enums must be declared before <code>BeginMain:</code>.</p>
+<h3 id="pragmas">Pragmas</h3>
+<p>A pragma switches on a feature of the generator. Pragmas go at the top of the
+file, before <code>BeginProgram:</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Pragma</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UseUtils</code></td>
+<td>Include the <code>Utils</code> support library. Many built-in functions need it.</td>
+</tr>
+<tr>
+<td><code>UseCmdArgs</code></td>
+<td>Enable command-line arguments (<code>ARGC</code>, <code>program_arg()</code>).</td>
+</tr>
+<tr>
+<td><code>UseUnicode</code></td>
+<td>Enable Unicode support (it matters for C++).</td>
+</tr>
+<tr>
+<td><code>DEBUG</code></td>
+<td>Generate assertions and <code>Debug:</code> statements (see <a href="#14-errors-assertions-and-contracts">chapter 14</a>).</td>
+</tr>
+</tbody>
+</table>
+<p>A pragma can also have a value, such as <code>Pragma: MaxItems = 3</code>. Programs can
+test pragmas with <code>BeginEval</code> (see <a href="#16-handling-language-differences">chapter 16</a>).</p>
+<h3 id="comments">Comments</h3>
+<p>Codegen has two kinds of comments.</p>
+<ul>
+<li>
+<p><code>Comment:</code> and <code>BeginComment:</code>/<code>EndComment</code> pass through to the generated code.</p>
+</li>
+<li>
+<p>A <code>#</code> starts a Codegen comment. It is discarded and never reaches the
+generated code. A <code>#</code> comment can follow a statement on the same line.</p>
+</li>
+</ul>
+<pre><code class="language-codegen">Comment: Pass-through comment appears in the generated code
+# This Codegen comment never reaches the generated code
+BeginProgram: GuideStructure
+
+ScalarDecl: const &lt;int&gt; MAX_COUNT = 3     # inline Codegen comment
+
+BeginComment:
+Block comments are passed through too.
+They may span several lines.
+EndComment
+
+BeginMain:
+    PrintLine: &quot;Max count is &quot;, MAX_COUNT
+EndMain
+EndProgram
+</code></pre>
+<p>The generated Python keeps the pass-through comments and drops the <code>#</code>
+comments:</p>
+<pre><code class="language-python">#!/usr/bin/env python3;
+# Pass-through comment appears in the generated code
+
+MAX_COUNT = 3
+
+###############################################################################
+# Block comments are passed through too.
+# They may span several lines.
+###############################################################################
+
+# Begin Main
+print(&quot;Max count is &quot; + str(MAX_COUNT))
+</code></pre>
+<p>The generated C++ writes the same comments in C++ style:</p>
+<pre><code class="language-cpp">// Pass-through comment appears in the generated code
+#undef NDEBUG
+
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+using namespace std;
+
+static int const MAX_COUNT = 3;
+
+/******************************************************************************
+ * Block comments are passed through too.
+ * They may span several lines.
+ *****************************************************************************/
+
+int main(int argc, char **argv) {
+    cout &lt;&lt; &quot;Max count is &quot; &lt;&lt; MAX_COUNT &lt;&lt; endl;
+    return 0;
+}
+</code></pre>
+<h3 id="names">Names</h3>
+<p>You choose names in your own style. The generator rewrites them to the
+convention of each target. The function <code>firstSquares</code> from
+<a href="#9-functions">chapter 9</a> becomes:</p>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Generated name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C++, Perl, Python, Rust</td>
+<td><code>first_squares</code></td>
+</tr>
+<tr>
+<td>Java, JavaScript, Swift</td>
+<td><code>firstSquares</code></td>
+</tr>
+</tbody>
+</table>
+<p>Constants such as <code>MAX_COUNT</code> stay upper case in most targets and become
+<code>maxCount</code> in Swift. Because names can change, avoid giving two different
+things names that map to the same identifier in one target. For example, a
+class constant <code>MINIMUM_DEPOSIT</code> and a method <code>minimumDeposit()</code> collide in
+Swift.</p>
+<p>Some words are reserved by Codegen itself. For example, <code>in</code> is part of the
+<code>BeginFor</code> syntax, so you cannot name a variable <code>in</code>.</p>
+<hr />
+<h2 id="4-data-types-and-variables">4. Data Types and Variables</h2>
+<h3 id="scalar-types">Scalar types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;int&gt;</code></td>
+<td>Integer</td>
+</tr>
+<tr>
+<td><code>&lt;long&gt;</code></td>
+<td>64-bit integer</td>
+</tr>
+<tr>
+<td><code>&lt;int32&gt;</code>, <code>&lt;int64&gt;</code></td>
+<td>Integers with an explicit width</td>
+</tr>
+<tr>
+<td><code>&lt;uint&gt;</code></td>
+<td>Unsigned integer (list sizes and indexes)</td>
+</tr>
+<tr>
+<td><code>&lt;double&gt;</code></td>
+<td>Double-precision floating point</td>
+</tr>
+<tr>
+<td><code>&lt;bool&gt;</code></td>
+<td><code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td><code>&lt;char&gt;</code></td>
+<td>A single character, written <code>'A'</code></td>
+</tr>
+<tr>
+<td><code>&lt;string&gt;</code></td>
+<td>A string, written <code>&quot;text&quot;</code></td>
+</tr>
+</tbody>
+</table>
+<p>The remaining scalar types (<code>&lt;byte&gt;</code>, <code>&lt;short&gt;</code>, <code>&lt;float&gt;</code>, <code>&lt;codepoint_t&gt;</code> and
+the file handle types) are listed in the language reference.</p>
+<h3 id="declaring-variables">Declaring variables</h3>
+<p><code>ScalarDecl:</code> declares a scalar. Give a value with <code>=</code>. A declaration without
+a value leaves the variable uninitialized. <code>Assign:</code> changes a value later.</p>
+<pre><code class="language-codegen">ScalarDecl: &lt;type&gt; name = value
+ScalarDecl: const &lt;type&gt; NAME = value       # constant
+ScalarDecl: &lt;int&gt; x = 1, y = 2, z = 3       # several at once
+Assign: name = newValue
+</code></pre>
+<pre><code class="language-codegen">BeginProgram: GuideTypes
+
+BeginMain:
+    ScalarDecl: &lt;int&gt; count = 42
+    ScalarDecl: &lt;long&gt; big = 9000000000L
+    ScalarDecl: &lt;double&gt; ratio = 0.75
+    ScalarDecl: &lt;bool&gt; done = false
+    ScalarDecl: &lt;char&gt; grade = 'A'
+    ScalarDecl: &lt;string&gt; name = &quot;Codegen&quot;
+    ScalarDecl: const &lt;double&gt; TAX_RATE = 0.0825
+    ScalarDecl: &lt;int&gt; x = 1, y = 2, z = 3
+
+    PrintLine: &quot;count = &quot;, count
+    PrintLine: &quot;big   = &quot;, big
+    PrintLine: &quot;ratio = &quot;, ratio
+    PrintLine: &quot;done  = &quot;, done
+    PrintLine: &quot;grade = &quot;, grade
+    PrintLine: &quot;name  = &quot;, name
+    PrintLine: &quot;TAX_RATE = &quot;, TAX_RATE
+    PrintLine: &quot;x, y, z = &quot;, x, &quot;, &quot;, y, &quot;, &quot;, z
+
+    Assign: count = count + 1
+    Assign: done = true
+    PrintLine: &quot;count = &quot;, count, &quot;, done = &quot;, done
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">count = 42
+big   = 9000000000
+ratio = 0.75
+done  = false
+grade = A
+name  = Codegen
+TAX_RATE = 0.0825
+x, y, z = 1, 2, 3
+count = 43, done = true
+</code></pre>
+<p>The output is the same in all seven targets. Booleans print as <code>true</code> and
+<code>false</code> and a <code>&lt;char&gt;</code> joins a string like any other value. If you want
+<code>TRUE</code> and <code>FALSE</code> instead, wrap the boolean in <code>boolToString(...)</code>.</p>
+<blockquote>
+<p><strong>Portability: mixed number types.</strong> Rust and Swift do not convert between
+integer and floating-point types automatically. Cast explicitly with
+<code>double(...)</code>, <code>long(...)</code> or <code>int(...)</code> when you mix them.
+<code>&lt;int&gt;</code> is the platform integer in Rust and Swift, so declare <code>&lt;int32&gt;</code> when
+a library function needs exactly 32 bits.</p>
+</blockquote>
+<h3 id="constants">Constants</h3>
+<p><code>const</code> (or <code>final</code>) makes a variable read-only. Global constants are
+declared between <code>BeginProgram:</code> and <code>BeginMain:</code>.</p>
+<h3 id="other-kinds-of-variables">Other kinds of variables</h3>
+<p>Lists, maps, tuples and objects have their own declaration statements. They
+are covered in <a href="#10-collections">chapter 10</a> and <a href="#12-classes-and-objects">chapter 12</a>.</p>
+<hr />
+<h2 id="5-expressions-and-operators">5. Expressions and Operators</h2>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideOperators
+
+BeginMain:
+    ScalarDecl: &lt;int&gt; a = 17
+    ScalarDecl: &lt;int&gt; b = 5
+
+    Comment: Arithmetic
+    PrintLine: &quot;a + b  = &quot;, a + b
+    PrintLine: &quot;a - b  = &quot;, a - b
+    PrintLine: &quot;a * b  = &quot;, a * b
+    PrintLine: &quot;a / b  = &quot;, format(&quot;{0:.2f}&quot;, a / b)
+    PrintLine: &quot;a // b = &quot;, a // b
+    PrintLine: &quot;a % b  = &quot;, a % b
+    PrintLine: &quot;2 ** 10 = &quot;, 2 ** 10
+
+    Comment: Compound assignment
+    Assign: a += 3
+    Assign: a *= 2
+    PrintLine: &quot;a = &quot;, a
+
+    Comment: Numeric and string comparison
+    ScalarDecl: &lt;string&gt; s1 = &quot;apple&quot;
+    ScalarDecl: &lt;string&gt; s2 = &quot;banana&quot;
+    PrintLine: &quot;a &gt; b: &quot;, boolToString(a &gt; b)
+    PrintLine: &quot;a == b: &quot;, boolToString(a == b)
+    PrintLine: &quot;s1 eq s2: &quot;, boolToString(s1 eq s2)
+    PrintLine: &quot;s1 lt s2: &quot;, boolToString(s1 lt s2)
+
+    Comment: Logical operators
+    PrintLine: &quot;&amp;&amp;: &quot;, boolToString(a &gt; 10 &amp;&amp; b &gt; 10)
+    PrintLine: &quot;||: &quot;, boolToString(a &gt; 10 || b &gt; 10)
+    PrintLine: &quot;!:  &quot;, boolToString(!(a &gt; 10))
+
+    Comment: Bitwise operators
+    ScalarDecl: &lt;int&gt; flags = 0x0F
+    PrintLine: &quot;flags &amp; 0x3C = &quot;, (flags &amp; 0x3C)
+    PrintLine: &quot;flags | 0x30 = &quot;, (flags | 0x30)
+    PrintLine: &quot;flags ^ 0xFF = &quot;, (flags ^ 0xFF)
+    PrintLine: &quot;flags &lt;&lt; 4    = &quot;, (flags &lt;&lt; 4)
+    PrintLine: &quot;flags &gt;&gt; 2    = &quot;, (flags &gt;&gt; 2)
+
+    Comment: Ternary operator
+    ScalarDecl: &lt;string&gt; size = a &gt; 20 ? &quot;big&quot; : &quot;small&quot;
+    PrintLine: &quot;size = &quot;, size
+
+    Comment: String concatenation
+    ScalarDecl: &lt;string&gt; full = &quot;Hello&quot; &amp;&amp;&amp; &quot;, &quot; &amp;&amp;&amp; &quot;World&quot; &amp;&amp;&amp; &quot; #&quot; &amp;&amp;&amp; 42
+    PrintLine: full
+    Assign: full &amp;&amp;&amp;= &quot;!&quot;
+    PrintLine: full
+
+    Comment: Regular expression match
+    ScalarDecl: &lt;string&gt; word = &quot;Codegen&quot;
+    PrintLine: &quot;Starts with C: &quot;, boolToString(word =~ qr/^C/)
+    PrintLine: &quot;Contains a digit: &quot;, boolToString(word =~ qr/[0-9]/)
+    PrintLine: &quot;No digits: &quot;, boolToString(word !~ qr/[0-9]/)
+
+    Comment: Casts
+    ScalarDecl: &lt;double&gt; pi = 3.99
+    PrintLine: &quot;int(pi) = &quot;, int(pi)
+    PrintLine: &quot;double(a) / 4 = &quot;, format(&quot;{0:.2f}&quot;, double(a) / 4.0)
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">a + b  = 22
+a - b  = 12
+a * b  = 85
+a / b  = 3.40
+a // b = 3
+a % b  = 2
+2 ** 10 = 1024
+a = 40
+a &gt; b: TRUE
+a == b: FALSE
+s1 eq s2: FALSE
+s1 lt s2: TRUE
+&amp;&amp;: FALSE
+||: TRUE
+!:  FALSE
+flags &amp; 0x3C = 12
+flags | 0x30 = 63
+flags ^ 0xFF = 240
+flags &lt;&lt; 4    = 240
+flags &gt;&gt; 2    = 3
+size = big
+Hello, World #42
+Hello, World #42!
+Starts with C: TRUE
+Contains a digit: FALSE
+No digits: TRUE
+int(pi) = 3
+double(a) / 4 = 10.00
+</code></pre>
+<h3 id="arithmetic">Arithmetic</h3>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+<th>Example (<code>a</code> = 17, <code>b</code> = 5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+</code> <code>-</code> <code>*</code></td>
+<td>Add, subtract, multiply</td>
+<td><code>a * b</code> is <code>85</code></td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td>Division, always floating point</td>
+<td><code>a / b</code> is <code>3.4</code></td>
+</tr>
+<tr>
+<td><code>//</code></td>
+<td>Integer division</td>
+<td><code>a // b</code> is <code>3</code></td>
+</tr>
+<tr>
+<td><code>%</code></td>
+<td>Remainder</td>
+<td><code>a % b</code> is <code>2</code></td>
+</tr>
+<tr>
+<td><code>**</code></td>
+<td>Power</td>
+<td><code>base ** 10</code> is <code>1024</code></td>
+</tr>
+</tbody>
+</table>
+<p>Compound assignment (<code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>) works as in C.</p>
+<h3 id="comparison">Comparison</h3>
+<p>Numbers use <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>. Strings use word operators:
+<code>eq</code>, <code>ne</code>, <code>lt</code>, <code>gt</code>, <code>le</code>, <code>ge</code>. This keeps string comparison explicit
+in targets such as Perl where the two are different operations.</p>
+<h3 id="logical-and-bitwise-operators">Logical and bitwise operators</h3>
+<p><code>&amp;&amp;</code>, <code>||</code> and <code>!</code> combine conditions. <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code> and
+<code>&gt;&gt;&gt;</code> work on integers. <code>&gt;&gt;</code> is an arithmetic shift and <code>&gt;&gt;&gt;</code> is a logical
+shift.</p>
+<h3 id="ternary-operator">Ternary operator</h3>
+<p><code>condition ? whenTrue : whenFalse</code> picks one of two values.</p>
+<h3 id="string-concatenation">String concatenation</h3>
+<p><code>&amp;&amp;&amp;</code> joins strings and converts numbers to text along the way:
+<code>&quot;Hello&quot; &amp;&amp;&amp; &quot;, World #&quot; &amp;&amp;&amp; 42</code>. <code>&amp;&amp;&amp;=</code> appends to a string variable.</p>
+<h3 id="casts">Casts</h3>
+<p><code>int(x)</code>, <code>long(x)</code>, <code>double(x)</code> and <code>string(x)</code> convert between types.
+<code>int(3.99)</code> is <code>3</code>.</p>
+<h3 id="regular-expression-operators">Regular expression operators</h3>
+<p><code>text =~ qr/pattern/</code> is true when the pattern matches anywhere in <code>text</code>.
+<code>text !~ qr/pattern/</code> is true when it does not. Both are shorthand for the
+<code>match()</code> function (<a href="#11-strings-and-characters">chapter 11</a>).</p>
+<h3 id="portability-notes-for-expressions">Portability notes for expressions</h3>
+<blockquote>
+<ul>
+<li>
+<p>Division with <code>/</code> always gives a floating-point result, so print it with
+<code>format</code> (see <a href="#6-output-and-formatting">chapter 6</a>).</p>
+</li>
+<li>
+<p>Mixing <code>&lt;int&gt;</code> and <code>&lt;double&gt;</code> operands needs a cast (see
+<a href="#4-data-types-and-variables">chapter 4</a>).</p>
+</li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="6-output-and-formatting">6. Output and Formatting</h2>
+<p><code>Print:</code> writes without a newline. <code>PrintLine:</code> adds one. Both accept a comma
+separated list and write the values one after another.</p>
+<p>For control over layout, use <code>format(...)</code>. It takes a template with
+positional fields written as <code>{index:specification}</code> and returns a string.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideOutput
+
+BeginMain:
+    ScalarDecl: const &lt;string&gt; item = &quot;Widget&quot;
+    ScalarDecl: const &lt;int&gt; quantity = 12
+    ScalarDecl: const &lt;double&gt; price = 3.5
+
+    Print: &quot;No newline, &quot;
+    Print: &quot;so this continues the line&quot;
+    PrintLine:
+    PrintLine: &quot;Several &quot;, &quot;values &quot;, &quot;in one &quot;, &quot;statement: &quot;, quantity
+    PrintLine: &quot;Tab\tseparated and a quote: \&quot;&quot;
+
+    PrintLine: format(&quot;{0} x {1} at {2:.2f} each&quot;, item, quantity, price)
+    PrintLine: format(&quot;Total: {0:.2f}&quot;, double(quantity) * price)
+    PrintLine: format(&quot;{1} comes before {0}&quot;, &quot;world&quot;, &quot;hello&quot;)
+
+    Comment: Width, alignment and padding
+    PrintLine: format(&quot;|{0:10s}|&quot;, item)
+    PrintLine: format(&quot;|{0:&lt;10s}|&quot;, item)
+    PrintLine: format(&quot;|{0:&gt;10s}|&quot;, item)
+    PrintLine: format(&quot;|{0:^10s}|&quot;, item)
+    PrintLine: format(&quot;|{0:*^10s}|&quot;, item)
+    PrintLine: format(&quot;|{0:6d}|&quot;, quantity)
+    PrintLine: format(&quot;|{0:06d}|&quot;, quantity)
+    PrintLine: format(&quot;|{0:+d}|&quot;, quantity)
+
+    Comment: Number bases and floating point styles
+    PrintLine: format(&quot;hex {0:x}, HEX {0:X}, binary {0:b}, octal {0:o}&quot;, 255)
+    PrintLine: format(&quot;prefixed {0:#x} {0:#b}&quot;, 255)
+    PrintLine: format(&quot;{0:.3f} | {0:.1f} | {0:.0f}&quot;, 1234.5678)
+    PrintLine: format(&quot;{0:10.2f}|&quot;, 3.14159)
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">No newline, so this continues the line
+Several values in one statement: 12
+Tab	separated and a quote: &quot;
+Widget x 12 at 3.50 each
+Total: 42.00
+hello comes before world
+|Widget    |
+|Widget    |
+|    Widget|
+|  Widget  |
+|**Widget**|
+|    12|
+|000012|
+|+12|
+hex ff, HEX FF, binary 11111111, octal 377
+prefixed 0xff 0b11111111
+1234.568 | 1234.6 | 1235
+      3.14|
+</code></pre>
+<h3 id="format-specifications">Format specifications</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{0}</code></td>
+<td>The argument as it is</td>
+</tr>
+<tr>
+<td><code>{0:s}</code> <code>{0:d}</code></td>
+<td>A string, an integer</td>
+</tr>
+<tr>
+<td><code>{0:.2f}</code></td>
+<td>Floating point with 2 decimal places</td>
+</tr>
+<tr>
+<td><code>{0:10s}</code> <code>{0:6d}</code></td>
+<td>Minimum width</td>
+</tr>
+<tr>
+<td><code>{0:&lt;10s}</code> <code>{0:&gt;10s}</code> <code>{0:^10s}</code></td>
+<td>Left, right and center alignment</td>
+</tr>
+<tr>
+<td><code>{0:*^10s}</code></td>
+<td>Center and fill with <code>*</code></td>
+</tr>
+<tr>
+<td><code>{0:06d}</code></td>
+<td>Zero padded</td>
+</tr>
+<tr>
+<td><code>{0:+d}</code></td>
+<td>Always show the sign</td>
+</tr>
+<tr>
+<td><code>{0:x}</code> <code>{0:X}</code> <code>{0:b}</code> <code>{0:o}</code></td>
+<td>Hexadecimal, binary, octal</td>
+</tr>
+<tr>
+<td><code>{0:#x}</code> <code>{0:#b}</code></td>
+<td>The same with a <code>0x</code> or <code>0b</code> prefix</td>
+</tr>
+</tbody>
+</table>
+<p>Arguments may appear in any order: <code>format(&quot;{1} comes before {0}&quot;, a, b)</code>.</p>
+<blockquote>
+<p><strong>Portability: floating-point output.</strong> Printing a <code>&lt;double&gt;</code> directly gives
+<code>10.0</code> in some targets and <code>10</code> in others. Use <code>{0:.2f}</code> or a similar
+precision. A bare <code>{0:f}</code> or <code>{0:e}</code> also differs (JavaScript and Rust
+write the exponent and trailing zeros differently), so always give a
+precision.</p>
+<p><strong>Portability: mixed arithmetic.</strong> In the example, <code>quantity * price</code> is
+written <code>double(quantity) * price</code> because Rust and Swift refuse to
+multiply an integer by a double.</p>
+</blockquote>
+<p>A bare <code>PrintLine:</code> with no arguments prints only a newline, as the example
+shows.</p>
+<hr />
+<h2 id="7-making-decisions">7. Making Decisions</h2>
+<h3 id="if-elseif-and-else">If, ElseIf and Else</h3>
+<pre><code class="language-codegen">BeginIf: condition
+    ...
+ElseIf: condition
+    ...
+Else:
+    ...
+EndIf
+</code></pre>
+<h3 id="switch">Switch</h3>
+<p><code>BeginSwitch:</code> compares one value against several <code>Case:</code> labels. A label can
+list more than one value. <code>Default:</code> handles everything else. A case does not
+need a <code>Break:</code> at the end. The generator adds whatever the target needs.</p>
+<pre><code class="language-codegen">BeginProgram: GuideDecisions
+
+BeginFunction: &lt;string&gt; describeTemperature(&lt;int&gt; degrees)
+    ScalarDecl: &lt;string&gt; result = &quot;mild&quot;
+    BeginIf: degrees &lt; 0
+        Assign: result = &quot;freezing&quot;
+    ElseIf: degrees &lt; 15
+        Assign: result = &quot;cold&quot;
+    ElseIf: degrees &gt; 30
+        Assign: result = &quot;hot&quot;
+    Else:
+        Assign: result = &quot;mild&quot;
+    EndIf
+    Return: toOwned(result)
+EndFunction
+
+BeginFunction: &lt;string&gt; dayType(&lt;int&gt; day)
+    ScalarDecl: &lt;string&gt; result = &quot;&quot;
+    BeginSwitch: day
+        Case: 1, 7
+            Assign: result = &quot;weekend&quot;
+        Case: 2, 3, 4, 5, 6
+            Assign: result = &quot;weekday&quot;
+        Default:
+            Assign: result = &quot;invalid&quot;
+    EndSwitch
+    Return: toOwned(result)
+EndFunction
+
+BeginMain:
+    BeginFor: &lt;int&gt; t in IRANGE(-10, 40, 25)
+        PrintLine: t, &quot; degrees is &quot;, describeTemperature(t)
+    EndFor
+
+    BeginFor: &lt;int&gt; d in IRANGE(0, 7, 1)
+        PrintLine: &quot;Day &quot;, d, &quot; is a &quot;, dayType(d)
+    EndFor
+
+    Comment: Logical operators combine conditions
+    ScalarDecl: &lt;int&gt; age = 25
+    ScalarDecl: &lt;bool&gt; hasTicket = true
+    BeginIf: age &gt;= 18 &amp;&amp; hasTicket
+        PrintLine: &quot;Admitted&quot;
+    Else:
+        PrintLine: &quot;Denied&quot;
+    EndIf
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">-10 degrees is freezing
+15 degrees is mild
+40 degrees is hot
+Day 0 is a invalid
+Day 1 is a weekend
+Day 2 is a weekday
+Day 3 is a weekday
+Day 4 is a weekday
+Day 5 is a weekday
+Day 6 is a weekday
+Day 7 is a weekend
+Admitted
+</code></pre>
+<p>The functions <code>describeTemperature</code> and <code>dayType</code> return <code>toOwned(result)</code>.
+In Rust a function that returns a string needs an owned <code>String</code>, and
+<code>toOwned(...)</code> produces one. In the other targets it does nothing. You will
+see the same call wherever a function returns a string variable.</p>
+<hr />
+<h2 id="8-repeating-things">8. Repeating Things</h2>
+<p>Codegen has five kinds of loop.</p>
+<table>
+<thead>
+<tr>
+<th>Loop</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BeginFor: x in XRANGE(a, b)</code></td>
+<td>Count from <code>a</code> up to, but not including, <code>b</code></td>
+</tr>
+<tr>
+<td><code>BeginFor: x in IRANGE(a, b)</code></td>
+<td>Count from <code>a</code> up to and including <code>b</code></td>
+</tr>
+<tr>
+<td><code>BeginForEach: item in collection</code></td>
+<td>Visit every element of a list or string</td>
+</tr>
+<tr>
+<td><code>BeginWhile: condition</code></td>
+<td>Repeat while a condition is true</td>
+</tr>
+<tr>
+<td><code>BeginDoWhile:</code> ... <code>EndDoWhile: condition</code></td>
+<td>Run at least once, then repeat while true</td>
+</tr>
+</tbody>
+</table>
+<p><code>XRANGE</code>, <code>IRANGE</code> and <code>FRANGE</code> (floating point) take an optional step as a
+third argument, and the step may be negative. <code>FRANGE</code> always excludes
+the end value.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideLoops
+
+BeginMain:
+    PrintLine: &quot;XRANGE(1, 5) excludes the end:&quot;
+    BeginFor: &lt;int&gt; i in XRANGE(1, 5)
+        Print: i, &quot; &quot;
+    EndFor
+    PrintLine: &quot;&quot;
+
+    PrintLine: &quot;IRANGE(1, 5) includes the end:&quot;
+    BeginFor: &lt;int&gt; i in IRANGE(1, 5)
+        Print: i, &quot; &quot;
+    EndFor
+    PrintLine: &quot;&quot;
+
+    PrintLine: &quot;IRANGE(10, 50, 10) steps by ten:&quot;
+    BeginFor: &lt;int&gt; i in IRANGE(10, 50, 10)
+        Print: i, &quot; &quot;
+    EndFor
+    PrintLine: &quot;&quot;
+
+    PrintLine: &quot;IRANGE(5, 1, -1) counts down:&quot;
+    BeginFor: &lt;int&gt; i in IRANGE(5, 1, -1)
+        Print: i, &quot; &quot;
+    EndFor
+    PrintLine: &quot;&quot;
+
+    PrintLine: &quot;FRANGE(0.0, 1.0, 0.25) uses doubles:&quot;
+    BeginFor: &lt;double&gt; x in FRANGE(0.0, 1.0, 0.25)
+        Print: format(&quot;{0:.2f} &quot;, x)
+    EndFor
+    PrintLine: &quot;&quot;
+
+    PrintLine: &quot;ForEach over a list:&quot;
+    ListDecl: [&lt;string&gt;] fruits := toOwned(&quot;apple&quot;), toOwned(&quot;banana&quot;), toOwned(&quot;cherry&quot;)
+    BeginForEach: auto fruit in fruits
+        PrintLine: &quot;  &quot;, fruit
+    EndForEach
+
+    PrintLine: &quot;While loop:&quot;
+    ScalarDecl: &lt;int&gt; n = 1
+    BeginWhile: n &lt; 100
+        Assign: n *= 3
+        Print: n, &quot; &quot;
+    EndWhile
+    PrintLine: &quot;&quot;
+
+    PrintLine: &quot;Do-While runs at least once:&quot;
+    ScalarDecl: &lt;int&gt; countdown = 3
+    BeginDoWhile:
+        Print: countdown, &quot; &quot;
+        Assign: countdown -= 1
+    EndDoWhile: countdown &gt; 0
+    PrintLine: &quot;&quot;
+
+    PrintLine: &quot;Break stops a loop early:&quot;
+    BeginFor: &lt;int&gt; i in IRANGE(1, 20)
+        BeginIf: i * i &gt; 50
+            Break
+        EndIf
+        Print: i, &quot; &quot;
+    EndFor
+    PrintLine: &quot;&quot;
+
+    PrintLine: &quot;Continue skips to the next pass:&quot;
+    BeginFor: &lt;int&gt; i in IRANGE(1, 8)
+        BeginIf: i % 2 == 0
+            Continue
+        EndIf
+        Print: i, &quot; &quot;
+    EndFor
+    PrintLine: &quot;&quot;
+
+    PrintLine: &quot;C-style for loop:&quot;
+    BeginFor: &lt;int&gt; i = 0; i &lt; 10; i += 3
+        Print: i, &quot; &quot;
+    EndFor
+    PrintLine: &quot;&quot;
+EndMain
+EndProgram
+</code></pre>
+<p>Output (identical in all seven targets):</p>
+<pre><code class="language-text">XRANGE(1, 5) excludes the end:
+1 2 3 4
+IRANGE(1, 5) includes the end:
+1 2 3 4 5
+IRANGE(10, 50, 10) steps by ten:
+10 20 30 40 50
+IRANGE(5, 1, -1) counts down:
+5 4 3 2 1
+FRANGE(0.0, 1.0, 0.25) uses doubles:
+0.00 0.25 0.50 0.75
+ForEach over a list:
+  apple
+  banana
+  cherry
+While loop:
+3 9 27 81 243
+Do-While runs at least once:
+3 2 1
+Break stops a loop early:
+1 2 3 4 5 6 7
+Continue skips to the next pass:
+1 3 5 7
+C-style for loop:
+0 3 6 9
+</code></pre>
+<p>The C-style loop (<code>BeginFor: &lt;int&gt; i = 0; i &lt; 10; i += 3</code>) works in every
+target. Targets without a C-style <code>for</code> get a <code>while</code> loop.</p>
+<h3 id="notes-on-loops">Notes on loops</h3>
+<ul>
+<li>
+<p>The loop variable can be declared inline: <code>&lt;int&gt; i in XRANGE(...)</code>, or with
+<code>auto</code> to let the target infer the type.</p>
+</li>
+<li>
+<p>Use <code>&lt;uint&gt;</code> for loop variables that index a list. Rust refuses to index a
+list with a signed integer.</p>
+</li>
+<li>
+<p><code>Break:</code> leaves the innermost loop and <code>Continue:</code> skips to the next pass.</p>
+</li>
+</ul>
+<blockquote>
+<p><strong>Portability: <code>FRANGE</code> in Python.</strong> The generated Python uses <code>numpy</code>, so
+install it (<code>pip install numpy</code>) before you run a program that uses <code>FRANGE</code>.</p>
+</blockquote>
+<hr />
+<h2 id="9-functions">9. Functions</h2>
+<h3 id="defining-and-calling">Defining and calling</h3>
+<pre><code class="language-codegen">BeginFunction: returnType name(type1 arg1, type2 arg2)
+    ...
+    Return: value
+EndFunction
+</code></pre>
+<p>A function that returns nothing uses the return type <code>void</code>. Call a function
+for its effect with <code>Statement:</code>. Call it for its value by using it inside an
+expression.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideFunctions
+
+Comment: A function that returns a value
+BeginFunction: &lt;int&gt; square(&lt;int&gt; x)
+    Return: x * x
+EndFunction
+
+Comment: A recursive function
+BeginFunction: &lt;long&gt; factorial(&lt;int&gt; n)
+    BeginIf: n &lt;= 1
+        Return: 1L
+    EndIf
+    Return: long(n) * factorial(n - 1)
+EndFunction
+
+Comment: A void function has no return value
+BeginFunction: void greet(&lt;string&gt; name)
+    PrintLine: &quot;Hello, &quot;, name, &quot;!&quot;
+EndFunction
+
+Comment: Functions can take lists and return new lists
+BeginFunction: [&lt;int&gt;] doubled([&lt;int&gt;] values)
+    ListDecl: [&lt;int&gt;] result
+    BeginForEach: auto v in values
+        Statement: push(result, v * 2)
+    EndForEach
+    Return: result
+EndFunction
+
+Comment: inout lets a function change a list that the caller owns
+BeginFunction: void doubleAll(inout [&lt;int&gt;] values)
+    BeginFor: &lt;uint&gt; i in XRANGE(0, listsize(values))
+        Assign: values[i] = values[i] * 2
+    EndFor
+EndFunction
+
+Comment: A function can return a list
+BeginFunction: [&lt;int&gt;] firstSquares(&lt;int&gt; count)
+    ListDecl: [&lt;int&gt;] result
+    BeginFor: &lt;int&gt; i in IRANGE(1, count)
+        Statement: push(result, square(i))
+    EndFor
+    Return: result
+EndFunction
+
+BeginFunction: &lt;int&gt; sum([&lt;int&gt;] values)
+    ScalarDecl: &lt;int&gt; total = 0
+    BeginForEach: auto v in values
+        Assign: total += v
+    EndForEach
+    Return: total
+EndFunction
+
+BeginMain:
+    PrintLine: &quot;square(7) = &quot;, square(7)
+    PrintLine: &quot;factorial(10) = &quot;, factorial(10)
+    Statement: greet(&quot;Codegen&quot;)
+
+    ListDecl: [&lt;int&gt;] squares = firstSquares(6)
+    PrintLine: &quot;Squares: &quot;, listToString(squares)
+    PrintLine: &quot;Sum: &quot;, sum(ref(squares))
+    ListDecl: [&lt;int&gt;] twice = doubled(ref(squares))
+    PrintLine: &quot;Doubled: &quot;, listToString(twice)
+    Statement: doubleAll(&amp;squares)
+    PrintLine: &quot;Doubled in place: &quot;, listToString(squares)
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">square(7) = 49
+factorial(10) = 3628800
+Hello, Codegen!
+Squares: [1, 4, 9, 16, 25, 36]
+Sum: 91
+Doubled: [2, 8, 18, 32, 50, 72]
+Doubled in place: [2, 8, 18, 32, 50, 72]
+</code></pre>
+<h3 id="passing-and-returning-collections">Passing and returning collections</h3>
+<p>A function can take a list or map as an argument and return one. The
+repository's examples pass such arguments as <code>ref(list)</code>, so that Rust
+borrows the list instead of moving it. In the other targets <code>ref</code> does
+nothing.</p>
+<h3 id="returning-several-values">Returning several values</h3>
+<p>A function can return a tuple (see <a href="#10-collections">chapter 10</a>) to give back
+more than one value.</p>
+<h3 id="output-parameters">Output parameters</h3>
+<p>An <code>inout</code> parameter lets a function change the caller's variable. Write
+<code>inout</code> before the type in the function, and write <code>&amp;</code> before the variable in
+the call, as <code>doubleAll(&amp;squares)</code> does in the example.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter type</th>
+<th>Targets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List, map</td>
+<td>All seven</td>
+</tr>
+<tr>
+<td>Number, string, boolean</td>
+<td>C++, Perl, Rust and Swift. Java, JavaScript and Python can't pass these by reference, so the generator stops with an error and you return the new value instead.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="other-kinds-of-functions">Other kinds of functions</h3>
+<p>These forms are described in the language reference. They were not run for
+this guide, so test them in your own targets.</p>
+<p><em>Syntax only:</em></p>
+<pre><code class="language-codegen">BeginFunction: static void helper(&lt;int&gt; n)               # static function
+BeginFunction: void printAll(&lt;string&gt; first, ...)        # variadic
+BeginFunction: void bump(inout &lt;int&gt; n)                  # inout number: C++, Perl, Rust, Swift
+BeginFunction: async void readIt(&lt;string&gt; p) throws &lt;io_exception&gt;
+</code></pre>
+<hr />
+<h2 id="10-collections">10. Collections</h2>
+<h3 id="lists">Lists</h3>
+<p>A list holds values of one type. It grows when you <code>push</code>.</p>
+<pre><code class="language-codegen">ListDecl: [&lt;int&gt;] primes := 2, 3, 5, 7, 11      # initialized
+ListDecl: [&lt;string&gt;] words                      # empty, can grow
+ListDecl: [&lt;double&gt;] zeros[3]                   # fixed size
+</code></pre>
+<p>Indexes start at 0.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideLists
+
+BeginMain:
+    Comment: An initialized list, an empty list, and a fixed-size list
+    ListDecl: [&lt;int&gt;] primes := 2, 3, 5, 7, 11
+    ListDecl: [&lt;string&gt;] words
+    ListDecl: [&lt;double&gt;] zeros[3]
+
+    PrintLine: &quot;primes: &quot;, listToString(primes)
+    PrintLine: &quot;size: &quot;, listsize(primes)
+    PrintLine: &quot;first: &quot;, primes[0], &quot;, last: &quot;, primes[listsize(primes) - 1]
+
+    Statement: push(primes, 13)
+    Assign: primes[0] = 1
+    PrintLine: &quot;after push and assign: &quot;, listToString(primes)
+    PrintLine: &quot;contains 7? &quot;, boolToString(listContains(primes, 7))
+    PrintLine: &quot;popped: &quot;, pop(primes)
+    PrintLine: &quot;front: &quot;, front(primes), &quot;, back: &quot;, back(primes)
+
+    Statement: push(words, &quot;pear&quot;)
+    Statement: push(words, &quot;apple&quot;)
+    Statement: push(words, &quot;fig&quot;)
+    PrintLine: &quot;words: &quot;, listToString(words)
+    PrintLine: &quot;empty? &quot;, boolToString(isEmptyList(words))
+
+    BeginFor: &lt;uint&gt; i in XRANGE(0, listsize(words))
+        PrintLine: i, &quot;: &quot;, words[i]
+    EndFor
+
+    ListDecl: [&lt;int&gt;] jumbled := 5, 3, 9, 1
+    ListDecl: [&lt;int&gt;] ordered = sort(jumbled)
+    PrintLine: &quot;sorted copy: &quot;, listToString(ordered)
+
+    BeginForEach: auto p in primes
+        Print: p * p, &quot; &quot;
+    EndForEach
+    PrintLine: &quot;&quot;
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">primes: [2, 3, 5, 7, 11]
+size: 5
+first: 2, last: 11
+after push and assign: [1, 3, 5, 7, 11, 13]
+contains 7? TRUE
+popped: 13
+front: 1, back: 11
+words: [&quot;pear&quot;, &quot;apple&quot;, &quot;fig&quot;]
+empty? FALSE
+0: pear
+1: apple
+2: fig
+sorted copy: [1, 3, 5, 9]
+1 9 25 49 121
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>listsize(list)</code></td>
+<td>Number of elements</td>
+</tr>
+<tr>
+<td><code>push(list, value)</code></td>
+<td>Append</td>
+</tr>
+<tr>
+<td><code>pop(list)</code></td>
+<td>Remove and return the last element</td>
+</tr>
+<tr>
+<td><code>front(list)</code>, <code>back(list)</code></td>
+<td>First and last element</td>
+</tr>
+<tr>
+<td><code>listContains(list, value)</code></td>
+<td>True if the value is present</td>
+</tr>
+<tr>
+<td><code>sort(list)</code></td>
+<td>A sorted copy (<code>sortNumeric</code> sorts numerically)</td>
+</tr>
+<tr>
+<td><code>isEmptyList(list)</code></td>
+<td>True if the list is empty</td>
+</tr>
+<tr>
+<td><code>listToString(list)</code></td>
+<td>The list as text, such as <code>[2, 3, 5]</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="maps">Maps</h3>
+<p>A map associates keys with values. Write the key and value types in braces.</p>
+<pre><code class="language-codegen">MapDecl: {&lt;string&gt;|&lt;int&gt;} ages
+Assign: ages{string(&quot;Alice&quot;)} = 30        # store
+ages{&quot;Alice&quot;}!                            # fetch (the ! unwraps the result)
+</code></pre>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideMaps
+
+BeginMain:
+    MapDecl: {&lt;string&gt;|&lt;int&gt;} ages
+    MapDecl: {&lt;string&gt;|&lt;double&gt;} prices
+
+    Assign: ages{string(&quot;Alice&quot;)} = 30
+    Assign: ages{string(&quot;Bob&quot;)} = 25
+    Assign: ages{string(&quot;Carol&quot;)} = 41
+    Assign: prices{string(&quot;tea&quot;)} = 2.5
+
+    PrintLine: &quot;ages has &quot;, mapsize(ages), &quot; entries&quot;
+    PrintLine: &quot;Alice is &quot;, ages{&quot;Alice&quot;}!
+    PrintLine: &quot;tea costs &quot;, format(&quot;{0:.2f}&quot;, prices{&quot;tea&quot;}!)
+
+    Comment: Update a value by assigning to the same key
+    Assign: ages{string(&quot;Alice&quot;)} = ages{&quot;Alice&quot;}! + 1
+    PrintLine: &quot;Alice is now &quot;, ages{&quot;Alice&quot;}!
+
+    Comment: Asking for a missing key gives an optional with no value
+    BeginIf: isNull(ages{&quot;Zed&quot;})
+        PrintLine: &quot;Zed is not in the map&quot;
+    EndIf
+
+    Comment: Map order differs between languages, so ask for sorted keys when order matters
+    ListDecl: [&lt;string&gt;] sortedNames = sortedKeys(ages)
+    PrintLine: &quot;sorted keys: &quot;, listToString(sortedNames)
+
+    Comment: Visit every key
+    ListDecl: [&lt;string&gt;] names = mapkeysAsList(ages)
+    PrintLine: &quot;key count: &quot;, listsize(names)
+    ScalarDecl: &lt;int&gt; total = 0
+    BeginForEach: &lt;string&gt; name in names
+        Assign: total += ages{toSlice(name)}!
+    EndForEach
+    PrintLine: &quot;sum of ages: &quot;, total
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">ages has 3 entries
+Alice is 30
+tea costs 2.50
+Alice is now 31
+Zed is not in the map
+sorted keys: [&quot;Alice&quot;, &quot;Bob&quot;, &quot;Carol&quot;]
+key count: 3
+sum of ages: 97
+</code></pre>
+<p>Looking up a key gives an optional value, because the key might be missing.
+<code>isNull(ages{&quot;Zed&quot;})</code> is true when the key is not in the map. The <code>!</code> unwraps
+a value, which is safe when you know the key exists. The examples write
+<code>string(&quot;Alice&quot;)</code> for a key that is stored, so that every target gets a
+<code>string</code> and not a literal. When the key is in a variable, they write
+<code>ages{toSlice(name)}!</code>. <code>toSlice</code> is for Rust and does nothing elsewhere.</p>
+<p>To test for a key or remove one, use <code>mapContains</code> and <code>mapRemove</code>:</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideMapKeys
+
+BeginMain:
+    MapDecl: {&lt;string&gt;|&lt;int&gt;} stock
+    Assign: stock{string(&quot;apples&quot;)} = 10
+    Assign: stock{string(&quot;pears&quot;)} = 4
+
+    PrintLine: &quot;has apples? &quot;, boolToString(mapContains(stock, &quot;apples&quot;))
+    PrintLine: &quot;has plums? &quot;, boolToString(mapContains(stock, &quot;plums&quot;))
+    Statement: mapRemove(stock, &quot;pears&quot;)
+    PrintLine: &quot;after removing pears: &quot;, mapsize(stock), &quot; entry&quot;
+    PrintLine: &quot;is empty? &quot;, boolToString(isEmptyMap(stock))
+    Statement: clearMap(stock)
+    PrintLine: &quot;after clearing, is empty? &quot;, boolToString(isEmptyMap(stock))
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">has apples? TRUE
+has plums? FALSE
+after removing pears: 1 entry
+is empty? FALSE
+after clearing, is empty? TRUE
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mapsize(map)</code></td>
+<td>Number of entries</td>
+</tr>
+<tr>
+<td><code>mapkeysAsList(map)</code></td>
+<td>The keys as a list, in no particular order</td>
+</tr>
+<tr>
+<td><code>sortedKeys(map)</code></td>
+<td>The keys as a sorted list</td>
+</tr>
+<tr>
+<td><code>mapContains(map, key)</code></td>
+<td>True if the key is present</td>
+</tr>
+<tr>
+<td><code>mapRemove(map, key)</code></td>
+<td>Delete an entry</td>
+</tr>
+<tr>
+<td><code>isEmptyMap(map)</code>, <code>clearMap(map)</code></td>
+<td>Test for an empty map, remove all entries</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Portability: map order.</strong> The order of keys differs between targets, so
+never depend on it. Use <code>sortedKeys(map)</code> when you need a fixed order.</p>
+</blockquote>
+<h3 id="tuples">Tuples</h3>
+<p>A tuple is a small fixed group of values that can have different types. Tuples
+are read-only. Elements are numbered from 1 and written <code>tuple«1»</code>.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideTuples
+
+Comment: A function can return several values as a tuple
+BeginFunction: «&lt;int&gt;|&lt;int&gt;» divide(&lt;int&gt; a, &lt;int&gt; b)
+    TupleDecl: final «&lt;int&gt;|&lt;int&gt;» result := a // b, a % b
+    Return: result
+EndFunction
+
+BeginMain:
+    TupleDecl: «&lt;string&gt;|&lt;int&gt;» person := o&quot;Alice&quot;, 30
+    PrintLine: &quot;name: &quot;, person«1»
+    PrintLine: &quot;age:  &quot;, person«2»
+    PrintLine: tupleToString(person)
+
+    TupleDecl: «&lt;int&gt;|&lt;int&gt;» qr = divide(17, 5)
+    PrintLine: &quot;17 / 5 = &quot;, qr«1», &quot; remainder &quot;, qr«2»
+
+    ScalarDecl: &lt;int&gt; quotient = 0, remainder = 0
+    UnpackTuple: divide(100, 7) -&gt; quotient, remainder
+    PrintLine: &quot;100 / 7 = &quot;, quotient, &quot; remainder &quot;, remainder
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">name: Alice
+age:  30
+&lt;&quot;Alice&quot;, 30&gt;
+17 / 5 = 3 remainder 2
+100 / 7 = 14 remainder 2
+</code></pre>
+<p><code>UnpackTuple:</code> copies the elements into separate variables. The tuple can be a
+variable or a function call.</p>
+<p>The <code>o&quot;Alice&quot;</code> literal in the example marks the string as owned. Rust needs
+this because a tuple must own its strings. You can also write
+<code>toOwned(&quot;Alice&quot;)</code>.</p>
+<h3 id="optionals">Optionals</h3>
+<p>Add <code>?</code> to a type to say that a value might be missing: <code>&lt;int&gt;?</code>,
+<code>&lt;string&gt;?</code>, <code>[&lt;int&gt;]?</code>. Add <code>!</code> after an expression to unwrap an optional.
+<code>isNull(x)</code> tests for a missing value.</p>
+<p>Optionals appear mainly as the result of a map lookup, as in the map example
+above, and as the line read from a file in Python and Swift (see
+<a href="#15-input-command-line-arguments-and-files">chapter 15</a>).</p>
+<hr />
+<h2 id="11-strings-and-characters">11. Strings and Characters</h2>
+<p>A <code>&lt;string&gt;</code> holds text. Concatenate with <code>&amp;&amp;&amp;</code>, compare with <code>eq</code>, <code>ne</code>, <code>lt</code>
+and the other word operators, and use functions for everything else.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideStrings
+
+BeginMain:
+    ScalarDecl: &lt;string&gt; text = &quot;  Hello, Codegen World!  &quot;
+    ScalarDecl: &lt;string&gt; trimmed = trim(text)
+
+    PrintLine: &quot;[&quot;, trimmed, &quot;]&quot;
+    PrintLine: &quot;length: &quot;, strlen(trimmed)
+    PrintLine: &quot;upper:  &quot;, toupper(trimmed)
+    PrintLine: &quot;lower:  &quot;, tolower(trimmed)
+    PrintLine: &quot;substr(0, 5): &quot;, substr(trimmed, 0, 5)
+    PrintLine: &quot;prefix(5): &quot;, prefix(trimmed, 5)
+    PrintLine: &quot;suffix(6): &quot;, suffix(trimmed, 6)
+    PrintLine: &quot;repeated: &quot;, repeatString(trimmed, 2)
+
+    Comment: find() returns the index, or STRING_NOT_FOUND
+    PrintLine: &quot;find Codegen: &quot;, find(trimmed, &quot;Codegen&quot;)
+    PrintLine: &quot;find Python:  &quot;, find(trimmed, &quot;Python&quot;)
+    ScalarDecl: &lt;bool&gt; hasPython = find(trimmed, &quot;Python&quot;) != STRING_NOT_FOUND
+    PrintLine: &quot;contains Python? &quot;, hasPython
+
+    Comment: Split a string into a list and join it back together
+    ListDecl: [&lt;string&gt;] parts = split(&quot;red,green,blue&quot;, qr/,/)
+    PrintLine: &quot;parts: &quot;, listToString(parts)
+    PrintLine: &quot;part count: &quot;, listsize(parts)
+    PrintLine: &quot;joined: &quot;, join(&quot; | &quot;, parts)
+
+    Comment: Comparing strings
+    PrintLine: &quot;eq: &quot;, &quot;abc&quot; eq &quot;abc&quot;, &quot;, lt: &quot;, &quot;abc&quot; lt &quot;abd&quot;
+
+    Comment: Characters
+    ScalarDecl: &lt;char&gt; c = char_at(trimmed, 7)
+    PrintLine: &quot;char at 7: &quot;, c
+    PrintLine: &quot;isalpha: &quot;, isalpha(c), &quot;, isdigit: &quot;, isdigit(c), &quot;, isupper: &quot;, isupper(c)
+
+    Comment: Converting between strings and numbers
+    ScalarDecl: &lt;int32&gt; n = stoi_w_default(&quot;42&quot;, 0)
+    ScalarDecl: &lt;int32&gt; bad = stoi_w_default(&quot;oops&quot;, -1)
+    PrintLine: &quot;n + 1 = &quot;, n + 1, &quot;, bad = &quot;, bad
+    PrintLine: &quot;as string: &quot;, string(n * 2)
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">[Hello, Codegen World!]
+length: 21
+upper:  HELLO, CODEGEN WORLD!
+lower:  hello, codegen world!
+substr(0, 5): Hello
+prefix(5): Hello
+suffix(6): World!
+repeated: Hello, Codegen World!Hello, Codegen World!
+find Codegen: 7
+find Python:  -1
+contains Python? false
+parts: [&quot;red&quot;, &quot;green&quot;, &quot;blue&quot;]
+part count: 3
+joined: red | green | blue
+eq: true, lt: true
+char at 7: C
+isalpha: true, isdigit: false, isupper: true
+n + 1 = 43, bad = -1
+as string: 84
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>strlen(s)</code></td>
+<td>Number of characters</td>
+</tr>
+<tr>
+<td><code>trim(s)</code>, <code>rtrim(s)</code></td>
+<td>Remove surrounding white space</td>
+</tr>
+<tr>
+<td><code>repeatString(s, n)</code></td>
+<td><code>s</code> repeated <code>n</code> times</td>
+</tr>
+<tr>
+<td><code>join(sep, list)</code></td>
+<td>Join a list of strings with a separator</td>
+</tr>
+<tr>
+<td><code>char_at(s, i)</code></td>
+<td>The character at index <code>i</code></td>
+</tr>
+<tr>
+<td><code>isalpha(c)</code>, <code>isdigit(c)</code>, <code>isupper(c)</code></td>
+<td>Character tests (also <code>isalnum</code>, <code>islower</code>, <code>isspace</code>, <code>ispunct</code>)</td>
+</tr>
+<tr>
+<td><code>toupper(s)</code>, <code>tolower(s)</code></td>
+<td>Change case</td>
+</tr>
+<tr>
+<td><code>substr(s, start, end)</code></td>
+<td>Characters from <code>start</code> up to <code>end</code></td>
+</tr>
+<tr>
+<td><code>prefix(s, n)</code>, <code>suffix(s, n)</code></td>
+<td>First and last <code>n</code> characters</td>
+</tr>
+<tr>
+<td><code>find(s, text)</code></td>
+<td>Index of the first match, or <code>STRING_NOT_FOUND</code> (<code>-1</code>)</td>
+</tr>
+<tr>
+<td><code>split(s, qr/,/)</code></td>
+<td>A list of pieces</td>
+</tr>
+<tr>
+<td><code>stoi_w_default(s, d)</code></td>
+<td>Convert to an integer, or use <code>d</code> when it is not a number</td>
+</tr>
+<tr>
+<td><code>string(n)</code></td>
+<td>Convert a number to text</td>
+</tr>
+</tbody>
+</table>
+<p><code>stoi(s)</code>, <code>stol(s)</code> and <code>stod(s)</code> convert text to a number but throw an
+exception when the text is not a number. Call them inside a <code>BeginTry</code> block
+(see <a href="#14-errors-assertions-and-contracts">chapter 14</a>), or use the
+<code>..._w_default</code> versions.</p>
+<p>Indexes start at 0. A <code>&lt;char&gt;</code> joins a string and prints like any other value.</p>
+<h3 id="regular-expressions">Regular expressions</h3>
+<p>A regular expression is written <code>qr/pattern/</code> and can end with flags: <code>i</code>
+ignores case and <code>g</code> finds every match. The <code>=~</code> and <code>!~</code> operators and the
+functions below use them.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideRegex
+
+BeginMain:
+    ScalarDecl: const &lt;string&gt; s = &quot;Four score and seven years ago...&quot;
+
+    PrintLine: &quot;match score:  &quot;, boolToString(match(s, qr/score/))
+    PrintLine: &quot;match SCORE:  &quot;, boolToString(match(s, qr/SCORE/))
+    PrintLine: &quot;match SCORE (ignore case): &quot;, boolToString(match(s, qr/SCORE/i))
+    PrintLine: &quot;replace dots: &quot;, replaceAll(s, qr/\./g, &quot;!&quot;)
+    PrintLine: &quot;words: &quot;, listToString(findAll(s, qr/\w+/g))
+    PrintLine: &quot;split on spaces: &quot;, listToString(split(s, qr/ /))
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">match score:  TRUE
+match SCORE:  FALSE
+match SCORE (ignore case): TRUE
+replace dots: Four score and seven years ago!!!
+words: [&quot;Four&quot;, &quot;score&quot;, &quot;and&quot;, &quot;seven&quot;, &quot;years&quot;, &quot;ago&quot;]
+split on spaces: [&quot;Four&quot;, &quot;score&quot;, &quot;and&quot;, &quot;seven&quot;, &quot;years&quot;, &quot;ago...&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>match(s, regex)</code></td>
+<td>True if the pattern matches anywhere</td>
+</tr>
+<tr>
+<td><code>findFirst(s, regex)</code></td>
+<td>List of the first match and its groups (not run)</td>
+</tr>
+<tr>
+<td><code>findAll(s, regex)</code></td>
+<td>List of all matches</td>
+</tr>
+<tr>
+<td><code>replaceFirst(s, regex, text)</code></td>
+<td>Replace the first match (not run)</td>
+</tr>
+<tr>
+<td><code>replaceAll(s, regex, text)</code></td>
+<td>Replace every match</td>
+</tr>
+<tr>
+<td><code>split(s, regex)</code></td>
+<td>Split into a list</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Portability: regular expressions.</strong> JavaScript and Perl need the <code>g</code> flag
+on the patterns given to <code>findAll</code> and <code>replaceAll</code>. Swift needs
+<code>Pragma: UseUtils</code> for any of these functions.</p>
+</blockquote>
+<hr />
+<h2 id="12-classes-and-objects">12. Classes and Objects</h2>
+<p>A class groups data with the functions that use it.</p>
+<pre><code class="language-codegen">BeginClass: Name
+Private:
+    ... fields ...
+Public:
+    BeginFunction: void __INIT(...)       # constructor
+    ...
+EndClass
+</code></pre>
+<ul>
+<li>
+<p><code>Private:</code>, <code>Protected:</code> and <code>Public:</code> start a section of members.</p>
+</li>
+<li>
+<p>The constructor is always called <code>__INIT</code>.</p>
+</li>
+<li>
+<p>Inside a class, write a field by its plain name, or as <code>this.name</code> on the
+left of an assignment.</p>
+</li>
+<li>
+<p><code>static</code> members belong to the class. Access them with <code>ClassName::member</code>.
+Read and change a <code>static</code> number with the atomic functions <code>loadAtomic</code>,
+<code>storeAtomic</code> and <code>addAtomic</code>, because Rust keeps such values in atomics.
+The other targets treat these functions as plain reads and writes.</p>
+</li>
+<li>
+<p><code>UserTypeDecl: ≤Account≥ a = new Account(...)</code> creates an object.</p>
+</li>
+<li>
+<p><code>Statement: a.deposit(5.0)</code> calls a method. <code>a.getBalance()</code> inside an
+expression returns a value.</p>
+</li>
+</ul>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideClasses
+
+BeginClass: Account
+Private:
+    ScalarDecl: &lt;string&gt; owner
+    ScalarDecl: &lt;double&gt; balance
+    ScalarDecl: static &lt;int&gt; accountCount = 0
+
+Public:
+    ScalarDecl: static const &lt;double&gt; MINIMUM_DEPOSIT = 1.0
+
+    # The constructor is always named __INIT
+    BeginFunction: void __INIT(&lt;string&gt; owner, &lt;double&gt; openingBalance)
+        Assign: this.owner = owner
+        Assign: this.balance = openingBalance
+        Statement: addAtomic(Account::accountCount, 1)
+    EndFunction
+
+    BeginFunction: &lt;string&gt; getOwner()
+        Return: this.owner
+    EndFunction
+
+    BeginFunction: &lt;double&gt; getBalance()
+        Return: this.balance
+    EndFunction
+
+    BeginFunction: void deposit(&lt;double&gt; amount)
+        BeginIf: amount &gt;= Account::MINIMUM_DEPOSIT
+            Assign: this.balance = this.balance + amount
+        EndIf
+    EndFunction
+
+    BeginFunction: &lt;string&gt; toString()
+        Return: this.owner &amp;&amp;&amp; &quot;: &quot; &amp;&amp;&amp; format(&quot;{0:.2f}&quot;, this.balance)
+    EndFunction
+
+    BeginFunction: static &lt;int&gt; getAccountCount()
+        Return: loadAtomic(Account::accountCount)
+    EndFunction
+
+    BeginFunction: static &lt;double&gt; getMinimumDeposit()
+        Return: Account::MINIMUM_DEPOSIT
+    EndFunction
+EndClass
+
+BeginMain:
+    UserTypeDecl: ≤Account≥ first = new Account(&quot;Alice&quot;, 100.0)
+    UserTypeDecl: ≤Account≥ second = new Account(&quot;Bob&quot;, 25.5)
+
+    Statement: first.deposit(50.0)
+    Statement: second.deposit(0.25)
+    PrintLine: first.toString()
+    PrintLine: second.toString()
+    PrintLine: &quot;Owner of first: &quot;, first.getOwner()
+    PrintLine: &quot;Accounts opened: &quot;, Account::getAccountCount()
+    PrintLine: &quot;Minimum deposit: &quot;, format(&quot;{0:.2f}&quot;, Account::getMinimumDeposit())
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">Alice: 150.00
+Bob: 25.50
+Owner of first: Alice
+Accounts opened: 2
+Minimum deposit: 1.00
+</code></pre>
+<blockquote>
+<p><strong>Portability: classes.</strong></p>
+<ul>
+<li>
+<p>Wrap a string you store or return in <code>toOwned(...)</code> when it is not a
+plain variable. Rust needs an owned copy.</p>
+</li>
+<li>
+<p>A class constant <code>MINIMUM_DEPOSIT</code> becomes <code>minimumDeposit</code> in Swift, so a
+method with that name collides with it. The example calls the method
+<code>getMinimumDeposit</code>.</p>
+</li>
+</ul>
+</blockquote>
+<h3 id="inheritance">Inheritance</h3>
+<p><code>BeginClass: Square extends Shape</code> makes <code>Square</code> a subclass of <code>Shape</code>. The
+subclass inherits the fields and methods of its parent and can redefine
+methods. <code>implements</code> lists interfaces for the targets that have them.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideInheritance
+
+BeginClass: Shape
+Protected:
+    ScalarDecl: &lt;double&gt; size
+
+Public:
+    BeginFunction: void __INIT()
+        Assign: this.size = 1.0
+    EndFunction
+
+    BeginFunction: &lt;double&gt; area()
+        Return: 0.0
+    EndFunction
+
+    BeginFunction: &lt;string&gt; label()
+        Return: &quot;shape&quot;
+    EndFunction
+
+    BeginFunction: &lt;double&gt; getSize()
+        Return: size
+    EndFunction
+EndClass
+
+BeginClass: Square extends Shape
+Private:
+    ScalarDecl: &lt;int&gt; sides
+
+Public:
+    BeginFunction: void __INIT(&lt;int&gt; sideCount, &lt;double&gt; side)
+        Assign: this.sides = sideCount
+        Assign: this.size = side
+    EndFunction
+
+    Comment: Redefining a method in the derived class overrides it
+    BeginFunction: &lt;double&gt; area()
+        Return: size * size
+    EndFunction
+
+    BeginFunction: &lt;int&gt; getSides()
+        Return: sides
+    EndFunction
+EndClass
+
+BeginMain:
+    UserTypeDecl: ≤Square≥ sq = new Square(4, 3.0)
+    PrintLine: sq.label(), &quot; with &quot;, sq.getSides(), &quot; sides&quot;
+    PrintLine: &quot;size &quot;, format(&quot;{0:.1f}&quot;, sq.getSize()), &quot;, area &quot;, format(&quot;{0:.1f}&quot;, sq.area())
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">shape with 4 sides
+size 3.0, area 9.0
+</code></pre>
+<ul>
+<li>
+<p>Declare the parent class before the subclass.</p>
+</li>
+<li>
+<p>Fields in the parent that the subclass needs are <code>Protected:</code>.</p>
+</li>
+<li>
+<p>The parent constructor runs first, with no arguments. Give the parent a
+constructor that needs no arguments.</p>
+</li>
+<li>
+<p>Rust has no class inheritance, so the Rust generator stops with the message
+<code>Rust does not support class inheritance</code>. Leave inheritance out of programs
+that must run in Rust.</p>
+</li>
+<li>
+<p><code>implements</code> is described in the language reference but was not run for
+this guide. It becomes <code>implements</code> in Java, extra base classes in C++ and
+Python, protocols in Swift, and nothing in JavaScript and Perl.</p>
+</li>
+</ul>
+<hr />
+<h2 id="13-enumerations">13. Enumerations</h2>
+<p>An enumeration is a type with a fixed set of named values.</p>
+<pre><code class="language-codegen">BeginEnum: Color := RED, GREEN, BLUE
+BeginEnum: Level := LOW = 1, MEDIUM = 5, HIGH = 10
+</code></pre>
+<p>Write an enum type as <code>≤Color≥</code> and a value as <code>Color::GREEN</code>. Enum values
+compare with <code>==</code> and work in <code>BeginSwitch</code> statements.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideEnums
+
+BeginEnum: Color := RED, GREEN, BLUE
+BeginEnum: Level := LOW = 1, MEDIUM = 5, HIGH = 10
+
+BeginFunction: &lt;string&gt; describe(≤Color≥ c)
+    ScalarDecl: &lt;string&gt; result = &quot;&quot;
+    BeginSwitch: c
+        Case: Color::RED
+            Assign: result = &quot;warm&quot;
+        Case: Color::GREEN
+            Assign: result = &quot;natural&quot;
+        Case: Color::BLUE
+            Assign: result = &quot;cool&quot;
+    EndSwitch
+    Return: toOwned(result)
+EndFunction
+
+BeginMain:
+    UserTypeDecl: ≤Color≥ favorite = Color::GREEN
+    PrintLine: &quot;favorite: &quot;, enumToString(favorite)
+    ScalarDecl: &lt;string&gt; favoriteName = enumToString(favorite)
+    PrintLine: &quot;name has &quot;, strlen(favoriteName), &quot; letters&quot;
+    PrintLine: &quot;described as: &quot;, describe(favorite)
+
+    BeginIf: favorite == Color::GREEN
+        PrintLine: &quot;It is green&quot;
+    EndIf
+
+    UserTypeDecl: ≤Level≥ level = Level::MEDIUM
+    ScalarDecl: &lt;int&gt; mediumValue = enumToInt(level)
+    ScalarDecl: &lt;int&gt; highValue = enumToInt(Level::HIGH)
+    PrintLine: &quot;MEDIUM has value &quot;, mediumValue
+    PrintLine: &quot;HIGH has value &quot;, highValue
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">favorite: GREEN
+name has 5 letters
+described as: natural
+It is green
+MEDIUM has value 5
+HIGH has value 10
+</code></pre>
+<p><code>enumToInt(value)</code> gives the number of an enum value. The reference also
+describes <code>intToEnum(&quot;Level&quot;, 5)</code> to convert back, which was not run for this
+guide. <code>enumToString(value)</code> gives the name exactly as you wrote it in
+<code>BeginEnum:</code>, in every target. To print a different text, map the value with a
+<code>BeginSwitch</code>, as <code>describe</code> does above.</p>
+<blockquote>
+<p><strong>Portability: enums.</strong> In Rust, store <code>enumToInt(...)</code> in a variable before
+you print it, as the example does with <code>mediumValue</code>.</p>
+</blockquote>
+<hr />
+<h2 id="14-errors-assertions-and-contracts">14. Errors, Assertions and Contracts</h2>
+<h3 id="exceptions">Exceptions</h3>
+<p>A function that can fail says so with <code>throws</code> and signals the failure with
+<code>Throw:</code>. The caller wraps the call in <code>BeginTry:</code> and uses <code>CanThrow:</code> for
+each statement that may throw.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideErrors
+
+BeginFunction: &lt;int&gt; safeDivide(&lt;int&gt; a, &lt;int&gt; b) throws &lt;runtime_exception&gt;
+    BeginIf: b == 0
+        Throw: &lt;runtime_exception&gt; : &quot;Division by zero&quot;
+    EndIf
+    Return: a // b
+EndFunction
+
+BeginMain:
+    BeginTry:
+        ScalarDecl: &lt;int&gt; good = 0
+        CanThrow: good = safeDivide(84, 2)
+        PrintLine: &quot;84 / 2 = &quot;, good
+        ScalarDecl: &lt;int&gt; bad = 0
+        CanThrow: bad = safeDivide(1, 0)
+        PrintLine: &quot;This line is never reached&quot;
+    Catch: &lt;runtime_exception&gt; ex
+        PrintLine: &quot;Caught a runtime exception&quot;
+        PrintLine: &quot;Message: &quot;, exception_msg(ex)
+    Catch: ...
+        PrintLine: &quot;Caught something else&quot;
+    EndTry
+    PrintLine: &quot;Program continues&quot;
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">84 / 2 = 42
+Caught a runtime exception
+Message: Division by zero
+Program continues
+</code></pre>
+<pre><code class="language-codegen">BeginTry:
+    ... statements, with CanThrow: on those that may throw ...
+Catch: &lt;exception_type&gt; name
+    ... handler ...
+Catch: ...
+    ... handler for anything else ...
+EndTry
+</code></pre>
+<p><code>exception_msg(ex)</code> returns the message. Its text depends on the target,
+because each language adds its own exception class name:</p>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th><code>exception_msg(ex)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python, Rust</td>
+<td><code>Division by zero</code></td>
+</tr>
+<tr>
+<td>C++</td>
+<td><code>St13runtime_error: Division by zero</code></td>
+</tr>
+<tr>
+<td>Java</td>
+<td><code>RuntimeException: Division by zero</code></td>
+</tr>
+<tr>
+<td>JavaScript</td>
+<td><code>RuntimeError: Division by zero</code></td>
+</tr>
+<tr>
+<td>Perl</td>
+<td><code>Division by zero at GuideErrors.pl line 12.</code></td>
+</tr>
+<tr>
+<td>Swift</td>
+<td><code>RuntimeError Division by zero</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Portability: exceptions.</strong></p>
+<ul>
+<li>
+<p>Rust and Swift require every <code>BeginTry</code> to handle all error types. Always
+end the list of <code>Catch:</code> clauses with the catch-all <code>Catch: ...</code>.</p>
+</li>
+<li>
+<p>Print your own message text if you need identical output everywhere.</p>
+</li>
+<li>
+<p>Some targets lack <code>finally</code>. The reference describes <code>BeginFinally:</code> and
+<code>EndFinally</code>, which you can use inside <code>BeginTry:</code> with a <code>BeginEval</code>
+guard (see <a href="#16-handling-language-differences">chapter 16</a>). It was not
+run for this guide.</p>
+</li>
+</ul>
+</blockquote>
+<h3 id="assertions-and-contracts">Assertions and contracts</h3>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Assertion: condition : &quot;message&quot;</code></td>
+<td>Check something that must be true here</td>
+</tr>
+<tr>
+<td><code>Precondition: condition : &quot;message&quot;</code></td>
+<td>Check the arguments at the top of a function</td>
+</tr>
+<tr>
+<td><code>Postcondition: condition : &quot;message&quot;</code></td>
+<td>Check the result before it is returned</td>
+</tr>
+<tr>
+<td><code>Invariant: condition : &quot;message&quot;</code></td>
+<td>State a fact that holds throughout a loop or class</td>
+</tr>
+</tbody>
+</table>
+<p>The message is optional. These statements are generated only when the program
+has <code>Pragma: DEBUG</code>. Without it, they are left out and the program behaves as
+if they were not there.</p>
+<pre><code class="language-codegen">Pragma: DEBUG
+Pragma: UseUtils
+
+BeginProgram: GuideAssertions
+
+BeginFunction: &lt;double&gt; reciprocal(&lt;double&gt; x)
+    Precondition: x != 0.0 : &quot;x must not be zero&quot;
+    ScalarDecl: &lt;double&gt; result = 1.0 / x
+    Postcondition: result != 0.0 : &quot;result must not be zero&quot;
+    Return: result
+EndFunction
+
+BeginMain:
+    ScalarDecl: &lt;double&gt; r = reciprocal(4.0)
+    Assertion: r == 0.25 : &quot;reciprocal(4) should be 0.25&quot;
+    PrintLine: &quot;reciprocal(4) = &quot;, format(&quot;{0:.2f}&quot;, r)
+
+    ScalarDecl: &lt;double&gt; bad = reciprocal(0.0)
+    PrintLine: &quot;This line is never reached&quot;
+EndMain
+EndProgram
+</code></pre>
+<p>The first call passes. The second call stops the program. The message and
+format of the failure depend on the target:</p>
+<pre><code class="language-text">reciprocal(4) = 0.25
+Precondition failed: x must not be zero, File: GuideAssertions.cpp Line: 12.
+</code></pre>
+<p><em>Java:</em></p>
+<pre><code class="language-text">Exception in thread &quot;main&quot; java.lang.AssertionError: x must not be zero
+	at GuideAssertions.reciprocal(GuideAssertions.java:6)
+</code></pre>
+<p><em>Rust:</em></p>
+<pre><code class="language-text">thread 'main' panicked at src/bin/GuideAssertions.rs:8:5:
+x must not be zero
+</code></pre>
+<p>Java needs the <code>-ea</code> flag to enable assertions. <code>compile_and_run.sh</code> supplies
+it. <code>Invariant:</code> was not run for this guide.</p>
+<hr />
+<h2 id="15-input-command-line-arguments-and-files">15. Input, Command-Line Arguments and Files</h2>
+<h3 id="command-line-arguments">Command-line arguments</h3>
+<p>Add <code>Pragma: UseCmdArgs</code> to receive arguments.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ARGC</code></td>
+<td>The number of arguments</td>
+</tr>
+<tr>
+<td><code>program_arg(n)</code></td>
+<td>Argument number <code>n</code> (counting from 1)</td>
+</tr>
+<tr>
+<td><code>program_args_equal(n)</code></td>
+<td>True if there are exactly <code>n</code> arguments</td>
+</tr>
+<tr>
+<td><code>program_args_equal_or_more(n)</code></td>
+<td>True if there are at least <code>n</code></td>
+</tr>
+<tr>
+<td><code>exit(code)</code></td>
+<td>End the program with a return code</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-codegen">Pragma: UseCmdArgs
+Pragma: UseUtils
+
+BeginProgram: GuideArgs
+
+BeginMain:
+    PrintLine: &quot;Number of arguments: &quot;, ARGC
+    BeginIf: program_args_equal_or_more(1)
+        PrintLine: &quot;First argument: &quot;, program_arg(1)
+    Else:
+        PrintLine: &quot;Usage: GuideArgs name [name ...]&quot;
+        Statement: exit(1)
+    EndIf
+
+    BeginFor: &lt;uint&gt; i in IRANGE(1, ARGC)
+        PrintLine: &quot;Hello, &quot;, program_arg(i), &quot;!&quot;
+    EndFor
+EndMain
+EndProgram
+</code></pre>
+<p>Run it with <code>./compile_and_run.sh GuideArgs py Ann Bob</code>:</p>
+<pre><code class="language-text">Number of arguments: 2
+First argument: Ann
+Hello, Ann!
+Hello, Bob!
+</code></pre>
+<p>Without arguments it prints the usage line and exits with code 1.</p>
+<h3 id="reading-from-the-keyboard">Reading from the keyboard</h3>
+<p><code>prompt(&quot;text&quot;)</code> prints a prompt and returns the line that the user typed.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideInput
+
+BeginMain:
+    ScalarDecl: &lt;string&gt; name = prompt(&quot;What is your name? &quot;)
+    ScalarDecl: &lt;string&gt; answer = prompt(&quot;Enter a whole number: &quot;)
+    ScalarDecl: &lt;int32&gt; number = stoi_w_default(answer, 0)
+    PrintLine: &quot;&quot;
+    PrintLine: &quot;Hello, &quot;, name, &quot;! Twice your number is &quot;, number * 2
+EndMain
+EndProgram
+</code></pre>
+<p>Typing <code>Ann</code> and <code>21</code> gives:</p>
+<pre><code class="language-text">What is your name? Enter a whole number:
+Hello, Ann! Twice your number is 42
+</code></pre>
+<p>Both prompts share one line in this capture because the input came from a file,
+so the typed text was not echoed. At a keyboard each answer appears after its prompt.</p>
+<p>To read until the input ends, use <code>getline</code> (see the next section). The loop
+differs by target.</p>
+<h3 id="writing-a-file">Writing a file</h3>
+<p>File access can fail, so the function that touches a file declares
+<code>throws &lt;io_exception&gt;</code>. In JavaScript, file operations are asynchronous, so
+the function is also marked <code>async</code> and the call is written <code>await</code>. Other
+targets ignore <code>async</code> and <code>await</code>.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideFiles
+
+BeginFunction: async void writeDemo(&lt;string&gt; filename) throws &lt;io_exception&gt;
+    ScalarDecl: &lt;ofilehandle&gt; outfile
+BeginEval: language =~ m/pl/
+    Statement: openFileWrite(outfile, filename)
+ElseEval
+    Assign: outfile = openFileWrite(filename)
+EndEval
+    Statement: printLine(&quot;first line&quot;, outfile)
+    Statement: printLine(&quot;second line&quot;, outfile)
+    Statement: close(outfile)
+EndFunction
+
+BeginMain:
+    BeginTry:
+        CanThrow: await writeDemo(&quot;guide_files_demo.txt&quot;)
+        PrintLine: &quot;Wrote the file&quot;
+    Catch: &lt;io_exception&gt; ex
+        PrintLine: &quot;Could not write the file&quot;
+    Catch: ...
+        PrintLine: &quot;Something else went wrong&quot;
+    EndTry
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">Wrote the file
+</code></pre>
+<p>The program creates <code>guide_files_demo.txt</code> with two lines. The <code>BeginEval</code>
+block is needed because Perl opens a file into an existing handle, while the
+other targets return a new handle from <code>openFileWrite</code>. Chapter 16 explains
+<code>BeginEval</code>.</p>
+<h3 id="reading-a-file-line-by-line">Reading a file line by line</h3>
+<p>Reading until the end of the file is where the targets differ most. Python
+and Swift loop with an optional line. The other targets read into a plain
+string and test the result of <code>getline</code>.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+
+BeginProgram: GuideReadFile
+
+BeginFunction: async void readDemo(&lt;string&gt; filename) throws &lt;io_exception&gt;
+    ScalarDecl: &lt;ifilehandle&gt; infile
+BeginEval: language =~ m/pl/
+    Statement: openFileRead(infile, filename)
+ElseEval
+    Assign: infile = openFileRead(filename)
+EndEval
+    ScalarDecl: &lt;int32&gt; count = 0
+BeginEval: language =~ m/py|swift/
+    ScalarDecl: &lt;string&gt;? line
+    BeginFor: getline(line, infile); line != EOF; getline(line, infile)
+        Assign: count += 1
+        PrintLine: count, &quot;: &quot;, line!
+    EndFor
+ElseEval
+    ScalarDecl: &lt;string&gt; line = &quot;&quot;
+    BeginWhile: getline(line, infile)
+        Assign: count += 1
+        Assign: line = rtrim(line)
+        PrintLine: count, &quot;: &quot;, line
+BeginEval: language =~ m/rs/
+        Statement: line.clear()
+EndEval
+    EndWhile
+EndEval
+    Statement: close(infile)
+EndFunction
+
+BeginMain:
+    BeginTry:
+        CanThrow: await readDemo(&quot;guide_files_demo.txt&quot;)
+    Catch: &lt;io_exception&gt; ex
+        PrintLine: &quot;Could not read the file&quot;
+    Catch: ...
+        PrintLine: &quot;Something else went wrong&quot;
+    EndTry
+EndMain
+EndProgram
+</code></pre>
+<pre><code class="language-text">1: first line
+2: second line
+</code></pre>
+<blockquote>
+<p><strong>Portability: files.</strong></p>
+<ul>
+<li>
+<p>Perl opens a file into an existing handle, so it needs its own branch.
+Perl also keeps the newline at the end of each line, so the example calls
+<code>rtrim(line)</code>.</p>
+</li>
+<li>
+<p>In Rust the loop clears <code>line</code> after each pass, because the Rust version
+of <code>getline</code> appends to the string.</p>
+</li>
+<li>
+<p>A file handle can be missing (the open can fail) in Swift, so the
+generator declares handles as optional types. You do not need to unwrap
+them yourself.</p>
+</li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="16-handling-language-differences">16. Handling Language Differences</h2>
+<h3 id="conditional-compilation">Conditional compilation</h3>
+<p><code>BeginEval:</code> chooses which Codegen statements to translate. The test is
+evaluated by the generator, not by the generated program, so only the chosen
+branch reaches the output.</p>
+<pre><code class="language-codegen">BeginEval: language =~ m/py|swift/
+    ... only for Python and Swift ...
+ElseIfEval: language eq &quot;cpp&quot;
+    ... only for C++ ...
+ElseEval
+    ... everything else ...
+EndEval
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>language eq &quot;cpp&quot;</code></td>
+<td>The target is exactly <code>cpp</code></td>
+</tr>
+<tr>
+<td><code>language =~ m/py|pl/</code></td>
+<td>The target matches the pattern</td>
+</tr>
+<tr>
+<td><code>language !~ m/py|swift/</code></td>
+<td>The target does not match</td>
+</tr>
+<tr>
+<td><code>UseUtils</code></td>
+<td>The pragma is set</td>
+</tr>
+<tr>
+<td><code>!UseUtils</code></td>
+<td>The pragma is not set</td>
+</tr>
+<tr>
+<td><code>MaxItems == 3</code></td>
+<td>A numeric pragma has this value</td>
+</tr>
+<tr>
+<td><code>true</code>, <code>false</code></td>
+<td>Constants</td>
+</tr>
+</tbody>
+</table>
+<p>The target codes are <code>cpp</code>, <code>java</code>, <code>js</code>, <code>pl</code>, <code>py</code>, <code>rs</code> and <code>swift</code>. A
+<code>BeginEval</code> statement starts at the left margin in the examples, but it also
+works when indented.</p>
+<h3 id="passthrough-code">Passthrough code</h3>
+<p><code>@@@...@@@</code> copies text into the output without translating it. Use it for
+something the language has no Codegen function for, together with <code>BeginEval</code>
+so that each target gets its own text.</p>
+<pre><code class="language-codegen">Pragma: UseUtils
+Pragma: MaxItems = 3
+
+BeginProgram: GuideEval
+
+BeginMain:
+    Comment: Which language was this program generated for?
+BeginEval: language eq &quot;cpp&quot;
+    PrintLine: &quot;Generated for C++&quot;
+ElseIfEval: language eq &quot;java&quot;
+    PrintLine: &quot;Generated for Java&quot;
+ElseIfEval: language eq &quot;js&quot;
+    PrintLine: &quot;Generated for JavaScript&quot;
+ElseIfEval: language eq &quot;pl&quot;
+    PrintLine: &quot;Generated for Perl&quot;
+ElseIfEval: language eq &quot;py&quot;
+    PrintLine: &quot;Generated for Python&quot;
+ElseIfEval: language eq &quot;rs&quot;
+    PrintLine: &quot;Generated for Rust&quot;
+ElseEval
+    PrintLine: &quot;Generated for Swift&quot;
+EndEval
+
+    Comment: A regular expression can group several languages
+BeginEval: language =~ m/py|pl|js/
+    PrintLine: &quot;A dynamically typed language&quot;
+ElseEval
+    PrintLine: &quot;A statically typed language&quot;
+EndEval
+
+    Comment: Pragmas can be tested too
+BeginEval: UseUtils
+    PrintLine: &quot;UseUtils is on&quot;
+EndEval
+BeginEval: MaxItems == 3
+    PrintLine: &quot;MaxItems is three&quot;
+EndEval
+
+    Comment: Passthrough code is copied into the output unchanged
+BeginEval: language eq &quot;cpp&quot;
+    Statement: @@@ cout &lt;&lt; &quot;Passthrough from C++&quot; &lt;&lt; endl @@@
+ElseIfEval: language eq &quot;java&quot;
+    Statement: @@@ System.out.println(&quot;Passthrough from Java&quot;) @@@
+ElseIfEval: language eq &quot;js&quot;
+    Statement: @@@ console.log(&quot;Passthrough from JavaScript&quot;) @@@
+ElseIfEval: language eq &quot;pl&quot;
+    Statement: @@@ print &quot;Passthrough from Perl\n&quot; @@@
+ElseIfEval: language eq &quot;py&quot;
+    Statement: @@@ print(&quot;Passthrough from Python&quot;) @@@
+ElseIfEval: language eq &quot;rs&quot;
+    Statement: @@@ println!(&quot;Passthrough from Rust&quot;) @@@
+ElseEval
+    Statement: @@@ print(&quot;Passthrough from Swift&quot;) @@@
+EndEval
+EndMain
+EndProgram
+</code></pre>
+<p>Generated for Python:</p>
+<pre><code class="language-text">Generated for Python
+A dynamically typed language
+UseUtils is on
+MaxItems is three
+Passthrough from Python
+</code></pre>
+<p>Generated for C++:</p>
+<pre><code class="language-text">Generated for C++
+A statically typed language
+UseUtils is on
+MaxItems is three
+Passthrough from C++
+</code></pre>
+<h3 id="tips-for-portable-programs">Tips for portable programs</h3>
+<ol>
+<li>
+<p><strong>Start with <code>Pragma: UseUtils</code>.</strong> Swift needs it for <code>format</code>, regular
+expressions and <code>**</code>, and many other functions rely on it.</p>
+</li>
+<li>
+<p><strong>Cast between number types</strong> with <code>double()</code>, <code>long()</code> and <code>int()</code>.</p>
+</li>
+<li>
+<p><strong>Print doubles with <code>format()</code></strong> so that every target shows the same text.</p>
+</li>
+<li>
+<p><strong>Do not depend on map order</strong>. Use <code>sortedKeys()</code>.</p>
+</li>
+<li>
+<p><strong>Use <code>toOwned()</code>, <code>ref()</code> and <code>toSlice()</code> where the examples do.</strong> They
+are needed for Rust and cost nothing elsewhere.</p>
+</li>
+<li>
+<p><strong>Return new values</strong> for numbers and strings. <code>inout</code> works for lists and
+maps in every target, but for numbers it needs C++, Perl, Rust or Swift.</p>
+</li>
+<li>
+<p><strong>Test in every target you care about.</strong></p>
+</li>
+</ol>
+<h3 id="differences-that-remain">Differences that remain</h3>
+<p>Each of these is a difference between the target languages, not a defect in
+a particular feature. Knowing them is enough to write portable programs.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number output</td>
+<td>A <code>&lt;double&gt;</code> that holds a whole number prints as <code>10.0</code> in some targets and <code>10</code> in others. <code>{0:f}</code> and <code>{0:e}</code> without a precision also differ. Use <code>format</code> with a precision.</td>
+</tr>
+<tr>
+<td>Exceptions</td>
+<td><code>exception_msg(ex)</code> includes the exception class name in some targets (see <a href="#14-errors-assertions-and-contracts">chapter 14</a>).</td>
+</tr>
+<tr>
+<td>Assertions</td>
+<td>A failed assertion stops the program in every target, but the message differs.</td>
+</tr>
+<tr>
+<td>Inheritance</td>
+<td>Rust has no class inheritance.</td>
+</tr>
+<tr>
+<td><code>inout</code> numbers</td>
+<td>Java, JavaScript and Python can't pass a number, string or boolean by reference.</td>
+</tr>
+<tr>
+<td>Names</td>
+<td>The generator restyles names, so two names can collide in one target (for example <code>MINIMUM_DEPOSIT</code> and <code>minimumDeposit()</code> in Swift).</td>
+</tr>
+<tr>
+<td>Support software</td>
+<td>Python needs <code>numpy</code> for <code>FRANGE</code>. JavaScript needs <code>sprintf-js</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="17-worked-example-a-statistics-report">17. Worked Example: A Statistics Report</h2>
+<p>This program ties the earlier chapters together. It reads numbers from the
+command line, stores them in a class, and prints a formatted report. It uses
+a pragma, a class with a list field, loops, a precondition, formatted output
+and a usage message.</p>
+<pre><code class="language-codegen">Comment: Reads numbers from the command line and prints a small statistics report.
+Pragma: UseCmdArgs
+Pragma: UseUtils
+
+BeginProgram: StatsReport
+
+BeginClass: NumberStats
+Private:
+    ListDecl: [&lt;double&gt;] values
+
+Public:
+    BeginFunction: void __INIT()
+        Assign: this.values = list()
+    EndFunction
+
+    BeginFunction: void add(&lt;double&gt; value)
+        Statement: push(values, value)
+    EndFunction
+
+    BeginFunction: &lt;int&gt; numberCount()
+        Return: int(listsize(values))
+    EndFunction
+
+    BeginFunction: &lt;double&gt; total()
+        ScalarDecl: &lt;double&gt; sum = 0.0
+        BeginFor: &lt;uint&gt; i in XRANGE(0, listsize(values))
+            Assign: sum += values[i]
+        EndFor
+        Return: sum
+    EndFunction
+
+    BeginFunction: &lt;double&gt; mean()
+        Precondition: numberCount() &gt; 0 : &quot;mean() needs at least one value&quot;
+        Return: total() / double(numberCount())
+    EndFunction
+
+    BeginFunction: &lt;double&gt; smallest()
+        ScalarDecl: &lt;double&gt; result = values[0]
+        BeginFor: &lt;uint&gt; i in XRANGE(0, listsize(values))
+            BeginIf: values[i] &lt; result
+                Assign: result = values[i]
+            EndIf
+        EndFor
+        Return: result
+    EndFunction
+
+    BeginFunction: &lt;double&gt; largest()
+        ScalarDecl: &lt;double&gt; result = values[0]
+        BeginFor: &lt;uint&gt; i in XRANGE(0, listsize(values))
+            BeginIf: values[i] &gt; result
+                Assign: result = values[i]
+            EndIf
+        EndFor
+        Return: result
+    EndFunction
+EndClass
+
+BeginMain:
+    BeginIf: program_args_equal(0)
+        PrintLine: &quot;Usage: StatsReport number [number ...]&quot;
+        Statement: exit(1)
+    EndIf
+
+    UserTypeDecl: ≤NumberStats≥ stats = new NumberStats()
+    BeginFor: &lt;uint&gt; i in IRANGE(1, ARGC)
+        Statement: stats.add(stod_w_default(program_arg(i), 0.0))
+    EndFor
+
+    PrintLine: format(&quot;{0:&lt;10s}{1:&gt;10s}&quot;, &quot;Statistic&quot;, &quot;Value&quot;)
+    PrintLine: repeatString(&quot;-&quot;, 20)
+    PrintLine: format(&quot;{0:&lt;10s}{1:&gt;10d}&quot;, &quot;Count&quot;, stats.numberCount())
+    PrintLine: format(&quot;{0:&lt;10s}{1:&gt;10.2f}&quot;, &quot;Total&quot;, stats.total())
+    PrintLine: format(&quot;{0:&lt;10s}{1:&gt;10.2f}&quot;, &quot;Mean&quot;, stats.mean())
+    PrintLine: format(&quot;{0:&lt;10s}{1:&gt;10.2f}&quot;, &quot;Smallest&quot;, stats.smallest())
+    PrintLine: format(&quot;{0:&lt;10s}{1:&gt;10.2f}&quot;, &quot;Largest&quot;, stats.largest())
+EndMain
+EndProgram
+</code></pre>
+<p>Run it with <code>./compile_and_run.sh StatsReport py 4 8.5 15 16 23 42</code>:</p>
+<pre><code class="language-text">Statistic      Value
+--------------------
+Count              6
+Total         108.50
+Mean           18.08
+Smallest        4.00
+Largest        42.00
+</code></pre>
+<p>The output is identical in all seven targets. Here is how the program works:</p>
+<ol>
+<li>
+<p><code>Pragma: UseCmdArgs</code> makes <code>ARGC</code> and <code>program_arg()</code> available.
+<code>Pragma: UseUtils</code> supplies <code>format</code> and the list functions.</p>
+</li>
+<li>
+<p><code>NumberStats</code> keeps the numbers in a private list. <code>add</code> appends to it.
+The other methods read it with index loops. The loops use <code>&lt;uint&gt;</code>
+because list indexes are unsigned, and they avoid <code>BeginForEach</code> because
+Rust visits list elements by reference.</p>
+</li>
+<li>
+<p><code>mean()</code> states a <code>Precondition</code>, which is checked when the program is
+built with <code>Pragma: DEBUG</code>.</p>
+</li>
+<li>
+<p><code>BeginMain:</code> first checks that the user supplied at least one number. If
+not, it prints a usage line and calls <code>exit(1)</code>.</p>
+</li>
+<li>
+<p>A <code>BeginFor</code> loop converts each argument with <code>stod_w_default</code>. A
+non-numeric argument counts as <code>0.0</code>. For stricter handling, use <code>stod</code>
+inside a <code>BeginTry</code> block.</p>
+</li>
+<li>
+<p><code>format</code> lines up the report. <code>{0:&lt;10s}</code> left-aligns the label and
+<code>{1:&gt;10.2f}</code> right-aligns the number with two decimals.</p>
+</li>
+</ol>
+<p>Running it with no arguments:</p>
+<pre><code class="language-text">Usage: StatsReport number [number ...]
+</code></pre>
+<h3 id="ideas-for-extending-it">Ideas for extending it</h3>
+<ul>
+<li>
+<p>Add a <code>median()</code> method. Sort a copy of the list first.</p>
+</li>
+<li>
+<p>Read the numbers from a file instead of the command line (see
+<a href="#15-input-command-line-arguments-and-files">chapter 15</a>).</p>
+</li>
+<li>
+<p>Turn the report into a function that returns a string, and print it from
+<code>BeginMain:</code>.</p>
+</li>
+</ul>
+<hr />
+<h2 id="18-where-to-go-next">18. Where to Go Next</h2>
+<ul>
+<li>
+<p>The <a href="codegen.html">Codegen Language Reference</a> describes every statement,
+including forms this guide skips: <code>BeginBlock:</code>, <code>Debug:</code>, <code>Delete:</code>,
+<code>UserTypeDecl:</code> with <code>const</code>, <code>final</code> and <code>static</code> modifiers, byte
+buffers and binary files.</p>
+</li>
+<li>
+<p>The <a href="function_ref.html">Codegen Functions Reference</a> lists the whole built-in
+library, including math, trigonometry, random numbers, character
+classification and atomics.</p>
+</li>
+<li>
+<p>Read the generated code in <code>test/</code>. It shows how each construct maps to
+each target.</p>
+</li>
+<li>
+<p>Copy a program from this guide, change it, and generate all seven targets.</p>
+</li>
+</ul>
+<h3 id="keyword-cheat-sheet">Keyword cheat sheet</h3>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Statement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Program</td>
+<td><code>BeginProgram: Name</code> ... <code>BeginMain:</code> ... <code>EndMain</code> ... <code>EndProgram</code></td>
+</tr>
+<tr>
+<td>Pragma</td>
+<td><code>Pragma: UseUtils</code></td>
+</tr>
+<tr>
+<td>Comments</td>
+<td><code>Comment: text</code>, <code>BeginComment:</code> ... <code>EndComment</code>, <code># discarded</code></td>
+</tr>
+<tr>
+<td>Variable</td>
+<td><code>ScalarDecl: &lt;int&gt; x = 1</code></td>
+</tr>
+<tr>
+<td>List</td>
+<td><code>ListDecl: [&lt;int&gt;] xs := 1, 2, 3</code></td>
+</tr>
+<tr>
+<td>Map</td>
+<td><code>MapDecl: {&lt;string&gt;|&lt;int&gt;} m</code></td>
+</tr>
+<tr>
+<td>Tuple</td>
+<td><code>TupleDecl: «&lt;int&gt;|&lt;int&gt;» t := 1, 2</code></td>
+</tr>
+<tr>
+<td>Object</td>
+<td><code>UserTypeDecl: ≤Account≥ a = new Account(args)</code></td>
+</tr>
+<tr>
+<td>Assignment</td>
+<td><code>Assign: x = x + 1</code>, <code>Assign: x += 1</code></td>
+</tr>
+<tr>
+<td>Output</td>
+<td><code>Print: a, b</code>, <code>PrintLine: a, b</code></td>
+</tr>
+<tr>
+<td>Call</td>
+<td><code>Statement: f(args)</code></td>
+</tr>
+<tr>
+<td>If</td>
+<td><code>BeginIf:</code> / <code>ElseIf:</code> / <code>Else:</code> / <code>EndIf</code></td>
+</tr>
+<tr>
+<td>Switch</td>
+<td><code>BeginSwitch:</code> / <code>Case:</code> / <code>Default:</code> / <code>EndSwitch</code></td>
+</tr>
+<tr>
+<td>Counting loop</td>
+<td><code>BeginFor: &lt;int&gt; i in XRANGE(0, n)</code> ... <code>EndFor</code></td>
+</tr>
+<tr>
+<td>Each loop</td>
+<td><code>BeginForEach: auto x in list</code> ... <code>EndForEach</code></td>
+</tr>
+<tr>
+<td>While</td>
+<td><code>BeginWhile: c</code> ... <code>EndWhile</code>, <code>BeginDoWhile:</code> ... <code>EndDoWhile: c</code></td>
+</tr>
+<tr>
+<td>Loop control</td>
+<td><code>Break:</code>, <code>Continue:</code></td>
+</tr>
+<tr>
+<td>Function</td>
+<td><code>BeginFunction: &lt;int&gt; f(&lt;int&gt; a)</code> ... <code>Return: v</code> ... <code>EndFunction</code></td>
+</tr>
+<tr>
+<td>Class</td>
+<td><code>BeginClass: Name</code> ... <code>EndClass</code>, constructor <code>__INIT</code></td>
+</tr>
+<tr>
+<td>Enum</td>
+<td><code>BeginEnum: Color := RED, GREEN</code></td>
+</tr>
+<tr>
+<td>Exceptions</td>
+<td><code>BeginTry:</code> / <code>CanThrow:</code> / <code>Catch:</code> / <code>EndTry</code>, <code>Throw:</code></td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td><code>Assertion:</code>, <code>Precondition:</code>, <code>Postcondition:</code>, <code>Invariant:</code></td>
+</tr>
+<tr>
+<td>Per-language code</td>
+<td><code>BeginEval:</code> / <code>ElseIfEval:</code> / <code>ElseEval</code> / <code>EndEval</code></td>
+</tr>
+<tr>
+<td>Raw code</td>
+<td><code>Statement: @@@ code @@@</code></td>
+</tr>
+<tr>
+<td>Unpack a tuple</td>
+<td><code>UnpackTuple: t -&gt; a, b</code></td>
+</tr>
+</tbody>
+</table>
+<p>©2026 Richard Lesh.  All rights reserved.</p>
+<p><a href="https://pureprogrammer.org/Codegen/docs/">Codegen</a> | <a href="https://pureprogrammer.org/CodegenIDE/docs/">CodgenIDE</a> | <a href="https://pureprogrammer.org">Pure Programmer</a>    | <a href="https://glowingcat.com">Glowing Cat Software</a></p>
+</body></html>

@@ -1,0 +1,21 @@
+Pragma: DEBUG
+Pragma: UseUtils
+
+BeginProgram: GuideAssertions
+
+BeginFunction: <double> reciprocal(<double> x)
+	Precondition: x != 0.0 : "x must not be zero"
+	ScalarDecl: <double> result = 1.0 / x
+	Postcondition: result != 0.0 : "result must not be zero"
+	Return: result
+EndFunction
+
+BeginMain:
+	ScalarDecl: <double> r = reciprocal(4.0)
+	Assertion: r == 0.25 : "reciprocal(4) should be 0.25"
+	PrintLine: "reciprocal(4) = ", format("{0:.2f}", r)
+
+	ScalarDecl: <double> bad = reciprocal(0.0)
+	PrintLine: "This line is never reached"
+EndMain
+EndProgram

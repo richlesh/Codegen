@@ -37,6 +37,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         hasAuto = false;
         hasSwitchOnStrings = true;
         hasFunctionDefThrows = false;
+        supportsInoutScalars = false;
         hasFunctionDefNoExcept = false;
         hasClassAccessPrefix = false;
         useFullyQualifiedMemberAccess = true;
@@ -143,6 +144,12 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         backtickStringFormat = new MessageFormat("Utils.exec(\"{0}\")");
     }
     
+    @Override
+    public String visitImplementsClause(CodegenParser.ImplementsClauseContext ctx) {
+        // JavaScript has no interfaces
+        return "";
+    }
+
     @Override
     protected String preamble() {
         StringBuilder result = new StringBuilder();
@@ -345,6 +352,8 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         TypeData type = getNodeType(ctx.anyType());
         String name = ctx.newID().getText();
         setNodeType(ctx, type);
+        fatal(ctx.isInOut != null && type.isScalarType() && !supportsInoutScalars,
+            "'inout' parameter " + name + " is a scalar. " + language + " can't pass numbers, strings or booleans by reference. Return the new value instead.");
         return applyCodeStyle(tempName(name), SymbolStyle.FunctionArgument);
     }
 
@@ -379,6 +388,10 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
             }
         }
         incrIndentLevel();
+        // A derived class constructor must call the base class constructor before using 'this'
+        if (isConstructor && getScope(1).superclass != null && !ctx.getText().contains("super(")) {
+            result.append(simpleStatement("super()"));
+        }
         for (CodegenParser.StatContext s : ctx.stat()) {
             result.append(s.accept(this));
         }
@@ -513,8 +526,12 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
         result.append("process.stdout.write(");
-        result.append(concatExprArrayAsString(ctx.expr()));
-        result.append(" + '\\n')");
+        if (ctx.expr().isEmpty()) {
+            result.append("'\\n')");
+        } else {
+            result.append(concatExprArrayAsString(ctx.expr()));
+            result.append(" + '\\n')");
+        }
         appendStatementEnd(result);
         return indent + result.toString();
     }
@@ -749,12 +766,11 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         result.append(") "); 
         appendBlockBegin(result);
         incrIndentLevel();
-        result.append(simpleStatement("process.stdout.write(String(" + info.getStyledName() + "))"));
+        if (ctx.newID() != null && !ctx.newID().getText().equals(id)) {
+            SymbolInfo info2 = addLocalSymbol(type, ctx.newID().getText(), false, null, SymbolStyle.LocalVariable);
+            result.append(simpleStatement("let " + info2.getStyledName() + " = " + info.getStyledName()));
+        }
         for (CodegenParser.StatContext s : ctx.stat()) {
-            if (ctx.newID() != null && !ctx.newID().getText().equals(id)) {
-                SymbolInfo info2 = addLocalSymbol(type, ctx.newID().getText(), false, null, SymbolStyle.LocalVariable);
-                result.append(simpleStatement("let " + info2.getStyledName() + " = " + info.getStyledName()));
-            }
             result.append(s.accept(this));
         }
         decrIndentLevel();

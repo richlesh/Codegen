@@ -1,0 +1,15 @@
+Comment: Pass-through comment appears in the generated code
+# This Codegen comment never reaches the generated code
+BeginProgram: GuideStructure
+
+ScalarDecl: const <int> MAX_COUNT = 3     # inline Codegen comment
+
+BeginComment:
+Block comments are passed through too.
+They may span several lines.
+EndComment
+
+BeginMain:
+	PrintLine: "Max count is ", MAX_COUNT
+EndMain
+EndProgram
