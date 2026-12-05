@@ -6,6 +6,7 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
+import java.util.Set;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -1447,9 +1448,32 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
 // Statements and sub-rules
 //////////////////////////////////////////////////////////////////////////////
     
+    /** Pragmas that configure the whole program (includes, globals, the main signature). */
+    private static final Set<String> PROGRAM_WIDE_PRAGMAS = Set.of(
+        UNICODE_PRAGMA, USE_UTILS_PRAGMA, USE_CMD_ARGS_PRAGMA, MAIN_RETURNS_RESULT_PRAGMA);
+
+    /**
+     * Applies program-wide pragmas written inside {@code BeginProgram:} before anything is
+     * generated. Each language's visitProgram decides its includes and globals before it
+     * visits the program's statements, so without this a pragma such as UseUnicode placed
+     * after BeginProgram: would only take effect after those decisions were made.
+     */
+    private void applyProgramWidePragmas(CodegenParser.FileContext ctx) {
+        for (CodegenParser.StatContext stat : ctx.stat()) {
+            if (!(stat instanceof CodegenParser.ProgramContext program)) continue;
+            for (CodegenParser.StatContext inner : program.stat()) {
+                if (inner instanceof CodegenParser.PragmaContext pragma
+                        && PROGRAM_WIDE_PRAGMAS.contains(pragma.name.getText())) {
+                    pragma.accept(this);
+                }
+            }
+        }
+    }
+
     @Override
     public String visitFile(CodegenParser.FileContext ctx) {
         setCurrentContext(ctx);
+        applyProgramWidePragmas(ctx);
         return preamble() +
                 visitChildren(ctx).replaceAll("\\n\\n\\n+", "\n\n").replaceFirst("^\n+", "");
     }
