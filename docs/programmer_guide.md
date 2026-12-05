@@ -153,7 +153,7 @@ garbles the Spanish line. Chapter 3 explains pragmas.
 ### Generating source code
 
 The `codegen.sh` script takes the program name (without `.src`) and a target
-code. Run it from the project root:
+language code. Run it from the project root:
 
 ```bash
 ./codegen.sh HelloWorld cpp
@@ -330,7 +330,7 @@ Chinese:    你好，世界!
 Russian:    Привет, Мир!
 ```
 
-Command-line arguments for the program go after the target code:
+Command-line arguments for the program go after the target language code:
 `./compile_and_run.sh GuideArgs py Ann Bob`.
 
 ### Folder layout
@@ -564,7 +564,7 @@ count = 43, done = true
 ```
 
 The output is the same in all seven targets. Booleans print as `true` and
-`false` and a `<char>` joins a string like any other value. If you want
+`false` and a `<char>` prints its symbol as do `string`. If you want
 `TRUE` and `FALSE` instead, wrap the boolean in `boolToString(...)`.
 
 > **Portability: mixed number types.** Rust and Swift do not convert between
@@ -1196,7 +1196,7 @@ the call, as `doubleAll(&squares)` does in the example.
 | Parameter type | Targets |
 |----------------|---------|
 | List, map | All seven |
-| Number, string, boolean | C++, Perl, Rust and Swift. Java, JavaScript and Python can't pass these by reference, so the generator stops with an error and you return the new value instead. |
+| Number, string, boolean | C++, Perl, Rust and Swift. <br>Java, JavaScript and Python can't pass these by reference, so the generator stops with an error. You should simply return the new value instead of a reference. |
 
 ### Other kinds of functions
 
@@ -1606,9 +1606,9 @@ split on spaces: ["Four", "score", "and", "seven", "years", "ago..."]
 | Function | Result |
 |----------|--------|
 | `match(s, regex)` | True if the pattern matches anywhere |
-| `findFirst(s, regex)` | List of the first match and its groups (not run) |
+| `findFirst(s, regex)` | List of the first match and its groups |
 | `findAll(s, regex)` | List of all matches |
-| `replaceFirst(s, regex, text)` | Replace the first match (not run) |
+| `replaceFirst(s, regex, text)` | Replace the first match |
 | `replaceAll(s, regex, text)` | Replace every match |
 | `split(s, regex)` | Split into a list |
 
@@ -1789,7 +1789,7 @@ size 3.0, area 9.0
 ```
 
 - Declare the parent class before the subclass.
-- Fields in the parent that the subclass needs are `Protected:`.
+- Fields in the parent that the subclass needs should be declared `Protected:`.
 - The parent constructor runs first, with no arguments. Give the parent a
   constructor that needs no arguments.
 - Rust has no class inheritance, so the Rust generator stops with the message
@@ -2084,19 +2084,17 @@ EndProgram
 Typing `Ann` and `21` gives:
 
 ```text
-What is your name? Enter a whole number:
+What is your name? Ann
+Enter a whole number: 21
 Hello, Ann! Twice your number is 42
 ```
-
-Both prompts share one line in this capture because the input came from a file,
-so the typed text was not echoed. At a keyboard each answer appears after its prompt.
 
 To read until the input ends, use `getline` (see the next section). The loop
 differs by target.
 
 ### Writing a file
 
-File access can fail, so the function that touches a file declares
+File access can fail, so any function that touches a file declares
 `throws <io_exception>`. In JavaScript, file operations are asynchronous, so
 the function is also marked `async` and the call is written `await`. Other
 targets ignore `async` and `await`.

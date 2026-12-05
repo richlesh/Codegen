@@ -211,7 +211,7 @@ mjx-container svg {
  * highlight.js language definition for the Codegen language.
  *
  * Browser / WebView: load this file after highlight.js.  It registers the
- * language as "codegen" (alias "cg"), so a fenced block such as
+ * language as "codegen" (aliases "cg" and "src"), so a fenced block such as
  *
  *     ```codegen
  *     BeginProgram: HelloWorld
@@ -368,7 +368,7 @@ mjx-container svg {
 
     return {
       name: 'Codegen',
-      aliases: ['cg'],
+      aliases: ['cg', 'src'],
       case_insensitive: false,
       keywords: {
         $pattern: /[A-Za-z_]\w*/,
@@ -410,6 +410,235 @@ mjx-container svg {
   }
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = codegen;
+  }
+})();
+
+/*
+ * highlight.js language definition for CPUSim64 assembly language.
+ *
+ * Browser / WebView: load this file after highlight.js.  It registers the
+ * language as "cpusim64" (aliases "cpusim" and "cpusim64asm"), so a fenced
+ * block such as
+ *
+ *     ```cpusim64
+ *     MAIN:  move  r1, 42
+ *            stop
+ *     ```
+ *
+ * is highlighted.
+ *
+ * Node.js:  const hljs = require('highlight.js');
+ *           hljs.registerLanguage('cpusim64', require('./cpusim64.js'));
+ *
+ * The token rules follow cpusim64/src/main/antlr4/CPUSim64.g4 and
+ * PreprocessorLexer.g4.  Mnemonics, registers, directives and preprocessor
+ * words are not case sensitive.
+ */
+(function () {
+  'use strict';
+
+  function cpusim64(hljs) {
+    // [mM][oO][vV][eE] style pattern so the rest of the definition can stay case sensitive
+    const ci = (word) => word.replace(/[a-zA-Z]/g, (c) => '[' + c.toLowerCase() + c.toUpperCase() + ']');
+    const ciAlternation = (words) =>
+      words.slice().sort((a, b) => b.length - a.length).map(ci).join('|');
+
+    // Mnemonics, including the abbreviations the assembler accepts
+    const MNEMONICS = [
+      'nop', 'debug', 'clear', 'move', 'mov', 'load', 'loa', 'store', 'sto', 'st',
+      'ldb', 'stb', 'ldcr', 'stcr', 'iret', 'pop', 'push', 'jump', 'call',
+      'return', 'ret', 'interrupt', 'int', 'stop', 'neg', 'add', 'sub', 'mult', 'mul',
+      'div', 'recip', 'compl', 'not', 'and', 'or', 'xor', 'test', 'tst', 'cmp',
+      'lshift', 'lsh', 'rshift', 'rsh', 'arshift', 'arsh', 'lrotate', 'lrot',
+      'rrotate', 'rrot', 'in', 'out', 'pack', 'pack64', 'unpack', 'unpack64', 'cas',
+      'endian', 'save', 'restore', 'rest', 'readonly'
+    ];
+
+    // Condition codes used by JUMP, CALL and MOVE
+    const CONDITIONS = [
+      'u', 'z', 'nz', 'eq', 'ne', 'n', 'lt', 'p', 'gt', 'nn', 'ge', 'np', 'le',
+      'o', 'no', 'pe', 'po'
+    ];
+
+    const DIRECTIVES = [
+      'dci', 'dcf', 'dca', 'dcb', 'dcc', 'dcw', 'dcs', 'org', 'line_begin', 'line_end',
+      'line', 'source_end', 'source', 'block_end', 'block'
+    ];
+
+    const IDENT = '[A-Za-z_$][\\w$]*';
+
+    const ESCAPE = {
+      scope: 'char.escape',
+      match: /\\(?:[0btnfr"'\\]|[uU]\{[0-9A-Fa-f]+\})/
+    };
+
+    const STRING = {
+      scope: 'string',
+      begin: /"/,
+      end: /"/,
+      illegal: /\n/,
+      contains: [ESCAPE]
+    };
+
+    const CHAR = {
+      scope: 'string',
+      begin: /'(?:\\(?:[0btnfr"'\\]|[uU]\{[0-9A-Fa-f]+\})|[^'\\\n])'/
+    };
+
+    // .line «file.asm» 12
+    const FILE_NAME = {
+      scope: 'string',
+      begin: /«/,
+      end: /»/,
+      illegal: /\n/
+    };
+
+    const NUMBER = {
+      scope: 'number',
+      relevance: 0,
+      variants: [
+        { match: /-?\b0[xX][0-9A-Fa-f]+\b/ },
+        { match: /-?\b\d+\.\d*(?:[eE][+-]?\d+)?\b/ },
+        { match: /-?\.\d+(?:[eE][+-]?\d+)?\b/ },
+        { match: /-?\b\d+(?:[eE][+-]?\d+)?\b/ }
+      ]
+    };
+
+    // ${name} and ${...} in macros and functions
+    const PLACEHOLDER = {
+      scope: 'subst',
+      match: /\$\{(?:[A-Za-z_]\w*|\.\.\.)\}/
+    };
+
+    const REGISTER = {
+      scope: 'variable.language',
+      match: new RegExp('\\b(?:[rR]\\d+|[fF]\\d+|' + ciAlternation(['sp', 'sf', 'pc', 'sr']) + ')\\b')
+    };
+
+    // JUMP z, label    CALL nz, label    MOVE ge, r1, r2, r3
+    const CONDITION = {
+      match: [
+        new RegExp('\\b(?:' + ciAlternation(['jump', 'call', 'move', 'mov']) + ')'),
+        /[ \t]+/,
+        new RegExp('(?:' + ciAlternation(CONDITIONS) + ')(?=[ \\t]*,)')
+      ],
+      scope: { 1: 'keyword', 3: 'literal' }
+    };
+
+    const MNEMONIC = {
+      scope: 'keyword',
+      begin: new RegExp('\\b(?:' + ciAlternation(MNEMONICS) + ')\\b(?![:\\w$])')
+    };
+
+    const DATA_DIRECTIVE = {
+      scope: 'built_in',
+      begin: new RegExp('\\.(?:' + ciAlternation(DIRECTIVES) + ')\\b')
+    };
+
+    // A label at the start of a line:   MAIN:   loop_1:
+    const LABEL = {
+      scope: 'symbol',
+      begin: new RegExp('^[ \\t]*' + IDENT + ':')
+    };
+
+    // #include <system/io.asm>
+    const INCLUDE = {
+      scope: 'meta',
+      begin: new RegExp('#' + ci('include') + '\\b'),
+      end: /$/,
+      contains: [
+        { scope: 'string', begin: /</, end: />/, illegal: /\n/ },
+        STRING,
+        hljs.C_LINE_COMMENT_MODE,
+        hljs.C_BLOCK_COMMENT_MODE
+      ]
+    };
+
+    // #def_func name(...)   #call name(...)   #macro NAME(...)   #def_macro NAME(...)
+    const NAMED_DIRECTIVE = {
+      match: [
+        new RegExp('#(?:' + ciAlternation(['def_function', 'define_function', 'def_func', 'define_func',
+          'def_macro', 'define_macro', 'call', 'macro']) + ')'),
+        /[ \t]+/,
+        new RegExp(IDENT)
+      ],
+      scope: { 1: 'meta', 3: 'title.function' }
+    };
+
+    // #define NAME value   #undef NAME
+    const DEFINE_DIRECTIVE = {
+      match: [
+        new RegExp('#(?:' + ciAlternation(['define', 'undef', 'ifdef', 'ifndef']) + ')'),
+        /[ \t]+/,
+        new RegExp(IDENT)
+      ],
+      scope: { 1: 'meta', 3: 'variable.constant' }
+    };
+
+    // #global NAME: .dci 0
+    const GLOBAL_DIRECTIVE = {
+      match: [new RegExp('#' + ci('global')), /[ \t]+/, new RegExp(IDENT + ':')],
+      scope: { 1: 'meta', 3: 'symbol' }
+    };
+
+    // Any other #word is a preprocessor directive:  #if_cond  #var  #export  #end_func ...
+    const PREPROCESSOR = {
+      scope: 'meta',
+      begin: /#[A-Za-z_]+/
+    };
+
+    const FUNCTION_CALL = {
+      scope: 'title.function.invoke',
+      relevance: 0,
+      begin: new RegExp('\\b' + IDENT + '(?=\\()')
+    };
+
+    const CONSTANT = {
+      scope: 'variable.constant',
+      relevance: 0,
+      match: /\b[A-Z_][A-Z0-9_]{2,}\b/
+    };
+
+    const COMPARISON = {
+      scope: 'operator',
+      relevance: 0,
+      match: /[=!<>]=|<|>/
+    };
+
+    return {
+      name: 'CPUSim64 Assembly',
+      aliases: ['cpusim', 'cpusim64asm'],
+      case_insensitive: false,
+      contains: [
+        hljs.C_LINE_COMMENT_MODE,
+        hljs.C_BLOCK_COMMENT_MODE,
+        INCLUDE,
+        NAMED_DIRECTIVE,
+        DEFINE_DIRECTIVE,
+        GLOBAL_DIRECTIVE,
+        PREPROCESSOR,
+        STRING,
+        CHAR,
+        FILE_NAME,
+        PLACEHOLDER,
+        LABEL,
+        DATA_DIRECTIVE,
+        CONDITION,
+        MNEMONIC,
+        REGISTER,
+        NUMBER,
+        FUNCTION_CALL,
+        CONSTANT,
+        COMPARISON
+      ]
+    };
+  }
+
+  if (typeof hljs !== 'undefined' && hljs.registerLanguage) {
+    hljs.registerLanguage('cpusim64', cpusim64);
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = cpusim64;
   }
 })();
 </script><script src="https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.min.js"></script><script>if(window.mermaid){mermaid.initialize({startOnLoad: false, theme: 'default'});}document.addEventListener('DOMContentLoaded', function(){if(window.mermaid){document.querySelectorAll('pre code.language-mermaid').forEach(function(el){var pre=el.parentElement;var div=document.createElement('div');div.className='mermaid';div.textContent=el.textContent;div.setAttribute('data-src',el.textContent);pre.parentElement.replaceChild(div,pre);});mermaid.run();}if(window.hljs){hljs.highlightAll();}});</script><style>/* Lightbox overlay for images and Mermaid diagrams */
@@ -925,10 +1154,18 @@ cover everything in full:</p>
 <hr />
 <h2 id="2-your-first-program-helloworld">2. Your First Program: HelloWorld</h2>
 <p>Create the file <code>src/test/resources/HelloWorld.src</code>:</p>
-<pre><code class="language-codegen">BeginProgram: HelloWorld
+<pre><code class="language-codegen">Pragma: UseUnicode
+
+BeginProgram: HelloWorld
 
 BeginMain:
-    PrintLine: &quot;Hello, World!&quot;
+    PrintLine: &quot;English:    Hello, World!&quot;
+    PrintLine: &quot;Spanish:    ¡Hola, Mundo!&quot;
+    PrintLine: &quot;French:     Bonjour, Monde!&quot;
+    PrintLine: &quot;German:     Hallo, Welt!&quot;
+    PrintLine: &quot;Japanese:   こんにちは、世界!&quot;
+    PrintLine: &quot;Chinese:    你好，世界!&quot;
+    PrintLine: &quot;Russian:    Привет, Мир!&quot;
 EndMain
 EndProgram
 </code></pre>
@@ -945,10 +1182,15 @@ name, because it becomes the class or module name in some targets.</p>
 <p><code>EndProgram</code> closes the program.</p>
 </li>
 </ul>
-<p><code>PrintLine:</code> writes its arguments followed by a newline.</p>
+<p><code>PrintLine:</code> writes its arguments followed by a newline. This program prints
+&quot;Hello, World!&quot; in seven human languages.</p>
+<p><code>Pragma: UseUnicode</code> at the top switches on Unicode output. Without it, the C++
+and Perl versions can't print non-ASCII text such as <code>¡</code>, <code>こんにちは</code> or <code>Привет</code>
+correctly. Perl, for example, prints <code>Wide character in print</code> warnings and
+garbles the Spanish line. Chapter 3 explains pragmas.</p>
 <h3 id="generating-source-code">Generating source code</h3>
 <p>The <code>codegen.sh</code> script takes the program name (without <code>.src</code>) and a target
-code. Run it from the project root:</p>
+language code. Run it from the project root:</p>
 <pre><code class="language-bash">./codegen.sh HelloWorld cpp
 ./codegen.sh HelloWorld java
 ./codegen.sh HelloWorld js
@@ -962,33 +1204,64 @@ code. Run it from the project root:</p>
 <p><strong>Python</strong> (<code>test/HelloWorld.py</code>)</p>
 <pre><code class="language-python">#!/usr/bin/env python3;
 # Begin Main
-print(&quot;Hello, World!&quot;)
+print(&quot;English:    Hello, World!&quot;)
+print(&quot;Spanish:    ¡Hola, Mundo!&quot;)
+print(&quot;French:     Bonjour, Monde!&quot;)
+print(&quot;German:     Hallo, Welt!&quot;)
+print(&quot;Japanese:   こんにちは、世界!&quot;)
+print(&quot;Chinese:    你好，世界!&quot;)
+print(&quot;Russian:    Привет, Мир!&quot;)
 </code></pre>
 <p><strong>Java</strong> (<code>test/HelloWorld.java</code>)</p>
 <pre><code class="language-java">public class HelloWorld {
 
     public static void main(String[] args) {
-        System.out.println(&quot;Hello, World!&quot;);
+        System.out.println(&quot;English:    Hello, World!&quot;);
+        System.out.println(&quot;Spanish:    ¡Hola, Mundo!&quot;);
+        System.out.println(&quot;French:     Bonjour, Monde!&quot;);
+        System.out.println(&quot;German:     Hallo, Welt!&quot;);
+        System.out.println(&quot;Japanese:   こんにちは、世界!&quot;);
+        System.out.println(&quot;Chinese:    你好，世界!&quot;);
+        System.out.println(&quot;Russian:    Привет, Мир!&quot;);
     }
 }
 </code></pre>
 <p><strong>C++</strong> (<code>test/HelloWorld.cpp</code>)</p>
 <pre><code class="language-cpp">#undef NDEBUG
 
+#include &lt;clocale&gt;
+#include &lt;codecvt&gt;
 #include &lt;iostream&gt;
 #include &lt;string&gt;
 
+std::locale utf8loc(std::locale(), new std::codecvt_utf8&lt;wchar_t&gt;);
 using namespace std;
 
 int main(int argc, char **argv) {
-    cout &lt;&lt; &quot;Hello, World!&quot; &lt;&lt; endl;
+    setlocale(LC_ALL, &quot;en_US.UTF-8&quot;);
+    wcout.imbue(utf8loc);
+    wcin.imbue(utf8loc);
+
+    wcout &lt;&lt; L&quot;English:    Hello, World!&quot; &lt;&lt; endl;
+    wcout &lt;&lt; L&quot;Spanish:    ¡Hola, Mundo!&quot; &lt;&lt; endl;
+    wcout &lt;&lt; L&quot;French:     Bonjour, Monde!&quot; &lt;&lt; endl;
+    wcout &lt;&lt; L&quot;German:     Hallo, Welt!&quot; &lt;&lt; endl;
+    wcout &lt;&lt; L&quot;Japanese:   こんにちは、世界!&quot; &lt;&lt; endl;
+    wcout &lt;&lt; L&quot;Chinese:    你好，世界!&quot; &lt;&lt; endl;
+    wcout &lt;&lt; L&quot;Russian:    Привет, Мир!&quot; &lt;&lt; endl;
     return 0;
 }
 </code></pre>
 <p><strong>JavaScript</strong> (<code>test/HelloWorld.js</code>)</p>
 <pre><code class="language-javascript">#!/usr/bin/env node;
 const main = async () =&gt; {
-    process.stdout.write(&quot;Hello, World!&quot; + '\n');
+    process.stdout.write(&quot;English:    Hello, World!&quot; + '\n');
+    process.stdout.write(&quot;Spanish:    ¡Hola, Mundo!&quot; + '\n');
+    process.stdout.write(&quot;French:     Bonjour, Monde!&quot; + '\n');
+    process.stdout.write(&quot;German:     Hallo, Welt!&quot; + '\n');
+    process.stdout.write(&quot;Japanese:   こんにちは、世界!&quot; + '\n');
+    process.stdout.write(&quot;Chinese:    你好，世界!&quot; + '\n');
+    process.stdout.write(&quot;Russian:    Привет, Мир!&quot; + '\n');
     process.exit(0);
 }
 main().catch( e =&gt; { console.error(e) } );
@@ -1001,7 +1274,16 @@ use warnings;
 
 MAIN:
 {
-    print &quot;Hello, World!\n&quot;;
+    binmode(STDOUT, &quot;:utf8&quot;);
+    binmode(STDERR, &quot;:utf8&quot;);
+    binmode(STDIN, &quot;:utf8&quot;);
+    print &quot;English:    Hello, World!\n&quot;;
+    print &quot;Spanish:    ¡Hola, Mundo!\n&quot;;
+    print &quot;French:     Bonjour, Monde!\n&quot;;
+    print &quot;German:     Hallo, Welt!\n&quot;;
+    print &quot;Japanese:   こんにちは、世界!\n&quot;;
+    print &quot;Chinese:    你好，世界!\n&quot;;
+    print &quot;Russian:    Привет, Мир!\n&quot;;
 }
 </code></pre>
 <p><strong>Rust</strong> (<code>test/HelloWorld.rs</code>)</p>
@@ -1010,7 +1292,13 @@ MAIN:
 #![allow(non_upper_case_globals)]
 
 fn main() {
-    println!(&quot;Hello, World!&quot;);
+    println!(&quot;English:    Hello, World!&quot;);
+    println!(&quot;Spanish:    ¡Hola, Mundo!&quot;);
+    println!(&quot;French:     Bonjour, Monde!&quot;);
+    println!(&quot;German:     Hallo, Welt!&quot;);
+    println!(&quot;Japanese:   こんにちは、世界!&quot;);
+    println!(&quot;Chinese:    你好，世界!&quot;);
+    println!(&quot;Russian:    Привет, Мир!&quot;);
 }
 </code></pre>
 <p><strong>Swift</strong> (<code>test/HelloWorld.swift</code>)</p>
@@ -1018,22 +1306,36 @@ fn main() {
 
 @main struct App {
     static func main() {
-        print(&quot;Hello, World!&quot;)
+        print(&quot;English:    Hello, World!&quot;)
+        print(&quot;Spanish:    ¡Hola, Mundo!&quot;)
+        print(&quot;French:     Bonjour, Monde!&quot;)
+        print(&quot;German:     Hallo, Welt!&quot;)
+        print(&quot;Japanese:   こんにちは、世界!&quot;)
+        print(&quot;Chinese:    你好，世界!&quot;)
+        print(&quot;Russian:    Привет, Мир!&quot;)
         exit(EXIT_SUCCESS)
     }
 }
 </code></pre>
-<p>One Codegen statement became idiomatic code in each language: a <code>main</code>
-function, the right output call, and the right program exit.</p>
+<p>The same seven <code>PrintLine:</code> statements became idiomatic code in each language:
+a <code>main</code> function, the right output call, and the right program exit. In C++
+and Perl, <code>UseUnicode</code> also adds the setup that makes the output UTF-8:
+<code>wcout</code> with a UTF-8 locale in C++, and <code>binmode(STDOUT, &quot;:utf8&quot;)</code> in Perl.</p>
 <h3 id="compiling-and-running">Compiling and running</h3>
 <p><code>compile_and_run.sh</code> takes the same two arguments, compiles the generated file
 if the target needs it, and runs it. It also saves the output in
 <code>test/output/HelloWorld.&lt;target&gt;.out</code>.</p>
 <pre><code class="language-bash">./compile_and_run.sh HelloWorld py
 </code></pre>
-<pre><code class="language-text">Hello, World!
+<pre><code class="language-text">English:    Hello, World!
+Spanish:    ¡Hola, Mundo!
+French:     Bonjour, Monde!
+German:     Hallo, Welt!
+Japanese:   こんにちは、世界!
+Chinese:    你好，世界!
+Russian:    Привет, Мир!
 </code></pre>
-<p>Command-line arguments for the program go after the target code:
+<p>Command-line arguments for the program go after the target language code:
 <code>./compile_and_run.sh GuideArgs py Ann Bob</code>.</p>
 <h3 id="folder-layout">Folder layout</h3>
 <table>
@@ -1149,7 +1451,7 @@ file, before <code>BeginProgram:</code>.</p>
 </tr>
 <tr>
 <td><code>UseUnicode</code></td>
-<td>Enable Unicode support (it matters for C++).</td>
+<td>Enable Unicode output. C++ and Perl need it to print non-ASCII text.</td>
 </tr>
 <tr>
 <td><code>DEBUG</code></td>
@@ -1344,7 +1646,7 @@ x, y, z = 1, 2, 3
 count = 43, done = true
 </code></pre>
 <p>The output is the same in all seven targets. Booleans print as <code>true</code> and
-<code>false</code> and a <code>&lt;char&gt;</code> joins a string like any other value. If you want
+<code>false</code> and a <code>&lt;char&gt;</code> prints its symbol as do <code>string</code>. If you want
 <code>TRUE</code> and <code>FALSE</code> instead, wrap the boolean in <code>boolToString(...)</code>.</p>
 <blockquote>
 <p><strong>Portability: mixed number types.</strong> Rust and Swift do not convert between
@@ -2014,7 +2316,7 @@ the call, as <code>doubleAll(&amp;squares)</code> does in the example.</p>
 </tr>
 <tr>
 <td>Number, string, boolean</td>
-<td>C++, Perl, Rust and Swift. Java, JavaScript and Python can't pass these by reference, so the generator stops with an error and you return the new value instead.</td>
+<td>C++, Perl, Rust and Swift. <br>Java, JavaScript and Python can't pass these by reference, so the generator stops with an error. You should simply return the new value instead of a reference.</td>
 </tr>
 </tbody>
 </table>
@@ -2484,7 +2786,7 @@ split on spaces: [&quot;Four&quot;, &quot;score&quot;, &quot;and&quot;, &quot;se
 </tr>
 <tr>
 <td><code>findFirst(s, regex)</code></td>
-<td>List of the first match and its groups (not run)</td>
+<td>List of the first match and its groups</td>
 </tr>
 <tr>
 <td><code>findAll(s, regex)</code></td>
@@ -2492,7 +2794,7 @@ split on spaces: [&quot;Four&quot;, &quot;score&quot;, &quot;and&quot;, &quot;se
 </tr>
 <tr>
 <td><code>replaceFirst(s, regex, text)</code></td>
-<td>Replace the first match (not run)</td>
+<td>Replace the first match</td>
 </tr>
 <tr>
 <td><code>replaceAll(s, regex, text)</code></td>
@@ -2691,7 +2993,7 @@ size 3.0, area 9.0
 <p>Declare the parent class before the subclass.</p>
 </li>
 <li>
-<p>Fields in the parent that the subclass needs are <code>Protected:</code>.</p>
+<p>Fields in the parent that the subclass needs should be declared <code>Protected:</code>.</p>
 </li>
 <li>
 <p>The parent constructor runs first, with no arguments. Give the parent a
@@ -3017,15 +3319,14 @@ EndMain
 EndProgram
 </code></pre>
 <p>Typing <code>Ann</code> and <code>21</code> gives:</p>
-<pre><code class="language-text">What is your name? Enter a whole number:
+<pre><code class="language-text">What is your name? Ann
+Enter a whole number: 21
 Hello, Ann! Twice your number is 42
 </code></pre>
-<p>Both prompts share one line in this capture because the input came from a file,
-so the typed text was not echoed. At a keyboard each answer appears after its prompt.</p>
 <p>To read until the input ends, use <code>getline</code> (see the next section). The loop
 differs by target.</p>
 <h3 id="writing-a-file">Writing a file</h3>
-<p>File access can fail, so the function that touches a file declares
+<p>File access can fail, so any function that touches a file declares
 <code>throws &lt;io_exception&gt;</code>. In JavaScript, file operations are asynchronous, so
 the function is also marked <code>async</code> and the call is written <code>await</code>. Other
 targets ignore <code>async</code> and <code>await</code>.</p>
