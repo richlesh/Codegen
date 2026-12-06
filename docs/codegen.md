@@ -1151,6 +1151,27 @@ To compile and run the generated code:
 ./compile_and_run.sh ProgramName cpp|java|js|pl|py|rs|swift
 ```
 
+### Notes on the generated Rust
+
+Rust is stricter than the other target languages, so the Rust generator adds a few things:
+
+- **Global variables.** A global scalar is an atomic so threads can share it: integers and
+  booleans use `AtomicIsize`, `AtomicBool` and so on, and a `<double>` is kept as its bits in an
+  `AtomicU64`. Reads use `load`, assignments `store`, and `+=`, `-=`, `&=`, `|=`, `^=` the atomic
+  `fetch_add`, `fetch_sub`, `fetch_and`, `fetch_or` and `fetch_xor`. Other compound assignments
+  such as `X *= 2` are a load and a store, which is not one atomic step. A global list or map is
+  a plain `static ref` when the program never changes it and a `Mutex` otherwise.
+- **Integer and double types.** Rust doesn't mix numeric types, so the generator adds casts
+  where they meet: list sizes (`usize`) with `<int>` (`isize`), integers stored in or combined
+  with doubles, and arguments, return values and list indexes of a different integer type.
+- **Format strings.** `format!` needs a literal format string. A constant initialized with a
+  literal is inlined; any other format string, and formats using `e` or `g`, are formatted at
+  run time by `utils::format_runtime` so the output matches the other languages.
+- **Names.** A name that is a Rust keyword, such as `move`, is written as a raw identifier
+  (`r#move`).
+- **Command line.** `args` is declared in `main` whenever the program uses its command line
+  arguments, with or without `Pragma: UseCmdArgs`.
+
 ©2026 Richard Lesh.  All rights reserved.
 
 [Codegen](https://pureprogrammer.org/Codegen/docs/) | [CodgenIDE](https://pureprogrammer.org/CodegenIDE/docs/) | [Pure Programmer](https://pureprogrammer.org)    | [Glowing Cat Software](https://glowingcat.com)

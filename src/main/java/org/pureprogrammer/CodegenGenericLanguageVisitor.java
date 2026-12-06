@@ -3195,6 +3195,10 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         return substituteMacro(ctx.existingID().getText(), ctx.expr0List().expr(), ctx);
     }
 
+    /** Lets a language adjust the generated argument text of a call to a user-defined function or method. */
+    protected void adjustFunctionArgs(CodegenParser.FunctionCallContext ctx, List<CodegenParser.ExprContext> exprs, List<String> allArgs) {
+    }
+
     /** Lets a language adjust the generated argument text before it is put into a function macro. */
     protected void adjustMacroArgs(String name, List<CodegenParser.ExprContext> exprs, List<String> allArgs) {
     }
@@ -3334,6 +3338,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             allArgs.add(arg);
             argTypes.add(type.getGenericTypeName());
         }
+        adjustFunctionArgs(ctx, ctx.expr0List().expr(), allArgs);
         SymbolInfo returnType = getSymbolInfo(name);
         if (ctx.getParent() instanceof CodegenParser.ObjectMethodAccessContext) {
             TypeData type = getNodeType(((CodegenParser.ObjectMethodAccessContext)(ctx.getParent())).object());

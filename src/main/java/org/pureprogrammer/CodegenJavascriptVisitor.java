@@ -406,6 +406,11 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         newScope("Main");
         StringBuilder result = new StringBuilder();
 
+        // On macOS stdout to a pipe is asynchronous: a program that prints a lot buffers the
+        // output in memory and loses the rest when it calls process.exit(). Blocking writes
+        // keep the output complete.
+        result.append(indent + "// Write output synchronously so none is lost when the program exits\n");
+        result.append(simpleStatement("process.stdout._handle?.setBlocking?.(true)"));
         result.append(indent + "const main = async () => ");
         appendBlockBegin(result);
         incrIndentLevel();

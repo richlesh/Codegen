@@ -503,6 +503,7 @@ use std::sync::atomic::AtomicI16;
 use std::sync::atomic::AtomicI64;
 use std::sync::atomic::AtomicIsize;
 use std::sync::atomic::AtomicU8;
+use std::sync::atomic::Ordering;
 use std::sync::atomic::{Ordering};
 
 const i:isize = 32;
@@ -522,9 +523,9 @@ fn main() {
 	let f:f64 = 32.0f64;
 	let g:f64 = 0.0f64;
 	let h:f64 = -128.0f64;
-	println!("{} {} {}", Class1_s.load(Ordering::Relaxed), Class1_t.load(Ordering::Relaxed), Class1_u.load(Ordering::Relaxed));
+	println!("{} {} {}", (Class1_s.load(Ordering::SeqCst)).load(Ordering::Relaxed), (Class1_t.load(Ordering::SeqCst)).load(Ordering::Relaxed), (Class1_u.load(Ordering::SeqCst)).load(Ordering::Relaxed));
 	println!("{} {} {} {}", i, j, k, m);
-	println!("{} {} {} {}", f, g, h, Class1_pi.load(Ordering::Relaxed));
+	println!("{} {} {} {}", f, g, h, (Class1_pi.load(Ordering::SeqCst)).load(Ordering::Relaxed));
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 #![allow(dead_code)]

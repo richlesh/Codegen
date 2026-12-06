@@ -70,7 +70,7 @@ defined(any) => <bool>
 	js:			Utils.defined({1})
 	pl:			defined({1})
 	py:			Utils.defined({1})
-	rs:			{1}.is_some()
+	rs:			({1}).is_some()
 	swift:		Utils.defined({1})
 
 # isfinite(x)
@@ -317,7 +317,7 @@ simple_message_format(<string>,...) => <string>
 # optionalToString(Optional)
 optionalToString(<optional>) => <string>
 	default:	{1}
-	rs:			{1}.as_deref().unwrap_or("<None>")
+	rs:			({1}).as_deref().unwrap_or("<None>")
 	swift:		String({1} ?? "<Nil>")
 
 # All args will be in {0}
@@ -352,7 +352,7 @@ strlen(<string>) => <int>
 	js:			Utils.cpLength({1})
 	pl:			length({1})
 	py:			len({1})
-	rs:			{1}.chars().count()
+	rs:			({1}.chars().count() as isize)
 	swift:		{1}.count
 
 # char_at(string, int)	 # int for C++ and Java, otherwise string
@@ -360,7 +360,7 @@ char_at(<string>, <int>) => <char>
 	java:		Utils.uniAt({1}, {2})
 	js:			Utils.uniAt({1}, {2})
 	pl:			substr({1}, {2}, 1)
-	rs:			{1}.chars().nth({2}).unwrap() as char
+	rs:			({1}).chars().nth(({2}) as usize).unwrap()
 	swift:		Character(Utils.substr({1}, {2}, {2} + 1))
 	default:	{1}[{2}]
 
@@ -371,7 +371,7 @@ codepoint_at(<string>, <int>) => <codepoint_t>
 	js:			Utils.cpAt({1}, {2})
 	pl:			ord(substr({1}, {2}, 1))
 	py:			ord({1}[{2}])
-	rs:			{1}.chars().nth({2}).unwrap() as u32
+	rs:			({1}).chars().nth(({2}) as usize).unwrap() as u32
 	swift:		Utils.codepoint_at({1}, {2})
 
 # substr(string, start, end)
@@ -381,7 +381,7 @@ substr(<string>, <int>, <int>) => <string>
 	js:			Utils.cpSubstr({1}, {2}, {3} - {2})
 	pl:			substr({1}, {2}, {3} - {2})
 	py:			{1}[{2}:{3}]
-	rs:         {1}.chars().skip({2}).take({3} - {2}).collect::<String>()
+	rs:         ({1}).chars().skip(({2}) as usize).take(({3} - {2}) as usize).collect::<String>()
 	swift:		Utils.substr({1}, {2}, {3})
 
 # substrByLen(string, start, length)
@@ -391,7 +391,7 @@ substrByLen(<string>, <int>, <int>) => <string>
 	js:			Utils.cpSubstr({1}, {2}, {3})
 	pl:			substr({1}, {2}, {3})
 	py:			{1}[{2}:{2} + {3}]
-	rs:         {1}.chars().skip({2}).take({3}).collect::<String>()
+	rs:         ({1}).chars().skip(({2}) as usize).take(({3}) as usize).collect::<String>()
 	swift:		Utils.substr({1}, {2}, {2} + {3})
 
 # prefix(string, count)
@@ -401,7 +401,7 @@ prefix(<string>, <int>) => <string>
 	js:			Utils.cpSubstr({1}, 0, {2})
 	pl:			substr({1}, 0, {2})
 	py:			{1}[0:{2}]
-	rs:         {1}.chars().take({2}).collect::<String>()
+	rs:         ({1}).chars().take(({2}) as usize).collect::<String>()
 	swift:		{1}.prefix({2})
 
 # right_tail(string, position)
@@ -411,7 +411,7 @@ right_tail(<string>, <int>) => <string>
 	js:			Utils.cpSubstr({1}, {2})
 	pl:			substr({1}, {2})
 	py:			{1}[{2}:]
-	rs:         {1}.chars().skip({2}).collect::<String>()
+	rs:         ({1}).chars().skip(({2}) as usize).collect::<String>()
 	swift:		Utils.substr({1}, {2})
 
 # suffix(string, count)
@@ -421,7 +421,7 @@ suffix(<string>, <int>) => <string>
 	js:			Utils.cpSubstr({1}, Utils.cpLength({1}) - {2})
 	pl:			substr({1}, -{2})
 	py:			{1}[len({1}) - {2}:]
-	rs:         {1}.chars().skip({1}.chars().count() - {2}).collect::<String>()
+	rs:         ({1}).chars().skip({1}.chars().count() - ({2}) as usize).collect::<String>()
 	swift:		{1}.suffix({2})
 #	swift:		Utils.substr({1}, {1}.count - {2})
 
@@ -433,7 +433,7 @@ find<string><codepoint_t>(<string>, <codepoint_t>) => <int>
 	js:			Utils.cpIndexOf({1}, {2})
 	pl:			index({1}, chr({2}))
 	py:			{1}.find(chr({2}))
-	rs:         utils::find_char({1}, chr({2}))
+	rs:         (utils::find_char({1}, chr({2})) as isize)
 	swift:		{1}.indexOf(Utils.chr({2}))
 
 # Find last occurrence of string
@@ -444,7 +444,7 @@ rfind<string><codepoint_t>(<string>, <codepoint_t>) => <int>
 	js:			Utils.cpLastIndexOf({1}, {2})
 	pl:			rindex({1}, chr({2}))
 	py:			{1}.rfind(chr({2}))
-	rs:         utils::rfind_char({1}, chr({2}))
+	rs:         (utils::rfind_char({1}, chr({2})) as isize)
 	swift:		{1}.lastIndexOf(Utils.chr({2}))
 
 # Find first occurrence of string
@@ -455,7 +455,7 @@ find(<string>, <string>) => <int>
 	js:			Utils.cpIndexOf({1}, {2})
 	pl:			index({1}, {2})
 	py:			{1}.find({2})
-	rs:         utils::find_str(&{1}, {2})
+	rs:         (utils::find_str(&{1}, {2}) as isize)
 	swift:		{1}.indexOf({2})
 
 # Find last occurrence of string
@@ -466,7 +466,7 @@ rfind(<string>, <string>) => <int>
 	js:			Utils.cpLastIndexOf({1}, {2})
 	pl:			rindex({1}, {2})
 	py:			{1}.rfind({2})
-	rs:         utils::rfind_str(&{1}, {2})
+	rs:         (utils::rfind_str(&{1}, {2}) as isize)
 	swift:		{1}.lastIndexOf({2})
 
 # compare(string, string)	- less than, 0 equal, + greater than
@@ -476,7 +476,7 @@ compareto(<string>, <string>) => <int>
 	js:			{1}.localeCompare({2})
 	pl:			{1} cmp {2}
 	py:			Utils.compareTo({1}, {2})
-	rs:         {1}.cmp({2}) as i32
+	rs:         ({1}).cmp({2}) as i32
 	swift:		Utils.compareTo({1}, {2})
 
 # regex(string)
@@ -582,12 +582,12 @@ join(<string>, [any]) => <string>
 	js:			{2}.join({1})
 	pl:			join({1}, @{2})
 	py:			{1}.join({2})
-	rs:			{2}.join({1})
+	rs:			({2}).join({1})
 	swift:		{2}.joined(separator: {1})
 	
 # repeat(char, count)
 repeat(<char>, <int>) => <string>
-	rs:			{1}.to_string().repeat({2} as usize)
+	rs:			({1}).to_string().repeat(({2}) as usize)
 	cpp:		string({2}, {1})
 	cppU:		wstring({2}, {1})
 	java:		{1}.repeat({2})
@@ -598,7 +598,7 @@ repeat(<char>, <int>) => <string>
 
 # repeat(string, count)
 repeatString(<string>, <int>) => <string>
-	rs:			{1}.repeat({2} as usize)
+	rs:			({1}).repeat(({2}) as usize)
 	cpp:		Utils::repeat({1}, {2})
 	cppU:		Utils::repeat({1}, {2})
 	java:		{1}.repeat({2})
@@ -768,7 +768,7 @@ getline@2(<string>, <ifilehandle>) => <bool>
 # pl keeps newline
 	pl:			{1} = <{2}>
 	py:			{1} = Utils.getline({2})
-	rs:			{2}.read_line(&mut {1}).unwrap_or(0) != 0
+	rs:			({2}).read_line(&mut {1}).unwrap_or(0) != 0
 	rsRequire:	use std::io::{BufReader, BufRead};
 # returns optional
 	swift:		{1} = {2}!.getLine()
@@ -802,7 +802,7 @@ putbyte@2(<byte>, <ofilehandleBinary>) => void
 	js:			Utils.putbyte({1}, {2})
 	pl:			print {2} chr({1})
 	py:			{2}.write({1}.to_bytes(1, byteorder='big', signed=False))
-	rs:			{2}.write_all(&[{1}])?
+	rs:			({2}).write_all(&[{1}])?
 	rsRequire:	use std::io::{Write};
 #	swift:		{2}.write(Data([{1}]))
 	swift:		{2}!.write(Data([UInt8({1})]))
@@ -856,7 +856,7 @@ fread([any], <uint>, <ifilehandleBinary>) => <uint>
 	jsRequire:	const fs = require('fs');
 	pl:			read({3}, {1}, {2})
 	py:			{3}.readinto({1})
-	rs:			{3}.read(&mut {1})?
+	rs:			({3}).read(&mut {1})?
 	rsRequire:	use std::io::{Read};
 	swift:		Utils.fread(&{1}, {2}, {3}!)
 
@@ -869,7 +869,7 @@ fwrite([any], <uint>, <ofilehandleBinary>) => <uint>
 	jsRequire:	const fs = require('fs');
 	pl:			print {3} {1}
 	py:			{3}.write({1}[0:{2}])
-	rs:			{3}.write(&{1}[..{2}])?
+	rs:			({3}).write(&{1}[..{2}])?
 	rsRequire:	use std::io::{Write};
 	swift:		try {3}!.write(contentsOf: {1}[0..<{2}])
 
@@ -939,7 +939,7 @@ printLine@2(<string>, <ofilehandle>) => void
 flush(<any>) => void
 	cpp:		{1}.flush()
 	java:		{1}.flush()
-	rs:			{1}.flush()?
+	rs:			({1}).flush()?
 	swift:		{1}!.synchronizeFile()
 	default:	
 
@@ -964,7 +964,7 @@ ord(<char>) => <codepoint_t>
 
 ord<char*>(<char*>) => <codepoint_t>
 	cpp:		int({1}[0])
-	rs:			{1}.chars().nth(0).unwrap() as u32
+	rs:			({1}).chars().nth(0).unwrap() as u32
 
 # CodePoint for first character of a string
 # ord<string>(<string>)
@@ -974,7 +974,7 @@ ord<string>(<string>) => <codepoint_t>
 	js:			{1}.codePointAt(0)
 	pl:			ord({1})
 	py:			ord({1}[0])
-	rs:			{1}.chars().nth(0).unwrap() as u32
+	rs:			({1}).chars().nth(0).unwrap() as u32
 #	swift:		{1}.unicodeScalarCodePoint()
 	swift:		Utils.ord({1})
 	
@@ -991,7 +991,7 @@ chr(<codepoint_t>) => <char>
 
 # format_char(<string>)
 format_char(<codepoint_t>) => <any>
-	rs:			{1}.to_string()
+	rs:			({1}).to_string()
 	default:	{1}
 
 # isalpha(<char>)
@@ -1005,7 +1005,7 @@ isalpha<char>(<char>) => <bool>
 	pl:			{1} =~ m/^\p{Letter}/
 	py:			{1}.isalpha()
 	swift:		{1}.isLetter
-	rs:			{1}.is_alphabetic()
+	rs:			({1}).is_alphabetic()
 
 # isalpha(<codepoint_t>)
 isalpha<codepoint_t>(<codepoint_t>) => <bool>
@@ -1030,7 +1030,7 @@ isalnum<char>(<char>) => <bool>
 	pl:			{1} =~ m/^[\p{Letter}\p{Decimal_Number}]/
 	py:			{1}.isalpha() or {1}.isdigit()
 	swift:		{1}.isLetter || {1}.isWholeNumber
-	rs:			{1}.is_alphanumeric()
+	rs:			({1}).is_alphanumeric()
 
 # isalnum(<codepoint_t>)
 isalnum<codepoint_t>(<codepoint_t>) => <bool>
@@ -1056,7 +1056,7 @@ isctrl<char>(<char>) => <bool>
 	py:			re.match("^[\x00-\x1f\x7f\u0080-\u009f]",{1})
 	pyRequire:	import re
 	swift:		CharacterSet.controlCharacters.contains({1}.unicodeScalars.first!)
-	rs:			{1}.is_control()
+	rs:			({1}).is_control()
 
 # isctrl(<codepoint_t>)
 isctrl<codepoint_t>(<codepoint_t>) => <bool>
@@ -1082,7 +1082,7 @@ isdigit<char>(<char>) => <bool>
 	pl:			{1} =~ m/^\p{Decimal_Number}/
 	py:			{1}.isdigit()
 	swift:		{1}.isWholeNumber
-	rs:			{1}.is_numeric()
+	rs:			({1}).is_numeric()
 
 # isdigit(<codepoint_t>)
 isdigit<codepoint_t>(<codepoint_t>) => <bool>
@@ -1107,7 +1107,7 @@ ispunct<char>(<char>) => <bool>
 	pl:			{1} =~ m/^\p{P}/
 	py:			(not {1}.isalpha() and not {1}.isdigit() and not {1}.isspace() and not re.match("^[\x00-\x1f\x7f\u0080-\u009f]",{1}))
 	swift:		{1}.isPunctuation
-	rs:			{1}.is_ascii_punctuation()
+	rs:			({1}).is_ascii_punctuation()
 
 # ispunct(<codepoint_t>)
 ispunct<codepoint_t>(<codepoint_t>) => <bool>
@@ -1132,7 +1132,7 @@ isspace<char>(<char>) => <bool>
 	pl:			{1} =~ m/^\p{White Space}/
 	py:			{1}.isspace()
 	swift:		{1}.isWhitespace
-	rs:			{1}.is_whitespace()
+	rs:			({1}).is_whitespace()
 
 # isspace(<codepoint_t>)
 isspace<codepoint_t>(<codepoint_t>) => <bool>
@@ -1157,7 +1157,7 @@ isupper<char>(<char>) => <bool>
 	pl:			{1} =~ m/^\p{Upper}/
 	py:			{1}.isupper()
 	swift:		{1}.isUppercase
-	rs:			{1}.is_uppercase()
+	rs:			({1}).is_uppercase()
 
 # isupper(<codepoint_t>)
 isupper<codepoint_t>(<codepoint_t>) => <bool>
@@ -1182,7 +1182,7 @@ islower<char>(<char>) => <bool>
 	pl:			{1} =~ m/^\p{Lower}/
 	py:			{1}.islower()
 	swift:		{1}.isLowercase
-	rs:			{1}.is_lowercase()
+	rs:			({1}).is_lowercase()
 
 # islower(<codepoint_t>)
 islower<codepoint_t>(<codepoint_t>) => <bool>
@@ -1227,7 +1227,7 @@ toupper<string>(<string>) => <string>
 	js:			{1}.toUpperCase()
 	pl:			uc({1})
 	py:			{1}.upper()
-	rs:			{1}.to_uppercase()
+	rs:			({1}).to_uppercase()
 	swift:		{1}.uppercased()
 
 # tolower(<char>)
@@ -1261,7 +1261,7 @@ tolower<string>(<string>) => <string>
 	js:			{1}.toLowerCase()
 	pl:			lc({1})
 	py:			{1}.lower()
-	rs:			{1}.to_lowercase()
+	rs:			({1}).to_lowercase()
 	swift:		{1}.lowercased()
 
 # stoi(<string>) throws number_format_exception
@@ -1271,7 +1271,7 @@ stoi(<string>) => <int32>
 	js:			Utils.stoi({1})
 	pl:			Utils::stoi({1})
 	py:			int({1})
-	rs:			{1}.trim().parse::<i32>()
+	rs:			({1}).trim().parse::<i32>()
 	swift:		Utils.stoi({1})
 
 # stol(<string>) throws number_format_exception
@@ -1281,7 +1281,7 @@ stol(<string>) => <int64>
 	js:			Utils.stoi({1})
 	pl:			Utils::stoi({1})
 	py:			int({1})
-	rs:			{1}.trim().parse::<i64>()
+	rs:			({1}).trim().parse::<i64>()
 	swift:		Utils.stol({1})
 
 # stod(<string>) throws number_format_exception
@@ -1291,14 +1291,14 @@ stod(<string>) => <double>
 	js:			Utils.stod({1})
 	pl:			Utils::stod({1})
 	py:			float({1})
-	rs:			{1}.trim().parse::<f64>()
+	rs:			({1}).trim().parse::<f64>()
 	swift:		Utils.stod({1})
 
 # stoi_w_default(<string>, <int>)
 stoi_w_default(<string>, <int>) => <int>
 	cpp:		Utils::stoiWithDefault({1}, {2})
 	pl:			Utils::stoiWithDefault({1}, {2})
-	rs:			{1}.trim().parse::<i32>().unwrap_or({2})
+	rs:			({1}).trim().parse::<i32>().unwrap_or({2})
 	swift:		Int32({1}) ?? {2}
 	default:	Utils.stoiWithDefault({1}, {2})
 
@@ -1307,7 +1307,7 @@ stol_w_default(<string>, <long>) => <long>
 	cpp:		Utils::stolWithDefault({1}, {2})
 	java:		Utils.stolWithDefault({1}, {2})
 	pl:			Utils::stoiWithDefault({1}, {2})
-	rs:			{1}.trim().parse::<i64>().unwrap_or({2})
+	rs:			({1}).trim().parse::<i64>().unwrap_or({2})
 	swift:		Int64({1}) ?? {2}
 	default:	Utils.stoiWithDefault({1}, {2})
 
@@ -1315,7 +1315,7 @@ stol_w_default(<string>, <long>) => <long>
 stod_w_default(<string>, <double>) => <double>
 	cpp:		Utils::stodWithDefault({1}, {2})
 	pl:			Utils::stodWithDefault({1}, {2})
-	rs:			{1}.trim().parse::<f64>().unwrap_or({2})
+	rs:			({1}).trim().parse::<f64>().unwrap_or({2})
 	swift:		Double({1}) ?? {2}
 	default:	Utils.stodWithDefault({1}, {2})
 
@@ -1324,7 +1324,7 @@ ltrim(<string>) => <string>
 	cpp:		Utils::ltrim({1})
 	pl:			Utils::ltrim({1})
 	py:			{1}.lstrip()
-	rs:			{1}.trim_start().to_string()
+	rs:			({1}).trim_start().to_string()
 	default:	Utils.ltrim({1})
 
 # rtrim(<string>)
@@ -1332,7 +1332,7 @@ rtrim(<string>) => <string>
 	cpp:		Utils::rtrim({1})
 	pl:			Utils::rtrim({1})
 	py:			{1}.rstrip()
-	rs:			{1}.trim_end().to_string()
+	rs:			({1}).trim_end().to_string()
 	default:	Utils.rtrim({1})
 
 # trim(<string>)
@@ -1340,21 +1340,21 @@ trim(<string>) => <string>
 	cpp:		Utils::trim({1})
 	pl:			Utils::trim({1})
 	py:			{1}.strip()
-	rs:			{1}.trim().to_string()
+	rs:			({1}).trim().to_string()
 	default:	Utils.trim({1})
 
 # isempty(<string>)
 isempty(<string>) => <bool>
 	cpp:		{1}.empty()
 	pl:			Utils::isEmpty({1})
-	rs:			{1}.is_empty()
+	rs:			({1}).is_empty()
 	default:	Utils.isEmpty({1})
 
 # isblank(<string>)
 isblank(<string>) => <bool>
 	cpp:		Utils::isBlank({1})
 	pl:			Utils::isBlank({1})
-	rs:			{1}.trim().is_empty()
+	rs:			({1}).trim().is_empty()
 	default:	Utils.isBlank({1})
 
 # buffer_get(<byte_buffer>, <uint>) => <byte>
@@ -1379,7 +1379,7 @@ abs(<int>) => <int>
 	pl:			abs({1})
 	py:			abs({1})
 	pyRequire:	import math
-	rs:			{1}.abs()
+	rs:			({1}).abs()
 	swift:		abs({1})
 
 # acos(x)
@@ -1392,7 +1392,7 @@ acos(<double>) => <double>
 	plRequire:	use Math::Trig qw(acos);
 	py:			math.acos({1})
 	pyRequire:	import math
-	rs:			{1}.acos()
+	rs:			({1}).acos()
 	swift:		acos({1})
 
 # acosh(<double>)
@@ -1405,7 +1405,7 @@ acosh(<double>) => <double>
 	plRequire:	use Math::Trig qw(acosh);
 	py:			math.acosh({1})
 	pyRequire:	import math
-	rs:			{1}.acosh()
+	rs:			({1}).acosh()
 	swift:		acosh({1})
 
 # asin(x)
@@ -1418,7 +1418,7 @@ asin(<double>) => <double>
 	plRequire:	use Math::Trig qw(asin);
 	py:			math.asin({1})
 	pyRequire:	import math
-	rs:			{1}.asin()
+	rs:			({1}).asin()
 	swift:		asin({1})
 
 # asinh(x)
@@ -1431,7 +1431,7 @@ asinh(<double>) => <double>
 	plRequire:	use Math::Trig qw(asinh);
 	py:			math.asinh({1})
 	pyRequire:	import math
-	rs:			{1}.asinh()
+	rs:			({1}).asinh()
 	swift:		asinh({1})
 
 # atan(x)
@@ -1444,7 +1444,7 @@ atan(<double>) => <double>
 	plRequire:	use Math::Trig qw(atan);
 	py:			math.atan({1})
 	pyRequire:	import math
-	rs:			{1}.atan()
+	rs:			({1}).atan()
 	swift:		atan({1})
 
 # atan2(y, x)
@@ -1456,7 +1456,7 @@ atan2(<double>, <double>) => <double>
 	pl:			atan2({1}, {2})
 	py:			math.atan2({1}, {2})
 	pyRequire:	import math
-	rs:			{1}.atan2({2})
+	rs:			({1}).atan2({2})
 	swift:		atan2({1}, {2})
 
 # atanh(x)
@@ -1469,7 +1469,7 @@ atanh(<double>) => <double>
 	plRequire:	use Math::Trig qw(atanh);
 	py:			math.atanh({1})
 	pyRequire:	import math
-	rs:			{1}.atanh()
+	rs:			({1}).atanh()
 	swift:		atanh({1})
 
 # ceil(x)
@@ -1482,7 +1482,7 @@ ceil(<double>) => <double>
 	plRequire:	use POSIX qw(ceil);
 	py:			math.ceil({1})
 	pyRequire:	import math
-	rs:			{1}.ceil()
+	rs:			({1}).ceil()
 	swift:		ceil({1})
 
 # cos(x)
@@ -1494,7 +1494,7 @@ cos(<double>) => <double>
 	pl:			cos({1})
 	py:			math.cos({1})
 	pyRequire:	import math
-	rs:			{1}.cos()
+	rs:			({1}).cos()
 	swift:		cos({1})
 
 # cosh(x)
@@ -1507,7 +1507,7 @@ cosh(<double>) => <double>
 	plRequire:	use Math::Trig qw(cosh);
 	py:			math.cosh({1})
 	pyRequire:	import math
-	rs:			{1}.cosh()
+	rs:			({1}).cosh()
 	swift:		cosh({1})
 
 # exp(x)
@@ -1519,7 +1519,7 @@ exp(<double>) => <double>
 	pl:			exp({1})
 	py:			math.exp({1})
 	pyRequire:	import math
-	rs:			{1}.exp()
+	rs:			({1}).exp()
 	swift:		exp({1})
 
 # fabs(x)
@@ -1531,7 +1531,7 @@ fabs(<double>) => <double>
 	pl:			abs({1})
 	py:			abs({1})
 	pyRequire:	import math
-	rs:			{1}.abs()
+	rs:			({1}).abs()
 	swift:		fabs({1})
 
 # floor(x)
@@ -1544,7 +1544,7 @@ floor(<double>) => <double>
 	plRequire:	use POSIX qw(floor);
 	py:			math.floor({1})
 	pyRequire:	import math
-	rs:			{1}.floor()
+	rs:			({1}).floor()
 	swift:		floor({1})
 
 # fmax(x, y)
@@ -1556,7 +1556,7 @@ fmax(<double>, <double>) => <double>
 	pl:			max({1}, {2})
 	plRequire:	use List::Util qw(min max);
 	py:			max({1}, {2})
-	rs:			{1}.max({2})
+	rs:			({1}).max({2})
 	swift:		fmax({1}, {2})
 
 # fmin(x, y)
@@ -1568,7 +1568,7 @@ fmin(<double>, <double>) => <double>
 	pl:			min({1}, {2})
 	plRequire:	use List::Util qw(min max);
 	py:			min({1}, {2})
-	rs:			{1}.min({2})
+	rs:			({1}).min({2})
 	swift:		fmin({1}, {2})
 
 # log(x)
@@ -1580,7 +1580,7 @@ log(<double>) => <double>
 	pl:			log({1})
 	py:			math.log({1})
 	pyRequire:	import math
-	rs:			{1}.ln()
+	rs:			({1}).ln()
 	swift:		log({1})
 
 # log10(x)
@@ -1593,7 +1593,7 @@ log10(<double>) => <double>
 	plRequire:	use POSIX qw(log10);
 	py:			math.log10({1})
 	pyRequire:	import math
-	rs:			{1}.log10()
+	rs:			({1}).log10()
 	swift:		log10({1})
 
 # max(x, y)
@@ -1605,7 +1605,7 @@ max(<int>, <int>) => <int>
 	pl:			max({1}, {2})
 	plRequire:	use List::Util qw(min max);
 	py:			max({1}, {2})
-	rs:			{1}.max({2})
+	rs:			({1}).max({2})
 	swift:		max({1}, {2})
 
 # min(x, y)
@@ -1617,7 +1617,7 @@ min(<int>, <int>) => <int>
 	pl:			min({1}, {2})
 	plRequire:	use List::Util qw(min max);
 	py:			min({1}, {2})
-	rs:			{1}.min({2})
+	rs:			({1}).min({2})
 	swift:		min({1}, {2})
 
 # pow(x, pow)
@@ -1629,7 +1629,7 @@ pow(<double>, <double>) => <double>
 	pl:			(({1}) ** ({2}))
 	py:			math.pow({1}, {2})
 	pyRequire:	import math
-	rs:			{1}.powf({2})
+	rs:			({1}).powf({2})
 	swift:		pow({1}, {2})
 
 # clock_millis()
@@ -1685,7 +1685,7 @@ round(<double>) => <double>
 	plRequire:	use POSIX qw(floor);
 	py:			round({1})
 	pyRequire:	import math
-	rs:			{1}.round()
+	rs:			({1}).round()
 	swift:		round({1})
 
 # sin(x)
@@ -1697,7 +1697,7 @@ sin(<double>) => <double>
 	pl:			sin({1})
 	py:			math.sin({1})
 	pyRequire:	import math
-	rs:			{1}.sin()
+	rs:			({1}).sin()
 	swift:		sin({1})
 
 # sinh(x)
@@ -1710,7 +1710,7 @@ sinh(<double>) => <double>
 	plRequire:	use Math::Trig qw(sinh);
 	py:			math.sinh({1})
 	pyRequire:	import math
-	rs:			{1}.sinh()
+	rs:			({1}).sinh()
 	swift:		sinh({1})
 
 # sqrt(x)
@@ -1722,7 +1722,7 @@ sqrt(<double>) => <double>
 	pl:			sqrt({1})
 	py:			math.sqrt({1})
 	pyRequire:	import math
-	rs:			{1}.sqrt()
+	rs:			({1}).sqrt()
 	swift:		sqrt({1})
 
 # tan(x)
@@ -1735,7 +1735,7 @@ tan(<double>) => <double>
 	plRequire:	use Math::Trig qw(tan);
 	py:			math.tan({1})
 	pyRequire:	import math
-	rs:			{1}.tan()
+	rs:			({1}).tan()
 	swift:		tan({1})
 
 # tanh(x)
@@ -1748,7 +1748,7 @@ tanh(<double>) => <double>
 	plRequire:	use Math::Trig qw(tanh);
 	py:			math.tanh({1})
 	pyRequire:	import math
-	rs:			{1}.tanh()
+	rs:			({1}).tanh()
 	swift:		tanh({1})
 
 # trunc(x)
@@ -1761,7 +1761,7 @@ trunc(<double>) => <double>
 	plRequire:	use POSIX qw(ceil floor);
 	py:			math.trunc({1})
 	pyRequire:	import math
-	rs:			{1}.trunc()
+	rs:			({1}).trunc()
 	swift:		trunc({1})
 
 #list() Typecast to empty list
@@ -1787,7 +1787,7 @@ isEmptyList([any]) => <bool>
 	js:			({1}.length == 0)
 	pl:			(scalar({1}) == 0)
 	py:			not {1}
-	rs:			{1}.is_empty()
+	rs:			({1}).is_empty()
 	swift:		{1}.isEmpty
 	
 isEmptyList[any]*([any]*) => <bool>
@@ -1801,7 +1801,7 @@ listContains([any], <any>) => <bool>
 	js:			{1}.includes({2})
 	pl:			{2} ~~ {1}
 	py:			{2} in {1}
-	rs:			{1}.contains(&{2})
+	rs:			({1}).contains(&{2})
 	swift:		{1}.contains({2})
 
 listContains[any]*<any>([any]*, <any>) => <bool>
@@ -1814,7 +1814,7 @@ push([any], any) => void
 	js:			{1}.push({2})
 	pl:			push(@{{1}}, {2})
 	py:			{1}.append({2})
-	rs:			{1}.push({2})
+	rs:			({1}).push({2})
 	swift:		{1}.append({2})
 
 push[any]*any([any]*, any) => void
@@ -1827,7 +1827,7 @@ pop([any]) => any
 	js:			{1}.pop()
 	pl:			pop(@{{1}})
 	py:			{1}.pop()
-	rs:			{1}.pop().unwrap()
+	rs:			({1}).pop().unwrap()
 	swift:		{1}.removeLast()
 
 pop[any]*([any]*) => any
@@ -1840,7 +1840,7 @@ peek([any]) => any
 	js:			{1}[{1}.length - 1]
 	pl:			$\{1}[-1]
 	py:			{1}[-1]
-	rs:			{1}.peek().unwrap()
+	rs:			({1}).peek().unwrap()
 	swift:		{1}.last!
 
 peek[any]*([any]*) => any
@@ -1853,7 +1853,7 @@ shift([any]) => any
 	js:			{1}.shift()
 	pl:			shift(@{{1}})
 	py:			{1}.pop(0)
-	rs:			{1}.remove(0)
+	rs:			({1}).remove(0)
 	swift:		{1}.removeFirst()
 
 shift[any]*([any]*) => any
@@ -1866,7 +1866,7 @@ unshift([any], any) => void
 	js:			{1}.unshift({2})
 	pl:			unshift(@{{1}}, {2})
 	py:			{1}.insert(0,{2})
-	rs:			{1}.insert(0,{2})
+	rs:			({1}).insert(0,{2})
 	swift:		{1}.insert({2}, at: 0)
 
 unshift[any]*any([any]*, any) => void
@@ -1879,7 +1879,7 @@ peek_front([any]) => any
 	js:			{1}[0]
 	pl:			$\{1}[0]
 	py:			{1}[0]
-	rs:			{1}.first().unwrap()
+	rs:			({1}).first().unwrap()
 	swift:		{1}.first!
 
 front[any]*([any]*) => any
@@ -1892,7 +1892,7 @@ front([any]) => any
 	js:			{1}[0]
 	pl:			$\{1}[0]
 	py:			{1}[0]
-	rs:			{1}.first().unwrap()
+	rs:			({1}).first().unwrap()
 	swift:		{1}.first!
 
 front[any]*([any]*) => any
@@ -1905,7 +1905,7 @@ back([any]) => any
 	js:			{1}[{1}.length - 1]
 	pl:			$\{1}[-1]
 	py:			{1}[-1]
-	rs:			{1}.last().unwrap()
+	rs:			({1}).last().unwrap()
 	swift:		{1}.last!
 
 back[any]*([any]*) => any
@@ -1918,7 +1918,7 @@ clearList([any]) => void
 	js:			{1}.length = 0
 	pl:			splice ({1})
 	py:			{1}.clear()
-	rs:			{1}.clear()
+	rs:			({1}).clear()
 	swift:		{1}.removeAll()
 
 clearList[any]*([any]*) => void
@@ -1931,7 +1931,7 @@ sort([any]) => [any]
 	js:			Array.from({1}).sort()
 	pl:			[sort @{1}]
 	py:			sorted({1})
-	rs:			{ let mut v = {1}.to_vec(); v.sort(); v }
+	rs:			{ let mut v = ({1}).to_vec(); v.sort(); v }
 	swift:		{1}.sorted()
 
 #sortNumeric([any]) sort a list
@@ -1941,7 +1941,7 @@ sortNumeric([any]) => [any]
 	js:			Array.from({1}).sort((a,b) => a-b)
 	pl:			[sort { $a <=> $b } @{1}]
 	py:			sorted({1}, key = float)
-	rs:			{ let mut v = {1}.to_vec(); v.sort_by(|a, b| a.partial_cmp(b).unwrap()); v }
+	rs:			{ let mut v = ({1}).to_vec(); v.sort_by(|a, b| a.partial_cmp(b).unwrap()); v }
 	swift:		{1}.sorted()
 
 # boolToString(b)
@@ -1994,7 +1994,7 @@ isEmptyMap({any}) => <bool>
 	js:			Utils.isEmpty({1})
 	pl:			!scalar(%{1})
 	py:			not {1}
-	rs:			{1}.is_empty()
+	rs:			({1}).is_empty()
 	swift:		{1}.isEmpty
 
 isEmptyMap{any}*({any}*) => <bool>
@@ -2007,7 +2007,7 @@ mapContains({any}, any) => <bool>
 	js:			{1}.has({2})
 	pl:			exists {1}->{{2}}
 	py:			({2} in {1}.keys())
-	rs:			{1}.contains_key({2})
+	rs:			({1}).contains_key({2})
 	swift:		{1}.keys.contains({2})
 
 mapContains{any}*any({any}*, any) => <bool>
@@ -2020,7 +2020,7 @@ mapRemove({any}, any) => void
 	js:			{1}.delete({2})
 	pl:			delete({1}->{{2}})
 	py:			Utils.mapRemove({1}, {2})
-	rs:			{1}.remove({2})
+	rs:			({1}).remove({2})
 	swift:		{1}.removeValue(forKey: {2})
 
 mapRemove{any}*any({any}*, any) => void
@@ -2054,7 +2054,7 @@ sortedKeys({any}) => {any}
 	pl:			[sort keys({1})]
 	py:			sorted({1}.keys())
 #	py:			Utils.sortList(list({1}.keys()))
-	rs:			{ let mut k: Vec<_> = {1}.keys().cloned().collect(); k.sort(); k }
+	rs:			{ let mut k: Vec<_> = ({1}).keys().cloned().collect(); k.sort(); k }
 	swift:		{1}.keys.sorted()
 
 sortedKeys{any}*({any}*) => {any}*
@@ -2067,7 +2067,7 @@ sortedNumericKeys({any}) => {any}
 	js:			Array.from({1}.keys()).sort((a,b) => a-b)
 	pl:			[sort { $a <=> $b } keys({1})]
 	py:			sorted({1}.keys(), key = int)
-	rs:			{ let mut k: Vec<_> = {1}.keys().cloned().collect(); k.sort_by(|a, b| a.partial_cmp(b).unwrap()); k }
+	rs:			{ let mut k: Vec<_> = ({1}).keys().cloned().collect(); k.sort_by(|a, b| a.partial_cmp(b).unwrap()); k }
 	swift:		{1}.keys.sorted()
 
 sortedNumericKeys{any}*({any}*) => {any}*
@@ -2108,7 +2108,7 @@ enumToString(≤any≥) => <string>
 	pl:			Utils::enumToString({1})
 	java:		{1}.name()
 	py:			{1}.name
-	rs:			{1}.name().to_string()
+	rs:			({1}).name().to_string()
 	swift:		{1}.name
 	default:	{1}
 
@@ -2119,7 +2119,7 @@ enumToInt@1(≤any≥) => <int>
 	js:			{1}
 	pl:			{1}->ordinal
 	py:			{1}.value
-	rs:			{1}.into()
+	rs:			({1}).into()
 	swift:		{1}.rawValue
 
 # enumToInt(≤any≥, any)	Convert enumeration constant to integer
@@ -2297,7 +2297,7 @@ close<ofilehandleBinary>(<ofilehandleBinary>) => void
 
 #deepCopy(<string>) => <string>
 deepCopy<string>(<string>) => <string>
-	rs:			{1}.clone()
+	rs:			({1}).clone()
 	default:	{1}
 
 # deepCopy([any])
@@ -2306,7 +2306,7 @@ deepCopy[any]([any]) => [any]
 	js:			Utils.deepCopy({1})
 	py:			copy.deepcopy({1})
 	pyRequire:	import copy
-	rs:			{1}.clone()
+	rs:			({1}).clone()
 	default:	{1}
 
 # deepCopy([any]*)
@@ -2333,7 +2333,7 @@ deepCopy{any}({any}) => {any}
 	js:			Utils.deepCopy({1})
 	py:			copy.deepcopy({1})
 	pyRequire:	import copy
-	rs:			{1}.clone()
+	rs:			({1}).clone()
 	default:	{1}
 
 # deepCopy({any}*)
@@ -2356,7 +2356,7 @@ deepCopy«any»(«any») => «any»
 	js:			Utils.deepCopy({1})
 	py:			copy.deepcopy({1})
 	pyRequire:	import copy
-	rs:			{1}.clone()
+	rs:			({1}).clone()
 	default:	{1}
 
 # deepCopy(«any»*)
@@ -2379,12 +2379,12 @@ shallowCopy«any»*(«any»*) => «any»*
 
 # toOwned(string slice)
 toOwned(<char*>) => <string>
-	rs:			{1}.to_string()
+	rs:			({1}).to_string()
 	default:	{1}
 
 # toSlice(string)
 toSlice(<string>) => <char*>
-	rs:			{1}.as_str()
+	rs:			({1}).as_str()
 	default:	{1}
 
 # ref(any)
@@ -2394,7 +2394,7 @@ ref(any) => any
 
 # as_ref(any)
 as_ref(any) => any
-	rs:			{1}.as_ref()
+	rs:			({1}).as_ref()
 	default:	{1}
 
 # mutref(any)
@@ -2414,13 +2414,13 @@ some(any) => any
 
 # unwrap(any)
 unwrap(any) => any
-	rs:			{1}.unwrap()
+	rs:			({1}).unwrap()
 	swift:		{1}!
 	default:	{1}
 
 # unwrapRust(any)
 unwrapRust(any) => any
-	rs:			{1}.unwrap()
+	rs:			({1}).unwrap()
 	default:	{1}
 
 # unwrapSwift(any)
@@ -2430,7 +2430,7 @@ unwrapSwift(any) => any
 
 # unwrapResult(any)
 unwrapResult(any) => any
-	rs:			{1}.unwrap()
+	rs:			({1}).unwrap()
 	default:	{1}
 
 # todo()
@@ -2440,31 +2440,31 @@ todo() => void
 
 # loadAtomic(<any>) => <any>
 loadAtomic(<any>) => <any>
-	rs: 		{1}.load(Ordering::Relaxed)
+	rs: 		({1}).load(Ordering::Relaxed)
 	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1}
 
 # storeAtomic(<any>, <any>) => old
 storeAtomic(<any>, <any>) => <any>
-	rs: 		{1}.store({2}, Ordering::Relaxed)
+	rs: 		({1}).store({2}, Ordering::Relaxed)
 	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1} = {2}
 
 # addAtomic(<any>, <any>) => old
 addAtomic(<any>, <any>) => <any>
-	rs: 		{1}.fetch_add({2}, Ordering::Relaxed)
+	rs: 		({1}).fetch_add({2}, Ordering::Relaxed)
 	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1} = {1} + {2}
 
 # subAtomic(<any>, <any>) => old
 subAtomic(<any>, <any>) => <any>
-	rs: 		{1}.fetch_sub({2}, Ordering::Relaxed)
+	rs: 		({1}).fetch_sub({2}, Ordering::Relaxed)
 	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1} = {1} - {2}
 
 # cmpAndSwapAtomic(<any>, old, new) => old
 cmpAndSwapAtomic(<any>, <any>, <any>) => <any>
-	rs: 		{1}.compare_and_swap({2}, {3}, Ordering::Relaxed)
+	rs: 		({1}).compare_and_swap({2}, {3}, Ordering::Relaxed)
 	rsRequire:	use std::sync::atomic::{Ordering};
 # this return the wrong value
 	default:	{1} = {2}

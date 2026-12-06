@@ -6,6 +6,8 @@ function testfunc(i) {
 	const j = Math.sqrt(i);
 	return j;
 }
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	let i = 3.0;
 	i = testfunc(i);
@@ -49,6 +51,8 @@ class ClassOneTwo {
 		return this.aStringMember;
 	}
 }
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	let abcDef = func1AndFunc2(326, true);
 	process.stdout.write(abcDef + '\n');
@@ -76,6 +80,8 @@ main().catch( e => { console.error(e) } );
  * multi-line
  * comment
  *****************************************************************************/
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	process.stdout.write("Hello" + '\n');
 	process.exit(0);
@@ -102,6 +108,8 @@ const DaysOfWeek = Object.freeze({
 	SATURDAY: 5,
 	SUNDAY: 6
 });
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	process.stdout.write(Utils.intToEnum(ColorRedGreenBlue, ColorRedGreenBlue.GREEN_BLUE) + '\n');
 	let value = ColorRedGreenBlue.GREEN_BLUE;
@@ -133,6 +141,8 @@ const main = async () => {
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< EvalTest
 #!/usr/bin/env node;
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	process.stdout.write("True Eval" + '\n');
 	process.stdout.write("2" + '\n');
@@ -144,6 +154,8 @@ const main = async () => {
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< FileTest
 #!/usr/bin/env node;
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	process.stdout.write("Hello" + '\n');
 	process.exit(0);
@@ -151,6 +163,8 @@ const main = async () => {
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< ForEachTest
 #!/usr/bin/env node;
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	const v = [1, 2, 3, 4];
 	const s = "Hello";
@@ -168,6 +182,8 @@ const main = async () => {
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< ForTest
 #!/usr/bin/env node;
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	let i;
 	for (i = 0; i <= 10; ++i) {
@@ -202,6 +218,8 @@ function func1(a, b) {
 function func2(s) {
 	return [s, "!"].join('');
 }
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	let a = func1(326, true);
 	process.stdout.write(a + '\n');
@@ -234,6 +252,8 @@ function func1(f) {
 		process.stdout.write("Equal" + '\n');
 	}
 }
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	let f = 32.0;
 	func1(f);
@@ -264,6 +284,8 @@ class Class1 {
 		this.#mc = new List(1, 5, 9);
 	}
 }
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	let a = Array(16).fill(null);
 	a.push(10);
@@ -327,6 +349,8 @@ class Class1 {
 		this.#e = new Map();
 	}
 }
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	let ma = new Map();
 	ma.set("red", 1);
@@ -356,6 +380,8 @@ main().catch( e => { console.error(e) } );
 #!/usr/bin/env node;
 const i = 32;
 const j = -64;
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	const b = true;
 	const B = false;
@@ -387,6 +413,8 @@ class Class1 {
 	static t = 326;
 	static u = 3261963;
 }
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	const f = 32.0;
 	const g = 0.0;
@@ -440,6 +468,8 @@ function func3(s) {
 			break;
 	}
 }
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	let i = 1;
 	func1(i);
@@ -473,6 +503,8 @@ function testfunc(i) {
 	}
 	return Math.sqrt(i);
 }
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	let i = 3.0;
 	try {
@@ -510,6 +542,8 @@ class Class1 {
 		this.#d = [326, 1.618, "goodbye"];
 	}
 }
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	const c = Utils.deepCopy(SC);
 	const d = [326, 1.618, "goodbye"];
@@ -527,6 +561,8 @@ const main = async () => {
 main().catch( e => { console.error(e) } );
 <<<<<<<<<<<<<<<<<<<< WhileTest
 #!/usr/bin/env node;
+// Write output synchronously so none is lost when the program exits
+process.stdout._handle?.setBlocking?.(true);
 const main = async () => {
 	let i = 10;
 	while (i > 0) {

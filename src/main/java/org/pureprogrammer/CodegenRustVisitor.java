@@ -118,7 +118,11 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         stdRequires = Stream.of(new Object[][] { 
             { "utils::", UTILS_IMPORT},
             { "RegexBuilder::", "use regex::{RegexBuilder};"},
-            { "error::", "use std::{error};"}
+            { "error::", "use std::{error};"},
+            // File handle types can appear in signatures without a call that opens a file
+            { "<File>", "use std::fs::{File};"},
+            { "BufReader<", "use std::io::{BufReader};"},
+            { "BufWriter<", "use std::io::{BufWriter};"}
         }).collect(Collectors.toMap(data -> (String) data[0], data -> (String) data[1]));
 
         varReplacements = Stream.of(new Object[][] {
@@ -153,6 +157,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         lazyStatics.clear();
         globalAtomics.clear();
         mutexGlobals.clear();
+        atomicGlobals.clear();
     }
 
     public String tempName(String s) {
@@ -356,7 +361,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         String expr = "";
         if (scalarInitType.isDefined()) {
             if (ctx.expr() != null) {
-                expr = ctx.expr().accept(this);
+                expr = coerceInteger(ctx.expr(), ctx.expr().accept(this), scalarInitType, true);
                 TypeData exprType = getNodeType(ctx.expr());
                 if (scalarInitType.isOwnedStringType() && !exprType.isOwnedStringType() && !expr.equals("None")) {
                     if (isStringAppendTarget(ctx, ctx.newID().getText())) {
@@ -442,32 +447,34 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                     }
                 }
             } else {
-                // static mut GLOBAL_DATA: AtomicUsize = AtomicUsize::new(0);
+                // static GLOBAL_DATA: AtomicUsize = AtomicUsize::new(0);
+                // An f64 is kept as its bit pattern in an AtomicU64, since Rust has no AtomicF64.
                 String type = ctx.scalarType().accept(this);
                 scalarInitType = getNodeType(ctx.scalarType());
-                String atomicType = "Atomic" + type.substring(0, 1).toUpperCase() + type.substring(1);
+                boolean isDouble = scalarInitType.isDoubleType();
+                String atomicType = isDouble ? "AtomicU64" : "Atomic" + type.substring(0, 1).toUpperCase() + type.substring(1);
                 for (int i = 0; i < ctx.scalarInit().size(); ++i) {
                     SymbolInfo info = addLocalSymbol(scalarInitType, ctx.scalarInit(i).newID().accept(this),
                         true, null, scalarInitIsMember ? SymbolStyle.Member : SymbolStyle.LocalVariable);
-                    if (i != 0) result.append("\n");
-                    result.append("static ");
-                    if (isClass && isStatic) {
-                        result.append(info.getCompositeWithScopeStyledName());
+                    StringBuilder decl = new StringBuilder();
+                    String declName = isClass && isStatic ? info.getCompositeWithScopeStyledName() : info.getStyledName();
+                    atomicGlobals.put(declName, isDouble ? "f64" : "int");
+                    decl.append("static ").append(declName).append(':').append(atomicType)
+                            .append(" = ").append(atomicType).append("::new(");
+                    String init;
+                    if (ctx.scalarInit(i).expr() != null) {
+                        init = ctx.scalarInit(i).expr().accept(this);
+                        TypeData initType = getNodeType(ctx.scalarInit(i).expr());
+                        if (isDouble && initType != null && initType.isIntegerType())
+                            init = "(" + init + ") as f64";
                     } else {
-                        result.append(info.getStyledName());
+                        init = scalarInitType.isBooleanType() ? "false" : isDouble ? "0.0" : "0";
                     }
-                    result.append(':');
-                    result.append(atomicType);
-                    result.append(" = ");
-                    result.append(atomicType);
-                    result.append("::new(");
-                    if (ctx.scalarInit(i).expr() != null)
-                        result.append(ctx.scalarInit(i).expr().accept(this));
-                    else
-                        result.append(scalarInitType.isBooleanType() ? "false" : "0");
-                    result.append(");");
-                    globalAtomics.add(result.toString());
+                    decl.append(isDouble ? "f64::to_bits(" + init + ")" : init);
+                    decl.append(");");
+                    globalAtomics.add(decl.toString());
                 }
+                requires.add("use std::sync::atomic::Ordering;");
                 requires.add("use std::sync::atomic::" + atomicType + ";");
             }
             return "";
@@ -525,6 +532,13 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         String init = null;
         if (ctx.exprList() != null) {
             initList = ctx.exprList().accept(this);
+            if (scalarInitType.isListType() && scalarInitType.getSubtype(1).isDoubleType()) {
+                // Rust won't put integer values in a Vec<f64>
+                TypeData element = scalarInitType.getSubtype(1);
+                initList = ctx.exprList().expr().stream()
+                        .map(e -> coerceInteger(e, e.accept(this), element, true))
+                        .collect(Collectors.joining(", "));
+            }
             TypeData initType = getNodeType(ctx.exprList().expr(0));
 //            if (listType.getSubtype(1).isStringType() && !initType.isOwnedStringType())
 //            	listType = new TypeData(null, this, "Vec<&str>", "[<char*>]");
@@ -1216,6 +1230,15 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             }
         }
         String result = ctx.expr().accept(this);
+        // Rust won't return a different integer type than the function declares
+        for (org.antlr.v4.runtime.ParserRuleContext p = ctx.getParent(); p != null; p = p.getParent()) {
+            if (p instanceof CodegenParser.SharedFunctionDefContext) {
+                CodegenParser.ReturnTypeContext rt = ((CodegenParser.SharedFunctionDefContext) p).returnType();
+                if (rt.VOID() == null)
+                    result = coerceInteger(ctx.expr(), result, new TypeData(getAnyType(rt.anyType()), this), true);
+                break;
+            }
+        }
         // Returning a String field would move it out of the object, so return a copy
         if (getNodeType(ctx.expr()).isOwnedStringType() && result.matches("self\\.\\w+")) {
             result = result + ".clone()";
@@ -1246,11 +1269,14 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         }
         appendBlockBegin(result);
         incrIndentLevel();
-        if (pragmaDefined(USE_CMD_ARGS_PRAGMA)) {
+        String body = visitChildren(ctx);
+        // The command line macros (program_arg, program_args_*, ARGC) read args, so declare it
+        // whenever main uses it, not only with Pragma: UseCmdArgs
+        if (pragmaDefined(USE_CMD_ARGS_PRAGMA) || Pattern.compile("(?<![\\w.])args(\\.len\\(\\)|\\[)").matcher(body).find()) {
         	result.append(simpleStatement("let args: Vec<String> = env::args().collect()"));
         	requires.add("use std::env;");
         }
-        result.append(visitChildren(ctx));
+        result.append(body);
         if (mainReturnsResult) {
             result.append(indent + "Ok(())\n");
         }
@@ -1265,6 +1291,43 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 // Lazy Statics are used to implement class variables since they are not supported in Rust
     protected static List<String> lazyStatics = new ArrayList<>();
     protected static List<String> globalAtomics = new ArrayList();
+    /**
+     * Global and class-static scalars, declared as atomics so threads can share them, by
+     * generated name: "int" for integers and bool, "f64" for doubles kept as AtomicU64 bits.
+     */
+    protected static Map<String, String> atomicGlobals = new HashMap<>();
+    private static final String SEQ_CST = "Ordering::SeqCst";
+
+    /** Returns the atomic kind ("int" or "f64") of a static scalar, or null for other symbols. */
+    private String atomicKind(SymbolInfo info) {
+        if (info == null || info.isStatic == null || !info.isStatic || !info.getTypeData().isScalarType()) return null;
+        String kind = atomicGlobals.get(info.getCompositeWithScopeStyledName());
+        return kind != null ? kind : atomicGlobals.get(info.getStyledName());
+    }
+
+    /** Code that reads an atomic global. */
+    private static String atomicLoad(String name, String kind) {
+        String load = name + ".load(" + SEQ_CST + ")";
+        return "f64".equals(kind) ? "f64::from_bits(" + load + ")" : load;
+    }
+
+    /** Code that assigns to an atomic global: a store, an atomic fetch_* update, or a load then store. */
+    private String atomicAssign(String name, String kind, String op, String rhs, CodegenParser.ExprContext rhsExpr) {
+        boolean isDouble = "f64".equals(kind);
+        TypeData rhsType = getNodeType(rhsExpr);
+        if (isDouble && rhsType != null && rhsType.isIntegerType())
+            rhs = "(" + rhs + ") as f64";
+        if (op.equals("="))
+            return name + ".store(" + (isDouble ? "f64::to_bits(" + rhs + ")" : rhs) + ", " + SEQ_CST + ")";
+        Map<String, String> fetchOps = Map.of("+=", "fetch_add", "-=", "fetch_sub",
+                "&=", "fetch_and", "|=", "fetch_or", "^=", "fetch_xor");
+        if (!isDouble && fetchOps.containsKey(op))
+            return name + "." + fetchOps.get(op) + "(" + rhs + ", " + SEQ_CST + ")";
+        String binOp = op.substring(0, op.length() - 1);
+        String value = atomicLoad(name, kind) + " " + binOp + " " + rhs;
+        return name + ".store(" + (isDouble ? "f64::to_bits(" + value + ")" : value) + ", " + SEQ_CST + ")";
+    }
+
     /** Styled names of global lists, maps, tuples and objects the program changes; declared Mutex<T>. */
     protected static Set<String> mutexGlobals = new TreeSet<>();
 
@@ -1368,6 +1431,53 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 allArgs.set(1, allArgs.get(1) + ".to_string()");
             }
         }
+        // Rust won't pass one integer type where a builtin expects another, e.g. an isize to chr()
+        List<String> argTypes = new ArrayList<>();
+        for (CodegenParser.ExprContext e : exprs) {
+            TypeData t = getNodeType(e);
+            argTypes.add(t == null ? UNDEFINED : t.getGenericTypeName());
+        }
+        MacrodefFileVisitor.MacroDef def = findMacroDef(name, argTypes);
+        if (def == null || def.formalArgTypes == null) return;
+        for (int i = 0; i < exprs.size() && i < def.formalArgTypes.length; ++i) {
+            String formal = def.formalArgTypes[i];
+            if (formal == null || "...".equals(formal) || !formal.startsWith("<")) break;
+            TypeData formalType = new TypeData(formal, this);
+            TypeData argType = getNodeType(exprs.get(i));
+            // A usize argument is left alone: the Rust macros use <int> arguments as indexes
+            if (formalType.isIntegerType() && argType != null && !"usize".equals(argType.getActualTypeName()))
+                allArgs.set(i, coerceInteger(exprs.get(i), allArgs.get(i), formalType, true));
+        }
+    }
+
+    /** Rust won't pass one integer type for a parameter declared as another, so cast integer arguments. */
+    @Override
+    protected void adjustFunctionArgs(CodegenParser.FunctionCallContext ctx, List<CodegenParser.ExprContext> exprs, List<String> allArgs) {
+        org.antlr.v4.runtime.ParserRuleContext root = ctx;
+        while (root != null && !(root instanceof CodegenParser.ProgramContext)) root = root.getParent();
+        if (root == null) return;
+        Map<String, CodegenParser.SharedFunctionDefContext> functions = new HashMap<>();
+        collectFunctions(root, functions);
+        CodegenParser.SharedFunctionDefContext def = functions.get(ctx.existingID().getText());
+        if (def == null || def.argDeclList() == null) return;
+        List<CodegenParser.ArgDeclClauseContext> params = def.argDeclList().argDeclClause();
+        for (int i = 0; i < exprs.size() && i < params.size() && i < allArgs.size(); ++i) {
+            if (params.get(i).isInOut != null) continue;
+            TypeData paramType = new TypeData(params.get(i).anyType(), this);
+            if (paramType.isIntegerType())
+                allArgs.set(i, coerceInteger(exprs.get(i), allArgs.get(i), paramType, true));
+        }
+    }
+
+    /** Drops parentheses the Rust macros put around a simple argument before a cast: (i) as usize -> i as usize. */
+    @Override
+    public Tuple.T2<String, String> substituteMacro(String name, List<CodegenParser.ExprContext> exprs, org.antlr.v4.runtime.ParserRuleContext ctx) {
+        Tuple.T2<String, String> result = super.substituteMacro(name, exprs, ctx);
+        if (result == null || result.first() == null) return result;
+        String text = result.first().replaceAll("\\(([A-Za-z_][\\w.]*|\\d+)\\) as ", "$1 as ")
+                // and before a method call: (x).floor() -> x.floor(), but keep (a / b).floor()
+                .replaceAll("(?<![\\w!?])\\(([A-Za-z_][\\w.:]*(?:\\(\\))?|\\d+(?:\\.\\d+)?(?:f64)?|\"(?:[^\"\\\\]|\\\\.)*\")\\)\\.", "$1.");
+        return new Tuple.T2<>(text, result.second());
     }
 
     @Override
@@ -1775,6 +1885,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         } else {
             info = getSymbolInfo(loopVar);
         }
+        TypeData counterType = info == null ? null : info.getTypeData();
+        initExpr = coerceInteger(ctx.range().expr(0), initExpr, counterType, true);
         result.append(indent);
         if (loopVarType != null) {
         	result.append("let mut ");
@@ -1793,7 +1905,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         result.append(info.getStyledName());
         String step = ctx.range().expr(2) == null ? 
         	("FRANGE".equals(rangeType) ? "1.0" : "1") : 
-        	ctx.range().expr(2).accept(this);
+        	coerceInteger(ctx.range().expr(2), ctx.range().expr(2).accept(this), counterType, true);
         if (step.charAt(0) == '-') {
             if ("IRANGE".equals(rangeType)) {
             	result.append(" >= ");
@@ -1807,7 +1919,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             	result.append(" < ");
             }
         }
-        result.append(ctx.range().expr(1).accept(this));
+        result.append(coerceInteger(ctx.range().expr(1), ctx.range().expr(1).accept(this), counterType, false));
         result.append(" ");
         appendBlockBegin(result);
         incrIndentLevel();
@@ -2195,6 +2307,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         SymbolInfo varInfo = getSymbolInfo(ctx.existingID().getText());
         if (varInfo != null && inoutScalarArgs.contains(varInfo))
             result = "*" + result;
+        String kind = atomicKind(varInfo);
+        if (kind != null && !(ctx.getParent() instanceof CodegenParser.VariableLValueContext))
+            result = atomicLoad(result, kind);
         if (ctx.forceUnwrap != null)
             result += ".unwrap()";
         return result;
@@ -2235,10 +2350,13 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         if (info == null)
             info = getSymbolInfoByFullyQualifiedName(names.toArray(new String[0]));
         if (info != null && info.isStatic() && !nodetype.isEnumType()) {
-            if (!nodetype.isNumberType()) {
+            String kind = atomicKind(info);
+            if (!nodetype.isNumberType() && kind == null) {
                 result = "*" + result;
             }
             result = result.replaceAll("::", "_");
+            if (kind != null && !(ctx.getParent() instanceof CodegenParser.StaticMemberAccessLValueContext))
+                result = atomicLoad(result, kind);
         }
         return result;
     }
@@ -2417,6 +2535,21 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     public String visitAssignExpr(CodegenParser.AssignExprContext ctx) {
         setCurrentContext(ctx);
         String op = ctx.getChild(1).getText();
+        SymbolInfo target = null;
+        if (ctx.lvalue() instanceof CodegenParser.VariableLValueContext) {
+            target = getSymbolInfo(((CodegenParser.VariableLValueContext) ctx.lvalue()).variable().existingID().getText());
+        } else if (ctx.lvalue() instanceof CodegenParser.StaticMemberAccessLValueContext) {
+            List<String> names = ((CodegenParser.StaticMemberAccessLValueContext) ctx.lvalue()).staticMemberAccess()
+                    .existingID().stream().map(e -> e.getText()).collect(Collectors.toList());
+            target = names.size() == 2 ? getSymbolInfo(names.get(1), names.get(0)) : null;
+        }
+        String atomic = atomicKind(target);
+        if (atomic != null) {
+            String name = ctx.lvalue().accept(this);
+            String rhs = coerceInteger(ctx.expr(), ctx.expr().accept(this), target.getTypeData(), true);
+            setNodeType(ctx, target.getTypeData());
+            return atomicAssign(name, atomic, op, rhs, ctx.expr());
+        }
         String op1 = ctx.getChild(0).accept(this);
         String op2 = ctx.expr().accept(this);
         TypeData opType1 = getNodeType(ctx.getChild(0));
@@ -2449,6 +2582,11 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 result.append(op2);
                 result.append(")");
                 return result.toString();
+            } else if (!op.startsWith("<<") && !op.startsWith(">>") && opType1 != null && opType1.isIntegerType()) {
+                // Rust won't assign or combine different integer types; cast the right side
+                String coerced = coerceInteger(ctx.expr(), op2, opType1, true);
+                if (!coerced.equals(op2))
+                    return op1 + " " + op + " " + coerced;
             }
             return super.visitAssignExpr(ctx);
         }
@@ -2497,22 +2635,70 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String visitFormat(CodegenParser.FormatContext ctx) {
         setNodeType(ctx, "<string>");
+        CodegenParser.ExprContext fmt = ctx.expr(0);
+        // format! needs a string literal, so use the literal a constant was initialized with
+        CodegenParser.StringContext literal = fmt instanceof CodegenParser.StringContext
+                ? (CodegenParser.StringContext) fmt : constantStringLiteral(fmt);
         StringBuilder result = new StringBuilder();
+        // Rust's {:e} prints 1.5e2 rather than 1.5e+02 and it has no general (g) format, so
+        // those formats, like formats known only at run time, use utils::format_runtime
+        String literalText = literal == null ? null : literal.accept(this);
+        if (literalText != null && Pattern.compile("\\{\\d*:[^}]*[eEgG]}").matcher(literalText).find()) {
+            result.append("utils::format_runtime(").append(literalText).append(", &[");
+            appendFormatRuntimeArgs(ctx, result);
+            return result.toString();
+        }
+        if (literal == null) {
+            // Format string known only at run time
+            result.append("utils::format_runtime(&").append(fmt.accept(this)).append(", &[");
+            appendFormatRuntimeArgs(ctx, result);
+            return result.toString();
+        }
         result.append("format!(");
-        boolean first = true;
-        for (CodegenParser.ExprContext s : ctx.expr()) {
-            String arg = s.accept(this);
-            if (!first) result.append(", ");
-            else {
-                if (s instanceof CodegenParser.StringContext) {
-                    arg = arg.replaceAll(":?[cdDfFgGs]}", "}");
-                }
-            }
-            result.append(arg);
-            first = false;
+        // {0:f} without a precision means 6 decimal places, as in C and Python
+        result.append(literalText.replaceAll("(\\{\\d*:[^}.]*)[fF]}", "$1.6}").replaceAll(":?[cdDfFgGs]}", "}"));
+        for (int i = 1; i < ctx.expr().size(); ++i) {
+            result.append(", ");
+            result.append(ctx.expr(i).accept(this));
         }
         result.append(")");
         return result.toString();
+    }
+
+    /** Appends the arguments of format() as a utils::format_runtime argument list: &a, &(b + 1)]) */
+    private void appendFormatRuntimeArgs(CodegenParser.FormatContext ctx, StringBuilder result) {
+        for (int i = 1; i < ctx.expr().size(); ++i) {
+            String arg = ctx.expr(i).accept(this);
+            if (i != 1) result.append(", ");
+            result.append(arg.matches("[\\w.]+(\\[[^\\]]*\\])?") ? "&" + arg : "&(" + arg + ")");
+        }
+        result.append("])");
+    }
+
+    /** If expr names a constant initialized with a string literal, returns that literal. */
+    private CodegenParser.StringContext constantStringLiteral(CodegenParser.ExprContext expr) {
+        if (!(expr instanceof CodegenParser.VariableRValueContext)) return null;
+        String name = ((CodegenParser.VariableRValueContext) expr).variable().existingID().getText();
+        org.antlr.v4.runtime.ParserRuleContext root = expr;
+        while (root != null && !(root instanceof CodegenParser.ProgramContext)) root = root.getParent();
+        return root == null ? null : findConstantString(root, name);
+    }
+
+    private CodegenParser.StringContext findConstantString(org.antlr.v4.runtime.tree.ParseTree node, String name) {
+        if (node instanceof CodegenParser.ScalarDeclContext) {
+            CodegenParser.ScalarDeclContext decl = (CodegenParser.ScalarDeclContext) node;
+            if (decl.isFinal != null || decl.isFinalOpt != null) {
+                for (CodegenParser.ScalarInitContext init : decl.scalarInit()) {
+                    if (init.newID().getText().equals(name) && init.expr() instanceof CodegenParser.StringContext)
+                        return (CodegenParser.StringContext) init.expr();
+                }
+            }
+        }
+        for (int i = 0; i < node.getChildCount(); ++i) {
+            CodegenParser.StringContext found = findConstantString(node.getChild(i), name);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     @Override
@@ -2663,6 +2849,168 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
+    /** Rust keywords that a Codegen name can collide with; they are written as raw identifiers (r#move). */
+    private static final Set<String> RUST_KEYWORDS = new HashSet<>(Arrays.asList(
+            "as", "break", "const", "continue", "else", "enum", "extern", "fn", "for", "if", "impl",
+            "in", "let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return", "static",
+            "struct", "trait", "type", "unsafe", "use", "where", "while", "async", "await", "dyn",
+            "abstract", "become", "box", "do", "final", "macro", "override", "priv", "typeof",
+            "unsized", "virtual", "yield", "try", "gen"));
+
+    @Override
+    public String applyCodeStyle(String id, SymbolStyle style) {
+        String result = super.applyCodeStyle(id, style);
+        return RUST_KEYWORDS.contains(result) ? "r#" + result : result;
+    }
+
+    /** Rust integer widths used to pick the common type of two integer operands. */
+    private static final Map<String, Integer> INTEGER_RANK = Map.of(
+            "i8", 1, "u8", 1, "i16", 2, "u16", 2, "i32", 3, "u32", 3,
+            "isize", 4, "usize", 4, "i64", 5, "u64", 5);
+
+    /** True for an integer literal (optionally negated or in parentheses), which Rust types from context. */
+    private static boolean isIntegerLiteral(CodegenParser.ExprContext e) {
+        if (e instanceof CodegenParser.IntegerContext || e instanceof CodegenParser.HexIntegerContext) return true;
+        if (e instanceof CodegenParser.ParenthesisContext)
+            return isIntegerLiteral(((CodegenParser.ParenthesisContext) e).expr());
+        if (e instanceof CodegenParser.UnaryOpsContext && e.getChild(0).getText().equals("-"))
+            return isIntegerLiteral(((CodegenParser.UnaryOpsContext) e).expr());
+        return false;
+    }
+
+    /** Casts generated code to a Rust type, adding parentheses so the cast and any following operator parse. */
+    private static String castTo(String code, String rustType) {
+        if (code.matches("[A-Za-z_][\\w.]*(\\(\\))?"))
+            return "(" + code + " as " + rustType + ")";
+        return "((" + code + ") as " + rustType + ")";
+    }
+
+    /**
+     * Rust doesn't mix integer types in arithmetic, comparisons or bitwise operators. When both
+     * operands are integers of different Rust types, casts one so they match: a usize (list and
+     * map sizes) takes the other operand's type, otherwise the narrower operand is widened.
+     * Integer literals take their type from the other operand, so they're never cast.
+     * Returns the two operands and the common type, or null when nothing needs to change.
+     */
+    private Tuple.T3<String, String, TypeData> unifyIntegerOperands(CodegenParser.ExprContext e1, String s1,
+            CodegenParser.ExprContext e2, String s2) {
+        TypeData t1 = getNodeType(e1), t2 = getNodeType(e2);
+        if (t1 == null || t2 == null || !t1.isIntegerType() || !t2.isIntegerType()) return null;
+        String a1 = t1.getActualTypeName(), a2 = t2.getActualTypeName();
+        boolean lit1 = isIntegerLiteral(e1), lit2 = isIntegerLiteral(e2);
+        if (lit1 && lit2) return null;
+        if (lit1) return new Tuple.T3<>(s1, s2, t2);
+        if (lit2) return new Tuple.T3<>(s1, s2, t1);
+        if (a1.equals(a2) || !INTEGER_RANK.containsKey(a1) || !INTEGER_RANK.containsKey(a2)) return null;
+        boolean castFirst;
+        if (a1.equals("usize")) castFirst = true;
+        else if (a2.equals("usize")) castFirst = false;
+        else castFirst = INTEGER_RANK.get(a1) < INTEGER_RANK.get(a2);
+        return castFirst ? new Tuple.T3<>(castTo(s1, a2), s2, t2) : new Tuple.T3<>(s1, castTo(s2, a1), t1);
+    }
+
+    /**
+     * Casts an integer expression to the target integer type when their Rust types differ, e.g.
+     * a usize list size stored in an isize variable. Integer literals are left alone.
+     * @param bare true when the result stands alone (an initializer or right side of an
+     *             assignment), so the cast needs no outer parentheses
+     */
+    private String coerceInteger(CodegenParser.ExprContext e, String code, TypeData target, boolean bare) {
+        TypeData t = getNodeType(e);
+        if (target != null && t != null && target.isDoubleType() && t.isIntegerType())
+            return toDouble(e, code);
+        if (target == null || t == null || !target.isIntegerType() || !t.isIntegerType() || isIntegerLiteral(e))
+            return code;
+        String to = target.getActualTypeName(), from = t.getActualTypeName();
+        if (to.equals(from) || !INTEGER_RANK.containsKey(to) || !INTEGER_RANK.containsKey(from))
+            return code;
+        if (!bare) return castTo(code, to);
+        if (code.matches("[A-Za-z_][\\w.]*(\\(\\))?")) return code + " as " + to;
+        return "(" + code + ") as " + to;
+    }
+
+    /**
+     * Converts an integer expression to f64, which Rust requires when it is combined with or
+     * stored in a double: a decimal literal gets an f64 suffix (2 -> 2f64), anything else a cast.
+     */
+    private String toDouble(CodegenParser.ExprContext e, String code) {
+        if (code.matches("-?\\d+")) return code + "f64";
+        return castTo(code, "f64");
+    }
+
+    /** Builds "op1 op op2" for a binary operator, unifying integer operand types for Rust. */
+    private String integerBinaryOp(org.antlr.v4.runtime.ParserRuleContext ctx, CodegenParser.ExprContext e1,
+            String op, CodegenParser.ExprContext e2, boolean resultIsBool) {
+        String s1 = e1.accept(this), s2 = e2.accept(this);
+        TypeData t1 = getNodeType(e1), t2 = getNodeType(e2);
+        // Rust won't combine f64 with an integer
+        if (t1 != null && t2 != null && t1.isDoubleType() && t2.isIntegerType()) s2 = toDouble(e2, s2);
+        else if (t1 != null && t2 != null && t2.isDoubleType() && t1.isIntegerType()) s1 = toDouble(e1, s1);
+        Tuple.T3<String, String, TypeData> unified = unifyIntegerOperands(e1, s1, e2, s2);
+        if (unified != null) {
+            s1 = unified.first();
+            s2 = unified.second();
+        }
+        if (resultIsBool)
+            setNodeType(ctx, "<bool>");
+        else if (unified != null)
+            setNodeType(ctx, unified.third());
+        else if (t1 != null && t2 != null && t1.isIntegerType()
+                && (t2.isCharType() || (t2.isIntegerType() && t1.getActualTypeName().equals(t2.getActualTypeName()))))
+            setNodeType(ctx, t1);   // keep e.g. u32 rather than widening to isize
+        else if (t1 != null && t2 != null && t2.isIntegerType() && t1.isCharType())
+            setNodeType(ctx, t2);
+        else if (t1 != null && t2 != null)
+            setNodeType(ctx, t1, t2);
+        else
+            setNodeType(ctx, undefinedType);
+        return s1 + ' ' + op + ' ' + s2;
+    }
+
+    @Override
+    public String visitAddOps(CodegenParser.AddOpsContext ctx) {
+        setCurrentContext(ctx);
+        String result = integerBinaryOp(ctx, ctx.expr(0), ctx.getChild(1).getText(), ctx.expr(1), false);
+        TypeData opType1 = getNodeType(ctx.expr(0));
+        TypeData opType2 = getNodeType(ctx.expr(1));
+        precondition(opType1.isNumberType() && opType2.isNumberType(), "Addition/Subtraction operands must be numbers not " + opType1 + " and " + opType2);
+        return result;
+    }
+
+    @Override
+    public String visitComparisonOps(CodegenParser.ComparisonOpsContext ctx) {
+        setCurrentContext(ctx);
+        String result = integerBinaryOp(ctx, ctx.expr(0), ctx.getChild(1).getText(), ctx.expr(1), true);
+        TypeData opType1 = getNodeType(ctx.expr(0));
+        TypeData opType2 = getNodeType(ctx.expr(1));
+        precondition(opType1.isNumberType() && opType2.isNumberType(), "Comparison operands must be numbers not " + opType1 + " and " + opType2);
+        return result;
+    }
+
+    @Override
+    public String visitEquivalenceOps(CodegenParser.EquivalenceOpsContext ctx) {
+        setCurrentContext(ctx);
+        return integerBinaryOp(ctx, ctx.expr(0), ctx.getChild(1).getText(), ctx.expr(1), true);
+    }
+
+    @Override
+    public String visitBitwiseAnd(CodegenParser.BitwiseAndContext ctx) {
+        setCurrentContext(ctx);
+        return integerBinaryOp(ctx, ctx.expr(0), "&", ctx.expr(1), false);
+    }
+
+    @Override
+    public String visitBitwiseOr(CodegenParser.BitwiseOrContext ctx) {
+        setCurrentContext(ctx);
+        return integerBinaryOp(ctx, ctx.expr(0), "|", ctx.expr(1), false);
+    }
+
+    @Override
+    public String visitBitwiseXor(CodegenParser.BitwiseXorContext ctx) {
+        setCurrentContext(ctx);
+        return integerBinaryOp(ctx, ctx.expr(0), "^", ctx.expr(1), false);
+    }
+
     @Override
     public String visitMultOps(CodegenParser.MultOpsContext ctx) {
         setCurrentContext(ctx);
@@ -2673,6 +3021,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         TypeData opType2 = getNodeType(ctx.expr(1));
         precondition(opType1.isNumberType() && opType2.isNumberType(), "Multiplication/Division/Mod operands must be numbers not " + opType1 + " and " + opType2);
 
+        // Rust won't combine f64 with an integer
+        if (!op.equals("/") && opType1.isDoubleType() && opType2.isIntegerType()) op2 = toDouble(ctx.expr(1), op2);
+        else if (!op.equals("/") && opType2.isDoubleType() && opType1.isIntegerType()) op1 = toDouble(ctx.expr(0), op1);
         StringBuilder result = new StringBuilder();
         if (op.equals("//")) {
             if (!opType1.isIntegerType() || !opType2.isIntegerType()) {
@@ -2683,27 +3034,31 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 result.append(") as isize");
                 setNodeType(ctx, "<int>");
             } else {
-                result.append(op1);
+                Tuple.T3<String, String, TypeData> unified = unifyIntegerOperands(ctx.expr(0), op1, ctx.expr(1), op2);
+                result.append(unified == null ? op1 : unified.first());
                 result.append(" / ");
-                result.append(op2);
-                setNodeType(ctx, opType1, opType2);
+                result.append(unified == null ? op2 : unified.second());
+                if (unified != null) setNodeType(ctx, unified.third());
+                else setNodeType(ctx, opType1, opType2);
             }
         } else if (op.equals("/")) {
         	if (!opType1.isDoubleType())
-        		op1 = op1 + " as f64";
+        		op1 = toDouble(ctx.expr(0), op1);
         	if (!opType2.isDoubleType())
-        		op2 = op2 + " as f64";
+        		op2 = toDouble(ctx.expr(1), op2);
             result.append(op1);
             result.append(" / ");
             result.append(op2);
             setNodeType(ctx, "<double>");
         } else {
-            result.append(op1);
+            Tuple.T3<String, String, TypeData> unified = unifyIntegerOperands(ctx.expr(0), op1, ctx.expr(1), op2);
+            result.append(unified == null ? op1 : unified.first());
             result.append(' ');
             result.append(op);
             result.append(' ');
-            result.append(op2);
-            setNodeType(ctx, opType1, opType2);
+            result.append(unified == null ? op2 : unified.second());
+            if (unified != null) setNodeType(ctx, unified.third());
+            else setNodeType(ctx, opType1, opType2);
         }
         return result.toString();
     }
