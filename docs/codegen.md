@@ -1179,8 +1179,17 @@ Rust is stricter than the other target languages, so the Rust generator adds a f
 - **Errors.** A `BeginTry` without `Catch: ...` passes other errors on, or stops the program
   where there is nowhere to pass them, and a `BeginSwitch` without a default gets a `_ => {}`
   arm, since Rust's `match` must cover every case.
-- **Methods.** A method takes `&self` unless it changes the object, and field values given
-  in the class are set by the constructor.
+- **Methods and objects.** A method takes `&self` unless it changes the object, and field
+  values given in the class are set by the constructor. An enum declared in a class is declared
+  before the struct. A constructor declared `throws` returns a `Result`, and a call to any
+  function or method declared `throws` gets `?` (or `.unwrap()` where the error can't be
+  passed on). A field that refers to an object of the same class (a tree node's children)
+  holds it in an `Arc`, and the class derives `Clone`.
+- **Buffers and integers.** A `byte_buffer` parameter is a `&mut [u8]` slice. Integer
+  arithmetic wraps on overflow, as in C and Java, so the Rust project's `Cargo.toml` sets
+  `overflow-checks = false`.
+- **Regular expressions.** Each regex is compiled once into a lazy_static, not every time
+  the expression runs.
 - **Names.** A name that is a Rust keyword, such as `move`, is written as a raw identifier
   (`r#move`).
 - **Command line.** `args` is declared in `main` whenever the program uses its command line

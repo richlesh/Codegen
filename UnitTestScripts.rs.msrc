@@ -470,7 +470,7 @@ fn main() {
 	println!("{}", map_to_string!(mc));
 	println!("{}", map_to_string!(md));
 	println!("{}", mb["blue"].clone());
-	println!("{}", if mb.contains_key(&"green") {"TRUE"} else {"FALSE"});
+	println!("{}", if mb.contains_key("green") {"TRUE"} else {"FALSE"});
 }
 <<<<<<<<<<<<<<<<<<<< PrintTest
 #![allow(dead_code)]

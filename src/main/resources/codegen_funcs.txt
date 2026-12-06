@@ -432,7 +432,7 @@ find<string><codepoint_t>(<string>, <codepoint_t>) => <int>
 	js:			Utils.cpIndexOf({1}, {2})
 	pl:			index({1}, chr({2}))
 	py:			{1}.find(chr({2}))
-	rs:         (utils::find_char({1}, chr({2})) as isize)
+	rs:         (utils::find_char({1}, char::from_u32({2}).unwrap_or('\u{FFFD}')) as isize)
 	swift:		{1}.indexOf(Utils.chr({2}))
 
 # Find last occurrence of string
@@ -443,7 +443,7 @@ rfind<string><codepoint_t>(<string>, <codepoint_t>) => <int>
 	js:			Utils.cpLastIndexOf({1}, {2})
 	pl:			rindex({1}, chr({2}))
 	py:			{1}.rfind(chr({2}))
-	rs:         (utils::rfind_char({1}, chr({2})) as isize)
+	rs:         (utils::rfind_char({1}, char::from_u32({2}).unwrap_or('\u{FFFD}')) as isize)
 	swift:		{1}.lastIndexOf(Utils.chr({2}))
 
 # Find first occurrence of string
@@ -2019,7 +2019,7 @@ mapContains({any}, any) => <bool>
 	js:			{1}.has({2})
 	pl:			exists {1}->{{2}}
 	py:			({2} in {1}.keys())
-	rs:			({1}).contains_key(&{2})
+	rs:			({1}).contains_key({2})
 	swift:		{1}.keys.contains({2})
 
 mapContains{any}*any({any}*, any) => <bool>
