@@ -676,6 +676,11 @@ Catch: ...
 EndTry
 ```
 
+Swift requires a `do`/`catch` to handle every error. When a `BeginTry` has no
+`Catch: ...`, the Swift generator adds one: inside a function declared `throws` it
+rethrows the error, and elsewhere it stops the program with
+`fatalError("Unhandled error: ...")`, like an uncaught exception in the other languages.
+
 ### Throwing Exceptions
 
 ```
@@ -924,6 +929,36 @@ Static members and methods are accessed with the `::` operator:
 ClassName::MEMBER
 ClassName::methodName(args)
 ```
+
+### Calling a global function from a class
+
+Inside a class, a method with the same name as a global function hides it in
+some languages. Use the `_::` scope to call the global function explicitly:
+
+```
+BeginFunction: void putInt(<int> i, <ofilehandleBinary> ofh) throws <io_exception>
+    ...
+EndFunction
+
+BeginClass: Node
+Public:
+    ScalarDecl: <int> value
+    BeginFunction: void putInt(<ofilehandleBinary> ofh) throws <io_exception>
+        CanThrow: _::putInt(value, ofh)
+    EndFunction
+EndClass
+```
+
+| Language | `_::putInt(value, ofh)` becomes |
+|----------|---------------------------------|
+| C++ | `::putInt(value, ofh)` |
+| Java | `ProgramName.putInt(value, ofh)` |
+| Perl | `main::put_int(...)` |
+| Swift | `globalPutInt(value, ofh)`, a file-scope alias of `putInt` |
+| JavaScript, Python, Rust | the plain call, since class members don't hide global functions there |
+
+A plain call to a global function from inside a class also works in every language;
+`_::` is only needed when a class member has the same name.
 
 ---
 

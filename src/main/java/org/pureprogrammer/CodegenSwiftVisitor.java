@@ -1,9 +1,12 @@
 package org.pureprogrammer;
 
 import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
@@ -460,8 +463,29 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         checkForStdRequires(program);
         String[] uniqueRequires = new TreeSet<String>(requires).toArray(new String[0]);
         String[] uniqueNamespaces = new TreeSet<String>(namespaces).toArray(new String[0]);
+        List<String> namespaceLines = new ArrayList<>(Arrays.asList(uniqueNamespaces));
+        if (!globalFunctionAliases.isEmpty()) {
+            namespaceLines.add("// Aliases for global functions that a class member with the same name would hide");
+            for (Map.Entry<String, String> alias : globalFunctionAliases.entrySet())
+                namespaceLines.add("fileprivate let " + alias.getValue() + " = " + alias.getKey());
+        }
         return program.replaceFirst(requiresHere, String.join("\n", uniqueRequires))
-                .replaceFirst(namespacesHere, String.join("\n", uniqueNamespaces));
+                .replaceFirst(namespacesHere, String.join("\n", namespaceLines));
+    }
+
+    /** Global function name to the file-scope alias used for _::name(...) calls. */
+    protected Map<String, String> globalFunctionAliases = new TreeMap<>();
+
+    /**
+     * Swift: a class member hides a global function with the same base name, and the only
+     * qualifier is the module name, which depends on how the file is compiled. So _::name(...)
+     * calls a file-scope alias of the global function instead.
+     */
+    @Override
+    protected String globalFunctionCall(CodegenParser.StaticMethodAccessContext ctx, String styledName, String call) {
+        String alias = "global" + Character.toUpperCase(styledName.charAt(0)) + styledName.substring(1);
+        globalFunctionAliases.put(styledName, alias);
+        return alias + call.substring(styledName.length());
     }
 
     @Override public String visitArgDeclClause(CodegenParser.ArgDeclClauseContext ctx) {
@@ -1098,9 +1122,31 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         for (CodegenParser.CatchClauseContext s : ctx.catchClause()) {
             result.append(s.accept(this));
         }
+        if (ctx.catchClause().stream().noneMatch(c -> c.catchAll != null)) {
+            // Swift requires do/catch to be exhaustive unless the enclosing function throws.
+            // Other errors propagate (throwing function) or stop the program, as an uncaught
+            // exception would in the other languages.
+            result.append(indent + blockClose + " catch ");
+            appendBlockBegin(result);
+            incrIndentLevel();
+            if (enclosingFunctionThrows(ctx))
+                result.append(indent + "throw error\n");
+            else
+                result.append(indent + "fatalError(\"Unhandled error: \\(error)\")\n");
+            decrIndentLevel();
+        }
         appendBlockEnd(result);
         return result.toString();
         
+    }
+
+    /** True if ctx is inside a function declared with a throws clause. */
+    private boolean enclosingFunctionThrows(org.antlr.v4.runtime.ParserRuleContext ctx) {
+        for (org.antlr.v4.runtime.ParserRuleContext p = ctx.getParent(); p != null; p = p.getParent()) {
+            if (p instanceof CodegenParser.SharedFunctionDefContext)
+                return hasFunctionDefThrows && ((CodegenParser.SharedFunctionDefContext) p).exceptionTypes != null;
+        }
+        return false;
     }
 
     // 'BeginCatch:' ((SCALAR ID)|'...') NL stat+ ;

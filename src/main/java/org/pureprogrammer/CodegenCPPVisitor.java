@@ -1382,4 +1382,10 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         CodegenCPPVisitor visitor = new CodegenCPPVisitor();
         genericMain(args, visitor);
     }
+
+    /** C++: the :: scope operator names the global function. */
+    @Override
+    protected String globalFunctionCall(CodegenParser.StaticMethodAccessContext ctx, String styledName, String call) {
+        return "::" + call;
+    }
 }

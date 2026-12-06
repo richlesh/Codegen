@@ -855,6 +855,13 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         return result;
     }
 
+    @Override
+    public String visitStaticMethodAccess(CodegenParser.StaticMethodAccessContext ctx) {
+        String result = super.visitStaticMethodAccess(ctx);
+        if (ctx.isAwait != null) result = "await " + result;
+        return result;
+    }
+
     @Override public String visitMapLookup(CodegenParser.MapLookupContext ctx) {
         setCurrentContext(ctx);
         String name = ctx.variable().accept(this);

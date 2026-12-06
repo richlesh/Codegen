@@ -220,10 +220,10 @@ the function's generic signature and how to write it in each language:
 
 ```
 build_header(<string>) => <string>
-	default:	Utils.buildHeader({1})
-	cpp:		Utils::buildHeader({1})
-	pl:			Utils::buildHeader({1})
-	rs:			utils::buildHeader({1})
+    default: Utils.buildHeader({1})
+    cpp:     Utils::buildHeader({1})
+    pl:      Utils::buildHeader({1})
+    rs:      utils::buildHeader({1})
 ```
 
 `{1}`, `{2}`, ... are the call's arguments, `{0}` passes all of them in order, and

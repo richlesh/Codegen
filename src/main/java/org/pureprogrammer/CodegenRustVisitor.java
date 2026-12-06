@@ -152,6 +152,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         super.initialize();
         lazyStatics.clear();
         globalAtomics.clear();
+        mutexGlobals.clear();
     }
 
     public String tempName(String s) {
@@ -240,6 +241,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         }
 //        if (isStatic && isClassDefScope()) result.append("static ");
         SymbolInfo info = addLocalSymbol(type, name, isStatic, accessLevel, style);
+        if (isStatic && !isConst && !type.isScalarType() && !type.isVoid() && isGlobalModified(name))
+            mutexGlobals.add(info.getCompositeWithScopeStyledName());
         if (type.isScalarType() || type.isUserType()) {
             if (isConst && isStatic) result.append(GLOBAL_CONST);
             else if (isStatic) result.append(GLOBAL);
@@ -852,7 +855,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             incrIndentLevel();
             for (String s : lazyStatics) {
                 result.append(indent);
-                result.append(s);
+                result.append(lazyStaticDecl(s));
                 result.append(";\n");
             }
             decrIndentLevel();
@@ -877,7 +880,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         result.append(namespacesHere + "\n\n");
         result.append(visitChildren(ctx));
 
-        String program = result.toString();
+        String program = lockMutexGlobals(result.toString());
         checkForStdRequires(program);
         String[] uniqueRequires = combineRequires(new TreeSet<String>(requires).toArray(new String[0]));
         String[] uniqueNamespaces = new TreeSet<String>(namespaces).toArray(new String[0]);
@@ -1262,6 +1265,97 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 // Lazy Statics are used to implement class variables since they are not supported in Rust
     protected static List<String> lazyStatics = new ArrayList<>();
     protected static List<String> globalAtomics = new ArrayList();
+    /** Styled names of global lists, maps, tuples and objects the program changes; declared Mutex<T>. */
+    protected static Set<String> mutexGlobals = new TreeSet<>();
+
+    /** Builtins that change the list or map passed to them. */
+    private static final Set<String> MUTATING_BUILTINS = new HashSet<>(Arrays.asList(
+            "clearList", "clearMap", "fread", "mapRemove", "pop", "push", "shift",
+            "sort", "sortNumeric", "unshift"));
+
+    /** True if text names the variable, either plainly or qualified with its class (Class::name). */
+    private static boolean namesVariable(String text, String name) {
+        return text.equals(name) || text.endsWith("::" + name) || text.equals("this." + name);
+    }
+
+    /** The variable at the root of an lvalue or object expression, e.g. tree for tree[i].left. */
+    private static String baseVariable(String text) {
+        Matcher m = Pattern.compile("^(?:this\\.)?([A-Za-z_]\\w*(?:::[A-Za-z_]\\w*)*)").matcher(text);
+        if (!m.find()) return "";
+        String[] parts = m.group(1).split("::");
+        return parts[parts.length - 1];
+    }
+
+    /**
+     * True if the program can change the global variable name: it is assigned to (or an element
+     * or member of it is), passed to a builtin that changes it or to an inout argument, or one of
+     * its elements has a method called on it.
+     */
+    private boolean isGlobalModified(String name) {
+        org.antlr.v4.runtime.ParserRuleContext root = getCurrentContext();
+        while (root != null && !(root instanceof CodegenParser.ProgramContext)) root = root.getParent();
+        if (root == null) return true;
+        Map<String, CodegenParser.SharedFunctionDefContext> functions = new HashMap<>();
+        collectFunctions(root, functions);
+        return isModifiedIn(root, name, functions);
+    }
+
+    private void collectFunctions(org.antlr.v4.runtime.tree.ParseTree node, Map<String, CodegenParser.SharedFunctionDefContext> functions) {
+        if (node instanceof CodegenParser.SharedFunctionDefContext) {
+            CodegenParser.SharedFunctionDefContext f = (CodegenParser.SharedFunctionDefContext) node;
+            functions.put(f.newID().getText(), f);
+        }
+        for (int i = 0; i < node.getChildCount(); ++i) collectFunctions(node.getChild(i), functions);
+    }
+
+    private boolean isModifiedIn(org.antlr.v4.runtime.tree.ParseTree node, String name, Map<String, CodegenParser.SharedFunctionDefContext> functions) {
+        if (node instanceof CodegenParser.AssignExprContext) {
+            if (baseVariable(((CodegenParser.AssignExprContext) node).lvalue().getText()).equals(name)) return true;
+        } else if (node instanceof CodegenParser.FunctionCallContext) {
+            CodegenParser.FunctionCallContext call = (CodegenParser.FunctionCallContext) node;
+            String fname = call.existingID().getText();
+            List<CodegenParser.ExprContext> args = call.expr0List().expr();
+            CodegenParser.SharedFunctionDefContext def = functions.get(fname);
+            for (int i = 0; i < args.size(); ++i) {
+                if (!namesVariable(args.get(i).getText(), name)) continue;
+                if (MUTATING_BUILTINS.contains(fname)) return true;
+                if (def != null && def.argDeclList() != null && i < def.argDeclList().argDeclClause().size()
+                        && def.argDeclList().argDeclClause(i).isInOut != null) return true;
+            }
+        } else if (node instanceof CodegenParser.ObjectMethodAccessContext) {
+            CodegenParser.ObjectMethodAccessContext m = (CodegenParser.ObjectMethodAccessContext) node;
+            if (baseVariable(m.object().getText()).equals(name)) return true;
+        }
+        for (int i = 0; i < node.getChildCount(); ++i) {
+            if (isModifiedIn(node.getChild(i), name, functions)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Turns a lazy_static entry for a changeable global ("static ref mut NAME:T = init") into
+     * valid Rust: a Mutex<T> when the program changes it, otherwise a plain static ref.
+     */
+    private String lazyStaticDecl(String decl) {
+        Matcher m = Pattern.compile("(?s)^static ref mut (\\w+):(.+?)(?: = (.*))?$").matcher(decl);
+        if (!m.matches()) return decl;
+        String name = m.group(1), type = m.group(2), init = m.group(3) == null ? "Default::default()" : m.group(3);
+        if (mutexGlobals.contains(name) || m.group(3) == null) {
+            mutexGlobals.add(name);
+            requires.add("use std::sync::Mutex;");
+            return "static ref " + name + ":Mutex<" + type + "> = Mutex::new(" + init + ")";
+        }
+        return "static ref " + name + ":" + type + " = " + init;
+    }
+
+    /** Locks each Mutex global where it is used, giving access to the value inside. */
+    private String lockMutexGlobals(String program) {
+        for (String name : mutexGlobals) {
+            program = program.replaceAll("(?<![\\w.:])" + Pattern.quote(name) + "\\b(?!\\s*:[^:])",
+                    Matcher.quoteReplacement(name + ".lock().unwrap()"));
+        }
+        return program;
+    }
     @Override
     protected void adjustMacroArgs(String name, List<CodegenParser.ExprContext> exprs, List<String> allArgs) {
         // Pushing a borrowed string into a list of Strings needs an owned copy
@@ -2149,11 +2243,51 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         return result;
     }
 
+    /**
+     * Returns a list index as Rust needs it. Rust indexes Vecs and slices only with usize,
+     * while Codegen integers are isize (or other integer types), so cast unless the index is
+     * already a usize or an integer literal.
+     */
+    private String listIndex(CodegenParser.ExprContext expr) {
+        String text = expr.accept(this);
+        TypeData type = getNodeType(expr);
+        if (text.matches("\\d+") || text.endsWith(" as usize")
+                || (type != null && "usize".equals(type.getActualTypeName())))
+            return text;
+        if (text.matches("[A-Za-z_][\\w.]*"))
+            return text + " as usize";
+        return "(" + text + ") as usize";
+    }
+
     @Override public String visitListSubscript(CodegenParser.ListSubscriptContext ctx) {
-        String result = super.visitListSubscript(ctx);
+        setCurrentContext(ctx);
+        String name = ctx.variable().accept(this);
+        TypeData lvalueType = getNodeType(ctx.variable());
+        if (lvalueType != null) {
+            setNodeType(ctx, lvalueType.getSubtype(1));
+        } else {
+            setNodeType(ctx, undefinedType);
+        }
+        String result = decorateMember(name) + '[' + listIndex(ctx.expr()) + ']';
         if (ctx.forceUnwrap != null)
             result += ".unwrap()";
         return result;
+    }
+
+    @Override
+    public String visitListSubscriptLValue(CodegenParser.ListSubscriptLValueContext ctx) {
+        setCurrentContext(ctx);
+        String expr0 = ctx.lvalue().accept(this);
+        TypeData expr0type = getNodeType(ctx.lvalue());
+        String index = listIndex(ctx.expr());
+        TypeData expr1type = getNodeType(ctx.expr());
+        precondition(expr1type.isIntegerType(), "List subscript must be integer not " + expr1type);
+        if (expr0type != null) {
+            setNodeType(ctx, expr0type.getSubtype(1));
+        } else {
+            setNodeType(ctx, undefinedType);
+        }
+        return expr0 + '[' + index + ']';
     }
 
     @Override
@@ -2200,7 +2334,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     public String visitListSubscriptRValue(CodegenParser.ListSubscriptRValueContext ctx) {
         setCurrentContext(ctx);
         String expr0 = ctx.expr(0).accept(this);
-        String expr1 = ctx.expr(1).accept(this);
+        String expr1 = listIndex(ctx.expr(1));
         TypeData expr0type = getNodeType(ctx.expr(0));
         TypeData expr1type = getNodeType(ctx.expr(1));
         precondition(expr1type.isIntegerType(), "List subscript must be integer not " + expr1type);

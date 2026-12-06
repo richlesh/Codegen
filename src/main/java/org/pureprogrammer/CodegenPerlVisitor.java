@@ -1293,6 +1293,17 @@ sub setFirstName {
             }
         }
         String result = processFunctionCall(ctx);
+        if (!(ctx.getParent() instanceof CodegenParser.ObjectMethodAccessContext) && 
+                !(ctx.getParent() instanceof CodegenParser.MethodAccessContext) && 
+                !(ctx.getParent() instanceof CodegenParser.StaticMethodAccessContext) &&
+                isInsideClassDef()) {
+            // Inside "package Class { }" a plain call looks for Class::name, so name main explicitly
+            SymbolInfo scope = getSymbolScope(ctx.existingID().getText());
+            SymbolInfo info = getSymbolInfo(ctx.existingID().getText());
+            if (scope != null && scope.isGlobal() && info != null && info.style == SymbolStyle.Function) {
+                return "main::" + result;
+            }
+        }
         if ((alwaysPrefixThis || alwaysPrefixStaticClass) && 
                 !(ctx.getParent() instanceof CodegenParser.ObjectMethodAccessContext) && 
                 !(ctx.getParent() instanceof CodegenParser.MethodAccessContext) && 
@@ -1948,5 +1959,11 @@ sub setFirstName {
     public static void main(String[] args) throws Exception {
         CodegenPerlVisitor visitor = new CodegenPerlVisitor();
         genericMain(args, visitor);
+    }
+
+    /** Perl: global functions live in package main, and a plain call inside a class looks in the class package. */
+    @Override
+    protected String globalFunctionCall(CodegenParser.StaticMethodAccessContext ctx, String styledName, String call) {
+        return "main::" + call;
     }
 }

@@ -1228,6 +1228,54 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         return scope;
     }
 
+    /** Scope name that refers to the global (program) scope, as in {@code _::name(...)}. */
+    public static final String GLOBAL_SCOPE_ALIAS = "_";
+
+    /**
+     * Looks up a symbol outside any class, enum or other user type definition, so
+     * that a global function can be found even when a class member has the same name.
+     * @param name Name of the symbol.
+     * @return Symbol info or null
+     */
+    public SymbolInfo getGlobalSymbolInfo(String name) {
+        for (int i = 0; i < scopes.size(); ++i) {
+            SymbolInfo scope = getScope(i);
+            if (scope.isUserTypeDef()) continue;
+            SymbolInfo found = scope.getMember(name);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /** True while generating code inside a class definition. */
+    public boolean isInsideClassDef() {
+        for (int i = 0; i < scopes.size(); ++i) {
+            if (getScope(i).isClassDef()) return true;
+        }
+        return false;
+    }
+
+    /** Returns the name given on the BeginProgram: line that encloses ctx. */
+    public String getProgramName(ParserRuleContext ctx) {
+        for (ParserRuleContext p = ctx; p != null; p = p.getParent()) {
+            if (p instanceof CodegenParser.ProgramContext)
+                return ((CodegenParser.ProgramContext) p).ID().getText();
+        }
+        return "";
+    }
+
+    /**
+     * Returns the code for a call to a global function written {@code _::name(...)}.
+     * The default is the plain call, which works in languages where class members
+     * don't hide global functions.
+     * @param ctx the static method access node
+     * @param styledName the function name as generated
+     * @param call the generated plain call, which starts with styledName
+     */
+    protected String globalFunctionCall(CodegenParser.StaticMethodAccessContext ctx, String styledName, String call) {
+        return call;
+    }
+
     /** Resolves a fully qualified name:  scope::scope::name
      * or null */
     public SymbolInfo getSymbolInfoByFullyQualifiedName(String... names) {
@@ -3054,6 +3102,17 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
     @Override
     public String visitStaticMethodAccess(CodegenParser.StaticMethodAccessContext ctx) {
         setCurrentContext(ctx);
+        if (ctx.existingID().size() == 1 && GLOBAL_SCOPE_ALIAS.equals(ctx.existingID(0).getText())) {
+            // _::name(...) calls the global function even inside a class with a member of that name
+            String name = ctx.functionCall().existingID().getText();
+            String call = ctx.functionCall().accept(this);
+            SymbolInfo global = getGlobalSymbolInfo(name);
+            if (global != null)
+                setNodeType(ctx, global);
+            else
+                setNodeType(ctx, undefinedType);
+            return globalFunctionCall(ctx, visitor.applyCodeStyle(name, SymbolStyle.Function), call);
+        }
         StringBuilder result = new StringBuilder();
         SymbolInfo info = null;
         List<String> names = ctx.existingID().stream().map(e -> e.getText()).collect(Collectors.toList());

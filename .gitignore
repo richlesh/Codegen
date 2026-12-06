@@ -20,3 +20,7 @@ classes/
 
 # Generated program output (e.g. src/test/resources/gen/)
 gen/
+
+# Duplicate copies made by macOS / iCloud (e.g. "Foo 2.java", "Example0 3")
+* [2-9]
+* [2-9].*

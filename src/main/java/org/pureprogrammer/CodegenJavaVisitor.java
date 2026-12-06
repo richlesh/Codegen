@@ -1265,4 +1265,10 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         CodegenJavaVisitor visitor = new CodegenJavaVisitor();
         genericMain(args, visitor);
     }
+
+    /** Java: global functions are static methods of the program class, so qualify the call with it. */
+    @Override
+    protected String globalFunctionCall(CodegenParser.StaticMethodAccessContext ctx, String styledName, String call) {
+        return getProgramName(ctx) + "." + call;
+    }
 }
