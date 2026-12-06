@@ -1167,6 +1167,20 @@ Rust is stricter than the other target languages, so the Rust generator adds a f
 - **Format strings.** `format!` needs a literal format string. A constant initialized with a
   literal is inlined; any other format string, and formats using `e` or `g`, are formatted at
   run time by `utils::format_runtime` so the output matches the other languages.
+- **Strings.** String literals are converted with `.to_string()` where a `String` is stored,
+  and a `String` is borrowed (`&s`) where a function takes `&str`. A string constant is a
+  lazy_static read as `NAME.as_str()`.
+- **Optional values.** A value stored in an optional variable is wrapped in `Some()`. Input
+  loops such as `BeginWhile: getline(line)` become `while let Some(line) = ...`, so `line` is
+  a plain value inside the loop. File handles are never optional in Rust: opening a file
+  returns the handle or an error.
+- **Printing doubles.** Doubles print as in Python, Java and Swift (`3.0`, `1e+308`) through
+  `utils::double_to_string`, and `sprintf`/`printf` use `utils::c_format`.
+- **Errors.** A `BeginTry` without `Catch: ...` passes other errors on, or stops the program
+  where there is nowhere to pass them, and a `BeginSwitch` without a default gets a `_ => {}`
+  arm, since Rust's `match` must cover every case.
+- **Methods.** A method takes `&self` unless it changes the object, and field values given
+  in the class are set by the constructor.
 - **Names.** A name that is a Rust keyword, such as `move`, is written as a raw identifier
   (`r#move`).
 - **Command line.** `args` is declared in `main` whenever the program uses its command line

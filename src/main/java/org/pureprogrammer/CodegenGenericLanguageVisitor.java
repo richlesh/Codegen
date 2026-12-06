@@ -3229,7 +3229,8 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
             for (CodegenParser.ExprContext e : exprs) {
                 if (which < macroDef.formalArgTypes.length && "...".equals(macroDef.formalArgTypes[which])) foundVarArg = true;
                 if (foundVarArg) {
-                    String arg = e.accept(this);
+                    // Use the argument text as adjusted by adjustMacroArgs()
+                    String arg = allArgs.get(which);
                     TypeData type = getNodeType(e);
 /*
                     boolean addRef = false;

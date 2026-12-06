@@ -16,8 +16,8 @@ fn main() {
 	assert!(i == 3.0f64, "{}", "i == 3.0f64");
 	i = testfunc(i);
 	assert!(i <= 3.0f64, "{}", "i <= 3.0f64");
-	println!("{}", i);
-	utils::debug(i < 0.0f64, String::from("i is negative: ") + &i.to_string(), file!(), line!());
+	println!("{}", utils::double_to_string(i));
+	utils::debug(i < 0.0f64, String::from("i is negative: ") + &utils::double_to_string(i), file!(), line!());
 	assert!(i > 0.0f64, "{}", "i > 0.0f64");
 	assert!(i > 0.0f64, "{}", "i > 0.0f64");
 	assert!(i > 0.0f64, "{}", "i > 0.0f64");
@@ -90,7 +90,7 @@ fn main() {
 	println!("{}", abc_def);
 	abc_def = AN_INT_CONST;
 	println!("{}", abc_def);
-	let an_object:ClassOneTwo = ClassOneTwo::new(3, "Hello");
+	let mut an_object:ClassOneTwo = ClassOneTwo::new(3, "Hello");
 	let an_int:isize = an_object.get_int();
 	let a_string:String = an_object.get_string();
 	let color_red_green_blue:ColorRedGreenBlue = ColorRedGreenBlue::GreenBlue;
@@ -227,10 +227,10 @@ fn main() {
 fn main() {
 	let v:Vec<isize> = vec![1, 2, 3, 4];
 	let s:&'static str = "Hello";
-	for i in v.iter() {
+	for i in v.iter().copied() {
 		println!("{}", i);
 	}
-	for i in v.iter() {
+	for i in v.iter().copied() {
 		println!("{}", i);
 	}
 	for c in s.chars() {
@@ -241,9 +241,11 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#[macro_use]
+mod utils;
 
 fn main() {
-	let mut i:isize;
+	let mut i:isize = 0;
 	i = 0;
 	while i <= 10 {
 		println!("{}", i);
@@ -259,7 +261,7 @@ fn main() {
 	{
 		let mut d:f64 = 0.0f64;
 		while d < 10.0f64 {
-			println!("{}", d);
+			println!("{}", utils::double_to_string(d));
 			d += 1.0;
 		}
 	}
@@ -467,13 +469,15 @@ fn main() {
 	println!("{}", map_to_string!(mb));
 	println!("{}", map_to_string!(mc));
 	println!("{}", map_to_string!(md));
-	println!("{}", mb.get("blue"));
-	println!("{}", if mb.contains_key("green") {"TRUE"} else {"FALSE"});
+	println!("{}", mb["blue"].clone());
+	println!("{}", if mb.contains_key(&"green") {"TRUE"} else {"FALSE"});
 }
 <<<<<<<<<<<<<<<<<<<< PrintTest
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#[macro_use]
+mod utils;
 
 const i:isize = 32;
 const j:isize = -64;
@@ -486,19 +490,21 @@ fn main() {
 	let s:&'static str = "Hello";
 	println!("{} {}", if b {"TRUE"} else {"FALSE"}, if B {"TRUE"} else {"FALSE"});
 	print!("{} {}", i, j);
-	println!("{} {}", f, h);
+	println!("{} {}", utils::double_to_string(f), utils::double_to_string(h));
 	println!("{}", s);
-	print!("{} {} {}", i, s, f);
+	print!("{} {} {}", i, s, utils::double_to_string(f));
 	println!();
-	print!("{} {} {}", s, h, j);
+	print!("{} {} {}", s, utils::double_to_string(h), j);
 	println!();
 	println!("{} {} Goodbye", i, j);
-	println!("Goodbye {} {}", h, f);
+	println!("Goodbye {} {}", utils::double_to_string(h), utils::double_to_string(f));
 }
 <<<<<<<<<<<<<<<<<<<< ScalarDeclTest
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#[macro_use]
+mod utils;
 use std::sync::atomic::AtomicI16;
 use std::sync::atomic::AtomicI64;
 use std::sync::atomic::AtomicIsize;
@@ -525,7 +531,7 @@ fn main() {
 	let h:f64 = -128.0f64;
 	println!("{} {} {}", (Class1_s.load(Ordering::SeqCst)).load(Ordering::Relaxed), (Class1_t.load(Ordering::SeqCst)).load(Ordering::Relaxed), (Class1_u.load(Ordering::SeqCst)).load(Ordering::Relaxed));
 	println!("{} {} {} {}", i, j, k, m);
-	println!("{} {} {} {}", f, g, h, (Class1_pi.load(Ordering::SeqCst)).load(Ordering::Relaxed));
+	println!("{} {} {} {}", utils::double_to_string(f), utils::double_to_string(g), utils::double_to_string(h), (Class1_pi.load(Ordering::SeqCst)).load(Ordering::Relaxed));
 }
 <<<<<<<<<<<<<<<<<<<< SwitchTest
 #![allow(dead_code)]
@@ -540,6 +546,7 @@ fn func1(i:isize) -> () {
 		2 => {
 			println!("{}", 2);
 		}
+		_ => {},
 	}
 }
 fn func2(c:char) -> () {
@@ -583,10 +590,10 @@ fn main() {
 	func2('E');
 	func2('F');
 	func2('G');
-	let mut s:&'static str = "Hello";
-	func3(s);
-	s = "Adios";
-	func3(s);
+	let mut s:String = String::from("Hello");
+	func3(&s);
+	s = String::from("Adios");
+	func3(&s);
 	func3("Nothing");
 }
 <<<<<<<<<<<<<<<<<<<< TryCatchTest
@@ -606,7 +613,7 @@ fn main() {
 	let mut i:f64 = 3.0f64;
 	match (|| -> Result<(), utils::CustomError>{
 		i = testfunc(i)?;
-		println!("{}", i);
+		println!("{}", utils::double_to_string(i));
 		return Ok(());
 	})() {
 		Ok(()) => {},
@@ -659,15 +666,15 @@ impl Class1 {
 fn main() {
 	let c = SC.clone();
 	let d = (326, 1.618f64, String::from("goodbye"));
-	let mut a:isize;
-	let mut b:f64;
-	let mut s:String;
+	let mut a:isize = 0;
+	let mut b:f64 = 0.0;
+	let mut s:String = String::new();
 	println!("{}", tuple_to_string!(c));
 	(a, b, s) = c;
-	println!("{} {} {}", a, b, s);
+	println!("{} {} {}", a, utils::double_to_string(b), s);
 	println!("{}", tuple_to_string!(d));
 	(a, b, s) = d;
-	println!("{} {} {}", a, b, s);
+	println!("{} {} {}", a, utils::double_to_string(b), s);
 }
 <<<<<<<<<<<<<<<<<<<< WhileTest
 #![allow(dead_code)]

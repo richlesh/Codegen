@@ -87,7 +87,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             { "STDOUT", "std::io::stdout()" },
             { "STDERR", "std::io::stderr()" },
             { "EOF", "None" },
-            { "ARGC", "(args.len() - 1) -> <int>" },
+            { "ARGC", "(args.len() as isize - 1) -> <int>" },
             { "PROGRAM_NAME", "utils::program_name().expect(\"program name should not be empty!\") -> <string>" },
             { "TRUE", "true" },
             { "FALSE", "false" },
@@ -121,6 +121,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             { "error::", "use std::{error};"},
             // File handle types can appear in signatures without a call that opens a file
             { "<File>", "use std::fs::{File};"},
+            { "list_to_string!", UTILS_IMPORT},
+            { "map_to_string!", UTILS_IMPORT},
+            { "tuple_to_string", UTILS_IMPORT},
             { "BufReader<", "use std::io::{BufReader};"},
             { "BufWriter<", "use std::io::{BufWriter};"}
         }).collect(Collectors.toMap(data -> (String) data[0], data -> (String) data[1]));
@@ -158,6 +161,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         globalAtomics.clear();
         mutexGlobals.clear();
         atomicGlobals.clear();
+        lazyStringConstants.clear();
+        lazyScalarConstants.clear();
     }
 
     public String tempName(String s) {
@@ -251,7 +256,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         if (type.isScalarType() || type.isUserType()) {
             if (isConst && isStatic) result.append(GLOBAL_CONST);
             else if (isStatic) result.append(GLOBAL);
-            else if (isConst) result.append(CONST);
+            // Methods take &mut self, so even a constant object needs a mutable binding
+            else if (isConst && !(type.isUserType() && !type.isEnumType())) result.append(CONST);
+            else if (isConst) result.append(LOCAL);
             else if (!isClassDefScope()) result.append(LOCAL);
             result.append(isStatic ? info.getCompositeWithScopeStyledName() : info.getStyledName());
             if (type.isDefined())
@@ -319,6 +326,16 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
+    /** True if the named variable is assigned again in the enclosing function or main. */
+    private boolean isReassigned(org.antlr.v4.runtime.ParserRuleContext decl, String name) {
+        org.antlr.v4.runtime.tree.ParseTree scope = decl;
+        while (scope.getParent() != null && !(scope instanceof CodegenParser.FunctionDefContext)
+                && !(scope instanceof CodegenParser.MainBlockContext)) {
+            scope = scope.getParent();
+        }
+        return isModifiedIn(scope, name, new HashMap<>());
+    }
+
     /** True if the named variable is the target of a '&&&=' assignment in the enclosing function or main. */
     private boolean isStringAppendTarget(org.antlr.v4.runtime.ParserRuleContext decl, String name) {
         org.antlr.v4.runtime.tree.ParseTree scope = decl;
@@ -361,10 +378,12 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         String expr = "";
         if (scalarInitType.isDefined()) {
             if (ctx.expr() != null) {
-                expr = coerceInteger(ctx.expr(), ctx.expr().accept(this), scalarInitType, true);
+                expr = wrapSome(ctx.expr(), coerceInteger(ctx.expr(), ctx.expr().accept(this), scalarInitType, true), scalarInitType);
                 TypeData exprType = getNodeType(ctx.expr());
                 if (scalarInitType.isOwnedStringType() && !exprType.isOwnedStringType() && !expr.equals("None")) {
-                    if (isStringAppendTarget(ctx, ctx.newID().getText())) {
+                    // Only a literal can be kept as a &'static str; anything else becomes a String
+                    if (!(ctx.expr() instanceof CodegenParser.StringContext)
+                            || isStringAppendTarget(ctx, ctx.newID().getText()) || isReassigned(ctx, ctx.newID().getText())) {
                         // The variable is later extended with &&&= so it must own its string
                         expr = "String::from(" + expr + ")";
                     } else {
@@ -389,6 +408,21 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             if (ctx.expr() != null) {
                 expr = ctx.expr().accept(this);
             }
+        }
+        if (expr.isEmpty() && ctx.expr() == null && !isClassDefScope() && !scalarInitIsStatic
+                && initType.isDefined() && !initType.isOptionalType()) {
+            // Rust won't use a variable before it is set, even when every path sets it
+            if (initType.isDoubleType()) expr = "0.0";
+            else if (initType.isIntegerType()) expr = "0";
+            else if (initType.isBooleanType()) expr = "false";
+            else if (initType.isCharType()) expr = "'\\0'";
+            else if (initType.isOwnedStringType()) expr = "String::new()";
+        }
+        if (ctx.expr() != null) expr = cloneIfBorrowed(ctx.expr(), expr);
+        if (isClassDefScope() && !scalarInitIsStatic && !expr.isEmpty()) {
+            // Rust struct fields can't have default values; the constructor sets them instead
+            fieldInitializers.put(currentStructName + "." + name, expr);
+            expr = "";
         }
         if (!expr.isEmpty()) {
             result.append(" = ");
@@ -431,19 +465,49 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                     result.append(':');
                     result.append(scalarInitType.getActualTypeName());
                     if (ctx.scalarInit(i).expr() != null) {
+                        String init = ctx.scalarInit(i).expr().accept(this);
+                        String declName = isClass && isStatic ? info.getCompositeWithScopeStyledName() : info.getStyledName();
+                        if (scalarInitType.isOwnedStringType()) {
+                            lazyStringConstants.add(declName);
+                        } else if (Pattern.compile("[\\w)]\\(").matcher(init).find()) {
+                            // A const can't call functions or methods, so compute it once in lazy_static
+                            int start = result.lastIndexOf("const ");
+                            result.replace(start, start + "const ".length(), "static ref ");
+                            lazyScalarConstants.add(declName);
+                        }
                         result.append(" = ");
-                        result.append(ctx.scalarInit(i).expr().accept(this));
+                        result.append(ownedString(ctx.scalarInit(i).expr(),
+                                coerceInteger(ctx.scalarInit(i).expr(), init, scalarInitType, true), scalarInitType));
                     } else {
                         result.append(" = ");
                         result.append(scalarInitType.isBooleanType() ? "false" : "0");
                     }
                     result.append(";");
-                    if (scalarInitType.isOwnedStringType()) {
+                    if (scalarInitType.isOwnedStringType() || result.indexOf("static ref ") >= 0) {
                         // Remove trailing semicolon since lazy_static loop adds one
                         result.setLength(result.length() - 1);
                         lazyStatics.add(result.toString());
                     } else {
                         globalAtomics.add(result.toString());
+                    }
+                }
+            } else if (ctx.scalarType().accept(this) != null && getNodeType(ctx.scalarType()) != null
+                    && getNodeType(ctx.scalarType()).isOwnedStringType()) {
+                // A global String: a lazy_static constant when the program never changes it,
+                // otherwise a Mutex<String>
+                scalarInitType = getNodeType(ctx.scalarType());
+                for (int i = 0; i < ctx.scalarInit().size(); ++i) {
+                    SymbolInfo info = addLocalSymbol(scalarInitType, ctx.scalarInit(i).newID().accept(this),
+                            true, null, scalarInitIsMember ? SymbolStyle.Member : SymbolStyle.LocalVariable);
+                    String declName = isClass && isStatic ? info.getCompositeWithScopeStyledName() : info.getStyledName();
+                    String init = ctx.scalarInit(i).expr() == null ? "String::new()"
+                            : ownedString(ctx.scalarInit(i).expr(), ctx.scalarInit(i).expr().accept(this), scalarInitType);
+                    if (isGlobalModified(ctx.scalarInit(i).newID().getText())) {
+                        mutexGlobals.add(declName);
+                        lazyStatics.add("static ref mut " + declName + ":String = " + init);
+                    } else {
+                        lazyStringConstants.add(declName);
+                        lazyStatics.add("static ref " + declName + ":String = " + init);
                     }
                 }
             } else {
@@ -484,7 +548,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 result.append(accessLevel + " ");
         }
         if (!isClass) {
-            result.append(ctx.isFinal != null || ctx.isFinalOpt != null ? "let " : "let mut ");
+            // Reading or writing a file changes its handle, so a constant handle is mut too
+            boolean fileHandle = isFileHandleType(new TypeData(ctx.scalarType(), this).getGenericTypeName());
+            result.append((ctx.isFinal != null || ctx.isFinalOpt != null) && !fileHandle ? "let " : "let mut ");
         } else {
             if (isConst) {
                 result.append("const ");
@@ -532,11 +598,12 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         String init = null;
         if (ctx.exprList() != null) {
             initList = ctx.exprList().accept(this);
-            if (scalarInitType.isListType() && scalarInitType.getSubtype(1).isDoubleType()) {
-                // Rust won't put integer values in a Vec<f64>
+            if (scalarInitType.isListType() && (scalarInitType.getSubtype(1).isDoubleType()
+                    || scalarInitType.getSubtype(1).isOwnedStringType())) {
+                // Rust won't put integer values in a Vec<f64> or string slices in a Vec<String>
                 TypeData element = scalarInitType.getSubtype(1);
                 initList = ctx.exprList().expr().stream()
-                        .map(e -> coerceInteger(e, e.accept(this), element, true))
+                        .map(e -> ownedString(e, coerceInteger(e, e.accept(this), element, true), element))
                         .collect(Collectors.joining(", "));
             }
             TypeData initType = getNodeType(ctx.exprList().expr(0));
@@ -572,6 +639,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         int lastChild = ctx.getChildCount() - 1;
         debug(true, "ListDecl2: " + ctx.newID().accept(this) + "=" + ctx.getChild(lastChild).getText());
         String init = ctx.getChild(lastChild).accept(this);
+        if (ctx.getChild(lastChild) instanceof CodegenParser.ExprContext)
+            init = cloneIfBorrowed((CodegenParser.ExprContext) ctx.getChild(lastChild), init);
         boolean isStatic = isGlobalScope() || ctx.isStatic != null;
         String name = ctx.newID().accept(this);
         if (scalarInitType.isDefined()) {
@@ -597,9 +666,19 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         boolean isStatic = isGlobalScope() ? true : ctx.isStatic != null;
         String type = ctx.listType().accept(this);
         scalarInitType = getNodeType(ctx.listType());
-        String init = "vec![0; " + ctx.expr().accept(this)+ "]";
-        if (scalarInitType.getSubtype(1).isDoubleType())
-            init = "vec![0f64; " + ctx.expr().accept(this)+ "]";
+        // Each element starts as the element type's empty value
+        TypeData element = scalarInitType.getSubtype(1);
+        String size = listIndex(ctx.expr());
+        String value = element.getActualTypeName().startsWith("Option<") ? "None"
+                : element.isListType() ? "Vec::new()"
+                : element.isDoubleType() ? "0f64"
+                : element.isBooleanType() ? "false"
+                : element.isCharType() ? "'\\0'"
+                : element.isOwnedStringType() ? "String::new()"
+                : element.isListType() ? "Vec::new()"
+                : element.isMapType() ? "HashMap::new()"
+                : "0";
+        String init = "vec![" + value + "; " + size + "]";
         String name = ctx.newID().accept(this);
         if (scalarInitType.isDefined()) {
             addLocalSymbol(scalarInitType, name, true, null,
@@ -917,6 +996,10 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         }
         SymbolInfo info = addLocalSymbol(type, name, false, null, SymbolStyle.FunctionArgument);
         if (isInOut && !type.isCompoundType()) inoutScalarArgs.add(info);
+        if (isInOut) inoutArgs.add(info.getStyledName());
+        // A function reads or writes through a file handle it is given, so borrow it mutably
+        if (!isInOut && isFileHandleType(type.getGenericTypeName()))
+            return info.getStyledName() + ":&mut " + argType;
         return info.getStyledName() + ":" + (isInOut ? "&mut " : (type.isCompoundType() & !type.isEnumType()) ? "&" : "") + argType;
     }
 
@@ -952,7 +1035,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 	    result.append(isConstructor ? "fn new" : "fn " + info.getStyledName());
 	    result.append("(");
         if (!isStatic && !isConstructor && isClassDefScope()) {
-            if (ctx.isFinal != null)
+            if (ctx.isFinal != null || !methodChangesObject(ctx, getScope()))
                 result.append("&self");
             else
                 result.append("&mut self");
@@ -1085,6 +1168,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                         } else {
                             defaultValue = null; // Can't generate default, skip
                         }
+                        // A value given where the field is declared
+                        String declared = fieldInitializers.get(classname + "." + memberName);
+                        if (declared != null) defaultValue = declared;
                         if (defaultValue != null) {
                             result.append(indent + "let mut " + memberName + ":" + typeStr + " = " + defaultValue + ";\n");
                             declaredMembers.add(memberName);
@@ -1239,6 +1325,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 break;
             }
         }
+        result = cloneIfBorrowed(ctx.expr(), result);
         // Returning a String field would move it out of the object, so return a copy
         if (getNodeType(ctx.expr()).isOwnedStringType() && result.matches("self\\.\\w+")) {
             result = result + ".clone()";
@@ -1288,6 +1375,9 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 
     protected Map<String, String> classImpls = new HashMap<String, String>();
     protected Map<String, List<String>> classFields = new HashMap<String, List<String>>();
+    /** Values given where class fields are declared, by "Class.field"; the constructor sets them. */
+    protected Map<String, String> fieldInitializers = new HashMap<>();
+    private String currentStructName = null;
 // Lazy Statics are used to implement class variables since they are not supported in Rust
     protected static List<String> lazyStatics = new ArrayList<>();
     protected static List<String> globalAtomics = new ArrayList();
@@ -1327,6 +1417,93 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         String value = atomicLoad(name, kind) + " " + binOp + " " + rhs;
         return name + ".store(" + (isDouble ? "f64::to_bits(" + value + ")" : value) + ", " + SEQ_CST + ")";
     }
+
+    /**
+     * True if an error at ctx can be returned with ? or return Err(): inside the body of a
+     * BeginTry (a closure returning Result), in a function declared throws, or in a main that
+     * returns a Result.
+     */
+    private boolean canReturnError(org.antlr.v4.runtime.ParserRuleContext ctx) {
+        org.antlr.v4.runtime.tree.ParseTree child = ctx;
+        for (org.antlr.v4.runtime.ParserRuleContext p = ctx.getParent(); p != null; child = p, p = p.getParent()) {
+            if (p instanceof CodegenParser.TryCatchContext && child instanceof CodegenParser.StatContext
+                    && ((CodegenParser.TryCatchContext) p).stat().contains(child))
+                return true;
+            if (p instanceof CodegenParser.SharedFunctionDefContext)
+                return ((CodegenParser.SharedFunctionDefContext) p).exceptionTypes != null;
+            if (p instanceof CodegenParser.MainBlockContext)
+                return pragmaDefined(MAIN_RETURNS_RESULT_PRAGMA);
+        }
+        return false;
+    }
+
+    /**
+     * True if a method changes its object: it assigns to or changes one of the object's fields,
+     * or calls another method of the object that does. Other methods take &self, so they can be
+     * called on an object that is borrowed read-only.
+     */
+    private boolean methodChangesObject(CodegenParser.SharedFunctionDefContext method, SymbolInfo classScope) {
+        org.antlr.v4.runtime.ParserRuleContext cls = method;
+        while (cls != null && !(cls instanceof CodegenParser.SharedClassDefContext)) cls = cls.getParent();
+        if (cls == null || classScope.members == null) return true;
+        List<String> fields = new ArrayList<>();
+        for (Map.Entry<String, SymbolInfo> m : classScope.members.entrySet()) {
+            SymbolStyle st = m.getValue().style;
+            if (st != SymbolStyle.Method && st != SymbolStyle.Function && st != SymbolStyle.Type
+                    && st != SymbolStyle.EnumConstant && !m.getValue().isFunctionDef())
+                fields.add(m.getKey());
+        }
+        Map<String, CodegenParser.SharedFunctionDefContext> methods = new HashMap<>();
+        collectFunctions(cls, methods);
+        Set<String> changing = new HashSet<>();
+        boolean grew = true;
+        while (grew) {
+            grew = false;
+            for (Map.Entry<String, CodegenParser.SharedFunctionDefContext> m : methods.entrySet()) {
+                if (changing.contains(m.getKey())) continue;
+                CodegenParser.SharedFunctionDefContext def = m.getValue();
+                boolean changes = fields.stream().anyMatch(f -> isModifiedIn(def, f, methods))
+                        || callsMethodIn(def, changing);
+                if (changes) { changing.add(m.getKey()); grew = true; }
+            }
+        }
+        return changing.contains(method.newID().getText());
+    }
+
+    /** True if node calls one of the named methods on the same object (a plain call or this.name()). */
+    private boolean callsMethodIn(org.antlr.v4.runtime.tree.ParseTree node, Set<String> names) {
+        if (node instanceof CodegenParser.FunctionCallContext) {
+            CodegenParser.FunctionCallContext call = (CodegenParser.FunctionCallContext) node;
+            boolean onOther = call.getParent() instanceof CodegenParser.ObjectMethodAccessContext
+                    && !((CodegenParser.ObjectMethodAccessContext) call.getParent()).object().getText().matches("this_?");
+            if (!onOther && names.contains(call.existingID().getText())) return true;
+        }
+        for (int i = 0; i < node.getChildCount(); ++i) {
+            if (callsMethodIn(node.getChild(i), names)) return true;
+        }
+        return false;
+    }
+
+    /** A map key as HashMap::get and [] take it: a &str as it is, anything else borrowed. */
+    private String mapKey(CodegenParser.ExprContext keyExpr, String key) {
+        TypeData t = getNodeType(keyExpr);
+        if (key.startsWith("&") || (t != null && t.isStringType() && !t.isOwnedStringType())) return key;
+        return "&" + (key.matches("[\\w.:]+(\\[[^\\]]*\\])?(\\([^()]*\\))?") ? key : "(" + key + ")");
+    }
+
+    /** Reads a map value as a value, like map{key} in the other languages (map{key}! for an optional lookup). */
+    private String mapRead(String map, CodegenParser.ExprContext keyExpr, String key, boolean unwrap) {
+        String k = mapKey(keyExpr, key);
+        return unwrap ? map + ".get(" + k + ").cloned().unwrap()" : map + "[" + k + "].clone()";
+    }
+
+    /** Names of inout (&mut) parameters, passed on to another inout parameter without another &mut. */
+    protected Set<String> inoutArgs = new HashSet<>();
+
+    /** Constant Strings, kept in lazy_static and read as NAME.as_str(). */
+    protected static Set<String> lazyStringConstants = new HashSet<>();
+    /** Other constants computed by a function call, kept in lazy_static and read as (*NAME). */
+    protected static Set<String> lazyScalarConstants = new HashSet<>();
 
     /** Styled names of global lists, maps, tuples and objects the program changes; declared Mutex<T>. */
     protected static Set<String> mutexGlobals = new TreeSet<>();
@@ -1414,7 +1591,12 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     /** Locks each Mutex global where it is used, giving access to the value inside. */
     private String lockMutexGlobals(String program) {
         for (String name : mutexGlobals) {
-            program = program.replaceAll("(?<![\\w.:])" + Pattern.quote(name) + "\\b(?!\\s*:[^:])",
+            // Passed by reference to a function, which might lock it again: lend a copy, with
+            // the lock released before the call, rather than hold the lock during the call
+            program = program.replaceAll("(?<=[(,] ?)&" + Pattern.quote(name) + "(?=\\s*[,)])",
+                    // (a let, since a block's last expression keeps its temporaries, the lock, alive)
+                    Matcher.quoteReplacement("&{ let copy = " + name + ".lock().unwrap().clone(); copy }"));
+            program = program.replaceAll("(?<![\\w.:])" + Pattern.quote(name) + "\\b(?!\\s*:[^:]|\\.lock\\(\\))",
                     Matcher.quoteReplacement(name + ".lock().unwrap()"));
         }
         return program;
@@ -1431,6 +1613,27 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 allArgs.set(1, allArgs.get(1) + ".to_string()");
             }
         }
+        // The sprintf crate formats %c only from a char or u32
+        if ((name.equals("sprintf") || name.equals("printf")) && !exprs.isEmpty()
+                && exprs.get(0) instanceof CodegenParser.StringContext) {
+            Matcher conv = Pattern.compile("%[-+ #0]*(\\d+|\\*)?(\\.\\d+)?(hh|h|ll|l|L|q|j|z|t)?([diouxXeEfFgGaAcspn%])")
+                    .matcher(exprs.get(0).getText());
+            int arg = 1;
+            while (conv.find() && arg < exprs.size()) {
+                if (conv.group(4).equals("%")) continue;
+                TypeData t = getNodeType(exprs.get(arg));
+                if (conv.group(4).equals("c") && t != null && t.isIntegerType() && !"u32".equals(t.getActualTypeName()))
+                    allArgs.set(arg, coerceInteger(exprs.get(arg), allArgs.get(arg), new TypeData("<codepoint_t>", this), true));
+                ++arg;
+            }
+        }
+        // utils::c_format takes the values to format as references: &[&a, &(b + 1)]
+        if (name.equals("sprintf") || name.equals("printf")) {
+            for (int i = 1; i < allArgs.size(); ++i) {
+                String a = allArgs.get(i);
+                allArgs.set(i, a.matches("[\\w.:]+(\\[[^\\]]*\\]|\\(.*\\))?") ? "&" + a : "&(" + a + ")");
+            }
+        }
         // Rust won't pass one integer type where a builtin expects another, e.g. an isize to chr()
         List<String> argTypes = new ArrayList<>();
         for (CodegenParser.ExprContext e : exprs) {
@@ -1444,9 +1647,21 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             if (formal == null || "...".equals(formal) || !formal.startsWith("<")) break;
             TypeData formalType = new TypeData(formal, this);
             TypeData argType = getNodeType(exprs.get(i));
+            String arg = allArgs.get(i);
             // A usize argument is left alone: the Rust macros use <int> arguments as indexes
-            if (formalType.isIntegerType() && argType != null && !"usize".equals(argType.getActualTypeName()))
-                allArgs.set(i, coerceInteger(exprs.get(i), allArgs.get(i), formalType, true));
+            if ((formalType.isIntegerType() || formalType.isDoubleType()) && argType != null
+                    && !"usize".equals(argType.getActualTypeName()))
+                allArgs.set(i, coerceInteger(exprs.get(i), arg, formalType, true));
+            // The Rust string builtins take &str: borrow a String, convert a char
+            else if (formalType.isOwnedStringType() && argType != null && !arg.startsWith("&")
+                    && !rustMacroCallsMethodOn(def, i + 1)) {
+                if (argType.isOwnedStringType() && !argType.isOptionalType())
+                    allArgs.set(i, "&" + (arg.matches("[\\w.:]+(\\[[^\\]]*\\])?(\\([^()]*\\))?") ? arg : "(" + arg + ")"));
+                else if (argType.isCharType())
+                    allArgs.set(i, "&" + arg + ".to_string()");
+                else if (argType.isIntegerType())
+                    allArgs.set(i, "&char::from_u32((" + arg + ") as u32).unwrap_or('\\u{FFFD}').to_string()");
+            }
         }
     }
 
@@ -1462,11 +1677,38 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         if (def == null || def.argDeclList() == null) return;
         List<CodegenParser.ArgDeclClauseContext> params = def.argDeclList().argDeclClause();
         for (int i = 0; i < exprs.size() && i < params.size() && i < allArgs.size(); ++i) {
-            if (params.get(i).isInOut != null) continue;
+            if (params.get(i).isInOut != null) {
+                String arg = allArgs.get(i);
+                if (arg.startsWith("&mut ") && inoutArgs.contains(arg.substring(5)))
+                    allArgs.set(i, arg.substring(5));
+                continue;
+            }
             TypeData paramType = new TypeData(params.get(i).anyType(), this);
-            if (paramType.isIntegerType())
-                allArgs.set(i, coerceInteger(exprs.get(i), allArgs.get(i), paramType, true));
+            TypeData argType = getNodeType(exprs.get(i));
+            String arg = allArgs.get(i);
+            if (paramType.isIntegerType() || paramType.isDoubleType())
+                allArgs.set(i, coerceInteger(exprs.get(i), arg, paramType, true));
+            // File handles are borrowed mutably, unless the argument already is a borrowed handle
+            else if (isFileHandleType(paramType.getGenericTypeName()) && !arg.startsWith("&")) {
+                SymbolInfo argInfo = exprs.get(i) instanceof CodegenParser.VariableRValueContext
+                        ? getSymbolInfo(((CodegenParser.VariableRValueContext) exprs.get(i)).variable().existingID().getText()) : null;
+                if (argInfo == null || argInfo.style != SymbolStyle.FunctionArgument)
+                    allArgs.set(i, "&mut " + arg);
+            }
+            // Lists, maps, objects and strings are passed by reference (&Vec<T>, &str)
+            else if (argType != null && !arg.startsWith("&") && !arg.equals("None")
+                    && ((paramType.isCompoundType() && !paramType.isEnumType() && argType.isCompoundType())
+                        || (paramType.isOwnedStringType() && argType.isOwnedStringType())))
+                allArgs.set(i, "&" + (arg.matches("[\\w.:]+(\\[[^\\]]*\\]|\\(.*\\))?") ? arg : "(" + arg + ")"));
+            // An inout parameter passed on is already &mut
+            else if (params.get(i).isInOut != null) {}
         }
+    }
+
+    /** True if the Rust text of a builtin calls a method on argument n ({n}.chars()), where & isn't needed. */
+    private static boolean rustMacroCallsMethodOn(MacrodefFileVisitor.MacroDef def, int n) {
+        String text = def.macros.get("rs");
+        return text == null || Pattern.compile("\\(?\\{" + n + "\\}\\)?\\.").matcher(text).find();
     }
 
     /** Drops parentheses the Rust macros put around a simple argument before a cast: (i) as usize -> i as usize. */
@@ -1506,6 +1748,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         result.append(scope.getStyledName());
         classImpls.put(className, "");
         classFields.put(className, new ArrayList<String>());
+        currentStructName = className;
         if (ctx.extendsClause() != null) result.append(" " + ctx.extendsClause().accept(this));
         if (ctx.implementsClause() != null) result.append(" " + ctx.implementsClause().accept(this));
         result.append(" ");
@@ -1619,7 +1862,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 } else {
                     format.append("{}");
                     args.append(", ");
-                    args.append(text);
+                    args.append(printableValue(type, text));
                 }
             }
             if ("{}".contentEquals(format) && args.toString().matches(", \"([^\"\\\\]|\\\\.)*\"")) {
@@ -1657,7 +1900,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 } else {
 	            	format.append("{}");
 	                args.append(", ");
-	               	args.append(text);
+	               	args.append(printableValue(type, text));
                 }
             }
             if ("{}".contentEquals(format) && args.toString().matches(", \"([^\"\\\\]|\\\\.)*\"")) {
@@ -1713,14 +1956,28 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         StringBuilder result = new StringBuilder();
         String expr = ctx.expr().accept(this);
+        // getbyte(c) and the like assign in the condition, which Rust doesn't allow; loop while
+        // the function returns Some(value), with the variable holding that value in the body
+        Matcher assign = Pattern.compile("(?s)^([A-Za-z_]\\w*) = (.+)$").matcher(expr);
+        SymbolInfo loopVar = null;
         if ("true".equals(expr)) {
             result.append(indent + "loop ");
+        } else if (assign.matches() && (loopVar = getSymbolInfo(assign.group(1))) != null
+                && loopVar.getTypeData().isOptionalType()) {
+            // mut when the loop body changes the value, e.g. line = trim(line)
+            boolean changed = ctx.stat().stream().anyMatch(st -> isModifiedIn(st, assign.group(1), new HashMap<>()));
+            result.append(indent + "while let Some(" + (changed ? "mut " : "") + assign.group(1) + ") = " + assign.group(2) + " ");
         } else {
+            loopVar = null;
             result.append(indent + "while " + expr + " ");
         }
         appendBlockBegin(result);
         incrIndentLevel();
         newScope("While", expr);
+        if (loopVar != null) {
+            TypeData unwrapped = new TypeData(loopVar.getTypeData().getGenericTypeName().replaceAll("\\?$", ""), this);
+            addLocalSymbol(unwrapped, loopVar.name, false, null, SymbolStyle.LocalVariable);
+        }
         for (CodegenParser.StatContext s : ctx.stat()) {
             result.append(s.accept(this));
         }
@@ -1769,9 +2026,10 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         }
 
         newScope("For", ctx.forexpr().getText());
+        String styledLoopVar = loopVar;
         if (loopVarType != null && loopVar != null) {
-            addLocalSymbol(loopVarType.isAuto() ? 
-                autoVarType : loopVarType, loopVar, false, null, SymbolStyle.LocalVariable);
+            styledLoopVar = addLocalSymbol(loopVarType.isAuto() ? 
+                autoVarType : loopVarType, loopVar, false, null, SymbolStyle.LocalVariable).getStyledName();
             result.append(indent);
             appendBlockBegin(result);
             incrIndentLevel();
@@ -1779,7 +2037,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         result.append(indent);
         if (loopVarType != null) {
         	result.append("let mut ");
-        	result.append(loopVar);
+        	result.append(styledLoopVar);
         	result.append(":");
             result.append(loopVarType.getActualTypeName());
         } else {
@@ -1953,8 +2211,12 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             fatal(true, "Can't use FOREACH on map type!");
         } else if (listType.isListType()) {
             listVarType = listType.getSubtype(1);
-            if (!list.endsWith(".keys()") && !list.endsWith(".cloned()"))
-                list = list + ".iter()";
+            if (!list.endsWith(".keys()") && !list.endsWith(".cloned()")) {
+                // Copy numbers, chars and bools out of the list so the loop variable isn't a reference
+                TypeData element = listType.getSubtype(1);
+                boolean copy = element.isScalarType() && !element.isStringType() && !element.isOptionalType();
+                list = list + (copy ? ".iter().copied()" : ".iter()");
+            }
         } else if (listType.isStringType()){
             listVarType = listType.getSubtype(1);
             list += ".chars()";
@@ -2052,6 +2314,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         }
         if (ctx.defaultClause() != null)
             result.append(ctx.defaultClause().accept(this));
+        else
+            result.append(indent + "_ => {},\n");   // Rust's match must cover every value
         deleteScope();
         decrIndentLevel();
         appendBlockEnd(result);
@@ -2130,6 +2394,14 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         for (CodegenParser.CatchClauseContext s : ctx.catchClause()) {
             result.append(s.accept(this));
         }
+        if (ctx.catchClause().stream().noneMatch(c -> c.catchAll != null)) {
+            // Rust's match must handle every error: pass others on, or stop the program as an
+            // uncaught exception would
+            if (canReturnError(ctx))
+                result.append(indent + "other => return Err(other),\n");
+            else
+                result.append(indent + "other => panic!(\"Unhandled error: {}\", other),\n");
+        }
         decrIndentLevel();
         appendBlockEnd(result);
         decrIndentLevel();
@@ -2199,6 +2471,17 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         if (result.trim().length() == 0) {
             return "";
         }
+        if (!canReturnError(ctx)) {
+            // Nowhere to pass the error to, so stop the program as an uncaught exception would
+            Matcher cast0 = Pattern.compile("(?s)^(.*= )?(\\(.+\\)|[\\w.:]+\\(.*\\)) as (\\w+)$").matcher(result);
+            if (cast0.matches())
+                return simpleStatement((cast0.group(1) == null ? "" : cast0.group(1)) + cast0.group(2) + ".unwrap() as " + cast0.group(3));
+            return simpleStatement(result + ".unwrap()");
+        }
+        // The ? goes on the call that can fail, before any integer cast: x = (s.parse())? as isize
+        Matcher cast = Pattern.compile("(?s)^(.*= )?(\\(.+\\)|[\\w.:]+\\(.*\\)) as (\\w+)$").matcher(result);
+        if (cast.matches())
+            return simpleStatement((cast.group(1) == null ? "" : cast.group(1)) + cast.group(2) + "? as " + cast.group(3));
         return simpleStatement(result + "?");
     }
 
@@ -2310,7 +2593,18 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         String kind = atomicKind(varInfo);
         if (kind != null && !(ctx.getParent() instanceof CodegenParser.VariableLValueContext))
             result = atomicLoad(result, kind);
-        if (ctx.forceUnwrap != null)
+        if (varInfo != null && Boolean.TRUE.equals(varInfo.isStatic) && varInfo.getTypeData().isScalarType()) {
+            if (lazyStringConstants.contains(result)) {
+                // A lazy_static String can't be printed or compared directly; use it as a &str
+                result = result + ".as_str()";
+                setNodeType(ctx, "<char*>");
+            } else if (lazyScalarConstants.contains(result)) {
+                result = "(*" + result + ")";
+            }
+        }
+        // x! unwraps an Option; a variable that isn't optional in Rust (a file handle, or the
+        // value in a while let loop) is used as it is
+        if (ctx.forceUnwrap != null && (varInfo == null || varInfo.getTypeData().isOptionalType()))
             result += ".unwrap()";
         return result;
     }
@@ -2387,7 +2681,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             setNodeType(ctx, undefinedType);
         }
         String result = decorateMember(name) + '[' + listIndex(ctx.expr()) + ']';
-        if (ctx.forceUnwrap != null)
+        if (ctx.forceUnwrap != null && lvalueType != null && lvalueType.getSubtype(1).getActualTypeName().startsWith("Option<"))
             result += ".unwrap()";
         return result;
     }
@@ -2418,14 +2712,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         } else {
             setNodeType(ctx, undefinedType);
         }
-        StringBuilder result = new StringBuilder();
-        result.append(decorateMember(name));
-        result.append('[');
-        result.append(ctx.expr().accept(this));
-        result.append(']');
-        if (ctx.forceUnwrap != null)
-            result.append(".unwrap()");
-        return result.toString();
+        return mapRead(decorateMember(name), ctx.expr(), ctx.expr().accept(this), ctx.forceUnwrap != null);
     }
 
     @Override
@@ -2461,7 +2748,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         } else {
             setNodeType(ctx, undefinedType);
         }
-        if (ctx.forceUnwrap != null)
+        if (ctx.forceUnwrap != null && expr0type != null && expr0type.getSubtype(1).getActualTypeName().startsWith("Option<"))
             return expr0 + '[' + expr1 + "].unwrap()";
         else
             return expr0 + '[' + expr1 + ']';
@@ -2478,14 +2765,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         } else {
             setNodeType(ctx, undefinedType);
         }
-        StringBuilder result = new StringBuilder();
-        result.append(expr0);
-        result.append(".get(");
-        result.append(expr1);
-        result.append(")");
-        if (ctx.forceUnwrap != null)
-            result.append(".unwrap()");
-        return result.toString();
+        return mapRead(expr0, ctx.expr(1), expr1, ctx.forceUnwrap != null);
     }
 
     @Override
@@ -2511,7 +2791,14 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String visitMapItem(CodegenParser.MapItemContext ctx) {
         setCurrentContext(ctx);
-        return "(" + ctx.expr(0).accept(this) + ", " + ctx.expr(1).accept(this) + ")";
+        String key = ctx.expr(0).accept(this), value = ctx.expr(1).accept(this);
+        // Rust won't put string slices or integers in a HashMap<String, f64> and the like
+        if (scalarInitType != null && scalarInitType.isMapType()) {
+            TypeData keyType = scalarInitType.getSubtype(1), valueType = scalarInitType.getSubtype(2);
+            key = ownedString(ctx.expr(0), coerceInteger(ctx.expr(0), key, keyType, true), keyType);
+            value = ownedString(ctx.expr(1), coerceInteger(ctx.expr(1), value, valueType, true), valueType);
+        }
+        return "(" + key + ", " + value + ")";
     }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -2582,7 +2869,20 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
                 result.append(op2);
                 result.append(")");
                 return result.toString();
-            } else if (!op.startsWith("<<") && !op.startsWith(">>") && opType1 != null && opType1.isIntegerType()) {
+            } else if ((op.equals("+=") || op.equals("&&&=")) && opType1 != null && opType1.isOwnedStringType()
+                    && opType2 != null && opType2.isCharType()) {
+                return op1 + ".push(" + op2 + ")";
+            } else if ((op.equals("+=") || op.equals("&&&=")) && opType1 != null && opType1.isOwnedStringType()
+                    && opType2 != null && opType2.isOwnedStringType() && !opType2.isOptionalType() && !op2.startsWith("&")) {
+                // String += needs a &str
+                return op1 + " += &" + (op2.matches("[\\w.]+(\\[[^\\]]*\\])?|[\\w.:]+\\(.*\\)") ? op2 : "(" + op2 + ")");
+            } else if (op.equals("=") && !cloneIfBorrowed(ctx.expr(), op2).equals(op2)) {
+                return op1 + " = " + cloneIfBorrowed(ctx.expr(), op2);
+            } else if (op.equals("=") && opType1 != null && opType1.isOptionalType()
+                    && !wrapSome(ctx.expr(), op2, opType1).equals(op2)) {
+                return op1 + " = " + wrapSome(ctx.expr(), op2, opType1);
+            } else if (!op.startsWith("<<") && !op.startsWith(">>") && opType1 != null
+                    && (opType1.isIntegerType() || opType1.isDoubleType())) {
                 // Rust won't assign or combine different integer types; cast the right side
                 String coerced = coerceInteger(ctx.expr(), op2, opType1, true);
                 if (!coerced.equals(op2))
@@ -2618,7 +2918,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             result.append("(");
             result.append(indexOrKey);
             result.append(", ");
-            result.append(op1);
+            result.append(mapRead(collectionName, map.expr(), indexOrKey, false));
             result.append(" ");
             result.append(op);
             result.append(" ");
@@ -2643,7 +2943,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         // Rust's {:e} prints 1.5e2 rather than 1.5e+02 and it has no general (g) format, so
         // those formats, like formats known only at run time, use utils::format_runtime
         String literalText = literal == null ? null : literal.accept(this);
-        if (literalText != null && Pattern.compile("\\{\\d*:[^}]*[eEgG]}").matcher(literalText).find()) {
+        if (literalText != null && Pattern.compile("\\{\\d*:[^}]*[eEgGc]}").matcher(literalText).find()) {
             result.append("utils::format_runtime(").append(literalText).append(", &[");
             appendFormatRuntimeArgs(ctx, result);
             return result.toString();
@@ -2711,6 +3011,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             return "String::from(" + expr + ")";
         } else if (type.isStringType()) {
             return expr;
+        } else if (type.isDoubleType()) {
+            return printableValue(type, expr);
         } else {
             // Parenthesize so that a method call applies to the whole expression
             return (expr.matches("[\\w.]+") ? expr : "(" + expr + ")") + ".to_string()";
@@ -2861,6 +3163,54 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     public String applyCodeStyle(String id, SymbolStyle style) {
         String result = super.applyCodeStyle(id, style);
         return RUST_KEYWORDS.contains(result) ? "r#" + result : result;
+    }
+
+    private static final Set<String> FILE_HANDLE_TYPES = new HashSet<>(Arrays.asList(
+            "<filehandle>", "<ifilehandle>", "<ofilehandle>", "<ifilehandleBinary>", "<ofilehandleBinary>"));
+
+    /** True for the file handle types, which are BufReader<File> or BufWriter<File> in Rust. */
+    private static boolean isFileHandleType(String genericType) {
+        return FILE_HANDLE_TYPES.contains(genericType.replaceAll("[!?]+$", ""));
+    }
+
+    /** A double is printed with utils::double_to_string so it looks the same as in the other languages. */
+    private static String printableValue(TypeData type, String code) {
+        if (type != null && type.isDoubleType() && !type.isOptionalType())
+            return "utils::double_to_string(" + code + ")";
+        return code;
+    }
+
+    /** Copies a String or compound value read out of a list or map, which Rust won't move out. */
+    private String cloneIfBorrowed(CodegenParser.ExprContext e, String code) {
+        TypeData t = getNodeType(e);
+        boolean fromCollection = e instanceof CodegenParser.ListSubscriptRValueContext
+                || e instanceof CodegenParser.VariableRValueContext && code.matches(".*\\[[^\\]]*\\]");
+        if (t != null && fromCollection && (t.isOwnedStringType() || (t.isCompoundType() && !t.isEnumType()))
+                && !code.endsWith(".clone()"))
+            return code + ".clone()";
+        // Copying a list or map from another variable (often a borrowed parameter or a global)
+        if (t != null && e instanceof CodegenParser.VariableRValueContext && (t.isListType() || t.isMapType())
+                && !code.endsWith(".clone()"))
+            return code + ".clone()";
+        return code;
+    }
+
+    /** Makes a String from a string slice (such as a literal) when it is stored as a String. */
+    private String ownedString(CodegenParser.ExprContext e, String code, TypeData target) {
+        TypeData t = getNodeType(e);
+        if (target != null && target.isOwnedStringType() && t != null && t.isStringType() && !t.isOwnedStringType()
+                && !code.equals("None") && !code.endsWith(".to_string()"))
+            return code + ".to_string()";
+        return code;
+    }
+
+    /** Wraps a value in Some() when it is stored in an optional (Option<T>) variable. */
+    private String wrapSome(CodegenParser.ExprContext e, String code, TypeData target) {
+        TypeData t = getNodeType(e);
+        if (target == null || t == null || !target.isOptionalType() || t.isOptionalType() || !t.isDefined()
+                || code.equals("None") || code.startsWith("Some(") || e.getText().equals("NULL"))
+            return code;
+        return "Some(" + ownedString(e, code, new TypeData(target.getGenericTypeName().replaceAll("\\?$", ""), this)) + ")";
     }
 
     /** Rust integer widths used to pick the common type of two integer operands. */
@@ -3072,18 +3422,23 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             if (i == 0) {
                 if (type.isCharType() || (type.isStringType() && type.isReferenceType())) {
 	                s = "String::from(" + s + ")";
+	            } else if (type.isDoubleType()) {
+	                s = printableValue(type, s);
 	            } else if (!type.isStringType()) {
 	                s = s + ".to_string()";
-	            } else if (type.isOwnedStringType() && s.matches("[\\w.]+")) {
+	            } else if (type.isOwnedStringType() && s.matches("[\\w.]+(\\[[^\\]]*\\])?")) {
 	                // '+' consumes its left operand, so don't move a variable or field
 	                s = s + ".clone()";
 	            }
             } else {
             	result.append(" + ");
 	            if (type.isCharType()) {
-	                // noop
+	                // String + char isn't defined, so add the char as a string
+	                s = "&" + s + ".to_string()";
 	            } else if (type.isStringType() && type.isReferenceType()) {
 	                // noop
+	            } else if (type.isDoubleType()) {
+	                s = "&" + printableValue(type, s);
 	            } else if (!type.isStringType()) {
 	                s = "&" + s + ".to_string()";
 	            } else {
@@ -3096,7 +3451,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     }
 
     private String unsignedType(String type) {
-    	return type.replace('i', 'u');
+    	return type.startsWith("i") ? "u" + type.substring(1) : type;
     }
 
     @Override
@@ -3203,15 +3558,26 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         StringBuilder result = new StringBuilder();
         result.append("if ");
         result.append(ctx.expr(0).accept(this));
-        result.append(" { ");
-        result.append(ctx.expr(1).accept(this));
-        result.append(" } else { ");
-        result.append(ctx.expr(2).accept(this));
-        result.append(" }");
-
+        String then = ctx.expr(1).accept(this), otherwise = ctx.expr(2).accept(this);
         TypeData opType1 = getNodeType(ctx.expr(0));
         TypeData opType2 = getNodeType(ctx.expr(1));
         TypeData opType3 = getNodeType(ctx.expr(2));
+        // Both branches of a Rust if must have the same type: make a String of a &str branch,
+        // and an f64 of an integer branch
+        if (opType2 != null && opType3 != null) {
+            if (opType2.isOwnedStringType() && opType3.isStringType() && !opType3.isOwnedStringType()) {
+                otherwise = ownedString(ctx.expr(2), otherwise, opType2);
+            } else if (opType3.isOwnedStringType() && opType2.isStringType() && !opType2.isOwnedStringType()) {
+                then = ownedString(ctx.expr(1), then, opType3);
+                opType2 = opType3;
+            } else if (opType2.isDoubleType() && opType3.isIntegerType()) {
+                otherwise = toDouble(ctx.expr(2), otherwise);
+            } else if (opType3.isDoubleType() && opType2.isIntegerType()) {
+                then = toDouble(ctx.expr(1), then);
+                opType2 = opType3;
+            }
+        }
+        result.append(" { ").append(then).append(" } else { ").append(otherwise).append(" }");
         precondition(opType1.isBooleanType(), "Ternary first operand must be boolean not " + opType1 );
         precondition(opType2.getGenericTypeName().equals(opType3.getGenericTypeName()) || (opType2.isStringType() && opType3.isStringType()), "Ternary second and third operands must be the same not " + opType2 + " and " + opType3);
         setNodeType(ctx, opType2);
@@ -3229,6 +3595,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         setNodeType(ctx, "<double>");
         String text = ctx.FLOAT().getText();
         text = text.replaceAll(",", "");
+        // 1. is a valid Codegen literal, but Rust reads 1.f64 as a method call on 1
+        text = text.replaceAll("\\.(?!\\d)", ".0");
         return text + "f64";
     }
 
@@ -3335,7 +3703,8 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
     public String visitScalarType(CodegenParser.ScalarTypeContext ctx) {
         String actualType = super.visitScalarType(ctx);
         String genericType = getNodeType(ctx).getGenericTypeName();
-        if (ctx.isOptional != null) {
+        // Opening a file in Rust returns the handle or an error (with ?), never a null handle
+        if (ctx.isOptional != null && !isFileHandleType(genericType)) {
             actualType = "Option<" + actualType + ">";
             genericType = genericType + "?";
         }

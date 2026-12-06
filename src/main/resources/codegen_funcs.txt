@@ -41,8 +41,7 @@ pi() => <double>
 	plRequire:	use Math::Trig qw(pi);
 	py:			math.pi
 	pyRequire:	import math
-	rs:			PI
-	rsRequire:	use std::f64::consts::{PI};
+	rs:			std::f64::consts::PI
 	swift:		Double.pi
 
 # E
@@ -54,8 +53,7 @@ e() => <double>
 	pl:			exp(1.)
 	py:			math.e
 	pyRequire:	import math
-	rs:			E
-	rsRequire:	use std::f64::consts::{E};
+	rs:			std::f64::consts::E
 	swift:		M_E
 
 # Ternary Operator
@@ -236,7 +234,7 @@ program_arg(<int>) => <string>
 	js:			process.argv[{1} + 1]
 	pl:			$ARGV[{1} - 1]
 	py:			sys.argv[{1}]
-	rs:			args[{1}]
+	rs:			args[({1}) as usize].clone()
 	swift:		CommandLine.arguments[{1}]
 
 # tohex(<long>)	 convert integer to hexadecimal string
@@ -244,7 +242,7 @@ tohex(<any>) => <string>
 	cpp:		Utils::toHex<char>({1})
 	cppU:		Utils::toHex<wchar_t>({1})
 	pl:			Utils::toHex({1})
-	rs:			format!("{:x}", {1})
+	rs:			format!("{:X}", {1})
 	default:	Utils.toHex({1})
 
 # tohex(<char>)	 convert character to hexadecimal string
@@ -255,7 +253,7 @@ tohex<char>(<char>) => <string>
 	js:			Utils.toHex({1}.codePointAt(0))
 	pl:			Utils::toHex(ord({1}))
 	py:			Utils.toHex(ord({1}))
-	rs:			format!("{:x}", ord({1}))
+	rs:			format!("{:X}", ord({1}))
 	swift:		Utils.toHex(Utils.ord({1}))
 
 # tobase(int, base) convert to specified base (2-16)
@@ -264,7 +262,7 @@ tobase(<int>, <int>) => <string>
 	cpp:		Utils::toBase<char>({1}, {2})
 	cppU:		Utils::toBase<wchar_t>({1}, {2})
 	pl:			Utils::toBase({1}, {2})
-	rs:			utils::toBase({1}, {2})
+	rs:			utils::toBase(({1}) as i64, ({2}) as usize)
 	swift:		Utils.toBase({1}, base: {2})
 
 # frombase(string, base) convert from the specified base (2-16)
@@ -273,6 +271,7 @@ frombase(<string>, <int>) => <long>
 	cpp:		Utils::fromBase<long>({1}, {2})
 	pl:			Utils::fromBase({1}, {2})
 	swift:		Utils.fromBase({1}, base: {2})
+	rs:			utils::fromBase({1}, {2})
 
 # padalign(string, width, align, char, prefix, prefix_front)
 padalign(<string>, <int>, <any>, <char>, <string>, <string>) => <string>
@@ -329,7 +328,7 @@ sprintf(<string>,...) => <string>
 	jsRequire:	const sprintf = require('sprintf-js').sprintf;
 	pl:			sprintf({0})
 	py:			Utils.sprintf({0})
-	rs:			sprintf::sprintf!({0}).unwrap()
+	rs:			utils::c_format({1}, &[{-1}])
 	swift:		String(format:{0})
 
 # All args will be in {0}
@@ -342,7 +341,7 @@ printf(<string>,...) => <string>
 	jsRequire:	const sprintf = require('sprintf-js').sprintf;
 	pl:			printf({0})
 	py:			Utils.printf({0})
-	rs:			print!("{}", sprintf::sprintf!({0}).unwrap())
+	rs:			print!("{}", utils::c_format({1}, &[{-1}]))
 	swift:		print(String(format:{0}), terminator: "")
 
 # strlen(string)
@@ -754,7 +753,7 @@ getline(<string>) => <bool>
 # pl keeps newline
 	pl:			{1} = <!STDIN!>
 	py:			{1} = Utils.getline(!STDIN!)
-	rs:			!STDIN!.read_line(&mut {1}).unwrap_or(0) != 0
+	rs:			{1} = utils::get_line(&mut !STDIN!.lock())
 # returns optional
 	swift:		{1} = (readLine(strippingNewline: !TRUE!))
 
@@ -768,7 +767,7 @@ getline@2(<string>, <ifilehandle>) => <bool>
 # pl keeps newline
 	pl:			{1} = <{2}>
 	py:			{1} = Utils.getline({2})
-	rs:			({2}).read_line(&mut {1}).unwrap_or(0) != 0
+	rs:			{1} = utils::get_line(&mut {2})
 	rsRequire:	use std::io::{BufReader, BufRead};
 # returns optional
 	swift:		{1} = {2}!.getLine()
@@ -792,7 +791,7 @@ putchar(<char>) => void
 	js:			!STDOUT!.write({1})
 	pl:			print {1}
 	py:			print({1}, end="")
-	rs:			println!("{}", {1})
+	rs:			print!("{}", {1})
 	swift:		print({1}, terminator: "")
 
 # putbyte@2(<byte>, <ofilehandleBinary>)
@@ -986,7 +985,7 @@ chr(<codepoint_t>) => <char>
 	js:			String.fromCodePoint({1})
 	pl:			chr({1})
 	py:			chr({1})
-	rs:			char::from_u32({1})
+	rs:			char::from_u32({1}).unwrap_or('\u{FFFD}')
 	swift:		Utils.chr({1})
 
 # format_char(<string>)
@@ -1018,6 +1017,7 @@ isalpha<codepoint_t>(<codepoint_t>) => <bool>
 	pl:			chr({1}) =~ m/^\p{Letter}/
 	py:			chr({1}).isalpha()
 	swift:		Character(UnicodeScalar({1})!).isLetter
+	rs:			utils::cp_is({1}, |c| c.is_alphabetic())
 
 # isalnum(<char>)
 isalnum<char>(<char>) => <bool>
@@ -1043,6 +1043,7 @@ isalnum<codepoint_t>(<codepoint_t>) => <bool>
 	pl:			chr({1}) =~ m/^[\p{Letter}\p{Decimal_Number}]/
 	py:			chr({1}).isalpha() or chr({1}).isdigit()
 	swift:		Character(UnicodeScalar({1})!).isLetter || Character(UnicodeScalar({1})!).isWholeNumber
+	rs:			utils::cp_is({1}, |c| c.is_alphanumeric())
 
 # isctrl(<char>)
 isctrl<char>(<char>) => <bool>
@@ -1070,6 +1071,7 @@ isctrl<codepoint_t>(<codepoint_t>) => <bool>
 	py:			re.match("^[\x00-\x1f\x7f\u0080-\u009f]",chr({1}))
 	pyRequire:	import re
 	swift:		CharacterSet.controlCharacters.contains(UnicodeScalar({1})!)
+	rs:			utils::cp_is({1}, |c| c.is_control())
 
 # isdigit(<char>)
 isdigit<char>(<char>) => <bool>
@@ -1095,6 +1097,7 @@ isdigit<codepoint_t>(<codepoint_t>) => <bool>
 	pl:			chr({1}) =~ m/^\p{Decimal_Number}/
 	py:			chr({1}).isdigit()
 	swift:		Character(UnicodeScalar({1})!).isWholeNumber
+	rs:			utils::cp_is({1}, |c| c.is_ascii_digit())
 
 # ispunct(<char>)
 ispunct<char>(<char>) => <bool>
@@ -1107,7 +1110,7 @@ ispunct<char>(<char>) => <bool>
 	pl:			{1} =~ m/^\p{P}/
 	py:			(not {1}.isalpha() and not {1}.isdigit() and not {1}.isspace() and not re.match("^[\x00-\x1f\x7f\u0080-\u009f]",{1}))
 	swift:		{1}.isPunctuation
-	rs:			({1}).is_ascii_punctuation()
+	rs:			(!({1}).is_alphanumeric() && !({1}).is_whitespace() && !({1}).is_control())
 
 # ispunct(<codepoint_t>)
 ispunct<codepoint_t>(<codepoint_t>) => <bool>
@@ -1120,6 +1123,7 @@ ispunct<codepoint_t>(<codepoint_t>) => <bool>
 	pl:			chr({1}) =~ m/^\p{P}/
 	py:			(not chr({1}).isalpha() and not chr({1}).isdigit() and not chr({1}).isspace() and not re.match("^[\x00-\x1f\x7f\u0080-\u009f]",chr({1})))
 	swift:		Character(UnicodeScalar({1})!).isPunctuation
+	rs:			utils::cp_is({1}, |c| !c.is_alphanumeric() && !c.is_whitespace() && !c.is_control())
 
 # isspace(<char>)
 isspace<char>(<char>) => <bool>
@@ -1145,6 +1149,7 @@ isspace<codepoint_t>(<codepoint_t>) => <bool>
 	pl:			chr({1}) =~ m/^\p{White Space}/
 	py:			chr({1}).isspace()
 	swift:		Character(UnicodeScalar({1})!).isWhitespace
+	rs:			utils::cp_is({1}, |c| c.is_whitespace())
 
 # isupper(<char>)
 isupper<char>(<char>) => <bool>
@@ -1170,6 +1175,7 @@ isupper<codepoint_t>(<codepoint_t>) => <bool>
 	pl:			chr({1}) =~ m/^\p{Upper}/
 	py:			chr({1}).isupper()
 	swift:		Character(UnicodeScalar({1})!).isUppercase
+	rs:			utils::cp_is({1}, |c| c.is_uppercase())
 
 # islower(<char>)
 islower<char>(<char>) => <bool>
@@ -1195,6 +1201,7 @@ islower<codepoint_t>(<codepoint_t>) => <bool>
 	pl:			chr({1}) =~ m/^\p{Lower}/
 	py:			chr({1}).islower()
 	swift:		Character(UnicodeScalar({1})!).isLowercase
+	rs:			utils::cp_is({1}, |c| c.is_lowercase())
 
 # toupper(<char>)
 toupper<char>(<char>) => <char>
@@ -1207,6 +1214,7 @@ toupper<char>(<char>) => <char>
 	pl:			uc({1})
 	py:			{1}.upper()
 	swift:		{1}.uppercased()
+	rs:			({1}).to_uppercase().next().unwrap_or({1})
 
 # toupper(<codepoint_t>)
 toupper<codepoint_t>(<codepoint_t>) => <codepoint_t>
@@ -1219,6 +1227,7 @@ toupper<codepoint_t>(<codepoint_t>) => <codepoint_t>
 	pl:			ord(uc(chr({1})))
 	py:			ord(chr({1}).upper()[0])
 	swift:		Utils.ord(Utils.chr({1}).uppercased())
+	rs:			utils::to_upper_cp({1})
 
 # toupper(<string>)
 toupper<string>(<string>) => <string>
@@ -1241,6 +1250,7 @@ tolower<char>(<char>) => <char>
 	pl:			lc({1})
 	py:			{1}.lower()
 	swift:		{1}.lowercased()
+	rs:			({1}).to_lowercase().next().unwrap_or({1})
 
 # tolower(<codepoint_t>)
 tolower<codepoint_t>(<codepoint_t>) => <codepoint_t>
@@ -1253,6 +1263,7 @@ tolower<codepoint_t>(<codepoint_t>) => <codepoint_t>
 	pl:			ord(lc(chr({1})))
 	py:			ord(chr({1}).lower()[0])
 	swift:		Utils.ord(Utils.chr({1}).lowercased())
+	rs:			utils::to_lower_cp({1})
 
 # tolower(<string>)
 tolower<string>(<string>) => <string>
@@ -1298,7 +1309,7 @@ stod(<string>) => <double>
 stoi_w_default(<string>, <int>) => <int>
 	cpp:		Utils::stoiWithDefault({1}, {2})
 	pl:			Utils::stoiWithDefault({1}, {2})
-	rs:			({1}).trim().parse::<i32>().unwrap_or({2})
+	rs:			({1}).trim().parse::<isize>().unwrap_or({2})
 	swift:		Int32({1}) ?? {2}
 	default:	Utils.stoiWithDefault({1}, {2})
 
@@ -1643,6 +1654,7 @@ clock_millis() => <int>
 	py:			int(round(time.time() * 1000))
 	pyRequire:	import time
 	swift:		Int64(NSDate().timeIntervalSince1970 * 1000.0 + 0.5)
+	rs:			utils::clock_millis()
 
 # srand()
 srand() => void
@@ -1659,7 +1671,7 @@ irandom(<int>) => <int>
 	pl:			int(rand({1}))
 	py:			int({1} * random.random())
 	pyRequire:	import random
-	rs:		(({1} as f64) * rand::random::<f64>()).trunc()
+	rs:		((({1}) as f64 * rand::random::<f64>()).trunc() as isize)
 	swift:		Int.random(in: 0..<{1})
 
 # random(x)	 [0, 1)
@@ -1879,7 +1891,7 @@ peek_front([any]) => any
 	js:			{1}[0]
 	pl:			$\{1}[0]
 	py:			{1}[0]
-	rs:			({1}).first().unwrap()
+	rs:			({1}).first().unwrap().clone()
 	swift:		{1}.first!
 
 front[any]*([any]*) => any
@@ -1892,7 +1904,7 @@ front([any]) => any
 	js:			{1}[0]
 	pl:			$\{1}[0]
 	py:			{1}[0]
-	rs:			({1}).first().unwrap()
+	rs:			({1}).first().unwrap().clone()
 	swift:		{1}.first!
 
 front[any]*([any]*) => any
@@ -1905,7 +1917,7 @@ back([any]) => any
 	js:			{1}[{1}.length - 1]
 	pl:			$\{1}[-1]
 	py:			{1}[-1]
-	rs:			({1}).last().unwrap()
+	rs:			({1}).last().unwrap().clone()
 	swift:		{1}.last!
 
 back[any]*([any]*) => any
@@ -2007,7 +2019,7 @@ mapContains({any}, any) => <bool>
 	js:			{1}.has({2})
 	pl:			exists {1}->{{2}}
 	py:			({2} in {1}.keys())
-	rs:			({1}).contains_key({2})
+	rs:			({1}).contains_key(&{2})
 	swift:		{1}.keys.contains({2})
 
 mapContains{any}*any({any}*, any) => <bool>
@@ -2262,6 +2274,7 @@ close<ifilehandle>(<ifilehandle>) => void
 	js:         {1}.close()
 	pl:			close({1})
 	py:			{1}.close()
+	rs:			utils::close_reader({1})
 	swift:		{1}!.close()
 	default:	
 
@@ -2272,6 +2285,7 @@ close<ifilehandleBinary>(<ifilehandleBinary>) => void
 	js:         {1}.close()
 	pl:			close({1})
 	py:			{1}.close()
+	rs:			utils::close_reader({1})
 	swift:		{1}!.close()
 	default:
 
@@ -2282,6 +2296,7 @@ close<ofilehandle>(<ofilehandle>) => void
 	js:         await new Promise((resolve, reject) => {{1}.end(() => resolve());{1}.on('error', reject);})
 	pl:			close({1})
 	py:			{1}.close()
+	rs:			utils::close_writer({1})
 	swift:		{1}!.closeFile()
 	default:
 
@@ -2292,6 +2307,7 @@ close<ofilehandleBinary>(<ofilehandleBinary>) => void
 	js:         await new Promise((resolve, reject) => {{1}.end(() => resolve());{1}.on('error', reject);})
 	pl:			close({1})
 	py:			{1}.close()
+	rs:			utils::close_writer({1})
 	swift:		{1}!.closeFile()
 	default:
 
