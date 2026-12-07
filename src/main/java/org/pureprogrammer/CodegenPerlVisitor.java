@@ -665,12 +665,48 @@ sub setFirstName {
         return result.toString();
     }
 
+    /******************************************************************************
+     * The TryCatch module and strict mode don't accept non-ASCII identifiers
+     * (such as the function name π or the enum constant μs), so replace each such
+     * character with an ASCII name: Greek letters by their letter name (π -> pi,
+     * μ -> mu) and anything else by u<hex code point>.
+     *****************************************************************************/
+    static String asciiIdentifier(String id) {
+        boolean ascii = true;
+        for (int i = 0; i < id.length(); ++i) {
+            if (id.charAt(i) > 127) { ascii = false; break; }
+        }
+        if (ascii) return id;
+        StringBuilder sb = new StringBuilder();
+        id.codePoints().forEach(cp -> {
+            if (cp < 128) {
+                sb.append((char) cp);
+            } else {
+                String name = Character.getName(cp);
+                if (name != null && name.startsWith("GREEK SMALL LETTER ")) {
+                    sb.append(name.substring("GREEK SMALL LETTER ".length()).toLowerCase().replace(' ', '_'));
+                } else if (name != null && name.startsWith("GREEK CAPITAL LETTER ")) {
+                    String n = name.substring("GREEK CAPITAL LETTER ".length()).toLowerCase().replace(' ', '_');
+                    sb.append(Character.toUpperCase(n.charAt(0))).append(n.substring(1));
+                } else {
+                    sb.append("u").append(Integer.toHexString(cp));
+                }
+            }
+        });
+        return sb.toString();
+    }
+
+    @Override
+    public String applyCodeStyle(String id, SymbolStyle style) {
+        return asciiIdentifier(super.applyCodeStyle(id, style));
+    }
+
     @Override
     public String visitNewObject(CodegenParser.NewObjectContext ctx) {
         setCurrentContext(ctx);
         String result = "";
         if (ctx.existingID().getText().equals("byte_buffer")) {
-            result = "\"\"";
+            result = "[(0) x (" + ctx.expr0List().accept(this) + ")]";
             setNodeType(ctx, "<" + ctx.existingID().getText() + ">");
         } else {
             result = "new " + ctx.existingID().accept(this) +
@@ -1264,8 +1300,13 @@ sub setFirstName {
     @Override public String visitStaticMemberAccess(CodegenParser.StaticMemberAccessContext ctx) {
         String result = super.visitStaticMemberAccess(ctx);
         debug(true, "visitStaticMemberAccess nodetype: " + getNodeType(ctx));
-        SymbolInfo info = getSymbolInfoByFullyQualifiedName(result.split("[:\\.]+"));
-        if (getNodeType(ctx).isEnumType() || (info != null && info.getParent().isEnumDef())) 
+        // Look the member up by its source names; the generated result holds styled names (SEC for sec)
+        String[] names = ctx.existingID().stream().map(e -> e.getText()).toArray(String[]::new);
+        SymbolInfo info = names.length == 2 ? getSymbolInfo(names[1], names[0]) : null;
+        if (info == null) info = getSymbolInfoByFullyQualifiedName(names);
+        if (info != null && info.getParent() != null && info.getParent().isEnumDef())
+            return getFullyQualifiedName(info);
+        if (getNodeType(ctx).isEnumType())
             return getFullyQualifiedName(result);
         else return decorateMember(result);
     }

@@ -386,12 +386,36 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
                 .replaceFirst(namespacesHere, String.join("\n", uniqueNamespaces));
     }
 
+    // True if a block body has only blank lines and comments, which Python does not accept as a block
+    private static boolean hasNoCode(String body) {
+        for (String line : body.split("\n")) {
+            String t = line.trim();
+            if (!t.isEmpty() && !t.startsWith("#")) return false;
+        }
+        return true;
+    }
+
+    // Python builtins and modules used by generated code; a variable with one of these names would shadow it
+    private static final java.util.Set<String> PYTHON_SHADOWED = new java.util.HashSet<>(java.util.Arrays.asList(
+        "len", "str", "int", "float", "bool", "ord", "chr", "range", "print", "min", "max", "abs", "sum",
+        "list", "dict", "set", "tuple", "map", "sorted", "reversed", "round", "open", "type", "input",
+        "format", "iter", "next", "any", "all", "pow", "divmod", "bytes", "bytearray", "isinstance",
+        "enumerate", "zip", "filter", "id", "math", "sys", "os", "re", "random", "time", "Utils", "numpy"));
+
+    @Override public String applyCodeStyle(String id, SymbolStyle style) {
+        String styled = super.applyCodeStyle(id, style);
+        if ((style == SymbolStyle.LocalVariable || style == SymbolStyle.FunctionArgument) && PYTHON_SHADOWED.contains(styled)) {
+            return styled + "_";
+        }
+        return styled;
+    }
+
     @Override public String visitArgDeclClause(CodegenParser.ArgDeclClauseContext ctx) {
         ctx.anyType().accept(this);
         TypeData type = getNodeType(ctx.anyType());
         String name = applyCodeStyle(ctx.newID().getText(), SymbolStyle.FunctionArgument);
         setNodeType(ctx, type);
-        fatal(ctx.isInOut != null && type.isScalarType() && !supportsInoutScalars,
+        fatal(ctx.isInOut != null && type.isScalarType() && !type.isByteBufferType() && !supportsInoutScalars,
             "'inout' parameter " + name + " is a scalar. " + language + " can't pass numbers, strings or booleans by reference. Return the new value instead.");
         return name;
     }
@@ -438,7 +462,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
             result.append(s.accept(this));
         }
         // Python needs at least one statement in every block
-        if (result.substring(bodyStart).trim().isEmpty()) {
+        if (hasNoCode(result.substring(bodyStart))) {
             result.append(simpleStatement("pass"));
         }
         decrIndentLevel();
@@ -716,7 +740,7 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         setCurrentContext(ctx);
         char rangeType = ctx.getChild(0).getText().charAt(0);
         StringBuilder result = new StringBuilder();
-        result.append(rangeType == 'F' ? "numpy.arange" : "range");
+        result.append(rangeType == 'F' ? "Utils.frange" : "range");
         result.append("(");
         if (rangeType == 'I') {
             String start = ctx.expr(0).accept(this);
@@ -734,7 +758,6 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         result.append(")");
         if (rangeType == 'F') {
             setNodeType(ctx, "<double>");
-            requires.add("import numpy");
         } else {
             setNodeType(ctx, "<int>");
         }
@@ -934,8 +957,12 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         }
         result.append(indent + "case " + labels.toString() + " :\n");
         incrIndentLevel();
+        int bodyStart = result.length();
         for (CodegenParser.StatContext s : ctx.stat()) {
             result.append(s.accept(this));
+        }
+        if (hasNoCode(result.substring(bodyStart))) {
+            result.append(simpleStatement("pass"));
         }
         decrIndentLevel();
         return result.toString();
@@ -946,7 +973,11 @@ public class CodegenPythonVisitor extends CodegenGenericLanguageVisitor
         StringBuilder result = new StringBuilder();
         result.append(indent + "case _ :\n");
         incrIndentLevel();
+        int bodyStart = result.length();
         result.append(visitChildren(ctx));
+        if (hasNoCode(result.substring(bodyStart))) {
+            result.append(simpleStatement("pass"));
+        }
         decrIndentLevel();
         return result.toString();
     }

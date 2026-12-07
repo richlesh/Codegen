@@ -352,7 +352,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         TypeData type = getNodeType(ctx.anyType());
         String name = ctx.newID().getText();
         setNodeType(ctx, type);
-        fatal(ctx.isInOut != null && type.isScalarType() && !supportsInoutScalars,
+        fatal(ctx.isInOut != null && type.isScalarType() && !type.isByteBufferType() && !supportsInoutScalars,
             "'inout' parameter " + name + " is a scalar. " + language + " can't pass numbers, strings or booleans by reference. Return the new value instead.");
         return applyCodeStyle(tempName(name), SymbolStyle.FunctionArgument);
     }
@@ -901,6 +901,15 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
+    @Override public String visitMapLookupLValue(CodegenParser.MapLookupLValueContext ctx) {
+        setCurrentContext(ctx);
+        String map = ctx.lvalue().accept(this);
+        String key = ctx.expr().accept(this);
+        TypeData mapType = getNodeType(ctx.lvalue());
+        setNodeType(ctx, mapType != null ? mapType.getSubtype(2) : undefinedType);
+        return map + ".get(" + key + ")";
+    }
+
     @Override public String visitTupleSubscript(CodegenParser.TupleSubscriptContext ctx) {
         setCurrentContext(ctx);
         String name = ctx.variable().accept(this);
@@ -976,7 +985,7 @@ public class CodegenJavascriptVisitor extends CodegenGenericLanguageVisitor
             result.append(" ");
             result.append(op2);
             result.append(")");
-        } if (op.equals("=")) {
+        } else if (op.equals("=")) {
             result.append(collectionName);
             result.append(".");
             result.append(setFunc);

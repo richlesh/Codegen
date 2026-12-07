@@ -6,7 +6,7 @@
 
     <groupId>org.pureprogrammer</groupId>
     <artifactId>Codegen</artifactId>
-    <version>1.2.0</version>
+    <version>1.2.1</version>
     <packaging>jar</packaging>
 
     <properties>
@@ -57,7 +57,7 @@
                 </configuration>
             </plugin>
 
-            <!-- Utils.jar with Utils* and Tuple* classes -->
+            <!-- Utils-<version>.jar with Utils* and Tuple* classes -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
@@ -71,13 +71,13 @@
                         </goals>
                         <configuration>
                             <target>
-                                <jar destfile="${project.basedir}/lib/Utils.jar">
+                                <jar destfile="${project.basedir}/lib/Utils-${project.version}.jar">
                                     <fileset dir="${project.build.outputDirectory}">
                                         <include name="org/pureprogrammer/Utils*.class"/>
                                         <include name="org/pureprogrammer/Tuple*.class"/>
                                     </fileset>
                                 </jar>
-                                <copy file="${project.basedir}/lib/Utils.jar" todir="${project.basedir}/utils"/>
+                                <copy file="${project.basedir}/lib/Utils-${project.version}.jar" todir="${project.basedir}/utils"/>
                             </target>
                         </configuration>
                     </execution>

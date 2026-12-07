@@ -161,6 +161,7 @@ Long(<any>) => <long>
 USize(<any>) => <uint>
 	default:	{1}
 	rs:			({1}) as usize
+	swift:		Int({1})
 
 # SubscriptInt(<any>) Typecast to subscript int type (rust and swift only)
 SubscriptInt(<any>) => <int>
@@ -568,7 +569,7 @@ split(<string>, <regex>) => [string]
 	javaRequire:	import java.util.Arrays;
 	js:			{1}.split({2})
 	pl:			[split({2}, {1})]
-	py:			{2}.split({1})
+	py:			Utils.split({1}, {2})
 	pyRequire:	import re
 	rs:			utils::regex_split({2}, {1})
 #	swift:		{1}.split(separator: {2}, omittingEmptySubsequences: false).map(String.init)
@@ -659,7 +660,7 @@ getbyte@2(<getbyte_t>?, <ifilehandleBinary>) => <bool>
 	py:		{1} = Utils.getbyte({2})
 	rs:		{1} = utils::get_byte(&mut {2})
 	rsRequire:	use std::io::{BufReader};
-	swift:	{1} = Utils.getbyte({2}!)
+	swift:	{1} = Utils.getbyte(Utils.fh({2}))
 
 getbyteNoCheck(<getbyte_t>?, <ifilehandleBinary>) => void
 	cpp:	Utils::getbytes({2}, {1})
@@ -668,7 +669,7 @@ getbyteNoCheck(<getbyte_t>?, <ifilehandleBinary>) => void
 	pl:		{1} = Utils::getbyte(*{2})
 	py:		{1} = Utils.getbyte({2})
 	rs:		{1} = utils::get_byte(&mut {2})
-	swift:	{1} = Utils.getbyte({2}!)
+	swift:	{1} = Utils.getbyte(Utils.fh({2}))
 
 # getcodepoint(<codepoint_t>?)
 # Takes an <codepoint_t> variable to set and returns FALSE if 
@@ -717,7 +718,7 @@ getcodepoint@2(<codepoint_t>?, <ifilehandle>) => <bool>
 #	pyRecuire:	import readchar
 	rs:			{1} = utils::get_codepoint(&mut {2})
 # Compare to EOF for end of file
-	swift:		{1} = {2}!.getCodepoint()
+	swift:		{1} = Utils.fh({2}).getCodepoint()
 
 # getline(<string>?)
 # Takes an <string> variable to set and returns FALSE if 
@@ -770,7 +771,7 @@ getline@2(<string>, <ifilehandle>) => <bool>
 	rs:			{1} = utils::get_line(&mut {2})
 	rsRequire:	use std::io::{BufReader, BufRead};
 # returns optional
-	swift:		{1} = {2}!.getLine()
+	swift:		{1} = Utils.fh({2}).getLine()
 
 # putbyte(<byte>)
 putbyte(<byte>) => void
@@ -778,7 +779,7 @@ putbyte(<byte>) => void
 	java:		!STDOUT!.write({1})
 	js:			!STDOUT!.write(Buffer.from([{1}]))
 	pl:			print chr({1})
-	py:			!STDOUT!.buffer.write({1}.to_bytes(1, byteorder='big', signed=False))
+	py:			!STDOUT!.buffer.write(bytes([{1}]))
 	rs:			!STDOUT!.write(&[{1}])?
 	rsRequire:	use std::io::{Write};
 	swift:		!STDOUT!.write(Data([{1}]))
@@ -800,11 +801,11 @@ putbyte@2(<byte>, <ofilehandleBinary>) => void
 	java:		{2}.write({1})
 	js:			Utils.putbyte({1}, {2})
 	pl:			print {2} chr({1})
-	py:			{2}.write({1}.to_bytes(1, byteorder='big', signed=False))
+	py:			{2}.write(bytes([{1}]))
 	rs:			({2}).write_all(&[{1}])?
 	rsRequire:	use std::io::{Write};
 #	swift:		{2}.write(Data([{1}]))
-	swift:		{2}!.write(Data([UInt8({1})]))
+	swift:		Utils.fh({2}).write(Data([UInt8({1})]))
 
 # putchar@2(<char>, <ofilehandle>)
 putchar@2(<char>, <ofilehandle>) => void
@@ -819,7 +820,7 @@ putchar@2(<char>, <ofilehandle>) => void
 #	swift:		{2}.print({1}, terminator: "")
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
 #	swift: 		{2}!.write(contentsOf: {1})
-	swift:		{2}!.write({1}.data(using: .utf8)!)
+	swift:		Utils.fh({2}).write({1}.data(using: .utf8)!)
 
 # putcodepoint(<codepoint_t>)
 putcodepoint(<codepoint_t>) => void
@@ -844,7 +845,7 @@ putcodepoint@2(<codepoint_t>, <ofilehandle>) => void
 #	swift:		{2}.print(Utils.chr({1}), terminator: "")
 #	swift:		Utils.chr({1}).write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
 #	swift: 		{2}.write(contentsOf: Utils.chr({1}))
-	swift:		{2}!.write(Utils.chr({1}).data(using: .utf8)!)
+	swift:		Utils.fh({2}).write(Utils.chr({1}).data(using: .utf8)!)
 
 # fread([any] buffer, <uint> count, <ifilehandleBinary> ifh) => <uint>
 fread([any], <uint>, <ifilehandleBinary>) => <uint>
@@ -853,24 +854,24 @@ fread([any], <uint>, <ifilehandleBinary>) => <uint>
 	javaRequire:	import java.io.*;
 	js:			await Utils.fread({1}, {2}, {3})
 	jsRequire:	const fs = require('fs');
-	pl:			read({3}, {1}, {2})
+	pl:			Utils::fread({1}, {2}, {3})
 	py:			{3}.readinto({1})
 	rs:			({3}).read(&mut {1})?
 	rsRequire:	use std::io::{Read};
-	swift:		Utils.fread(&{1}, {2}, {3}!)
+	swift:		Utils.fread(&{1}, {2}, Utils.fh({3}))
 
 # fwrite([any] buffer, <uint> count, <ofilehandleBinary> ofh) => <uint>
 fwrite([any], <uint>, <ofilehandleBinary>) => <uint>
 	cpp:		{3}.write((char*){1}.get(), {2})
 	java:		{3}.write({1}, 0, {2})
 	javaRequire:	import java.io.*;
-	js:			fs.writeSync({3}.fd, {1}, 0, {2})
+	js:			{3}.write(Buffer.from({1}.subarray(0, {2})))
 	jsRequire:	const fs = require('fs');
-	pl:			print {3} {1}
+	pl:			Utils::fwrite({1}, {2}, {3})
 	py:			{3}.write({1}[0:{2}])
 	rs:			({3}).write(&{1}[..{2}])?
 	rsRequire:	use std::io::{Write};
-	swift:		try {3}!.write(contentsOf: {1}[0..<{2}])
+	swift:		try Utils.fh({3}).write(contentsOf: {1}[0..<{2}])
 
 #filesize<string>(<string> filespec)
 filesize<string>(<string>) => <uint>
@@ -916,8 +917,8 @@ print@2(<string>, <ofilehandle>) => void
 	py:			print({1}, file={2}, end="")
 #	swift:		{2}.print({1}, terminator: "")
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
-	swift: 		{2}!.write(contentsOf: {1})
-	swift:		{2}!.write({1}.data(using: .utf8)!)
+	swift: 		Utils.fh({2}).write(contentsOf: {1})
+	swift:		Utils.fh({2}).write({1}.data(using: .utf8)!)
 
 # printLine@2(<string>, <ofilehandle>)
 printLine@2(<string>, <ofilehandle>) => void
@@ -931,15 +932,15 @@ printLine@2(<string>, <ofilehandle>) => void
 	rsRequire:	use std::io::{Write};
 #	swift:		{2}.print({1}, terminator: "\n")
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
-	swift: 		{2}!.write(contentsOf: {1} + "\n")
-	swift:		{2}!.write({1}.data(using: .utf8)!);{2}!.write("\n".data(using: .utf8)!)
+	swift: 		Utils.fh({2}).write(contentsOf: {1} + "\n")
+	swift:		Utils.fh({2}).write({1}.data(using: .utf8)!);Utils.fh({2}).write("\n".data(using: .utf8)!)
 
 # flush(stream)
 flush(<any>) => void
 	cpp:		{1}.flush()
 	java:		{1}.flush()
 	rs:			({1}).flush()?
-	swift:		{1}!.synchronizeFile()
+	swift:		Utils.fh({1}).synchronizeFile()
 	default:	
 
 # prompt(<string>)
@@ -981,12 +982,12 @@ ord<string>(<string>) => <codepoint_t>
 chr(<codepoint_t>) => <char>
 	cpp:		char({1})
 	cppU:		wchar_t({1})
-	java:		String.valueOf(Character.toChars({1}))
+	java:		Utils.chr({1})
 	js:			String.fromCodePoint({1})
 	pl:			chr({1})
 	py:			chr({1})
 	rs:			char::from_u32({1}).unwrap_or('\u{FFFD}')
-	swift:		Utils.chr({1})
+	swift:		Utils.chrc({1})
 
 # format_char(<string>)
 format_char(<codepoint_t>) => <any>
@@ -1109,7 +1110,7 @@ ispunct<char>(<char>) => <bool>
 	js:			{1}.match(/^\p{P}/u) != null
 	pl:			{1} =~ m/^\p{P}/
 	py:			(not {1}.isalpha() and not {1}.isdigit() and not {1}.isspace() and not re.match("^[\x00-\x1f\x7f\u0080-\u009f]",{1}))
-	swift:		{1}.isPunctuation
+	swift:		({1}.isPunctuation || {1}.isSymbol)
 	rs:			(!({1}).is_alphanumeric() && !({1}).is_whitespace() && !({1}).is_control())
 
 # ispunct(<codepoint_t>)
@@ -1122,7 +1123,7 @@ ispunct<codepoint_t>(<codepoint_t>) => <bool>
 	js:			String.fromCodePoint({1}).match(/^\p{P}/u) != null
 	pl:			chr({1}) =~ m/^\p{P}/
 	py:			(not chr({1}).isalpha() and not chr({1}).isdigit() and not chr({1}).isspace() and not re.match("^[\x00-\x1f\x7f\u0080-\u009f]",chr({1})))
-	swift:		Character(UnicodeScalar({1})!).isPunctuation
+	swift:		(Character(UnicodeScalar({1})!).isPunctuation || Character(UnicodeScalar({1})!).isSymbol)
 	rs:			utils::cp_is({1}, |c| !c.is_alphanumeric() && !c.is_whitespace() && !c.is_control())
 
 # isspace(<char>)
@@ -1283,7 +1284,7 @@ stoi(<string>) => <int32>
 	pl:			Utils::stoi({1})
 	py:			int({1})
 	rs:			({1}).trim().parse::<i32>()
-	swift:		Utils.stoi({1})
+	swift:		Int(Utils.stoi({1}))
 
 # stol(<string>) throws number_format_exception
 stol(<string>) => <int64>
@@ -1310,7 +1311,7 @@ stoi_w_default(<string>, <int>) => <int>
 	cpp:		Utils::stoiWithDefault({1}, {2})
 	pl:			Utils::stoiWithDefault({1}, {2})
 	rs:			({1}).trim().parse::<isize>().unwrap_or({2})
-	swift:		Int32({1}) ?? {2}
+	swift:		(Int({1}) ?? {2})
 	default:	Utils.stoiWithDefault({1}, {2})
 
 # stol_w_default(<string>, <long>)
@@ -1319,7 +1320,7 @@ stol_w_default(<string>, <long>) => <long>
 	java:		Utils.stolWithDefault({1}, {2})
 	pl:			Utils::stoiWithDefault({1}, {2})
 	rs:			({1}).trim().parse::<i64>().unwrap_or({2})
-	swift:		Int64({1}) ?? {2}
+	swift:		(Int64({1}) ?? {2})
 	default:	Utils.stoiWithDefault({1}, {2})
 
 # stod_w_default(<string>, <double>)
@@ -1327,7 +1328,7 @@ stod_w_default(<string>, <double>) => <double>
 	cpp:		Utils::stodWithDefault({1}, {2})
 	pl:			Utils::stodWithDefault({1}, {2})
 	rs:			({1}).trim().parse::<f64>().unwrap_or({2})
-	swift:		Double({1}) ?? {2}
+	swift:		(Double({1}) ?? {2})
 	default:	Utils.stodWithDefault({1}, {2})
 
 # ltrim(<string>)
@@ -1370,10 +1371,14 @@ isblank(<string>) => <bool>
 
 # buffer_get(<byte_buffer>, <uint>) => <byte>
 buffer_get(<byte_buffer>, <uint>) => <byte>
+	java:		({1}[{2}] & 0xFF)
+	pl:			{1}->[{2}]
 	default:	{1}[{2}]
 
 # buffer_set(<byte_buffer>, <uint>, <byte>) => <byte>
 buffer_set(<byte_buffer>, <uint>, <byte>) => <byte>
+	java:		{1}[{2}] = (byte) ({3})
+	pl:			{1}->[{2}] = {3}
 	default:	{1}[{2}] = {3}
 
 # sgn(x)
@@ -1641,7 +1646,7 @@ pow(<double>, <double>) => <double>
 	py:			math.pow({1}, {2})
 	pyRequire:	import math
 	rs:			({1}).powf({2})
-	swift:		pow({1}, {2})
+	swift:		pow({1}, Double({2}))
 
 # clock_millis()
 clock_millis() => <int>
@@ -2275,7 +2280,7 @@ close<ifilehandle>(<ifilehandle>) => void
 	pl:			close({1})
 	py:			{1}.close()
 	rs:			utils::close_reader({1})
-	swift:		{1}!.close()
+	swift:		Utils.fh({1}).close()
 	default:	
 
 # close<ifilehandleBinary>(<ifilehandleBinary>)
@@ -2286,7 +2291,7 @@ close<ifilehandleBinary>(<ifilehandleBinary>) => void
 	pl:			close({1})
 	py:			{1}.close()
 	rs:			utils::close_reader({1})
-	swift:		{1}!.close()
+	swift:		Utils.fh({1}).close()
 	default:
 
 # close<ofilehandle>(<ofilehandle>)
@@ -2297,7 +2302,7 @@ close<ofilehandle>(<ofilehandle>) => void
 	pl:			close({1})
 	py:			{1}.close()
 	rs:			utils::close_writer({1})
-	swift:		{1}!.closeFile()
+	swift:		Utils.fh({1}).closeFile()
 	default:
 
 # close<ofilehandleBinary>(<ofilehandleBinary>)
@@ -2308,7 +2313,7 @@ close<ofilehandleBinary>(<ofilehandleBinary>) => void
 	pl:			close({1})
 	py:			{1}.close()
 	rs:			utils::close_writer({1})
-	swift:		{1}!.closeFile()
+	swift:		Utils.fh({1}).closeFile()
 	default:
 
 #deepCopy(<string>) => <string>

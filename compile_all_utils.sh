@@ -7,15 +7,17 @@ cp utils/Utils.hpp test
 cp utils/Utils.hpp src/test/Resources/UnitTestScripts
 
 echo "Java"
+version=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' pom.xml | head -1)
+utils_jar=Utils-$version.jar
 javac -Xlint @java_sources.txt -d classes
 pushd classes
-jar cvf ../utils/Utils.jar org/pureprogrammer/Utils*.class org/pureprogrammer/Tuple*.class
+jar cvf ../utils/$utils_jar org/pureprogrammer/Utils*.class org/pureprogrammer/Tuple*.class
 popd
-cp utils/Utils.jar ../java/examples
-cp utils/Utils.jar ../java/projects
-cp utils/Utils.jar test
-cp utils/Utils.jar lib
-cp utils/Utils.jar src/test/Resources/UnitTestScripts
+cp utils/$utils_jar ../java/examples
+cp utils/$utils_jar ../java/projects
+cp utils/$utils_jar test
+cp utils/$utils_jar lib
+cp utils/$utils_jar src/test/Resources/UnitTestScripts
 
 echo "Javascript"
 cp utils/Utils.js ../js/examples

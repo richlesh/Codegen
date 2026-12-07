@@ -419,6 +419,21 @@ public class Utils {
         }
     }
 
+    /**
+     * Returns the character (as a String) for the given code point.
+     */
+    public static String chr(int codePoint) {
+        return cpToString(codePoint);
+    }
+
+    /**
+     * Returns the character unchanged. Allows chr() on a loop variable that
+     * already holds a single character (as when iterating over a string).
+     */
+    public static String chr(String character) {
+        return character;
+    }
+
     public static class StringCodepointsIterable implements Iterable<String> {
         private final String str;
 

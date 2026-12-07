@@ -93,6 +93,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         UTILS_IMPORT = "#include \"Utils.hpp\"";
         stdRequires = Stream.of(new Object[][] { 
             { "Utils::", UTILS_IMPORT}, 
+            { "assert(", "#include <cassert>"}, 
             { "Filesystem::", "#include \"<filesystem>\""}, 
         }).collect(Collectors.toMap(data -> (String) data[0], data -> (String) data[1]));
 
@@ -535,6 +536,8 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         String string_t = pragmaDefined(UNICODE_PRAGMA) ? "wstring" : "string";
         String stream_t = pragmaDefined(UNICODE_PRAGMA) ? "wostream" : "ostream";
         String enumName = ctx.newID().getText();
+        // Inside a class the helpers must be static and the stream operator a friend (a member operator<< takes 3 parameters)
+        boolean inClass = isClassDefScope();
         SymbolInfo info = newScope(ENUM_DEF_SCOPE_TYPE, enumName);
         StringBuilder result = new StringBuilder();
         result.append(indent);
@@ -554,7 +557,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         result.append("\n");
         decrIndentLevel();
         appendBlockStatementEnd(result);
-        result.append(indent + string_t +
+        result.append(indent + (inClass ? "static " : "") + string_t +
                 (getPragma(UNICODE_PRAGMA) != null ? " to_wstring(" : " to_string(")
                 + info.getStyledName() + " e ) {\n");
         incrIndentLevel();
@@ -581,7 +584,7 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
         decrIndentLevel();
         appendBlockEnd(result);
 
-        result.append(indent + stream_t + " &operator<<(" + stream_t + "& os, " + info.getStyledName() + " e ) {\n");
+        result.append(indent + (inClass ? "friend " : "") + stream_t + " &operator<<(" + stream_t + "& os, " + info.getStyledName() + " e ) {\n");
         incrIndentLevel();
         result.append(simpleStatement("return os << " +
                 (getPragma(UNICODE_PRAGMA) != null ? "to_wstring" : "to_string") + "(e)"));
@@ -1017,6 +1020,30 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
 // Expression Rules
 //////////////////////////////////////////////////////////////////////////////
     
+    /** A catch-all clause that names its variable (Catch: ... ex) catches the base exception type so the name exists. */
+    @Override
+    public String visitCatchClause(CodegenParser.CatchClauseContext ctx) {
+        if (ctx.catchAll == null || ctx.newID() == null)
+            return super.visitCatchClause(ctx);
+        setCurrentContext(ctx);
+        TypeData type = new TypeData("basic_exception", this);
+        String id = ctx.newID().accept(this);
+        newScope("Catch", type.getGenericTypeName());
+        SymbolInfo info = addLocalSymbol(type, id, false, null, SymbolStyle.LocalVariable);
+        StringBuilder result = new StringBuilder();
+        result.append(indent).append(blockClose).append(" catch (");
+        result.append(type.getActualTypeName()).append(" ").append(info.getStyledName());
+        result.append(") ");
+        appendBlockBegin(result);
+        incrIndentLevel();
+        for (CodegenParser.StatContext s : ctx.stat()) {
+            result.append(s.accept(this));
+        }
+        decrIndentLevel();
+        deleteScope();
+        return result.toString();
+    }
+
     @Override
     public String visitFormat(CodegenParser.FormatContext ctx) {
         requires.add("#include <format>");
@@ -1024,14 +1051,28 @@ public class CodegenCPPVisitor extends CodegenGenericLanguageVisitor
 //            requires.add("#include <fmt/xchar.h>");
         setNodeType(ctx, "<string>");
         StringBuilder result = new StringBuilder();
-        result.append("format(");
-        boolean first = true;
-        for (CodegenParser.ExprContext s : ctx.expr()) {
-            if (!first) result.append(", ");
-            result.append(s.accept(this));
-            first = false;
+        boolean isLiteral = ctx.expr(0) instanceof CodegenParser.StringContext
+                || ctx.expr(0) instanceof CodegenParser.Backtick_StringContext;
+        if (isLiteral) {
+            result.append("format(");
+            boolean first = true;
+            for (CodegenParser.ExprContext s : ctx.expr()) {
+                if (!first) result.append(", ");
+                result.append(s.accept(this));
+                first = false;
+            }
+            result.append(")");
+        } else {
+            // std::format needs a compile-time format string; use vformat when it is a variable or constant
+            result.append("vformat(");
+            result.append(ctx.expr(0).accept(this));
+            result.append(pragmaDefined(UNICODE_PRAGMA) ? ", make_wformat_args(" : ", make_format_args(");
+            for (int i = 1; i < ctx.expr().size(); ++i) {
+                if (i != 1) result.append(", ");
+                result.append(ctx.expr(i).accept(this));
+            }
+            result.append("))");
         }
-        result.append(")");
         return result.toString();
     }
 

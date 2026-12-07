@@ -1888,7 +1888,7 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
         TypeData type = getNodeType(ctx.anyType());
         String name = ctx.newID().accept(this);
         setNodeType(ctx, type);
-        fatal(ctx.isInOut != null && type.isScalarType() && !supportsInoutScalars,
+        fatal(ctx.isInOut != null && type.isScalarType() && !type.isByteBufferType() && !supportsInoutScalars,
             "'inout' parameter " + name + " is a scalar. " + language + " can't pass numbers, strings or booleans by reference. Return the new value instead.");
         return composeVarDecl(name, type, SymbolStyle.FunctionArgument, false, false,
             !type.isScalarType() && ctx.isInOut == null, false, true, null, null);
@@ -4614,6 +4614,11 @@ public class CodegenGenericLanguageVisitor extends CodegenBaseVisitor<String>
 
         public boolean isScalarType() {
             return genericTypeName.matches("<(.*)>!?\\??");
+        }
+
+        /** True for <byte_buffer>, which is an array (modifiable in place) in the target languages. */
+        public boolean isByteBufferType() {
+            return genericTypeName.matches("<byte_buffer>!?\\??");
         }
 
         public boolean isListType() {

@@ -152,21 +152,21 @@ public class EnumDeclTest {
 		System.out.println(DaysOfWeek.TUESDAY.name());
 		value = DaysOfWeek.THURSDAY.value();
 		System.out.println(value);
-		final DaysOfWeek DOW = DaysOfWeek.WEDNESDAY;
-		System.out.println(DOW.name());
-		value = DOW.value();
+		final DaysOfWeek dow = DaysOfWeek.WEDNESDAY;
+		System.out.println(dow.name());
+		value = dow.value();
 		System.out.println(value);
-		final ColorRedGreenBlue COLOR = ColorRedGreenBlue.valueOf(12);
-		System.out.println(COLOR.name());
-		value = COLOR.value();
+		final ColorRedGreenBlue color = ColorRedGreenBlue.valueOf(12);
+		System.out.println(color.name());
+		value = color.value();
 		System.out.println(value);
-		final DaysOfWeek DOW2 = DaysOfWeek.valueOf(3);
-		System.out.println(DOW2.name());
-		value = DOW2.value();
+		final DaysOfWeek dow2 = DaysOfWeek.valueOf(3);
+		System.out.println(dow2.name());
+		value = dow2.value();
 		System.out.println(value);
-		boolean b = DOW == DOW2;
+		boolean b = dow == dow2;
 		System.out.println((b ? "TRUE" : "FALSE"));
-		b = DOW == DaysOfWeek.WEDNESDAY;
+		b = dow == DaysOfWeek.WEDNESDAY;
 		System.out.println((b ? "TRUE" : "FALSE"));
 	}
 }
@@ -431,8 +431,8 @@ public class ScalarDeclTest {
 	static final int m = 326 / 2;
 	static class Class1 {
 		public static int pi = 3;
-		public static byte s = 40;
-		public static short t = 326;
+		public static int s = 40;
+		public static short t = (short) 326;
 		public static long u = 3261963;
 	}
 	public static void main(String[] args) {
@@ -528,7 +528,7 @@ public class TryCatchTest {
 			System.out.println("Runtime Exception");
 		} catch (Exception ex) {
 			System.out.println("Basic Exception");
-		} catch (Exception ex) {
+		} catch (Throwable ex) {
 			System.out.println("... Exception");
 		}
 	}

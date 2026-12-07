@@ -138,14 +138,14 @@ for c in s :
 	print(str(c))
 <<<<<<<<<<<<<<<<<<<< ForTest
 #!/usr/bin/env python3;
-import numpy
+import Utils
 
 # Begin Main
 for i in range(0, 10 + 1) :
 	print(str(i))
 for j in range(0, 10, 2) :
 	print(str(j))
-for d in numpy.arange(0.0, 10.0) :
+for d in Utils.frange(0.0, 10.0) :
 	print(str(d))
 i = 0
 while i < 10 :

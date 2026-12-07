@@ -202,7 +202,7 @@ language's standard library doesn't provide. Each target has a `Utils` library i
 | Target | File |
 |--------|------|
 | C++ | `Utils.hpp` |
-| Java | `Utils.jar` (built from `Utils.java` and `Tuple.java` in `src/main/java`) |
+| Java | `Utils-<version>.jar` (built from `Utils.java` and `Tuple.java` in `src/main/java`) |
 | JavaScript | `Utils.js` |
 | Perl | `Utils.pm` |
 | Python | `Utils.py` |
@@ -238,7 +238,7 @@ Codegen/
 ├── pom.xml                      Maven build (version, dependencies, jar packaging)
 ├── lib/                         Prebuilt generator and libraries
 │   ├── Codegen-1.2.0.jar
-│   ├── Utils.jar
+│   ├── Utils-<version>.jar
 │   └── antlr-4.13.0-complete.jar
 ├── src/main/grammar/            ANTLR grammars
 │   ├── Codegen.g4               The Codegen language
@@ -280,7 +280,7 @@ Codegen/
 mvn package          # or ./makeall.sh
 ```
 
-This compiles the generator, writes `lib/Codegen-<version>.jar` and rebuilds `Utils.jar`
+This compiles the generator, writes `lib/Codegen-<version>.jar` and rebuilds `Utils-<version>.jar`
 in `lib/` and `utils/`. If the build picks up stale files from earlier builds, use
 `mvn clean package`.
 

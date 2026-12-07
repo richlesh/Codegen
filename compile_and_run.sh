@@ -11,9 +11,9 @@ fi
 #debug="--debug"
 debug=""
 
-classpath=../utils/Utils.jar
-
 pushd $dest_path > /dev/null
+
+classpath=$(ls ../utils/Utils-*.jar | sort -V | tail -1)
 
 # Extra include/library paths for the fmt library when it comes from Homebrew
 cppflags=""

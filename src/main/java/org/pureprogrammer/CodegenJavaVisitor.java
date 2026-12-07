@@ -47,7 +47,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
        actualTypes = Utils.map(new Object[][] { 
             { "void", "void"}, 
             { "bool", "boolean" }, 
-            { "byte", "byte" },
+            { "byte", "int" },          // unsigned 0..255 like the other languages (Java byte is signed)
             { "byte_buffer", "byte[]" },
             { "char", "String" },
             { "short", "short" }, 
@@ -180,6 +180,10 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
     public String composeVarDecl(String name, TypeData type, SymbolStyle style, boolean isFunctionReturnType, boolean isConstructor, boolean isConst, boolean isStatic, boolean useInterface, String initializerList, String singleInitializer) {
         StringBuilder result = new StringBuilder();
         String realtype = type.getActualTypeName();
+        // Java style: final local variables are lowerCamelCase, not SCREAMING_SNAKE_CASE.
+        // This also avoids clashing with a global constant that has the same name in another case.
+        if (style == SymbolStyle.Constant && !isStatic && !isClassDefScope() && !isGlobalScope())
+            style = SymbolStyle.LocalVariable;
         SymbolInfo info = addLocalSymbol(type, name, isStatic, accessLevel, style);
         if (isClassDefScope() && hasClassAccessPrefix) {
             result.append(accessLevel + " ");
@@ -193,7 +197,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
             if (initializerList != null)
                 precondition(true, "Scalars/UserTypes can't be initialized with a list");
             else if (singleInitializer != null)
-                result.append(" = " + singleInitializer);
+                result.append(" = " + castToNarrow(realtype, singleInitializer));
         } else if (type.isListType()) {
             requires.add("import java.util.Arrays;");
             requires.add("import java.util.List;");
@@ -205,7 +209,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
                 String subtype = type.getSubtype(1).getActualTypeName();
                 result.append(" = Utils.listFrom" + convertToWrappers(subtype)
                     + "s(new " + subtype + "[]{");
-                result.append(initializerList);
+                result.append("byte".equals(subtype) ? castByteLiterals(initializerList) : initializerList);
                 result.append("})");
             } else if (singleInitializer != null) {
                 result.append(" = ");
@@ -247,6 +251,62 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
             result.append(tempName(info.getStyledName()));
         }
         return result.toString();
+    }
+
+    /**
+     * Java doesn't implicitly narrow int expressions to short or byte, so add an explicit
+     * cast when a value is stored into one of them.
+     */
+    /**
+     * Prefixes integer literals (decimal or hexadecimal) outside -128..127 with a (byte) cast in a
+     * comma-separated byte array initializer, so javac doesn't report a lossy conversion.
+     * Only top-level elements that are plain literals are changed.
+     */
+    private static String castByteLiterals(String list) {
+        StringBuilder out = new StringBuilder();
+        int depth = 0;
+        int start = 0;
+        char quote = 0;
+        for (int i = 0; i <= list.length(); i++) {
+            char c = i < list.length() ? list.charAt(i) : ',';
+            if (quote != 0) {
+                if (c == '\\') i++;
+                else if (c == quote) quote = 0;
+                continue;
+            }
+            if (c == '"' || c == '\'') quote = c;
+            else if (c == '(' || c == '[' || c == '{') depth++;
+            else if (c == ')' || c == ']' || c == '}') depth--;
+            else if (c == ',' && depth == 0) {
+                out.append(castByteLiteral(list.substring(start, Math.min(i, list.length()))));
+                if (i < list.length()) out.append(',');
+                start = i + 1;
+            }
+        }
+        return out.toString();
+    }
+
+    private static String castByteLiteral(String element) {
+        String t = element.trim();
+        if (!t.matches("-?(0[xX][0-9a-fA-F]+|[0-9]+)")) return element;
+        boolean negative = t.startsWith("-");
+        String digits = negative ? t.substring(1) : t;
+        java.math.BigInteger value = digits.matches("0[xX].*")
+            ? new java.math.BigInteger(digits.substring(2), 16)
+            : new java.math.BigInteger(digits);
+        if (negative) value = value.negate();
+        if (value.compareTo(java.math.BigInteger.valueOf(-128)) >= 0 && value.compareTo(java.math.BigInteger.valueOf(127)) <= 0) return element;
+        String lead = element.substring(0, element.indexOf(t));
+        return lead + "(byte)" + t;
+    }
+
+    private String castToNarrow(String targetType, String value) {
+        if (!"short".equals(targetType))
+            return value;
+        String cast = "(" + targetType + ")";
+        if (value.startsWith(cast))
+            return value;
+        return value.matches("[\\w.]+") ? cast + " " + value : cast + " (" + value + ")";
     }
 
     @Override
@@ -643,7 +703,10 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         SymbolInfo info = addLocalSymbol(type, id, false, null, SymbolStyle.LocalVariable);
         StringBuilder result = new StringBuilder();
         result.append(indent).append(blockClose).append(" catch (");
-        result.append(type.getActualTypeName());
+        // Catch: ... catches everything, so use Throwable. Exception would be an error
+        // when it follows a clause that already caught Exception.
+        boolean catchAll = ctx.scalarType() == null && ctx.userType() == null;
+        result.append(catchAll ? "Throwable" : type.getActualTypeName());
         result.append(" ").append(info.getStyledName()).append(") ");
         appendBlockBegin(result);
         incrIndentLevel();
@@ -807,6 +870,28 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
     }
 
     @Override
+    public String visitListSubscriptLValue(CodegenParser.ListSubscriptLValueContext ctx) {
+        setCurrentContext(ctx);
+        String list = ctx.lvalue().accept(this);
+        String index = ctx.expr().accept(this);
+        TypeData listType = getNodeType(ctx.lvalue());
+        TypeData indexType = getNodeType(ctx.expr());
+        precondition(indexType.isIntegerType(), "List subscript must be integer not " + indexType);
+        setNodeType(ctx, listType != null ? listType.getSubtype(1) : undefinedType);
+        return list + ".get(" + index + ")";
+    }
+
+    @Override
+    public String visitMapLookupLValue(CodegenParser.MapLookupLValueContext ctx) {
+        setCurrentContext(ctx);
+        String map = ctx.lvalue().accept(this);
+        String key = ctx.expr().accept(this);
+        TypeData mapType = getNodeType(ctx.lvalue());
+        setNodeType(ctx, mapType != null ? mapType.getSubtype(2) : undefinedType);
+        return map + ".get(" + key + ")";
+    }
+
+    @Override
     public String visitMapItem(CodegenParser.MapItemContext ctx) {
         setCurrentContext(ctx);
         return "{" + ctx.expr(0).accept(this) + ", " + ctx.expr(1).accept(this) + "}";
@@ -826,7 +911,14 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
         TypeData opType2 = getNodeType(ctx.expr());
         setNodeType(ctx, opType1);
         if (!(ctx.lvalue() instanceof CodegenParser.ListSubscriptLValueContext) &&
-            !(ctx.lvalue() instanceof CodegenParser.MapLookupLValueContext)) return super.visitAssignExpr(ctx);
+            !(ctx.lvalue() instanceof CodegenParser.MapLookupLValueContext)) {
+            if (op.equals("=") && opType1 != null) {
+                String narrowed = castToNarrow(opType1.getActualTypeName(), op2);
+                if (!narrowed.equals(op2))
+                    return op1 + " = " + narrowed;
+            }
+            return super.visitAssignExpr(ctx);
+        }
         String setFunc = "", collectionName = "", indexOrKey = "";
         if (ctx.lvalue() instanceof CodegenParser.ListSubscriptLValueContext) {
             CodegenParser.ListSubscriptLValueContext list = (CodegenParser.ListSubscriptLValueContext) ctx.lvalue();
@@ -857,7 +949,7 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
             result.append(" ");
             result.append(op2);
             result.append(")");
-        } if (op.equals("=")) {
+        } else if (op.equals("=")) {
             result.append(collectionName);
             result.append(".");
             result.append(setFunc);
@@ -932,8 +1024,8 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
     public String visitByteCast(CodegenParser.ByteCastContext ctx) {
         setCurrentContext(ctx);
         setNodeType(ctx, "<byte>");
-        String type = getNodeType(ctx).getActualTypeName();
-        return "(" + type + ")(" + ctx.expr().accept(this) + ")";
+        String expr = ctx.expr().accept(this);
+        return expr.matches("[\\w.]+") ? "(" + expr + " & 0xFF)" : "((" + expr + ") & 0xFF)";
     }
 
     @Override

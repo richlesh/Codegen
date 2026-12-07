@@ -8,7 +8,7 @@ rsrcpath=src/main/resources
 #javac -classpath $cp -sourcepath $srcpath -d classes $srcpath/org/pureprogrammer/*.java
 #pushd classes
 #jar cvf ../lib/Codegen.jar org/pureprogrammer/Codegen*.class org/pureprogrammer/Macrodef*.class -C ../$rsrcpath codegen_funcs.txt
-#jar cvf ../utils/Utils.jar org/pureprogrammer/Utils*.class org/pureprogrammer/Tuple*.class
+#jar cvf ../utils/Utils-$version.jar org/pureprogrammer/Utils*.class org/pureprogrammer/Tuple*.class
 #popd
-#cp utils/Utils.jar lib
+#cp utils/Utils-$version.jar lib
 mvn package

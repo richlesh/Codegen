@@ -405,7 +405,7 @@ class Class1 {
 		print(Utils.mapToString(mb))
 		print(Utils.mapToString(mc))
 		print(Utils.mapToString(md))
-		print(String(mb["blue"]))
+		print(String(mb["blue"]!))
 		print((mb.keys.contains("green") ? "TRUE" : "FALSE"))
 		exit(EXIT_SUCCESS)
 	}

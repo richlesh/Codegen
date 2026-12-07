@@ -294,3 +294,22 @@ def findFirst(regex, search):
         return results
     else :
         return []
+
+###############################################################################
+# Generates floating point values from start up to but not including stop by
+# repeatedly adding step, which matches a for loop in the other languages.
+###############################################################################
+def frange(start, stop, step = 1.0) :
+    x = start
+    while (x < stop if step > 0 else x > stop) :
+        yield x
+        x += step
+
+###############################################################################
+# Splits a string at each match of a compiled regular expression. Accepts the
+# arguments in either order (string, regex) or (regex, string).
+###############################################################################
+def split(a, b) :
+    if isinstance(a, str) :
+        return b.split(a)
+    return a.split(b)

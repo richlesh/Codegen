@@ -268,7 +268,21 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         if (scalarInitType.isDefined()) result.append(":" + scalarInitType.getActualTypeName());
         if (ctx.expr() != null) {
             result.append(" = ");
-            result.append(ctx.expr().accept(this));
+            String init = ctx.expr().accept(this);
+            TypeData initType = getNodeType(ctx.expr());
+            if (scalarInitType.isCharType() && !scalarInitType.isOptionalType() && initType != null && initType.isStringType()) {
+                // Swift won't convert a String to a Character implicitly
+                if (ctx.expr() instanceof CodegenParser.StringCastContext
+                        && getNodeType(((CodegenParser.StringCastContext) ctx.expr()).expr()).isCharType()) {
+                    init = ((CodegenParser.StringCastContext) ctx.expr()).expr().accept(this);
+                } else {
+                    init = "Character(" + init + ")";
+                }
+            }
+            init = byteConv(init, initType, scalarInitType);
+            if (scalarInitType.getActualTypeName().equals("Int16") && init.matches("0x[0-9A-Fa-f]+") && Long.decode(init) > 0x7FFF)
+                init = "Int16(truncatingIfNeeded: " + init + ")";
+            result.append(init);
         }
         return result.toString();
     }
@@ -459,7 +473,8 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         result.append(namespacesHere + "\n\n");
         result.append(visitChildren(ctx));
 
-        String program = result.toString();
+        // A <filehandle>? variable would otherwise become a double optional
+        String program = result.toString().replace("FileHandle??", "FileHandle?").replace("StreamReader??", "StreamReader?");
         checkForStdRequires(program);
         String[] uniqueRequires = new TreeSet<String>(requires).toArray(new String[0]);
         String[] uniqueNamespaces = new TreeSet<String>(namespaces).toArray(new String[0]);
@@ -492,7 +507,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         ctx.anyType().accept(this);
         TypeData type = getNodeType(ctx.anyType());
         String name = ctx.newID().getText();
-        boolean isInOut = ctx.isInOut != null;
+        boolean isInOut = ctx.isInOut != null || implicitInoutParams.contains(name);
         setNodeType(ctx, type);
         return "_ " + applyCodeStyle(name, SymbolStyle.FunctionArgument) + ":" + (isInOut ? "inout " : "") + type.getActualTypeName();
     }
@@ -546,7 +561,20 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         if (isConstructor) {
             constructorArgCounts.put(getScope(0).name, ctx.argDeclList() == null ? 0 : ctx.argDeclList().argDeclClause().size());
         }
+        implicitInoutParams = isClassDefScope() ? new java.util.HashSet<>() : findMutatedBufferParams(ctx);
+        if (!isClassDefScope() && ctx.argDeclList() != null) {
+            List<Integer> positions = new ArrayList<>();
+            int idx = 0;
+            for (CodegenParser.ArgDeclClauseContext c : ctx.argDeclList().argDeclClause()) {
+                if (implicitInoutParams.contains(c.newID().getText())
+                        || (c.isInOut != null && c.anyType().getText().contains("byte_buffer"))) positions.add(idx);
+                ++idx;
+            }
+            if (!positions.isEmpty()) implicitInoutPositions.put(name, positions);
+        }
         result.append(isConstructor ? "init" : "func " + info.getStyledName());
+        if (hasFunctionDefThrows && ctx.exceptionTypes != null && !isConstructor && !isClassDefScope())
+            throwingFunctions.add(name);
         result.append("(");
         newScope(FUNCTION_DEF_SCOPE_TYPE, name);
         if (ctx.argDeclList() != null) {
@@ -1167,6 +1195,8 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         result.append(indent + blockClose + " catch ");
         if (ctx.catchAll == null) {
             result.append("let ").append(info.getStyledName()).append(" as ").append(type.getActualTypeName()).append(" ");
+        } else if (ctx.newID() != null) {
+            result.append("let ").append(info.getStyledName()).append(" ");
         }
         appendBlockBegin(result);
         incrIndentLevel();
@@ -1301,11 +1331,68 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         return result;
     }
 
+    /** Byte buffer parameters of the function being generated that the function modifies, so they are passed inout. */
+    private java.util.Set<String> implicitInoutParams = new java.util.HashSet<>();
+    /** Global function name to positions of byte buffer parameters that are implicitly inout. */
+    private final Map<String, List<Integer>> implicitInoutPositions = new HashMap<>();
+
+    private java.util.Set<String> findMutatedBufferParams(CodegenParser.SharedFunctionDefContext ctx) {
+        java.util.Set<String> result = new java.util.HashSet<>();
+        if (ctx.argDeclList() == null) return result;
+        for (CodegenParser.ArgDeclClauseContext c : ctx.argDeclList().argDeclClause()) {
+            if (c.isInOut != null || !c.anyType().getText().contains("byte_buffer")) continue;
+            String name = c.newID().getText();
+            for (CodegenParser.StatContext st : ctx.stat()) {
+                if (mutatesBuffer(st, name)) { result.add(name); break; }
+            }
+        }
+        return result;
+    }
+
+    private boolean mutatesBuffer(org.antlr.v4.runtime.tree.ParseTree node, String name) {
+        if (node instanceof CodegenParser.FunctionCallContext) {
+            CodegenParser.FunctionCallContext fc = (CodegenParser.FunctionCallContext) node;
+            String id = fc.existingID().getText();
+            List<CodegenParser.ExprContext> args = fc.expr0List().expr();
+            if (id.equals("buffer_set") && !args.isEmpty() && args.get(0).getText().equals(name)) return true;
+            List<Integer> positions = implicitInoutPositions.get(id);
+            if (positions != null)
+                for (int pos : positions)
+                    if (pos < args.size() && args.get(pos).getText().equals(name)) return true;
+        }
+        for (int i = 0; i < node.getChildCount(); ++i)
+            if (mutatesBuffer(node.getChild(i), name)) return true;
+        return false;
+    }
+
+    @Override
+    protected void adjustFunctionArgs(CodegenParser.FunctionCallContext ctx, List<CodegenParser.ExprContext> exprs, List<String> allArgs) {
+        List<Integer> positions = implicitInoutPositions.get(ctx.existingID().getText());
+        if (positions == null) return;
+        for (int pos : positions)
+            if (pos < allArgs.size() && !allArgs.get(pos).startsWith("&"))
+                allArgs.set(pos, "&" + allArgs.get(pos));
+    }
+
+    /** Names of global functions declared with a throws clause. */
+    private final java.util.Set<String> throwingFunctions = new java.util.HashSet<>();
+
     @Override public String visitFunctionCall(CodegenParser.FunctionCallContext ctx) {
         String result = super.visitFunctionCall(ctx);
         if (ctx.isTry != null)
             return("try " + result);
+        // Swift requires 'try' on every call to a throwing function, even if the program omitted CanThrow
+        if (throwingFunctions.contains(ctx.existingID().getText()) && !hasTryAncestor(ctx))
+            return("try " + result);
         return result;
+    }
+
+    private boolean hasTryAncestor(org.antlr.v4.runtime.ParserRuleContext ctx) {
+        for (org.antlr.v4.runtime.RuleContext p = ctx.getParent(); p != null; p = p.getParent()) {
+            if (p instanceof CodegenParser.CanThrowContext) return true;
+            if (p instanceof CodegenParser.StatContext) return false;
+        }
+        return false;
     }
 
     @Override public String visitListSubscript(CodegenParser.ListSubscriptContext ctx) {
@@ -1318,6 +1405,13 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
     @Override public String visitListSubscriptRValue(CodegenParser.ListSubscriptRValueContext ctx) {
         String result = super.visitListSubscriptRValue(ctx);
         return result + (ctx.forceUnwrap != null ? "!" : "");
+    }
+
+    @Override public String visitListSubscriptLValue(CodegenParser.ListSubscriptLValueContext ctx) {
+        String result = super.visitListSubscriptLValue(ctx);
+        if (ctx.forceUnwrap != null)
+            result += "!";
+        return result;
     }
 
     @Override public String visitMapLookup(CodegenParser.MapLookupContext ctx) {
@@ -1334,8 +1428,8 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         result.append('[');
         result.append(ctx.expr().accept(this));
         result.append(']');
-        if (ctx.forceUnwrap != null)
-            result.append("!");
+        // Swift dictionary subscripts are optional; unwrap when the program didn't.
+        result.append("!");
         return result.toString();
     }
 
@@ -1372,8 +1466,8 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         result.append('[');
         result.append(ctx.expr(1).accept(this));
         result.append(']');
-        if (ctx.forceUnwrap != null)
-            result.append("!");
+        // Swift dictionary subscripts are optional; unwrap when the program didn't.
+        result.append("!");
         return result.toString();
     }
 
@@ -1441,8 +1535,14 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         String op = ctx.getChild(1).getText();
         String op1 = "";
         if (ctx.lvalue() != null) op1 = ctx.lvalue().accept(this);
+        // Compound assignment reads the existing dictionary entry, which Swift returns as an optional
+        if (!op.equals("=") && ctx.lvalue() instanceof CodegenParser.MapLookupLValueContext
+                && ((CodegenParser.MapLookupLValueContext) ctx.lvalue()).forceUnwrap == null)
+            op1 += "!";
         setNodeType(ctx, getNodeType(ctx.lvalue()));
         String op2 = ctx.expr().accept(this);
+        if (!op.equals("&&&=") && !op.startsWith(">>") && !op.startsWith("<<"))
+            op2 = byteConv(op2, getNodeType(ctx.expr()), getNodeType(ctx.lvalue()));
 /*        if (getNodeType(ctx).isCharType() && getNodeType(ctx.expr()).isCharType() &&
             op2.charAt(0) != '\"') {
             op2 = "String(" + op2 + ")";
@@ -1451,6 +1551,7 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         StringBuilder result = new StringBuilder();
         if (op.equals("&&&=")) {    // String append
             fatal(!getNodeType(ctx.lvalue()).isStringType(), "String append not on string type");
+            if (getNodeType(ctx.expr()).isCharType()) op2 = "String(" + op2 + ")";
             result.append(op1);
             result.append(' ');
             result.append("+=");
@@ -1597,6 +1698,104 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         return result.toString();
     }
 
+    //////////////////////////////////////////////////////////////////////////
+    // Swift won't mix UInt8 (byte) with other integer types, so convert explicitly
+    //////////////////////////////////////////////////////////////////////////
+    private static boolean isNumericLiteral(String s) {
+        return s.matches("-?(0x[0-9A-Fa-f_]+|[0-9_]+)");
+    }
+
+    private static int intRank(TypeData t) {
+        if (t == null || !t.isIntegerType()) return 0;
+        switch (t.getActualTypeName().replaceAll("[?!]+$", "")) {
+            case "UInt8": return 1;
+            case "Int16": return 2;
+            case "Int32": return 3;
+            case "Int": return 4;
+            case "Int64": return 5;
+            default: return 0;
+        }
+    }
+
+    /** Unwrap an optional number that the program used without a force unwrap (e.g. after a loop test against EOF). */
+    private String unwrapOptionalNumber(String expr, TypeData t) {
+        if (t != null && (t.isOptionalType() || t.getActualTypeName().endsWith("?")) && t.isNumberType() && !expr.endsWith("!") && !expr.equals("nil") && !isNumericLiteral(expr))
+            return expr + "!";
+        return expr;
+    }
+
+    /** Convert an integer expression to the Swift type of the destination (used for assignment). */
+    private String byteConv(String expr, TypeData from, TypeData to) {
+        expr = unwrapOptionalNumber(expr, from);
+        if (intRank(from) == 0 || intRank(to) == 0) return expr;
+        if (from.getActualTypeName().replaceAll("[?!]+$", "").equals(to.getActualTypeName().replaceAll("[?!]+$", ""))) return expr;
+        if (isNumericLiteral(expr)) return expr;
+        if (expr.startsWith(to.getActualTypeName() + "(") && expr.endsWith(")")) return expr;   // already converted
+        if (to.isInt8Type())
+            return to.getActualTypeName() + "(truncatingIfNeeded: " + expr + ")";
+        return to.getActualTypeName() + "(" + expr + ")";
+    }
+
+    /** Swift (unlike C) does not promote small integers, so mixed operands are converted explicitly. */
+    private String binaryIntegerOp(CodegenParser.ExprContext l, CodegenParser.ExprContext r, org.antlr.v4.runtime.ParserRuleContext ctx, String op, String what) {
+        setCurrentContext(ctx);
+        String op1 = l.accept(this);
+        String op2 = r.accept(this);
+        TypeData t1 = getNodeType(l);
+        TypeData t2 = getNodeType(r);
+        precondition(t1.isNumberType() && t2.isNumberType(), what + " operands must be numbers not " + t1 + " and " + t2);
+        op1 = unwrapOptionalNumber(op1, t1);
+        op2 = unwrapOptionalNumber(op2, t2);
+        int r1 = intRank(t1), r2 = intRank(t2);
+        boolean lit1 = isNumericLiteral(op1), lit2 = isNumericLiteral(op2);
+        TypeData resultType = null;
+        if (r1 > 0 && r2 > 0 && r1 != r2 && !lit1 && !lit2
+                && (r1 <= 2 || r2 <= 2)) {
+            TypeData target = r1 >= r2 ? t1 : t2;
+            if (intRank(target) <= 2) target = new TypeData("<int32>", this);
+            if (r1 != intRank(target)) op1 = target.getActualTypeName() + "(" + op1 + ")";
+            if (r2 != intRank(target)) op2 = target.getActualTypeName() + "(" + op2 + ")";
+            resultType = target;
+        } else if (r1 > 0 && r1 == r2) {
+            resultType = t1;
+        } else if (r1 > 0 && lit2 && !lit1) {
+            resultType = t1;
+        } else if (r2 > 0 && lit1 && !lit2) {
+            resultType = t2;
+        }
+        if (resultType != null) {
+            // The operands were unwrapped, so the result is never optional
+            String[] names = { "", "<byte>", "<int16>", "<int32>", "<int>", "<int64>" };
+            setNodeType(ctx, new TypeData(names[intRank(resultType)], this));
+        }
+        else setNodeType(ctx, t1, t2);
+        // Java, C++ and the other languages wrap on 64-bit overflow (hashes, random number generators); Swift would trap
+        if (getNodeType(ctx).isInt64Type() && (op.equals("+") || op.equals("-") || op.equals("*"))) op = "&" + op;
+        return op1 + " " + op + " " + op2;
+    }
+
+    @Override public String visitAddOps(CodegenParser.AddOpsContext ctx) {
+        return binaryIntegerOp(ctx.expr(0), ctx.expr(1), ctx, ctx.getChild(1).getText(), "Addition/Subtraction");
+    }
+
+    @Override public String visitBitwiseAnd(CodegenParser.BitwiseAndContext ctx) {
+        return binaryIntegerOp(ctx.expr(0), ctx.expr(1), ctx, "&", "Bitwise AND");
+    }
+
+    @Override public String visitBitwiseOr(CodegenParser.BitwiseOrContext ctx) {
+        return binaryIntegerOp(ctx.expr(0), ctx.expr(1), ctx, "|", "Bitwise OR");
+    }
+
+    @Override public String visitBitwiseXor(CodegenParser.BitwiseXorContext ctx) {
+        return binaryIntegerOp(ctx.expr(0), ctx.expr(1), ctx, "^", "Bitwise XOR");
+    }
+
+    @Override public String visitComparisonOps(CodegenParser.ComparisonOpsContext ctx) {
+        String result = binaryIntegerOp(ctx.expr(0), ctx.expr(1), ctx, ctx.getChild(1).getText(), "Comparison");
+        setNodeType(ctx, "<bool>");
+        return result;
+    }
+
     @Override public String visitMultOps(CodegenParser.MultOpsContext ctx) {
         setCurrentContext(ctx);
         String op1 = ctx.expr(0).accept(this);
@@ -1622,12 +1821,12 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
             result.append(op2);
             setNodeType(ctx, "<double>");
         } else {
+            setNodeType(ctx, opType1, opType2);
             result.append(op1);
             result.append(' ');
-            result.append(op);
+            result.append(op.equals("*") && getNodeType(ctx).isInt64Type() ? "&*" : op);
             result.append(' ');
             result.append(op2);
-            setNodeType(ctx, opType1, opType2);
         }
         return result.toString();
     }
@@ -1654,6 +1853,12 @@ public class CodegenSwiftVisitor extends CodegenGenericLanguageVisitor
         TypeData opType1 = getNodeType(ctx.expr(0));
         TypeData opType2 = getNodeType(ctx.expr(1));
         String op = ctx.getChild(1).getText();
+        op1 = unwrapOptionalNumber(op1, opType1);
+        if (intRank(opType1) > 0 && intRank(opType1) <= 2) {
+            // Shifting a UInt8 or Int16 in Swift discards the bits shifted out; promote like C does
+            op1 = "Int32(" + op1 + ")";
+            opType1 = new TypeData("<int32>", this);
+        }
 
         StringBuilder result = new StringBuilder();
         // Native swift right shift is unsigned (logical) for unsigned, arithmetic for signed
