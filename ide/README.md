@@ -1,4 +1,4 @@
-![app_icon_256](app/src/main/resources/app_icon_256.png)
+![app_icon_256](src/main/resources/app_icon_256.png)
 
 # CodegenIDE
 
@@ -79,7 +79,7 @@ A lightweight desktop IDE for the [Codegen](https://glowingcat.com) programming 
 
 ## AI Reference Documents
 
-The AI chat's reference documents are packaged into the app from `app/src/main/resources/documentation/`:
+The AI chat's reference documents are packaged into the app from `ide/src/main/resources/documentation/`:
 
 | File | Used as | Copied from |
 |------|---------|----------------------------------|
@@ -92,7 +92,7 @@ The AI chat's reference documents are packaged into the app from `app/src/main/r
 - **System prompt** documents are listed in `documentation/doc-index.txt` and sent in full with every prompt.
 - **RAG** documents are listed in `documentation/rag-index.txt`. Markdown files are split into sections at each `##` and `###` heading, and only the sections most relevant to the question are attached. Each example program in `projects/` is one chunk, labeled with its file name. The index is cached in `~/.config/glowingcat/codegenide/`.
 
-These are copies, not links: when the Codegen documentation changes, copy the updated files into `app/src/main/resources/documentation/` and rebuild. To add a document, put it in that folder and list it in `doc-index.txt` or `rag-index.txt`.
+These are copies, not links: when the Codegen documentation changes, copy the updated files into `ide/src/main/resources/documentation/` and rebuild. To add a document, put it in that folder and list it in `doc-index.txt` or `rag-index.txt`.
 
 ## Requirements
 
@@ -101,27 +101,29 @@ These are copies, not links: when the Codegen documentation changes, copy the up
 
 ## Building
 
+From the repository root (clone it with `git clone --recurse-submodules`, since `aichat` is a submodule):
+
 ```bash
-mvn clean package
+mvn clean package -pl ide -am
 ```
 
-The project has two Maven modules: `aichat` (the reusable AI chat panel) and `app` (the IDE). The runnable jar is built in `app/target/`.
+The repository has three Maven modules: `aichat` (the reusable AI chat panel), `codegen` (the Codegen compiler and its tests) and `ide` (this application). `-pl ide -am` builds the IDE and the modules it uses. The runnable jar is built in `ide/target/`.
 
 JavaFX is bundled by default using the native classifier for the build machine. For a build without bundled JavaFX (as used for Windows ARM64 and the Java zip), add `-P release`, and use `-Djavafx.platform=<classifier>` to override the classifier.
 
 ## Running
 
 ```bash
-./run.sh
+ide/run.sh
 ```
 
 Or directly:
 
 ```bash
-java -jar app/target/CodegenIDE-1.5.0.jar
+java -Dcodegen.classpath="codegen/lib/*" -jar ide/target/CodegenIDE-1.5.0.jar
 ```
 
-The `lib/` directory contains runtime dependencies (Codegen compiler, Utils, ANTLR) that must be on the classpath. The default classpath can be overridden with `-Dcodegen.classpath=...`.
+The `codegen/lib/` directory contains runtime dependencies (Codegen compiler, Utils, ANTLR) that must be on the classpath. The IDE runs the Codegen generators from there; override the classpath with `-Dcodegen.classpath=...`.
 
 ## License
 

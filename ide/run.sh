@@ -1,10 +1,11 @@
 #!/bin/bash
 # Run CodegenIDE
-# Usage: ./run.sh [codegen-source-file.src]
+# Usage: ide/run.sh [codegen-source-file.src]
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-cd "$SCRIPT_DIR"
-mvn -q package -DskipTests 2>/dev/null
+# Build the IDE (and the aichat module it uses); the Codegen jars in
+# codegen/lib are used as they are.
+(cd "$ROOT" && mvn -q package -DskipTests -pl ide -am 2>/dev/null)
 
-java -jar app/target/CodegenIDE-1.5.0.jar "$@"
+java -Dcodegen.classpath="$ROOT/codegen/lib/*" -jar "$ROOT/ide/target/CodegenIDE-1.5.0.jar" "$@"

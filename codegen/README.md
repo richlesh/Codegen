@@ -115,6 +115,9 @@ To build Codegen itself you need **Maven 3** as well.
 
 ## Quick start
 
+This repository holds three modules (see the [top-level README](../README.md)); everything
+below is run from this `codegen/` folder.
+
 The generator ships prebuilt in `lib/`. Put a program in `src/test/resources/`, then
 generate and run it from the project root:
 

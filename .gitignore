@@ -24,3 +24,23 @@ gen/
 # Duplicate copies made by macOS / iCloud (e.g. "Foo 2.java", "Example0 3")
 * [2-9]
 * [2-9].*
+
+# Keep the repository's own dot files (the rule above hides all of them)
+!.gitignore
+!.gitattributes
+!.gitmodules
+!.github/
+
+# Maven (modules)
+dependency-reduced-pom.xml
+
+# IntelliJ IDEA
+*.iws
+*.ipr
+
+# OS files
+Thumbs.db
+
+# CodegenIDE: the license salt and key generator are private
+ide/src/main/java/com/glowingcat/License.java
+generate_license_key.py

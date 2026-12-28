@@ -21,44 +21,44 @@ jobs:
         include:
           - os: macos-latest
             arch: arm64
-            icon: app/src/main/resources/app_icon.icns
-            doc_icon: app/src/main/resources/doc_icon.icns
+            icon: ide/src/main/resources/app_icon.icns
+            doc_icon: ide/src/main/resources/doc_icon.icns
             pkg_type: dmg
             label: macos-arm64
           - os: windows-latest
             arch: x64
-            icon: app/src/main/resources/app_icon.ico
-            doc_icon: app/src/main/resources/doc_icon.ico
+            icon: ide/src/main/resources/app_icon.ico
+            doc_icon: ide/src/main/resources/doc_icon.ico
             pkg_type: msi
             label: windows-x64
           - os: windows-11-arm
             arch: arm64
-            icon: app/src/main/resources/app_icon.ico
-            doc_icon: app/src/main/resources/doc_icon.ico
+            icon: ide/src/main/resources/app_icon.ico
+            doc_icon: ide/src/main/resources/doc_icon.ico
             pkg_type: msi
             label: windows-arm64
           - os: ubuntu-22.04
             arch: x64
-            icon: app/src/main/resources/app_icon_256.png
-            doc_icon: app/src/main/resources/doc_icon_256.png
+            icon: ide/src/main/resources/app_icon_256.png
+            doc_icon: ide/src/main/resources/doc_icon_256.png
             pkg_type: deb
             label: linux-x64-deb
           - os: ubuntu-22.04
             arch: x64
-            icon: app/src/main/resources/app_icon_256.png
-            doc_icon: app/src/main/resources/doc_icon_256.png
+            icon: ide/src/main/resources/app_icon_256.png
+            doc_icon: ide/src/main/resources/doc_icon_256.png
             pkg_type: rpm
             label: linux-x64-rpm
           - os: ubuntu-24.04-arm
             arch: arm64
-            icon: app/src/main/resources/app_icon_256.png
-            doc_icon: app/src/main/resources/doc_icon_256.png
+            icon: ide/src/main/resources/app_icon_256.png
+            doc_icon: ide/src/main/resources/doc_icon_256.png
             pkg_type: deb
             label: linux-arm64-deb
           - os: ubuntu-24.04-arm
             arch: arm64
-            icon: app/src/main/resources/app_icon_256.png
-            doc_icon: app/src/main/resources/doc_icon_256.png
+            icon: ide/src/main/resources/app_icon_256.png
+            doc_icon: ide/src/main/resources/doc_icon_256.png
             pkg_type: rpm
             label: linux-arm64-rpm
 
@@ -103,7 +103,7 @@ jobs:
         env:
           LICENSE_SALT: ${{ secrets.LICENSE_SALT }}
         run: |
-          cat > app/src/main/java/com/glowingcat/License.java <<EOF
+          cat > ide/src/main/java/com/glowingcat/License.java <<EOF
           /*
            * (c) 2026 Glowing Cat Software
            */
@@ -134,13 +134,13 @@ jobs:
             *) echo "Unsupported platform ${{ runner.os }}-${{ matrix.arch }}"; exit 1 ;;
           esac
           echo "JavaFX platform: $PLATFORM ${PROFILE_ARGS}"
-          mvn clean package $PROFILE_ARGS -DskipTests=true "-Djavafx.platform=$PLATFORM"
+          mvn clean package -pl ide -am $PROFILE_ARGS -DskipTests=true "-Djavafx.platform=$PLATFORM"
           mkdir -p staging
-          cp app/target/CodegenIDE-*.jar staging/
-          # Include the lib/ jars needed at runtime
-          cp lib/Codegen-*.jar staging/
-          cp lib/Utils-*.jar staging/
-          cp lib/antlr-4.13.0-complete.jar staging/
+          cp ide/target/CodegenIDE-*.jar staging/
+          # Include the codegen/lib/ jars needed at runtime
+          cp codegen/lib/Codegen-*.jar staging/
+          cp codegen/lib/Utils-*.jar staging/
+          cp codegen/lib/antlr-4.13.0-complete.jar staging/
           # Determine the actual jar filename for jpackage
           JARFILE=$(ls staging/CodegenIDE-*.jar | head -1 | xargs basename)
           echo "JARFILE=$JARFILE" >> $GITHUB_ENV
@@ -285,11 +285,11 @@ jobs:
 
           # Sign all nested dylibs and executables first
           find CodegenIDE.app -type f \( -name "*.dylib" -o -name "*.jnilib" -o -perm +111 \) | while read f; do
-            codesign --force --options runtime --timestamp --entitlements entitlements.plist --sign "$IDENTITY" --keychain $RUNNER_TEMP/build.keychain "$f"
+            codesign --force --options runtime --timestamp --entitlements ide/entitlements.plist --sign "$IDENTITY" --keychain $RUNNER_TEMP/build.keychain "$f"
           done
 
           # Sign the app bundle
-          codesign --force --options runtime --timestamp --entitlements entitlements.plist --sign "$IDENTITY" --keychain $RUNNER_TEMP/build.keychain CodegenIDE.app
+          codesign --force --options runtime --timestamp --entitlements ide/entitlements.plist --sign "$IDENTITY" --keychain $RUNNER_TEMP/build.keychain CodegenIDE.app
 
           # Verify signature
           codesign --verify --deep --strict CodegenIDE.app
@@ -299,7 +299,7 @@ jobs:
           mkdir -p "$DMG_DIR"
           cp -R CodegenIDE.app "$DMG_DIR/"
           ln -s /Applications "$DMG_DIR/Applications"
-          cp app/src/main/resources/app_icon.icns "$DMG_DIR/.VolumeIcon.icns"
+          cp ide/src/main/resources/app_icon.icns "$DMG_DIR/.VolumeIcon.icns"
 
           hdiutil create -volname CodegenIDE -srcfolder "$DMG_DIR" -ov -format UDRW /tmp/codegenide-rw.dmg
           hdiutil attach /tmp/codegenide-rw.dmg -mountpoint /tmp/dmg-vol
@@ -405,7 +405,7 @@ jobs:
         env:
           LICENSE_SALT: ${{ secrets.LICENSE_SALT }}
         run: |
-          cat > app/src/main/java/com/glowingcat/License.java <<EOF
+          cat > ide/src/main/java/com/glowingcat/License.java <<EOF
           /*
            * (c) 2026 Glowing Cat Software
            */
@@ -421,7 +421,7 @@ jobs:
         shell: bash
         # Cross-platform zip: don't bundle OS-specific JavaFX natives (-P release => JavaFX
         # "provided"). The AI chat uses its Swing renderer (no WebView).
-        run: mvn clean package -P release -DskipTests=true
+        run: mvn clean package -pl ide -am -P release -DskipTests=true
 
       - name: Create Java distribution zip
         shell: bash
@@ -430,12 +430,12 @@ jobs:
           mkdir -p "$DIST_DIR/lib"
 
           # Copy application jar
-          cp app/target/CodegenIDE-*.jar "$DIST_DIR/"
+          cp ide/target/CodegenIDE-*.jar "$DIST_DIR/"
 
           # Copy runtime library jars
-          cp lib/Codegen-*.jar "$DIST_DIR/lib/"
-          cp lib/Utils-*.jar "$DIST_DIR/lib/"
-          cp lib/antlr-4.13.0-complete.jar "$DIST_DIR/lib/"
+          cp codegen/lib/Codegen-*.jar "$DIST_DIR/lib/"
+          cp codegen/lib/Utils-*.jar "$DIST_DIR/lib/"
+          cp codegen/lib/antlr-4.13.0-complete.jar "$DIST_DIR/lib/"
 
           # Create launch script for Unix/macOS
           cat > "$DIST_DIR/codegenide.sh" <<'SCRIPT'
