@@ -57,6 +57,12 @@ elif [[ $2 == "rs" ]]; then
 	echo ============================================================
 	java -cp "$classpath" org.pureprogrammer.CodegenRustVisitor --source="../$src_path/$1.src" --dest="$1.$2" $debug
 
+elif [[ $2 == "asm" ]]; then
+	echo ============================================================
+	echo Codegen CPUSim64 assembler $1
+	echo ============================================================
+	java -cp "$classpath" org.pureprogrammer.CodegenCPUSim64Visitor --source="../$src_path/$1.src" --dest="$1.$2"
+
 elif [[ $2 == "swift" ]]; then
 	echo ============================================================
 	echo Codegen Swift $1

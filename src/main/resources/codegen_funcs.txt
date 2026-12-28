@@ -8,6 +8,11 @@
 #	pl:		plFunc({1})
 #	py:		pyFunc({-1})	# varargs in ...
 #	swift:	swiftFunc({1} as Int32, {2} as Character)
+#	asm:		CPUSim64 assembler. This entry only describes what the CPUSim64 generator (CodegenCPUSim64Visitor)
+#				emits: the arguments are evaluated first, into r4, r5, ... (r1, r2, ... for a few older routines and
+#				f1, f2 for the math functions), the instructions are separated by ';', and the result is left in
+#				r0 (f0 for a double). The generator does not read the entry, so changes here do not change its output.
+#				"unsupported by the CPUSim64 generator" marks a function it can not translate.
 
 # \{1} removes first character of replacement used to remove Perl type chars
 #	or remove quotes if quoted string
@@ -19,17 +24,20 @@ build_header(<string>) => <string>
 	cpp:		Utils::buildHeader({1})
 	pl:			Utils::buildHeader({1})
 	rs:			utils::buildHeader({1})
+	asm:		unsupported by the CPUSim64 generator
 
 # pass used by Python for NOP
 pass() => void
 	py: 		pass
 	default:
+	asm:		(nothing)
 
 # shared_ptr<> needed for C++
 #shared_ptr(≤any≥, varargs...)
 shared_ptr(≤any≥,...) => ≤any≥
 	cpp:		shared_ptr<{1}>(new {1]}({-1}))
 	default:
+	asm:		unsupported by the CPUSim64 generator
 
 # PI
 pi() => <double>
@@ -43,6 +51,7 @@ pi() => <double>
 	pyRequire:	import math
 	rs:			std::f64::consts::PI
 	swift:		Double.pi
+	asm:		load f0, <the constant 3.141592653589793>
 
 # E
 e() => <double>
@@ -55,11 +64,13 @@ e() => <double>
 	pyRequire:	import math
 	rs:			std::f64::consts::E
 	swift:		M_E
+	asm:		load f0, <the constant 2.718281828459045>
 
 # Ternary Operator
 ternary(<any>, <any>, <any>) => <any>
 	default:	{1} ? {2} : {3}
 	py:			{2} if {1} else {3} 
+	asm:		<condition setup>; #if_cond <condition>; <value 1>; #else_cond; <value 2>; #end_cond
 	
 # defined(Any)
 defined(any) => <bool>
@@ -70,6 +81,7 @@ defined(any) => <bool>
 	py:			Utils.defined({1})
 	rs:			({1}).is_some()
 	swift:		Utils.defined({1})
+	asm:		#macro TO_BOOLEAN(r0)
 
 # isfinite(x)
 isfinite(<double>) => <bool>
@@ -81,6 +93,7 @@ isfinite(<double>) => <bool>
 	pyRequire:	import math
 	rs:			({1}).is_finite()
 	swift:		({1}).isFinite
+	asm:		unsupported by the CPUSim64 generator
 
 # exit(<int>) Exit program with return code
 exit(<int>) => void
@@ -92,6 +105,7 @@ exit(<int>) => void
 	rs:			process::exit({1})
 	rsRequire:	use std::process::{self};
 	swift:		exit({1})
+	asm:		r1 = argument; #call exit(r1)
 
 # exception_msg(<any>) => <string>
 exception_msg(<any>) => <string>
@@ -103,88 +117,103 @@ exception_msg(<any>) => <string>
 	py:			str({1})
 	rs:			format!("{}", {1})
 	swift:		{1}.localizedDescription
+	asm:		the exception message is already the string in r0
 
 # mask32(<any>)  Mask integer to 32-bits
 mask32(<any>) => <int>
 	js:			({1})|0
 	default:	({1}) & 0xffffffff
+	asm:		load r1, 0xffffffff; and r0, r1
 
 # UInt8(<any>)  Typecast to UInt8 (swift only)
 UInt8(<any>) => <byte>
 	default:	{1}
 	rs:			({1}) as u8
 	swift:		UInt8({1})
+	asm:		argument in r0; a string is parsed with #macro PARSE_INT(r0), a double truncated with move r0, f0
 
 # Char(<any>)  Typecast to char (swift only)
 Char(<any>) => <char>
 	default:	{1}
 	rs:			({1}) as char
 	swift:		Character({1})
+	asm:		argument in r0; a string is parsed with #macro PARSE_INT(r0), a double truncated with move r0, f0
 
 # Int16(<any>)	Typecast to int16 (rust and swift only)
 Int16(<any>) => <int16>
 	default:	{1}
 	rs:			({1}) as i16
 	swift:		Int16({1})
+	asm:		argument in r0; a string is parsed with #macro PARSE_INT(r0), a double truncated with move r0, f0
 
 # Int32(<any>)	Typecast to Int32 (rust and swift only)
 Int32(<any>) => <int32>
 	default:	{1}
 	rs:			({1}) as i32
 	swift:		Int32(truncatingIfNeeded: {1})
+	asm:		argument in r0; a string is parsed with #macro PARSE_INT(r0), a double truncated with move r0, f0
 
 # Int64(<any>)	Typecast to int64 (rust and swift only)
 Int64(<any>) => <int64>
 	default:	{1}
 	rs:			({1}) as i64
 	swift:		Int64({1})
+	asm:		argument in r0; a string is parsed with #macro PARSE_INT(r0), a double truncated with move r0, f0
 
 # Int(<any>)  Typecast to short (rust and swift only)
 Short(<any>) => <int>
 	default:	{1}
 	rs:			({1}) as i16
 	swift:		Int16({1})
+	asm:		argument in r0; a string is parsed with #macro PARSE_INT(r0), a double truncated with move r0, f0
 
 # Int(<any>)  Typecast to int (rust and swift only)
 Int(<any>) => <int>
 	default:	{1}
 	rs:			({1}) as isize
 	swift:		Int({1})
+	asm:		argument in r0; a string is parsed with #macro PARSE_INT(r0), a double truncated with move r0, f0
 
 # Long(<any>)  Typecast to long (rust and swift only)
 Long(<any>) => <long>
 	default:	{1}
 	rs:			({1}) as i64
 	swift:		Int64({1})
+	asm:		argument in r0; a string is parsed with #macro PARSE_INT(r0), a double truncated with move r0, f0
 
 # USize(<any>)	Typecast to usize (rust only)
 USize(<any>) => <uint>
 	default:	{1}
 	rs:			({1}) as usize
 	swift:		Int({1})
+	asm:		argument in r0; a string is parsed with #macro PARSE_INT(r0), a double truncated with move r0, f0
 
 # SubscriptInt(<any>) Typecast to subscript int type (rust and swift only)
 SubscriptInt(<any>) => <int>
 	default:	{1}
 	rs:			({1}) as usize
 	swift:		Int({1})
+	asm:		argument in r0; a string is parsed with #macro PARSE_INT(r0), a double truncated with move r0, f0
 
 # Double(<any>)	 Typecast to double (rust and swift only)
 Double(<any>) => <double>
 	default:	{1}
 	rs:			({1}) as f64
 	swift:		Double({1})
+	asm:		argument in r0; an int is converted with move f0, r0, a string parsed with #macro PARSE_FLOAT(r0)
 
 #String(<any>)	Typecast string literal to string (rust & swift only)
 String(<any>) => <string>
 	rs:			String::from({1})
 	swift:		String({1})
 	default:	{1}
+	asm:		argument in r0/f0; int: #macro FMT_DEC(r0); double: move f1, f0; call __rt_dtos; char: move r1, r0; call __rt_cp2s; bool: call __rt_bool2s
 
 #global(<any>)	Declare variable in global scope inside functions for Python
 global(any) => void
 	py:			global {1}
 	default:	
+	asm:		(nothing)
 
 #program_args_equal(<int>) Check for <int> command line arguments
 program_args_equal(<int>) => <bool>
@@ -195,6 +224,7 @@ program_args_equal(<int>) => <bool>
 	py:			len(sys.argv) == {1} + 1
 	rs:			args.len() == {1} + 1
 	swift:		CommandLine.arguments.count == {1} + 1
+	asm:		r1 = argument; int iARGC; sub r0, 1; #macro COMPARE(r0, eq, r1)
 	
 #program_args_not_equal(<int>) Check for not <int> command line arguments
 program_args_not_equal(<int>) => <bool>
@@ -205,6 +235,7 @@ program_args_not_equal(<int>) => <bool>
 	py:			len(sys.argv) != {1} + 1
 	rs:			args.len() != {1} + 1
 	swift:		CommandLine.arguments.count != {1} + 1
+	asm:		r1 = argument; int iARGC; sub r0, 1; #macro COMPARE(r0, ne, r1)
 	
 #program_args_equal_or_more(<int>) Check for <int> command line arguments or more
 program_args_equal_or_more(<int>) => <bool>
@@ -215,6 +246,7 @@ program_args_equal_or_more(<int>) => <bool>
 	py:			len(sys.argv) >= {1} + 1
 	rs:			args.len() >= {1} + 1
 	swift:		CommandLine.arguments.count >= {1} + 1
+	asm:		r1 = argument; int iARGC; sub r0, 1; #macro COMPARE(r0, ge, r1)
 
 #program_args_less_than(<int>) Check for less than <int> command line arguments
 program_args_less_than(<int>) => <bool>
@@ -225,6 +257,7 @@ program_args_less_than(<int>) => <bool>
 	py:			len(sys.argv) < {1} + 1
 	rs:			args.len() < {1} + 1
 	swift:		CommandLine.arguments.count < {1} + 1
+	asm:		r1 = argument; int iARGC; sub r0, 1; #macro COMPARE(r0, lt, r1)
 
 #program_arg(<int>) Get program argument [1-ARGC]
 program_arg(<int>) => <string>
@@ -237,6 +270,7 @@ program_arg(<int>) => <string>
 	py:			sys.argv[{1}]
 	rs:			args[({1}) as usize].clone()
 	swift:		CommandLine.arguments[{1}]
+	asm:		r4 = argument; #call args(r4)
 
 # tohex(<long>)	 convert integer to hexadecimal string
 tohex(<any>) => <string>
@@ -245,6 +279,7 @@ tohex(<any>) => <string>
 	pl:			Utils::toHex({1})
 	rs:			format!("{:X}", {1})
 	default:	Utils.toHex({1})
+	asm:		move r1, r0; move r2, 16; move r3, 1; call __rt_itoa; move r1, r0; move r2, 8; move r3, 1; move r4, 48; move r5, 0; call __rt_pad
 
 # tohex(<char>)	 convert character to hexadecimal string
 tohex<char>(<char>) => <string>
@@ -256,6 +291,7 @@ tohex<char>(<char>) => <string>
 	py:			Utils.toHex(ord({1}))
 	rs:			format!("{:X}", ord({1}))
 	swift:		Utils.toHex(Utils.ord({1}))
+	asm:		move r1, r0; move r2, 16; move r3, 1; call __rt_itoa; move r1, r0; move r2, 8; move r3, 1; move r4, 48; move r5, 0; call __rt_pad
 
 # tobase(int, base) convert to specified base (2-16)
 tobase(<int>, <int>) => <string>
@@ -265,6 +301,7 @@ tobase(<int>, <int>) => <string>
 	pl:			Utils::toBase({1}, {2})
 	rs:			utils::toBase(({1}) as i64, ({2}) as usize)
 	swift:		Utils.toBase({1}, base: {2})
+	asm:		r1, r2 = arguments; move r3, 0; call __rt_itoa
 
 # frombase(string, base) convert from the specified base (2-16)
 frombase(<string>, <int>) => <long>
@@ -273,6 +310,7 @@ frombase(<string>, <int>) => <long>
 	pl:			Utils::fromBase({1}, {2})
 	swift:		Utils.fromBase({1}, base: {2})
 	rs:			utils::fromBase({1}, {2})
+	asm:		r1, r2 = arguments; call __rt_frombase
 
 # padalign(string, width, align, char, prefix, prefix_front)
 padalign(<string>, <int>, <any>, <char>, <string>, <string>) => <string>
@@ -281,29 +319,34 @@ padalign(<string>, <int>, <any>, <char>, <string>, <string>) => <string>
 	pl:			Utils::padAlign({1}, {2}, $Utils::PadAlignType{{3}}, {4}, {5}, {6})
 	rs:		    utils::padAlign({1}, {2}, utils::PadAlignType::{3}, {4}, Some({5}), Some({6}))
 	swift:		Utils.padAlign({1}, {2}, align: Utils.PadAlignType.{3}, padWith: {4}, prefix: {5}, prefix_front: {6})
+	asm:		unsupported by the CPUSim64 generator
 padalign@5(<string>, <int>, <any>, <char>, <string>) => <string>
 	default:	Utils.padAlign({1}, {2}, Utils.PadAlignType.{3}, {4}, {5})
 	cpp:		Utils::padAlign({1}, {2}, Utils::PadAlignType::{3}, {4}, {5})
 	pl:			Utils::padAlign({1}, {2}, $Utils::PadAlignType{{3}}, {4}, {5})
 	rs:		    utils::padAlign({1}, {2}, utils::PadAlignType::{3}, {4}, Some({5}), None)
 	swift:		Utils.padAlign({1}, {2}, align: Utils.PadAlignType.{3}, padWith: {4}, prefix: {5})
+	asm:		unsupported by the CPUSim64 generator
 padalign@4(<string>, <int>, <any>, <char>) => <string>
 	default:	Utils.padAlign({1}, {2}, Utils.PadAlignType.{3}, {4})
 	cpp:		Utils::padAlign({1}, {2}, Utils::PadAlignType::{3}, {4})
 	pl:			Utils::padAlign({1}, {2}, $Utils::PadAlignType{{3}}, {4})
 	rs:		    utils::padAlign({1}, {2}, utils::PadAlignType::{3}, {4}, None, None)
 	swift:		Utils.padAlign({1}, {2}, align: Utils.PadAlignType.{3}, padWith: {4})
+	asm:		unsupported by the CPUSim64 generator
 padalign@3(<string>, <int>, <any>) => <string>
 	default:	Utils.padAlign({1}, {2}, Utils.PadAlignType.{3})
 	cpp:		Utils::padAlign({1}, {2}, Utils::PadAlignType::{3})
 	pl:			Utils::padAlign({1}, {2}, $Utils::PadAlignType{{3}})
 	rs:		    utils::padAlign({1}, {2}, utils::PadAlignType::{3}, " ", None, None)
 	swift:		Utils.padAlign({1}, {2}, align: Utils.PadAlignType.{3})
+	asm:		unsupported by the CPUSim64 generator
 padalign@2(<string>, <int>) => <string>
 	default:	Utils.padAlign({1}, {2})
 	cpp:		Utils::padAlign({1}, {2})
 	pl:			Utils::padAlign({1}, {2})
 	rs:			utils::padAlign({1}, {2}, utils::PadAlignType::LEFT, " ", None, None)
+	asm:		unsupported by the CPUSim64 generator
 
 # All args will be in {0}
 # simple_message_format(FormatString, varargs...)
@@ -312,6 +355,7 @@ simple_message_format(<string>,...) => <string>
 	cpp:		Utils::simpleMessageFormat({0})
 	pl:			Utils::simpleMessageFormat({0})
 	rs:			format!({0})
+	asm:		unsupported by the CPUSim64 generator
 
 # Converts an optional to a string
 # optionalToString(Optional)
@@ -319,6 +363,7 @@ optionalToString(<optional>) => <string>
 	default:	{1}
 	rs:			({1}).as_deref().unwrap_or("<None>")
 	swift:		String({1} ?? "<Nil>")
+	asm:		unsupported by the CPUSim64 generator
 
 # All args will be in {0}
 # sprintf(FormatString, varargs...)
@@ -331,6 +376,7 @@ sprintf(<string>,...) => <string>
 	py:			Utils.sprintf({0})
 	rs:			utils::c_format({1}, &[{-1}])
 	swift:		String(format:{0})
+	asm:		arguments in r4, r5, ...; #call sprintf(r4, r5, ...)
 
 # All args will be in {0}
 # printf(FormatString, varargs...)
@@ -344,6 +390,7 @@ printf(<string>,...) => <string>
 	py:			Utils.printf({0})
 	rs:			print!("{}", utils::c_format({1}, &[{-1}]))
 	swift:		print(String(format:{0}), terminator: "")
+	asm:		arguments in r4, r5, ...; #call printf(r4, r5, ...)
 
 # strlen(string)
 strlen(<string>) => <int>
@@ -354,6 +401,7 @@ strlen(<string>) => <int>
 	py:			len({1})
 	rs:			({1}.chars().count() as isize)
 	swift:		{1}.count
+	asm:		#macro STRLEN(r0)
 
 # char_at(string, int)	 # int for C++ and Java, otherwise string
 char_at(<string>, <int>) => <char>
@@ -363,6 +411,7 @@ char_at(<string>, <int>) => <char>
 	rs:			({1}).chars().nth(({2}) as usize).unwrap()
 	swift:		Character(Utils.substr({1}, {2}, {2} + 1))
 	default:	{1}[{2}]
+	asm:		r1, r2 = arguments; add r1, 1; mult r1, 8; add r1, r2; ldb r0, r1[0]
 
 # codepoint_at(string, int)
 codepoint_at(<string>, <int>) => <codepoint_t>
@@ -373,6 +422,7 @@ codepoint_at(<string>, <int>) => <codepoint_t>
 	py:			ord({1}[{2}])
 	rs:			({1}).chars().nth(({2}) as usize).unwrap() as u32
 	swift:		Utils.codepoint_at({1}, {2})
+	asm:		r1, r2 = arguments; add r1, 1; mult r1, 8; add r1, r2; ldb r0, r1[0]
 
 # substr(string, start, end)
 substr(<string>, <int>, <int>) => <string>
@@ -383,6 +433,7 @@ substr(<string>, <int>, <int>) => <string>
 	py:			{1}[{2}:{3}]
 	rs:         ({1}).chars().skip(({2}) as usize).take(({3} - {2}) as usize).collect::<String>()
 	swift:		Utils.substr({1}, {2}, {3})
+	asm:		r4, r5, r6 = string, start, end; sub r6, r5; #macro SUBSTRING(r4, r5, r6)
 
 # substrByLen(string, start, length)
 substrByLen(<string>, <int>, <int>) => <string>
@@ -393,6 +444,7 @@ substrByLen(<string>, <int>, <int>) => <string>
 	py:			{1}[{2}:{2} + {3}]
 	rs:         ({1}).chars().skip(({2}) as usize).take(({3}) as usize).collect::<String>()
 	swift:		Utils.substr({1}, {2}, {2} + {3})
+	asm:		r4, r5, r6 = arguments; #macro SUBSTRING(r4, r5, r6)
 
 # prefix(string, count)
 prefix(<string>, <int>) => <string>
@@ -403,6 +455,7 @@ prefix(<string>, <int>) => <string>
 	py:			{1}[0:{2}]
 	rs:         ({1}).chars().take(({2}) as usize).collect::<String>()
 	swift:		{1}.prefix({2})
+	asm:		r4, r5 = arguments; #macro PREFIX(r4, r5)
 
 # right_tail(string, position)
 right_tail(<string>, <int>) => <string>
@@ -413,6 +466,7 @@ right_tail(<string>, <int>) => <string>
 	py:			{1}[{2}:]
 	rs:         ({1}).chars().skip(({2}) as usize).collect::<String>()
 	swift:		Utils.substr({1}, {2})
+	asm:		r4, r5 = arguments; #macro SUBSTRING(r4, r5, -1)
 
 # suffix(string, count)
 suffix(<string>, <int>) => <string>
@@ -424,6 +478,7 @@ suffix(<string>, <int>) => <string>
 	rs:         ({1}).chars().skip({1}.chars().count() - ({2}) as usize).collect::<String>()
 	swift:		{1}.suffix({2})
 #	swift:		Utils.substr({1}, {1}.count - {2})
+	asm:		r4, r5 = arguments; #macro SUFFIX(r4, r5)
 
 # Find first occurrence of string
 # find(string, search)	Return STRING_NOT_FOUND if not found
@@ -435,6 +490,7 @@ find<string><codepoint_t>(<string>, <codepoint_t>) => <int>
 	py:			{1}.find(chr({2}))
 	rs:         (utils::find_char({1}, char::from_u32({2}).unwrap_or('\u{FFFD}')) as isize)
 	swift:		{1}.indexOf(Utils.chr({2}))
+	asm:		r4, r5 = arguments; #macro SUBSTRING_SEARCH(r4, r5, 0)  (a character: #macro CHAR_SEARCH(r4, r5, 0))
 
 # Find last occurrence of string
 # rfind(string, search)	 Return STRING_NOT_FOUND if not found
@@ -446,6 +502,7 @@ rfind<string><codepoint_t>(<string>, <codepoint_t>) => <int>
 	py:			{1}.rfind(chr({2}))
 	rs:         (utils::rfind_char({1}, char::from_u32({2}).unwrap_or('\u{FFFD}')) as isize)
 	swift:		{1}.lastIndexOf(Utils.chr({2}))
+	asm:		r4, r5 = arguments; #macro STRLEN(r4); #macro LAST_SUBSTRING_SEARCH(r4, r5, r0)  (a character: #macro LAST_CHAR_SEARCH(r4, r5, r0))
 
 # Find first occurrence of string
 # find(string, search)	Return STRING_NOT_FOUND if not found
@@ -457,6 +514,7 @@ find(<string>, <string>) => <int>
 	py:			{1}.find({2})
 	rs:         (utils::find_str(&{1}, {2}) as isize)
 	swift:		{1}.indexOf({2})
+	asm:		r4, r5 = arguments; #macro SUBSTRING_SEARCH(r4, r5, 0)  (a character: #macro CHAR_SEARCH(r4, r5, 0))
 
 # Find last occurrence of string
 # rfind(string, search)	 Return STRING_NOT_FOUND if not found
@@ -468,6 +526,7 @@ rfind(<string>, <string>) => <int>
 	py:			{1}.rfind({2})
 	rs:         (utils::rfind_str(&{1}, {2}) as isize)
 	swift:		{1}.lastIndexOf({2})
+	asm:		r4, r5 = arguments; #macro STRLEN(r4); #macro LAST_SUBSTRING_SEARCH(r4, r5, r0)  (a character: #macro LAST_CHAR_SEARCH(r4, r5, r0))
 
 # compare(string, string)	- less than, 0 equal, + greater than
 compareto(<string>, <string>) => <int>
@@ -478,6 +537,7 @@ compareto(<string>, <string>) => <int>
 	py:			Utils.compareTo({1}, {2})
 	rs:         ({1}).cmp({2}) as i32
 	swift:		Utils.compareTo({1}, {2})
+	asm:		r4, r5 = arguments; #macro STRCMP(r4, r5)
 
 # regex(string)
 #regex(<string>) => <regex>
@@ -504,6 +564,7 @@ match(<string>, <regex>) => <bool>
 	pyRequire:	import re
 	rs:			utils::regex_search({2}, {1})
 	swift:		{1}.match({2})
+	asm:		r4, r5 = arguments; #macro MATCHES(r4, r5)
 
 # Regex to find first occurance in a string
 # returning an array of all groups in the match.
@@ -520,6 +581,7 @@ findFirst(<string>, <regex>) => [string]
 	pyRequire:	import re
 	rs:			utils::regex_find_first({2}, {1})
 	swift:		{1}.findFirst({2})
+	asm:		r1, r2 = arguments; call __rt_find_first; result is a list of strings
 
 # Regex to find all occurance in a string
 # returning an array of all matches.
@@ -536,6 +598,7 @@ findAll(<string>, <regex>) => [string]
 	pyRequire:	import re
 	rs:			utils::regex_find_all({2}, {1})
 	swift:		{1}.findAll({2})
+	asm:		r1, r2 = arguments; call __rt_find_all; result is a list of strings
 
 # replaceFirst(string, regex, replacement)
 replaceFirst(<string>, <regex>, <string>) => <string>
@@ -548,6 +611,7 @@ replaceFirst(<string>, <regex>, <string>) => <string>
 	pyRequire:	import re
 	rs:			utils::regex_replace_first({2}, {1}, {3})
 	swift:		{1}.replaceFirst({2}, {3})
+	asm:		r4, r5, r6 = arguments; #macro REPLACE_FIRST(r4, r5, r6)
 
 # replaceAll(string, regex, replacement)
 # Regex needs g option set for JavaScript
@@ -561,6 +625,7 @@ replaceAll(<string>, <regex>, <string>) => <string>
 	pyRequire:	import re
 	rs:			utils::regex_replace_all({2}, {1}, {3})
 	swift:		{1}.replaceAll({2}, {3})
+	asm:		r4, r5, r6 = arguments; #macro REPLACE_ALL(r4, r5, r6)
 
 # split(string, regex)
 split(<string>, <regex>) => [string]
@@ -574,6 +639,7 @@ split(<string>, <regex>) => [string]
 	rs:			utils::regex_split({2}, {1})
 #	swift:		{1}.split(separator: {2}, omittingEmptySubsequences: false).map(String.init)
 	swift:		{1}.splitRegex({2})
+	asm:		r4, r5 = arguments; move r3, -1; #macro SPLIT(r4, r5); move r1, r0; call __rt_arr2list (makes a vector)
 
 # join(separator, list)
 join(<string>, [any]) => <string>
@@ -584,6 +650,7 @@ join(<string>, [any]) => <string>
 	py:			{1}.join({2})
 	rs:			({2}).join({1})
 	swift:		{2}.joined(separator: {1})
+	asm:		r1, r2 = arguments; move r3, r1; move r1, r2; move r2, r3; call __rt_list_join
 	
 # repeat(char, count)
 repeat(<char>, <int>) => <string>
@@ -595,6 +662,7 @@ repeat(<char>, <int>) => <string>
 	pl:			{1} x ({2})
 	py:			{1} * ({2})
 	swift:		String(repeating: {1}, count: {2})
+	asm:		r1, r2 = character, count; push r2; call __rt_cp2s; pop r2; move r1, r0; call __rt_str_repeat
 
 # repeat(string, count)
 repeatString(<string>, <int>) => <string>
@@ -606,17 +674,20 @@ repeatString(<string>, <int>) => <string>
 	pl:			{1} x ({2})
 	py:			{1} * ({2})
 	swift:		String(repeating: {1}, count: {2})
+	asm:		r1, r2 = string, count; call __rt_str_repeat
 
 # binmode(filehandle)
 binmode(<any>) => void
 	pl:		binmode({1})
 	default:
+	asm:		(nothing)
 
 # utf8mode(filehandle)
 utf8mode(<any>) => void
 	cpp:	{1}.imbue(utf8loc)
 	pl:		binmode({1}, ":utf8")
 	default:
+	asm:		(nothing)
 
 # getbyte(<getbyte_t>?)
 # Takes an <getbyte_t> variable to set and returns FALSE if end of file or error
@@ -651,6 +722,7 @@ getbyte(<getbyte_t>?) => <bool>
 	py:		{1} = Utils.getbyte(!STDIN!)
 	rs:		{1} = utils::get_byte(&mut !STDIN!)
 	swift:	{1} = Utils.getbyte(!STDIN!)
+	asm:		in r0, 1, <port> through #macro IN1(r0, r2) (r2 = port, 0 for STDIN); -1 means end of file; the byte is stored in the variable
 
 getbyte@2(<getbyte_t>?, <ifilehandleBinary>) => <bool>
 	cpp:	Utils::getbytes({2}, {1})
@@ -661,6 +733,7 @@ getbyte@2(<getbyte_t>?, <ifilehandleBinary>) => <bool>
 	rs:		{1} = utils::get_byte(&mut {2})
 	rsRequire:	use std::io::{BufReader};
 	swift:	{1} = Utils.getbyte(Utils.fh({2}))
+	asm:		in r0, 1, <port> through #macro IN1(r0, r2) (r2 = port, 0 for STDIN); -1 means end of file; the byte is stored in the variable
 
 getbyteNoCheck(<getbyte_t>?, <ifilehandleBinary>) => void
 	cpp:	Utils::getbytes({2}, {1})
@@ -670,6 +743,7 @@ getbyteNoCheck(<getbyte_t>?, <ifilehandleBinary>) => void
 	py:		{1} = Utils.getbyte({2})
 	rs:		{1} = utils::get_byte(&mut {2})
 	swift:	{1} = Utils.getbyte(Utils.fh({2}))
+	asm:		in r0, 1, <port> through #macro IN1(r0, r2) (r2 = port, 0 for STDIN); -1 means end of file; the byte is stored in the variable
 
 # getcodepoint(<codepoint_t>?)
 # Takes an <codepoint_t> variable to set and returns FALSE if 
@@ -705,6 +779,7 @@ getcodepoint(<codepoint_t>?) => <bool>
 	rs:			{1} = utils::get_codepoint(&mut !STDIN!)
 # Compare to EOF for end of file
 	swift:		{1} = Utils.getchar()
+	asm:		as getbyte, with #macro IN0(r0, r2)
 
 getcodepoint@2(<codepoint_t>?, <ifilehandle>) => <bool>
 	cpp:		({1} = {2}.get()) != !EOF!
@@ -719,6 +794,7 @@ getcodepoint@2(<codepoint_t>?, <ifilehandle>) => <bool>
 	rs:			{1} = utils::get_codepoint(&mut {2})
 # Compare to EOF for end of file
 	swift:		{1} = Utils.fh({2}).getCodepoint()
+	asm:		as getbyte, with #macro IN0(r0, r2)
 
 # getline(<string>?)
 # Takes an <string> variable to set and returns FALSE if 
@@ -757,6 +833,7 @@ getline(<string>) => <bool>
 	rs:			{1} = utils::get_line(&mut !STDIN!.lock())
 # returns optional
 	swift:		{1} = (readLine(strippingNewline: !TRUE!))
+	asm:		r1 = address of the variable, r2 = port (0 for STDIN); call __rt_getline
 
 getline@2(<string>, <ifilehandle>) => <bool>
 	cpp:		getline({2}, {1})
@@ -772,6 +849,7 @@ getline@2(<string>, <ifilehandle>) => <bool>
 	rsRequire:	use std::io::{BufReader, BufRead};
 # returns optional
 	swift:		{1} = Utils.fh({2}).getLine()
+	asm:		r1 = address of the variable, r2 = port (0 for STDIN); call __rt_getline
 
 # putbyte(<byte>)
 putbyte(<byte>) => void
@@ -783,6 +861,7 @@ putbyte(<byte>) => void
 	rs:			!STDOUT!.write(&[{1}])?
 	rsRequire:	use std::io::{Write};
 	swift:		!STDOUT!.write(Data([{1}]))
+	asm:		r1 = byte, r2 = port (1 for STDOUT); #macro OUT1(r1, r2)
 
 # putchar(<char>)
 putchar(<char>) => void
@@ -794,6 +873,7 @@ putchar(<char>) => void
 	py:			print({1}, end="")
 	rs:			print!("{}", {1})
 	swift:		print({1}, terminator: "")
+	asm:		r1 = character, r2 = port (1 for STDOUT); #macro OUT0(r1, r2)
 
 # putbyte@2(<byte>, <ofilehandleBinary>)
 putbyte@2(<byte>, <ofilehandleBinary>) => void
@@ -806,6 +886,7 @@ putbyte@2(<byte>, <ofilehandleBinary>) => void
 	rsRequire:	use std::io::{Write};
 #	swift:		{2}.write(Data([{1}]))
 	swift:		Utils.fh({2}).write(Data([UInt8({1})]))
+	asm:		r1 = byte, r2 = port (1 for STDOUT); #macro OUT1(r1, r2)
 
 # putchar@2(<char>, <ofilehandle>)
 putchar@2(<char>, <ofilehandle>) => void
@@ -821,6 +902,7 @@ putchar@2(<char>, <ofilehandle>) => void
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
 #	swift: 		{2}!.write(contentsOf: {1})
 	swift:		Utils.fh({2}).write({1}.data(using: .utf8)!)
+	asm:		r1 = character, r2 = port (1 for STDOUT); #macro OUT0(r1, r2)
 
 # putcodepoint(<codepoint_t>)
 putcodepoint(<codepoint_t>) => void
@@ -832,6 +914,7 @@ putcodepoint(<codepoint_t>) => void
 	py:			print(chr({1}), end="")
 	rs:			utils::put_codepoint(&mut !STDOUT!, {1})
 	swift:		print(Utils.chr({1}), terminator: "")
+	asm:		r1 = character, r2 = port (1 for STDOUT); #macro OUT0(r1, r2)
 
 # putcodepoint@2(<codepoint_t>, <ofilehandle>)
 putcodepoint@2(<codepoint_t>, <ofilehandle>) => void
@@ -846,6 +929,7 @@ putcodepoint@2(<codepoint_t>, <ofilehandle>) => void
 #	swift:		Utils.chr({1}).write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
 #	swift: 		{2}.write(contentsOf: Utils.chr({1}))
 	swift:		Utils.fh({2}).write(Utils.chr({1}).data(using: .utf8)!)
+	asm:		r1 = character, r2 = port (1 for STDOUT); #macro OUT0(r1, r2)
 
 # fread([any] buffer, <uint> count, <ifilehandleBinary> ifh) => <uint>
 fread([any], <uint>, <ifilehandleBinary>) => <uint>
@@ -859,6 +943,7 @@ fread([any], <uint>, <ifilehandleBinary>) => <uint>
 	rs:			({3}).read(&mut {1})?
 	rsRequire:	use std::io::{Read};
 	swift:		Utils.fread(&{1}, {2}, Utils.fh({3}))
+	asm:		r1, r2, r3 = list, count, port; call __rt_fread
 
 # fwrite([any] buffer, <uint> count, <ofilehandleBinary> ofh) => <uint>
 fwrite([any], <uint>, <ofilehandleBinary>) => <uint>
@@ -872,6 +957,7 @@ fwrite([any], <uint>, <ofilehandleBinary>) => <uint>
 	rs:			({3}).write(&{1}[..{2}])?
 	rsRequire:	use std::io::{Write};
 	swift:		try Utils.fh({3}).write(contentsOf: {1}[0..<{2}])
+	asm:		r1, r2, r3 = list, count, port; call __rt_fwrite
 
 #filesize<string>(<string> filespec)
 filesize<string>(<string>) => <uint>
@@ -885,27 +971,32 @@ filesize<string>(<string>) => <uint>
 	rsRequire:	use std::fs::{self};
 	swift:		Utils.filesize({1})
 	default:	undefined_filesize({1})
+	asm:		r1 = file name; call __rt_filesize
 
 #filesize<char*>(<char*> filespec)
 filesize<char*>(<char*>) => <uint>
 	rs:			fs::metadata({1}).expect("Error getting file metadata").len() as i64
 	rsRequire:	use std::fs::{self};
+	asm:		r1 = file name; call __rt_filesize
 
 #filesize(<any> fh)
 filesize(<any>) => <uint>
 	cpp:		Utils::filesize({1})
 	rs:			utils::filesize({1})
 	default:	undefined_filesize_any({1})
+	asm:		r1 = file name; call __rt_filesize
 	
 #fseek(<any> fh, <long> offset, <int> rel_pos)
 fseek(<any>, <long>, <int>) => <uint>
 	cpp:		{1}.seekg({2})
 	default:	unimplemented_fseek({1}, {2}, {3})
+	asm:		unsupported by the CPUSim64 generator
 	
 #ftell(<any> fh)
 ftell(<any>) => <uint>
 	cpp:		{1}.tellg()
 	default:	unimplemented_ftell({1})
+	asm:		unsupported by the CPUSim64 generator
 
 # print@2(<string>, <ofilehandle>)
 print@2(<string>, <ofilehandle>) => void
@@ -919,6 +1010,7 @@ print@2(<string>, <ofilehandle>) => void
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
 	swift: 		Utils.fh({2}).write(contentsOf: {1})
 	swift:		Utils.fh({2}).write({1}.data(using: .utf8)!)
+	asm:		r1 = string, r2 = port; #call fputs(r2, r1)
 
 # printLine@2(<string>, <ofilehandle>)
 printLine@2(<string>, <ofilehandle>) => void
@@ -934,6 +1026,7 @@ printLine@2(<string>, <ofilehandle>) => void
 #	swift:		{1}.write(to: {2}, atomically: !TRUE!, encoding: String.Encoding.utf8)
 	swift: 		Utils.fh({2}).write(contentsOf: {1} + "\n")
 	swift:		Utils.fh({2}).write({1}.data(using: .utf8)!);Utils.fh({2}).write("\n".data(using: .utf8)!)
+	asm:		r1 = string, r2 = port; #call fputline(r2, r1)
 
 # flush(stream)
 flush(<any>) => void
@@ -942,6 +1035,7 @@ flush(<any>) => void
 	rs:			({1}).flush()?
 	swift:		Utils.fh({1}).synchronizeFile()
 	default:	
+	asm:		(nothing)
 
 # prompt(<string>)
 prompt(<string>) => <string>
@@ -950,6 +1044,7 @@ prompt(<string>) => <string>
 	pl:			Utils::prompt({1})
 	rs:			utils::prompt({1})
 	default:	Utils.prompt({1})
+	asm:		r1 = prompt string; call __rt_prompt
 
 # ord(<char>)
 ord(<char>) => <codepoint_t>
@@ -961,10 +1056,12 @@ ord(<char>) => <codepoint_t>
 	rs:			{1} as u32
 #	swift:		{1}.unicodeScalarCodePoint()
 	swift:		Utils.ord({1})
+	asm:		the character code is already the value in r0
 
 ord<char*>(<char*>) => <codepoint_t>
 	cpp:		int({1}[0])
 	rs:			({1}).chars().nth(0).unwrap() as u32
+	asm:		the character code is already the value in r0
 
 # CodePoint for first character of a string
 # ord<string>(<string>)
@@ -977,6 +1074,7 @@ ord<string>(<string>) => <codepoint_t>
 	rs:			({1}).chars().nth(0).unwrap() as u32
 #	swift:		{1}.unicodeScalarCodePoint()
 	swift:		Utils.ord({1})
+	asm:		the character code is already the value in r0
 	
 # chr(<codepoint_t>)
 chr(<codepoint_t>) => <char>
@@ -988,11 +1086,13 @@ chr(<codepoint_t>) => <char>
 	py:			chr({1})
 	rs:			char::from_u32({1}).unwrap_or('\u{FFFD}')
 	swift:		Utils.chrc({1})
+	asm:		the character code is already the value in r0
 
 # format_char(<string>)
 format_char(<codepoint_t>) => <any>
 	rs:			({1}).to_string()
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # isalpha(<char>)
 isalpha<char>(<char>) => <bool>
@@ -1006,6 +1106,7 @@ isalpha<char>(<char>) => <bool>
 	py:			{1}.isalpha()
 	swift:		{1}.isLetter
 	rs:			({1}).is_alphabetic()
+	asm:		r1 = character; call __rt_isalpha; result TRUE (-1) or FALSE (0) in r0
 
 # isalpha(<codepoint_t>)
 isalpha<codepoint_t>(<codepoint_t>) => <bool>
@@ -1019,6 +1120,7 @@ isalpha<codepoint_t>(<codepoint_t>) => <bool>
 	py:			chr({1}).isalpha()
 	swift:		Character(UnicodeScalar({1})!).isLetter
 	rs:			utils::cp_is({1}, |c| c.is_alphabetic())
+	asm:		r1 = character; call __rt_isalpha; result TRUE (-1) or FALSE (0) in r0
 
 # isalnum(<char>)
 isalnum<char>(<char>) => <bool>
@@ -1032,6 +1134,7 @@ isalnum<char>(<char>) => <bool>
 	py:			{1}.isalpha() or {1}.isdigit()
 	swift:		{1}.isLetter || {1}.isWholeNumber
 	rs:			({1}).is_alphanumeric()
+	asm:		r1 = character; call __rt_isalnum; result TRUE (-1) or FALSE (0) in r0
 
 # isalnum(<codepoint_t>)
 isalnum<codepoint_t>(<codepoint_t>) => <bool>
@@ -1045,6 +1148,7 @@ isalnum<codepoint_t>(<codepoint_t>) => <bool>
 	py:			chr({1}).isalpha() or chr({1}).isdigit()
 	swift:		Character(UnicodeScalar({1})!).isLetter || Character(UnicodeScalar({1})!).isWholeNumber
 	rs:			utils::cp_is({1}, |c| c.is_alphanumeric())
+	asm:		r1 = character; call __rt_isalnum; result TRUE (-1) or FALSE (0) in r0
 
 # isctrl(<char>)
 isctrl<char>(<char>) => <bool>
@@ -1059,6 +1163,7 @@ isctrl<char>(<char>) => <bool>
 	pyRequire:	import re
 	swift:		CharacterSet.controlCharacters.contains({1}.unicodeScalars.first!)
 	rs:			({1}).is_control()
+	asm:		r1 = character; call __rt_isctrl; result TRUE (-1) or FALSE (0) in r0
 
 # isctrl(<codepoint_t>)
 isctrl<codepoint_t>(<codepoint_t>) => <bool>
@@ -1073,6 +1178,7 @@ isctrl<codepoint_t>(<codepoint_t>) => <bool>
 	pyRequire:	import re
 	swift:		CharacterSet.controlCharacters.contains(UnicodeScalar({1})!)
 	rs:			utils::cp_is({1}, |c| c.is_control())
+	asm:		r1 = character; call __rt_isctrl; result TRUE (-1) or FALSE (0) in r0
 
 # isdigit(<char>)
 isdigit<char>(<char>) => <bool>
@@ -1086,6 +1192,7 @@ isdigit<char>(<char>) => <bool>
 	py:			{1}.isdigit()
 	swift:		{1}.isWholeNumber
 	rs:			({1}).is_numeric()
+	asm:		r1 = character; call __rt_isdigit; result TRUE (-1) or FALSE (0) in r0
 
 # isdigit(<codepoint_t>)
 isdigit<codepoint_t>(<codepoint_t>) => <bool>
@@ -1099,6 +1206,7 @@ isdigit<codepoint_t>(<codepoint_t>) => <bool>
 	py:			chr({1}).isdigit()
 	swift:		Character(UnicodeScalar({1})!).isWholeNumber
 	rs:			utils::cp_is({1}, |c| c.is_ascii_digit())
+	asm:		r1 = character; call __rt_isdigit; result TRUE (-1) or FALSE (0) in r0
 
 # ispunct(<char>)
 ispunct<char>(<char>) => <bool>
@@ -1112,6 +1220,7 @@ ispunct<char>(<char>) => <bool>
 	py:			(not {1}.isalpha() and not {1}.isdigit() and not {1}.isspace() and not re.match("^[\x00-\x1f\x7f\u0080-\u009f]",{1}))
 	swift:		({1}.isPunctuation || {1}.isSymbol)
 	rs:			(!({1}).is_alphanumeric() && !({1}).is_whitespace() && !({1}).is_control())
+	asm:		r1 = character; call __rt_ispunct; result TRUE (-1) or FALSE (0) in r0
 
 # ispunct(<codepoint_t>)
 ispunct<codepoint_t>(<codepoint_t>) => <bool>
@@ -1125,6 +1234,7 @@ ispunct<codepoint_t>(<codepoint_t>) => <bool>
 	py:			(not chr({1}).isalpha() and not chr({1}).isdigit() and not chr({1}).isspace() and not re.match("^[\x00-\x1f\x7f\u0080-\u009f]",chr({1})))
 	swift:		(Character(UnicodeScalar({1})!).isPunctuation || Character(UnicodeScalar({1})!).isSymbol)
 	rs:			utils::cp_is({1}, |c| !c.is_alphanumeric() && !c.is_whitespace() && !c.is_control())
+	asm:		r1 = character; call __rt_ispunct; result TRUE (-1) or FALSE (0) in r0
 
 # isspace(<char>)
 isspace<char>(<char>) => <bool>
@@ -1138,6 +1248,7 @@ isspace<char>(<char>) => <bool>
 	py:			{1}.isspace()
 	swift:		{1}.isWhitespace
 	rs:			({1}).is_whitespace()
+	asm:		r1 = character; call __rt_isspace; result TRUE (-1) or FALSE (0) in r0
 
 # isspace(<codepoint_t>)
 isspace<codepoint_t>(<codepoint_t>) => <bool>
@@ -1151,6 +1262,7 @@ isspace<codepoint_t>(<codepoint_t>) => <bool>
 	py:			chr({1}).isspace()
 	swift:		Character(UnicodeScalar({1})!).isWhitespace
 	rs:			utils::cp_is({1}, |c| c.is_whitespace())
+	asm:		r1 = character; call __rt_isspace; result TRUE (-1) or FALSE (0) in r0
 
 # isupper(<char>)
 isupper<char>(<char>) => <bool>
@@ -1164,6 +1276,7 @@ isupper<char>(<char>) => <bool>
 	py:			{1}.isupper()
 	swift:		{1}.isUppercase
 	rs:			({1}).is_uppercase()
+	asm:		r1 = character; call __rt_isupper; result TRUE (-1) or FALSE (0) in r0
 
 # isupper(<codepoint_t>)
 isupper<codepoint_t>(<codepoint_t>) => <bool>
@@ -1177,6 +1290,7 @@ isupper<codepoint_t>(<codepoint_t>) => <bool>
 	py:			chr({1}).isupper()
 	swift:		Character(UnicodeScalar({1})!).isUppercase
 	rs:			utils::cp_is({1}, |c| c.is_uppercase())
+	asm:		r1 = character; call __rt_isupper; result TRUE (-1) or FALSE (0) in r0
 
 # islower(<char>)
 islower<char>(<char>) => <bool>
@@ -1190,6 +1304,7 @@ islower<char>(<char>) => <bool>
 	py:			{1}.islower()
 	swift:		{1}.isLowercase
 	rs:			({1}).is_lowercase()
+	asm:		r1 = character; call __rt_islower; result TRUE (-1) or FALSE (0) in r0
 
 # islower(<codepoint_t>)
 islower<codepoint_t>(<codepoint_t>) => <bool>
@@ -1203,6 +1318,7 @@ islower<codepoint_t>(<codepoint_t>) => <bool>
 	py:			chr({1}).islower()
 	swift:		Character(UnicodeScalar({1})!).isLowercase
 	rs:			utils::cp_is({1}, |c| c.is_lowercase())
+	asm:		r1 = character; call __rt_islower; result TRUE (-1) or FALSE (0) in r0
 
 # toupper(<char>)
 toupper<char>(<char>) => <char>
@@ -1216,6 +1332,7 @@ toupper<char>(<char>) => <char>
 	py:			{1}.upper()
 	swift:		{1}.uppercased()
 	rs:			({1}).to_uppercase().next().unwrap_or({1})
+	asm:		r4 = argument; string: #macro TO_UPPER_STR(r4); character: #macro TO_UPPER(r4)
 
 # toupper(<codepoint_t>)
 toupper<codepoint_t>(<codepoint_t>) => <codepoint_t>
@@ -1229,6 +1346,7 @@ toupper<codepoint_t>(<codepoint_t>) => <codepoint_t>
 	py:			ord(chr({1}).upper()[0])
 	swift:		Utils.ord(Utils.chr({1}).uppercased())
 	rs:			utils::to_upper_cp({1})
+	asm:		r4 = argument; string: #macro TO_UPPER_STR(r4); character: #macro TO_UPPER(r4)
 
 # toupper(<string>)
 toupper<string>(<string>) => <string>
@@ -1239,6 +1357,7 @@ toupper<string>(<string>) => <string>
 	py:			{1}.upper()
 	rs:			({1}).to_uppercase()
 	swift:		{1}.uppercased()
+	asm:		r4 = argument; string: #macro TO_UPPER_STR(r4); character: #macro TO_UPPER(r4)
 
 # tolower(<char>)
 tolower<char>(<char>) => <char>
@@ -1252,6 +1371,7 @@ tolower<char>(<char>) => <char>
 	py:			{1}.lower()
 	swift:		{1}.lowercased()
 	rs:			({1}).to_lowercase().next().unwrap_or({1})
+	asm:		r4 = argument; string: #macro TO_LOWER_STR(r4); character: #macro TO_LOWER(r4)
 
 # tolower(<codepoint_t>)
 tolower<codepoint_t>(<codepoint_t>) => <codepoint_t>
@@ -1265,6 +1385,7 @@ tolower<codepoint_t>(<codepoint_t>) => <codepoint_t>
 	py:			ord(chr({1}).lower()[0])
 	swift:		Utils.ord(Utils.chr({1}).lowercased())
 	rs:			utils::to_lower_cp({1})
+	asm:		r4 = argument; string: #macro TO_LOWER_STR(r4); character: #macro TO_LOWER(r4)
 
 # tolower(<string>)
 tolower<string>(<string>) => <string>
@@ -1275,6 +1396,7 @@ tolower<string>(<string>) => <string>
 	py:			{1}.lower()
 	rs:			({1}).to_lowercase()
 	swift:		{1}.lowercased()
+	asm:		r4 = argument; string: #macro TO_LOWER_STR(r4); character: #macro TO_LOWER(r4)
 
 # stoi(<string>) throws number_format_exception
 stoi(<string>) => <int32>
@@ -1285,6 +1407,7 @@ stoi(<string>) => <int32>
 	py:			int({1})
 	rs:			({1}).trim().parse::<i32>()
 	swift:		Int(Utils.stoi({1}))
+	asm:		r4 = argument; #macro PARSE_INT(r4)
 
 # stol(<string>) throws number_format_exception
 stol(<string>) => <int64>
@@ -1295,6 +1418,7 @@ stol(<string>) => <int64>
 	py:			int({1})
 	rs:			({1}).trim().parse::<i64>()
 	swift:		Utils.stol({1})
+	asm:		r4 = argument; #macro PARSE_INT(r4)
 
 # stod(<string>) throws number_format_exception
 stod(<string>) => <double>
@@ -1305,6 +1429,7 @@ stod(<string>) => <double>
 	py:			float({1})
 	rs:			({1}).trim().parse::<f64>()
 	swift:		Utils.stod({1})
+	asm:		r4 = argument; #macro PARSE_FLOAT(r4)
 
 # stoi_w_default(<string>, <int>)
 stoi_w_default(<string>, <int>) => <int>
@@ -1313,6 +1438,7 @@ stoi_w_default(<string>, <int>) => <int>
 	rs:			({1}).trim().parse::<isize>().unwrap_or({2})
 	swift:		(Int({1}) ?? {2})
 	default:	Utils.stoiWithDefault({1}, {2})
+	asm:		r4, r5 = string, default; #macro MATCHES(r4, <integer pattern>); #if_cond r0; #macro PARSE_INT(r4); #else_cond; move r0, r5; #end_cond
 
 # stol_w_default(<string>, <long>)
 stol_w_default(<string>, <long>) => <long>
@@ -1322,6 +1448,7 @@ stol_w_default(<string>, <long>) => <long>
 	rs:			({1}).trim().parse::<i64>().unwrap_or({2})
 	swift:		(Int64({1}) ?? {2})
 	default:	Utils.stoiWithDefault({1}, {2})
+	asm:		r4, r5 = string, default; #macro MATCHES(r4, <integer pattern>); #if_cond r0; #macro PARSE_INT(r4); #else_cond; move r0, r5; #end_cond
 
 # stod_w_default(<string>, <double>)
 stod_w_default(<string>, <double>) => <double>
@@ -1330,6 +1457,7 @@ stod_w_default(<string>, <double>) => <double>
 	rs:			({1}).trim().parse::<f64>().unwrap_or({2})
 	swift:		(Double({1}) ?? {2})
 	default:	Utils.stodWithDefault({1}, {2})
+	asm:		r4, f5 = string, default; #macro MATCHES(r4, <number pattern>); #if_cond r0; #macro PARSE_FLOAT(r4); #else_cond; move f0, f5; #end_cond
 
 # ltrim(<string>)
 ltrim(<string>) => <string>
@@ -1338,6 +1466,7 @@ ltrim(<string>) => <string>
 	py:			{1}.lstrip()
 	rs:			({1}).trim_start().to_string()
 	default:	Utils.ltrim({1})
+	asm:		r4 = argument; #macro REPLACE_FIRST(r4, "^\s+", "")
 
 # rtrim(<string>)
 rtrim(<string>) => <string>
@@ -1346,6 +1475,7 @@ rtrim(<string>) => <string>
 	py:			{1}.rstrip()
 	rs:			({1}).trim_end().to_string()
 	default:	Utils.rtrim({1})
+	asm:		r4 = argument; #macro REPLACE_FIRST(r4, "\s+$", "")
 
 # trim(<string>)
 trim(<string>) => <string>
@@ -1354,6 +1484,7 @@ trim(<string>) => <string>
 	py:			{1}.strip()
 	rs:			({1}).trim().to_string()
 	default:	Utils.trim({1})
+	asm:		r4 = argument; #macro TRIM(r4)
 
 # isempty(<string>)
 isempty(<string>) => <bool>
@@ -1361,6 +1492,7 @@ isempty(<string>) => <bool>
 	pl:			Utils::isEmpty({1})
 	rs:			({1}).is_empty()
 	default:	Utils.isEmpty({1})
+	asm:		#macro STRLEN(r0); #macro TO_NOT_BOOLEAN(r0)
 
 # isblank(<string>)
 isblank(<string>) => <bool>
@@ -1368,23 +1500,27 @@ isblank(<string>) => <bool>
 	pl:			Utils::isBlank({1})
 	rs:			({1}).trim().is_empty()
 	default:	Utils.isBlank({1})
+	asm:		unsupported by the CPUSim64 generator
 
 # buffer_get(<byte_buffer>, <uint>) => <byte>
 buffer_get(<byte_buffer>, <uint>) => <byte>
 	java:		({1}[{2}] & 0xFF)
 	pl:			{1}->[{2}]
 	default:	{1}[{2}]
+	asm:		r0, r1 = buffer, index; call __rt_list_at; load r0, r0[0]
 
 # buffer_set(<byte_buffer>, <uint>, <byte>) => <byte>
 buffer_set(<byte_buffer>, <uint>, <byte>) => <byte>
 	java:		{1}[{2}] = (byte) ({3})
 	pl:			{1}->[{2}] = {3}
 	default:	{1}[{2}] = {3}
+	asm:		r0, r1, r2 = buffer, index, byte; push r2; call __rt_list_at; pop r2; and r2, 255; store r2, r0[0]; move r0, r2
 
 # sgn(x)
 sgn(<any>) => <int>
 	py:			(1 if ({1} > 0) else (-1 if ({1} < 0) else 0))
 	default:	(({1} > 0) ? 1 : (({1} < 0) ? -1 : 0))
+	asm:		unsupported by the CPUSim64 generator
 
 # abs(x)
 abs(<int>) => <int>
@@ -1397,6 +1533,7 @@ abs(<int>) => <int>
 	pyRequire:	import math
 	rs:			({1}).abs()
 	swift:		abs({1})
+	asm:		r1 = argument; #call abs(r1); result in r0
 
 # acos(x)
 acos(<double>) => <double>
@@ -1410,6 +1547,7 @@ acos(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).acos()
 	swift:		acos({1})
+	asm:		f1 = argument; #call acos(f1); result in f0
 
 # acosh(<double>)
 acosh(<double>) => <double>
@@ -1423,6 +1561,7 @@ acosh(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).acosh()
 	swift:		acosh({1})
+	asm:		f1 = argument; #call acosh(f1); result in f0
 
 # asin(x)
 asin(<double>) => <double>
@@ -1436,6 +1575,7 @@ asin(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).asin()
 	swift:		asin({1})
+	asm:		f1 = argument; #call asin(f1); result in f0
 
 # asinh(x)
 asinh(<double>) => <double>
@@ -1449,6 +1589,7 @@ asinh(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).asinh()
 	swift:		asinh({1})
+	asm:		f1 = argument; #call asinh(f1); result in f0
 
 # atan(x)
 atan(<double>) => <double>
@@ -1462,6 +1603,7 @@ atan(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).atan()
 	swift:		atan({1})
+	asm:		f1 = argument; #call atan(f1); result in f0
 
 # atan2(y, x)
 atan2(<double>, <double>) => <double>
@@ -1474,6 +1616,7 @@ atan2(<double>, <double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).atan2({2})
 	swift:		atan2({1}, {2})
+	asm:		f1, f2 = arguments; #call atan2(f1, f2); result in f0
 
 # atanh(x)
 atanh(<double>) => <double>
@@ -1487,6 +1630,7 @@ atanh(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).atanh()
 	swift:		atanh({1})
+	asm:		f1 = argument; #call atanh(f1); result in f0
 
 # ceil(x)
 ceil(<double>) => <double>
@@ -1500,6 +1644,7 @@ ceil(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).ceil()
 	swift:		ceil({1})
+	asm:		f1 = argument; #call ceil(f1); result in f0
 
 # cos(x)
 cos(<double>) => <double>
@@ -1512,6 +1657,7 @@ cos(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).cos()
 	swift:		cos({1})
+	asm:		f1 = argument; #call cos(f1); result in f0
 
 # cosh(x)
 cosh(<double>) => <double>
@@ -1525,6 +1671,7 @@ cosh(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).cosh()
 	swift:		cosh({1})
+	asm:		f1 = argument; #call cosh(f1); result in f0
 
 # exp(x)
 exp(<double>) => <double>
@@ -1537,6 +1684,7 @@ exp(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).exp()
 	swift:		exp({1})
+	asm:		f1 = argument; #call exp(f1); result in f0
 
 # fabs(x)
 fabs(<double>) => <double>
@@ -1549,6 +1697,7 @@ fabs(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).abs()
 	swift:		fabs({1})
+	asm:		f1 = argument; #call fabs(f1); result in f0
 
 # floor(x)
 floor(<double>) => <double>
@@ -1562,6 +1711,7 @@ floor(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).floor()
 	swift:		floor({1})
+	asm:		f1 = argument; #call floor(f1); result in f0
 
 # fmax(x, y)
 fmax(<double>, <double>) => <double>
@@ -1574,6 +1724,7 @@ fmax(<double>, <double>) => <double>
 	py:			max({1}, {2})
 	rs:			({1}).max({2})
 	swift:		fmax({1}, {2})
+	asm:		f1, f2 = arguments; #call fmax(f1, f2); result in f0
 
 # fmin(x, y)
 fmin(<double>, <double>) => <double>
@@ -1586,6 +1737,7 @@ fmin(<double>, <double>) => <double>
 	py:			min({1}, {2})
 	rs:			({1}).min({2})
 	swift:		fmin({1}, {2})
+	asm:		f1, f2 = arguments; #call fmin(f1, f2); result in f0
 
 # log(x)
 log(<double>) => <double>
@@ -1598,6 +1750,7 @@ log(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).ln()
 	swift:		log({1})
+	asm:		f1 = argument; #call log(f1); result in f0
 
 # log10(x)
 log10(<double>) => <double>
@@ -1611,6 +1764,7 @@ log10(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).log10()
 	swift:		log10({1})
+	asm:		f1 = argument; #call log10(f1); result in f0
 
 # max(x, y)
 max(<int>, <int>) => <int>
@@ -1623,6 +1777,7 @@ max(<int>, <int>) => <int>
 	py:			max({1}, {2})
 	rs:			({1}).max({2})
 	swift:		max({1}, {2})
+	asm:		r1, r2 = arguments; #call max(r1, r2); result in r0
 
 # min(x, y)
 min(<int>, <int>) => <int>
@@ -1635,6 +1790,7 @@ min(<int>, <int>) => <int>
 	py:			min({1}, {2})
 	rs:			({1}).min({2})
 	swift:		min({1}, {2})
+	asm:		r1, r2 = arguments; #call min(r1, r2); result in r0
 
 # pow(x, pow)
 pow(<double>, <double>) => <double>
@@ -1647,6 +1803,7 @@ pow(<double>, <double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).powf({2})
 	swift:		pow({1}, Double({2}))
+	asm:		f1, f2 = arguments; #call pow(f1, f2); result in f0
 
 # clock_millis()
 clock_millis() => <int>
@@ -1660,12 +1817,14 @@ clock_millis() => <int>
 	pyRequire:	import time
 	swift:		Int64(NSDate().timeIntervalSince1970 * 1000.0 + 0.5)
 	rs:			utils::clock_millis()
+	asm:		int iCLOCK; div r0, 1000000
 
 # srand()
 srand() => void
 	cpp:		srand(time(0))
 	cppRequire: #include <ctime>
 	default:	
+	asm:		(nothing)
 	
 # irandom(x)  [0, x)
 irandom(<int>) => <int>
@@ -1678,6 +1837,7 @@ irandom(<int>) => <int>
 	pyRequire:	import random
 	rs:		((({1}) as f64 * rand::random::<f64>()).trunc() as isize)
 	swift:		Int.random(in: 0..<{1})
+	asm:		r1 = argument; move r2, r1; sub r2, 1; move r1, 0; #call rand(r1, r2)
 
 # random(x)	 [0, 1)
 random() => <double>
@@ -1691,6 +1851,7 @@ random() => <double>
 	rs:         rand::random::<f64>()
 	swift:		Double.random(in:)
 	swift:		Double.random(in: 0.0 ..< 1.0)
+	asm:		#call random(); result in f0
 
 # round(x)
 round(<double>) => <double>
@@ -1704,6 +1865,7 @@ round(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).round()
 	swift:		round({1})
+	asm:		f1 = argument; #call round(f1); result in f0
 
 # sin(x)
 sin(<double>) => <double>
@@ -1716,6 +1878,7 @@ sin(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).sin()
 	swift:		sin({1})
+	asm:		f1 = argument; #call sin(f1); result in f0
 
 # sinh(x)
 sinh(<double>) => <double>
@@ -1729,6 +1892,7 @@ sinh(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).sinh()
 	swift:		sinh({1})
+	asm:		f1 = argument; #call sinh(f1); result in f0
 
 # sqrt(x)
 sqrt(<double>) => <double>
@@ -1741,6 +1905,7 @@ sqrt(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).sqrt()
 	swift:		sqrt({1})
+	asm:		f1 = argument; #call sqrt(f1); result in f0
 
 # tan(x)
 tan(<double>) => <double>
@@ -1754,6 +1919,7 @@ tan(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).tan()
 	swift:		tan({1})
+	asm:		f1 = argument; #call tan(f1); result in f0
 
 # tanh(x)
 tanh(<double>) => <double>
@@ -1767,6 +1933,7 @@ tanh(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).tanh()
 	swift:		tanh({1})
+	asm:		f1 = argument; #call tanh(f1); result in f0
 
 # trunc(x)
 trunc(<double>) => <double>
@@ -1780,6 +1947,7 @@ trunc(<double>) => <double>
 	pyRequire:	import math
 	rs:			({1}).trunc()
 	swift:		trunc({1})
+	asm:		f1 = argument; move r0, f1; move f0, r0
 
 #list() Typecast to empty list
 list@0() => [any]
@@ -1788,6 +1956,7 @@ list@0() => [any]
 	javaRequire: import java.util.Arrays;
 	rs:			Vec::new()
 	default:	[]
+	asm:		#call newVector(n); then #call vectorAdd(list, value) for each value
 
 #list(...) Typecast to list
 list(...) => [any]
@@ -1796,6 +1965,7 @@ list(...) => [any]
 	javaRequire: import java.util.Arrays;
 	rs:			vec![{0}]
 	default:	[{0}]
+	asm:		#call newVector(n); then #call vectorAdd(list, value) for each value
 
 # isEmptyList(list)
 isEmptyList([any]) => <bool>
@@ -1806,9 +1976,11 @@ isEmptyList([any]) => <bool>
 	py:			not {1}
 	rs:			({1}).is_empty()
 	swift:		{1}.isEmpty
+	asm:		#call vectorIsEmpty(list)
 	
 isEmptyList[any]*([any]*) => <bool>
 	pl:			(scalar(@{1}) == 0)
+	asm:		#call vectorIsEmpty(list)
 
 # listContains(list, any)
 listContains([any], <any>) => <bool>
@@ -1820,9 +1992,11 @@ listContains([any], <any>) => <bool>
 	py:			{2} in {1}
 	rs:			({1}).contains(&{2})
 	swift:		{1}.contains({2})
+	asm:		not a string: #call vectorIndexOf(list, value, 0); #macro COMPARE(r0, nn, 0); a string: call __rt_list_contains (compares the contents)
 
 listContains[any]*<any>([any]*, <any>) => <bool>
 	pl:			{2} ~~ @{1}
+	asm:		not a string: #call vectorIndexOf(list, value, 0); #macro COMPARE(r0, nn, 0); a string: call __rt_list_contains (compares the contents)
 
 # push(list, value)
 push([any], any) => void
@@ -1833,9 +2007,11 @@ push([any], any) => void
 	py:			{1}.append({2})
 	rs:			({1}).push({2})
 	swift:		{1}.append({2})
+	asm:		#call vectorAdd(list, value)
 
 push[any]*any([any]*, any) => void
 	pl:			push(@{{1}}, {2})
+	asm:		#call vectorAdd(list, value)
 
 # pop(list)
 pop([any]) => any
@@ -1846,9 +2022,11 @@ pop([any]) => any
 	py:			{1}.pop()
 	rs:			({1}).pop().unwrap()
 	swift:		{1}.removeLast()
+	asm:		#call vectorRemoveAtEnd(list); throws if r1 is FALSE (empty list)
 
 pop[any]*([any]*) => any
 	pl:			pop(@{{1}})
+	asm:		#call vectorRemoveAtEnd(list); throws if r1 is FALSE (empty list)
 
 # peek(list)
 peek([any]) => any
@@ -1859,9 +2037,11 @@ peek([any]) => any
 	py:			{1}[-1]
 	rs:			({1}).peek().unwrap()
 	swift:		{1}.last!
+	asm:		#call vectorLast(list); throws if r1 is FALSE (empty list)
 
 peek[any]*([any]*) => any
 	pl:			{1}->[-1]
+	asm:		#call vectorLast(list); throws if r1 is FALSE (empty list)
 
 # shift(list)
 shift([any]) => any
@@ -1872,9 +2052,11 @@ shift([any]) => any
 	py:			{1}.pop(0)
 	rs:			({1}).remove(0)
 	swift:		{1}.removeFirst()
+	asm:		#call vectorRemoveAt(list, 0); throws if r1 is FALSE (empty list)
 
 shift[any]*([any]*) => any
 	pl:			shift(@{{1}})
+	asm:		#call vectorRemoveAt(list, 0); throws if r1 is FALSE (empty list)
 
 # unshift(list, value)
 unshift([any], any) => void
@@ -1885,9 +2067,11 @@ unshift([any], any) => void
 	py:			{1}.insert(0,{2})
 	rs:			({1}).insert(0,{2})
 	swift:		{1}.insert({2}, at: 0)
+	asm:		#call vectorAddAt(list, 0, value)
 
 unshift[any]*any([any]*, any) => void
 	pl:			unshift(@{{1}}, {2})
+	asm:		#call vectorAddAt(list, 0, value)
 
 # peek_front(list)
 peek_front([any]) => any
@@ -1898,9 +2082,11 @@ peek_front([any]) => any
 	py:			{1}[0]
 	rs:			({1}).first().unwrap().clone()
 	swift:		{1}.first!
+	asm:		#call vectorFirst(list); throws if r1 is FALSE (empty list)
 
 front[any]*([any]*) => any
 	pl:			{1}->[0]
+	asm:		#call vectorFirst(list); throws if r1 is FALSE (empty list)
 
 # front(list)
 front([any]) => any
@@ -1911,9 +2097,11 @@ front([any]) => any
 	py:			{1}[0]
 	rs:			({1}).first().unwrap().clone()
 	swift:		{1}.first!
+	asm:		#call vectorFirst(list); throws if r1 is FALSE (empty list)
 
 front[any]*([any]*) => any
 	pl:			{1}->[0]
+	asm:		#call vectorFirst(list); throws if r1 is FALSE (empty list)
 
 # back(list)
 back([any]) => any
@@ -1924,9 +2112,11 @@ back([any]) => any
 	py:			{1}[-1]
 	rs:			({1}).last().unwrap().clone()
 	swift:		{1}.last!
+	asm:		#call vectorLast(list); throws if r1 is FALSE (empty list)
 
 back[any]*([any]*) => any
 	pl:			{1}->[-1]
+	asm:		#call vectorLast(list); throws if r1 is FALSE (empty list)
 
 # clearList(list)
 clearList([any]) => void
@@ -1937,9 +2127,11 @@ clearList([any]) => void
 	py:			{1}.clear()
 	rs:			({1}).clear()
 	swift:		{1}.removeAll()
+	asm:		#call clearVector(list)
 
 clearList[any]*([any]*) => void
 	pl:			splice (@{1})
+	asm:		#call clearVector(list)
 
 #sort([any]) sort a list
 sort([any]) => [any]
@@ -1950,6 +2142,7 @@ sort([any]) => [any]
 	py:			sorted({1})
 	rs:			{ let mut v = ({1}).to_vec(); v.sort(); v }
 	swift:		{1}.sorted()
+	asm:		r1 = list, r2 = element kind (0 integer, 1 double, 2 string); call __rt_list_sort (sorts the vector in place)
 
 #sortNumeric([any]) sort a list
 sortNumeric([any]) => [any]
@@ -1960,12 +2153,14 @@ sortNumeric([any]) => [any]
 	py:			sorted({1}, key = float)
 	rs:			{ let mut v = ({1}).to_vec(); v.sort_by(|a, b| a.partial_cmp(b).unwrap()); v }
 	swift:		{1}.sorted()
+	asm:		r1 = list, r2 = element kind (0 integer, 1 double, 2 string); call __rt_list_sort (sorts the vector in place)
 
 # boolToString(b)
 boolToString(<any>) => <string>
 	py:			("TRUE" if {1} else "FALSE")
 	rs:			if {1} {"TRUE"} else {"FALSE"}
 	default:	({1} ? "TRUE" : "FALSE")
+	asm:		unsupported by the CPUSim64 generator
 
 # regexToString(re)
 regexToString(<regex>) => <string>
@@ -1974,6 +2169,7 @@ regexToString(<regex>) => <string>
 	pl:			{1}
 	py:			{1}.pattern
 	default:	"regex"
+	asm:		unsupported by the CPUSim64 generator
 
 # listToString(list)
 listToString([any]) => <string>
@@ -1982,9 +2178,11 @@ listToString([any]) => <string>
 	pl:			Utils::listToString({1})
 	rs:			list_to_string!({1})
 	default:	Utils.listToString({1})
+	asm:		r1 = list, r2 = element kind; call __rt_list_tostr
 
 listToString[any]*([any]*) => <string>
 	pl:			Utils::listToString({1})
+	asm:		r1 = list, r2 = element kind; call __rt_list_tostr
 
 #map() Typecast to empty map	#not complete
 map@0() => {any}
@@ -1995,6 +2193,7 @@ map@0() => {any}
 	py:			{}
 	rs:			HashMap::new()
 	swift:		[:]
+	asm:		#call newHashMap(4, <TRUE for string keys>); then #call hashMapPut(map, key, value) for each entry
 
 #map(...) Typecast to map	#not complete
 map(...) => {any}
@@ -2003,6 +2202,7 @@ map(...) => {any}
 	pl:			{{0}}
 	rs:			HashMap::new({0})
 	default:	{{0}}
+	asm:		#call newHashMap(4, <TRUE for string keys>); then #call hashMapPut(map, key, value) for each entry
 
 # isEmptyMap(map)
 isEmptyMap({any}) => <bool>
@@ -2013,9 +2213,11 @@ isEmptyMap({any}) => <bool>
 	py:			not {1}
 	rs:			({1}).is_empty()
 	swift:		{1}.isEmpty
+	asm:		#call hashMapIsEmpty(map)
 
 isEmptyMap{any}*({any}*) => <bool>
 	pl:			!scalar(%{1})
+	asm:		#call hashMapIsEmpty(map)
 
 # mapContains(map, any)
 mapContains({any}, any) => <bool>
@@ -2026,9 +2228,11 @@ mapContains({any}, any) => <bool>
 	py:			({2} in {1}.keys())
 	rs:			({1}).contains_key({2})
 	swift:		{1}.keys.contains({2})
+	asm:		#call hashMapContains(map, key)
 
 mapContains{any}*any({any}*, any) => <bool>
 	pl:			exists {1}->{{2}}
+	asm:		#call hashMapContains(map, key)
 
 # mapRemove(map, any)
 mapRemove({any}, any) => void
@@ -2039,18 +2243,22 @@ mapRemove({any}, any) => void
 	py:			Utils.mapRemove({1}, {2})
 	rs:			({1}).remove({2})
 	swift:		{1}.removeValue(forKey: {2})
+	asm:		#call hashMapRemove(map, key)
 
 mapRemove{any}*any({any}*, any) => void
 	pl:			delete({1}->{{2}})
+	asm:		#call hashMapRemove(map, key)
 
 # clearMap(map)
 clearMap({any}) => void
 	pl:			{1} = {}
 	swift:		{1}.removeAll()
 	default:	{1}.clear()
+	asm:		#call hashMapClear(map)
 
 clearMap{any}*({any}*) => void
 	pl:			{1} = {}
+	asm:		#call hashMapClear(map)
 
 # mapToString(map)
 mapToString({any}) => <string>
@@ -2059,9 +2267,11 @@ mapToString({any}) => <string>
 	pl:			Utils::mapToString({1})
 	rs:			map_to_string!({1})
 	default:	Utils.mapToString({1})
+	asm:		r1 = map, r2, r3 = key and value kinds; call __rt_map_tostr (sorted by key)
 
 mapToString{any}*({any}*) => <string>
 	pl:			Utils::mapToString({1})
+	asm:		r1 = map, r2, r3 = key and value kinds; call __rt_map_tostr (sorted by key)
 
 #sortedKeys([any]) sorted map keys
 sortedKeys({any}) => {any}
@@ -2073,9 +2283,11 @@ sortedKeys({any}) => {any}
 #	py:			Utils.sortList(list({1}.keys()))
 	rs:			{ let mut k: Vec<_> = ({1}).keys().cloned().collect(); k.sort(); k }
 	swift:		{1}.keys.sorted()
+	asm:		#call hashMapKeys(map); move r1, r0; move r2, <0 or 2>; call __rt_list_sort
 
 sortedKeys{any}*({any}*) => {any}*
 	pl:			[sort keys(%{{1}})]
+	asm:		#call hashMapKeys(map); move r1, r0; move r2, <0 or 2>; call __rt_list_sort
 
 #sortedNumericKeys({any}) sorted map keys
 sortedNumericKeys({any}) => {any}
@@ -2086,9 +2298,11 @@ sortedNumericKeys({any}) => {any}
 	py:			sorted({1}.keys(), key = int)
 	rs:			{ let mut k: Vec<_> = ({1}).keys().cloned().collect(); k.sort_by(|a, b| a.partial_cmp(b).unwrap()); k }
 	swift:		{1}.keys.sorted()
+	asm:		#call hashMapKeys(map); move r1, r0; move r2, <0 or 2>; call __rt_list_sort
 
 sortedNumericKeys{any}*({any}*) => {any}*
 	pl:			[sort { $a <=> $b } keys(%{{1}})]
+	asm:		#call hashMapKeys(map); move r1, r0; move r2, <0 or 2>; call __rt_list_sort
 
 #tuple(...) Typecast to tuple
 tuple(...) => «any»
@@ -2097,6 +2311,7 @@ tuple(...) => «any»
 	js:			[{0}]
 	pl:			[{0}]
 	default:	({0})
+	asm:		#call alloc(<size>); then store each value in r0[0], r0[1], ...
 
 #tupleRef(...) Typecast to tuple reference
 tupleRef(...) => «any»*
@@ -2105,6 +2320,7 @@ tupleRef(...) => «any»*
 	js:			[{0}]
 	pl:			[{0}]
 	default:	({0})
+	asm:		unsupported by the CPUSim64 generator
 
 # tupleToString(tuple)
 tupleToString(«any») => <string>
@@ -2113,9 +2329,11 @@ tupleToString(«any») => <string>
 	pl:			Utils::tupleToString({1})
 	rs:			tuple_to_string!({1})
 	default:	Utils.tupleToString({1})
+	asm:		call __rt_elem2s for each element, joined with #macro STRCAT
 
 tupleToString«any»*(«any»*) => <string>
 	pl:			Utils::tupleToString({1})
+	asm:		call __rt_elem2s for each element, joined with #macro STRCAT
 
 # enumToString(enum)
 enumToString(≤any≥) => <string>
@@ -2128,6 +2346,7 @@ enumToString(≤any≥) => <string>
 	rs:			({1}).name().to_string()
 	swift:		{1}.name
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # enumToInt(≤any≥)	Convert enumeration constant to integer
 enumToInt@1(≤any≥) => <int>
@@ -2138,6 +2357,7 @@ enumToInt@1(≤any≥) => <int>
 	py:			{1}.value
 	rs:			({1}).into()
 	swift:		{1}.rawValue
+	asm:		unsupported by the CPUSim64 generator
 
 # enumToInt(≤any≥, any)	Convert enumeration constant to integer
 # first arg is enum value, second is enum class
@@ -2149,6 +2369,7 @@ enumToInt@2(≤any≥, any) => <int>
 	py:			{1}.value
 	rs:			<{2} as Into<isize>>::into({1})
 	swift:		{1}.rawValue
+	asm:		unsupported by the CPUSim64 generator
 
 # intToEnum(≤any≥)	Convert integer to enumeration constant
 # enumname is a string literal of the name of the enum class
@@ -2160,15 +2381,18 @@ intToEnum(<enumname>, <int>) => ≤any≥
 	py:			\{1}({2})
 	rs:			\{1}::try_from({2}).ok()
 	swift:		\{1}(rawValue: {2})
+	asm:		unsupported by the CPUSim64 generator
 
 # imbue UTF-8
 imbue(<filehandle>) => void
 	cppU:		{1}.imbue(utf8loc)
+	asm:		(nothing)
 
 # createFile(filename)
 createFile(<string>) => <bool>
 	swift:		FileManager.default.createFile(atPath: {1}, contents: nil)
 	default:
+	asm:		r1 = file name; call __rt_create_file
 
 # openFileRead(filename)
 openFileRead(<string>) => <ifstream>?
@@ -2185,11 +2409,13 @@ openFileRead(<string>) => <ifstream>?
 	rs:			BufReader::new(File::open({1})?)
 	rsRequire:	use std::fs::{File};\nuse std::io::{BufReader};
 	swift:		StreamReader({1})
+	asm:		r1 = file name; move r2, 0; call __rt_open (opens with #call openTextFile); the port is the result, negative on error
 
 #openFileRead@2(fh, filename)
 openFileRead@2(<ifilehandle>, <string>) => <bool>
 	pl:			open({1}, "<", {2})
 	default:	DON'T USE THIS METHOD
+	asm:		r1 = file name; move r2, 0; call __rt_open (opens with #call openTextFile); the port is the result, negative on error
 
 # openBinaryFileRead(filename)
 openBinaryFileRead(<string>) => <ifstream>
@@ -2205,12 +2431,14 @@ openBinaryFileRead(<string>) => <ifstream>
 	rs:			BufReader::new(File::open({1})?)
 	rsRequire:	use std::fs::{File};\nuse std::io::{BufReader};
 	swift:		FileHandle(forReadingAtPath: {1})
+	asm:		r1 = file name; move r2, 2; call __rt_open (opens with #call openRawFile)
 
 # Still need to set binmode() for Perl
 #openBinaryFileRead@2(fh, filename)
 openBinaryFileRead@2(<ifilehandle>, <string>) => <bool>
 	pl:			open({1}, "<", {2})
 	default:	DON'T USE THIS MACRO
+	asm:		r1 = file name; move r2, 2; call __rt_open (opens with #call openRawFile)
 
 # openFileWrite(filename)
 openFileWrite(<string>) => <ifstream>
@@ -2227,11 +2455,13 @@ openFileWrite(<string>) => <ifstream>
 	rs:			BufWriter::new(File::create({1})?)
 	rsRequire:	use std::fs::{File};\nuse std::io::{BufWriter};
 	swift:		FileHandle(forWritingAtPath: {1})
+	asm:		r1 = file name; move r2, 1; call __rt_open
 
 #openFileWrite@2(fh, filename)
 openFileWrite@2(<ifilehandle>, <string>) => <bool>
 	pl:			open({1}, ">", {2})
 	default:	DON'T USE THIS METHOD
+	asm:		r1 = file name; move r2, 1; call __rt_open
 
 # openBinaryFileWrite(filename)
 openBinaryFileWrite(<string>) => <ifstream>
@@ -2247,12 +2477,14 @@ openBinaryFileWrite(<string>) => <ifstream>
 	rs:			BufWriter::new(File::create({1})?)
 	rsRequire:	use std::fs::{File};\nuse std::io::{BufWriter};
 	swift:		FileHandle(forWritingAtPath: {1})
+	asm:		r1 = file name; move r2, 3; call __rt_open
 
 # Still need to set binmode() for Perl
 #openBinaryFileWrite@2(fh, filename)
 openBinaryFileWrite@2(<ifilehandle>, <string>) => <bool>
 	pl:			open({1}, ">", {2})
 	default:	DON'T USE THIS MACRO
+	asm:		r1 = file name; move r2, 3; call __rt_open
 
 # isGood(filehandle)
 isGood(<filehandle>) => <bool>
@@ -2262,6 +2494,7 @@ isGood(<filehandle>) => <bool>
 	rs:			{1} != !NULL!
 	swift:		{1} != !NULL!
 	default:	DON'T USE THIS MACRO
+	asm:		#macro COMPARE(r0, nn, 0)
 
 # isBad(filehandle)
 isBad(<filehandle>) => <bool>
@@ -2271,6 +2504,7 @@ isBad(<filehandle>) => <bool>
 	rs:			{1} == !NULL!
 	swift:		{1} == !NULL!
 	default:	DON'T USE THIS MACRO
+	asm:		#macro COMPARE(r0, n, 0)
 
 # close<ifilehandle>(<ifilehandle>)
 close<ifilehandle>(<ifilehandle>) => void
@@ -2282,6 +2516,7 @@ close<ifilehandle>(<ifilehandle>) => void
 	rs:			utils::close_reader({1})
 	swift:		Utils.fh({1}).close()
 	default:	
+	asm:		r1 = port; #call closeFile(r1)
 
 # close<ifilehandleBinary>(<ifilehandleBinary>)
 close<ifilehandleBinary>(<ifilehandleBinary>) => void
@@ -2293,6 +2528,7 @@ close<ifilehandleBinary>(<ifilehandleBinary>) => void
 	rs:			utils::close_reader({1})
 	swift:		Utils.fh({1}).close()
 	default:
+	asm:		r1 = port; #call closeFile(r1)
 
 # close<ofilehandle>(<ofilehandle>)
 close<ofilehandle>(<ofilehandle>) => void
@@ -2304,6 +2540,7 @@ close<ofilehandle>(<ofilehandle>) => void
 	rs:			utils::close_writer({1})
 	swift:		Utils.fh({1}).closeFile()
 	default:
+	asm:		r1 = port; #call closeFile(r1)
 
 # close<ofilehandleBinary>(<ofilehandleBinary>)
 close<ofilehandleBinary>(<ofilehandleBinary>) => void
@@ -2315,11 +2552,13 @@ close<ofilehandleBinary>(<ofilehandleBinary>) => void
 	rs:			utils::close_writer({1})
 	swift:		Utils.fh({1}).closeFile()
 	default:
+	asm:		r1 = port; #call closeFile(r1)
 
 #deepCopy(<string>) => <string>
 deepCopy<string>(<string>) => <string>
 	rs:			({1}).clone()
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # deepCopy([any])
 deepCopy[any]([any]) => [any]
@@ -2329,12 +2568,14 @@ deepCopy[any]([any]) => [any]
 	pyRequire:	import copy
 	rs:			({1}).clone()
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # deepCopy([any]*)
 deepCopy[any]*([any]*) => [any]*
 	pl:			Clone::clone({1})
 	plRequire:	use Clone;
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # shallowCopy([any])
 shallowCopy[any]([any]) => [any]
@@ -2342,11 +2583,13 @@ shallowCopy[any]([any]) => [any]
 	py:			{1}[:]
 	rs:			{1}[..].to_vec()
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # shallowCopy([any]*)
 shallowCopy[any]*([any]*) => [any]*
 	pl:			[@{1}]
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # deepCopy({any})
 deepCopy{any}({any}) => {any}
@@ -2356,21 +2599,25 @@ deepCopy{any}({any}) => {any}
 	pyRequire:	import copy
 	rs:			({1}).clone()
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # deepCopy({any}*)
 deepCopy{any}*({any}*) => {any}*
 	pl:			Clone::clone({1})
 	plRequire:	use Clone;
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # shallowCopy({any})
 shallowCopy{any}({any}) => {any}
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # shallowCopy({any}*)
 shallowCopy{any}*({any}*) => {any}*
 	pl:			{%{1}}
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # deepCopy(«any»)
 deepCopy«any»(«any») => «any»
@@ -2379,12 +2626,14 @@ deepCopy«any»(«any») => «any»
 	pyRequire:	import copy
 	rs:			({1}).clone()
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # deepCopy(«any»*)
 deepCopy«any»*(«any»*) => «any»*
 	pl:			Clone::clone({1})
 	plRequire:	use Clone;
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # shallowCopy(«any»)
 shallowCopy«any»(«any») => «any»
@@ -2392,96 +2641,114 @@ shallowCopy«any»(«any») => «any»
 	py:			{1}[:]
 	rs:			{1}[..].to_vec()
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # shallowCopy(«any»*)
 shallowCopy«any»*(«any»*) => «any»*
 	pl:			[@{1}]
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # toOwned(string slice)
 toOwned(<char*>) => <string>
 	rs:			({1}).to_string()
 	default:	{1}
+	asm:		the string is already the value in r0
 
 # toSlice(string)
 toSlice(<string>) => <char*>
 	rs:			({1}).as_str()
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # ref(any)
 ref(any) => any
 	rs:			&{1}
 	default:	{1}
+	asm:		the value in r0 is used as it is
 
 # as_ref(any)
 as_ref(any) => any
 	rs:			({1}).as_ref()
 	default:	{1}
+	asm:		the value in r0 is used as it is
 
 # mutref(any)
 mutref(any) => any
 	rs:			&mut {1}
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # deref(any)
 deref(any) => any
 	rs:			*{1}
 	default:	{1}
+	asm:		the value in r0 is used as it is
 
 # some(any) Optional value in Rust
 some(any) => any
 	rs:			Some({1})
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # unwrap(any)
 unwrap(any) => any
 	rs:			({1}).unwrap()
 	swift:		{1}!
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # unwrapRust(any)
 unwrapRust(any) => any
 	rs:			({1}).unwrap()
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # unwrapSwift(any)
 unwrapSwift(any) => any
 	swift:		{1}!
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # unwrapResult(any)
 unwrapResult(any) => any
 	rs:			({1}).unwrap()
 	default:	{1}
+	asm:		unsupported by the CPUSim64 generator
 
 # todo()
 todo() => void
 	rs:			todo!()
 	default:	
+	asm:		unsupported by the CPUSim64 generator
 
 # loadAtomic(<any>) => <any>
 loadAtomic(<any>) => <any>
 	rs: 		({1}).load(Ordering::Relaxed)
 	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1}
+	asm:		the value in r0 is used as it is
 
 # storeAtomic(<any>, <any>) => old
 storeAtomic(<any>, <any>) => <any>
 	rs: 		({1}).store({2}, Ordering::Relaxed)
 	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1} = {2}
+	asm:		r2 = address, r1 = value; move r0, r1; store r0, r2[0]
 
 # addAtomic(<any>, <any>) => old
 addAtomic(<any>, <any>) => <any>
 	rs: 		({1}).fetch_add({2}, Ordering::Relaxed)
 	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1} = {1} + {2}
+	asm:		r2 = address, r1 = value; load r0, r2[0]; add r0, r1; store r0, r2[0]
 
 # subAtomic(<any>, <any>) => old
 subAtomic(<any>, <any>) => <any>
 	rs: 		({1}).fetch_sub({2}, Ordering::Relaxed)
 	rsRequire:	use std::sync::atomic::{Ordering};
 	default:	{1} = {1} - {2}
+	asm:		r2 = address, r1 = value; load r0, r2[0]; sub r0, r1; store r0, r2[0]
 
 # cmpAndSwapAtomic(<any>, old, new) => old
 cmpAndSwapAtomic(<any>, <any>, <any>) => <any>
@@ -2489,3 +2756,4 @@ cmpAndSwapAtomic(<any>, <any>, <any>) => <any>
 	rsRequire:	use std::sync::atomic::{Ordering};
 # this return the wrong value
 	default:	{1} = {2}
+	asm:		unsupported by the CPUSim64 generator

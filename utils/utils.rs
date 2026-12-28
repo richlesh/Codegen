@@ -6,7 +6,7 @@ use std::error::Error;
 use std::fmt::Display;
 use std::fs::{File};
 use std::collections::HashMap;
-use std::io::{BufReader, Read, Seek, SeekFrom, Write, stdin, stdout};
+use std::io::{Read, Seek, SeekFrom, Write, stdin, stdout};
 use regex::Regex;
 
 pub fn debug(b:bool, msg:String, file:&str, line:u32) {

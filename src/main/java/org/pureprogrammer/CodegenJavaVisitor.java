@@ -1039,9 +1039,77 @@ public class CodegenJavaVisitor extends CodegenGenericLanguageVisitor
     @Override
     public String visitIntegerCast(CodegenParser.IntegerCastContext ctx) {
         setCurrentContext(ctx);
+        String expr = ctx.expr().accept(this);
+        boolean alreadyInt = "int".equals(getNodeType(ctx.expr()).getActualTypeName());
         setNodeType(ctx, "<int>");
         String type = getNodeType(ctx).getActualTypeName();
-        return "(" + type + ")(" + ctx.expr().accept(this) + ")";
+        // <byte> and <int> are both int in Java, so a cast would be redundant (javac -Xlint:cast).
+        // Keep it when the value could be a boxed Integer (e.g. list.get()), where it unboxes.
+        if (alreadyInt && (expr.matches("[\\w.]+") || isFullyParenthesized(expr) || expr.matches("\\w+\\(.*\\)") && isFullyParenthesized(expr.substring(expr.indexOf('(')))))
+            return expr;
+        return "(" + type + ")(" + expr + ")";
+    }
+
+    /** True if s is "(...)" where the first '(' is closed by the final ')'. */
+    private static boolean isFullyParenthesized(String s) {
+        if (!s.startsWith("(") || !s.endsWith(")")) return false;
+        int depth = 0;
+        char quote = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (quote != 0) {
+                if (c == '\\') i++;
+                else if (c == quote) quote = 0;
+                continue;
+            }
+            if (c == '"' || c == '\'') quote = c;
+            else if (c == '(') depth++;
+            else if (c == ')' && --depth == 0 && i < s.length() - 1) return false;
+        }
+        return depth == 0;
+    }
+
+    /**
+     * Program header comments and comments inside function bodies don't document a declaration,
+     * so a "/**" opening would be a dangling doc comment (javac -Xlint:dangling-doc-comments).
+     * Those are written as plain block comments; comments before members keep the doc comment form.
+     */
+    @Override
+    public String visitSharedCommentBlock(CodegenParser.SharedCommentBlockContext ctx) {
+        String result = super.visitSharedCommentBlock(ctx);
+        if (result.startsWith("/**") && !documentsDeclaration(ctx))
+            result = "/* " + result.substring(3);
+        return result;
+    }
+
+    private static boolean documentsDeclaration(CodegenParser.SharedCommentBlockContext ctx) {
+        org.antlr.v4.runtime.ParserRuleContext holder = ctx.getParent();
+        if (holder == null || holder.getParent() == null) return false;
+        org.antlr.v4.runtime.ParserRuleContext container = holder.getParent();
+        if (!(container instanceof CodegenParser.ProgramContext) && !(container instanceof CodegenParser.SharedClassDefContext))
+            return false;
+        int i = container.children.indexOf(holder);
+        for (int j = i + 1; j < container.children.size(); j++) {
+            org.antlr.v4.runtime.tree.ParseTree next = container.children.get(j);
+            if (next instanceof CodegenParser.BlankLineContext || next instanceof CodegenParser.ClassBlankLineContext
+                    || next instanceof CodegenParser.CommentStatContext || next instanceof CodegenParser.ClassCommentStatContext)
+                continue;
+            return next instanceof CodegenParser.FunctionDefContext || next instanceof CodegenParser.ClassDefContext
+                || next instanceof CodegenParser.EnumDefContext || next instanceof CodegenParser.MainBlockContext
+                || next instanceof CodegenParser.ScalarDeclStatContext || next instanceof CodegenParser.ListDeclStatContext
+                || next instanceof CodegenParser.ListDecl2StatContext || next instanceof CodegenParser.ListDecl3StatContext
+                || next instanceof CodegenParser.MapDeclStatContext || next instanceof CodegenParser.MapDecl2StatContext
+                || next instanceof CodegenParser.TupleDeclStatContext || next instanceof CodegenParser.TupleDecl2StatContext
+                || next instanceof CodegenParser.UserTypeDeclStatContext
+                || next instanceof CodegenParser.ClassFunctionDefContext || next instanceof CodegenParser.ClassEnumDefContext
+                || next instanceof CodegenParser.ClassScalarDeclStatContext || next instanceof CodegenParser.ClassListDeclStatContext
+                || next instanceof CodegenParser.ClassListDecl2StatContext || next instanceof CodegenParser.ClassListDecl3StatContext
+                || next instanceof CodegenParser.ClassMapDeclStatContext || next instanceof CodegenParser.ClassMapDecl2StatContext
+                || next instanceof CodegenParser.ClassTupleDeclStatContext || next instanceof CodegenParser.ClassUserTypeDeclStatContext
+                || next instanceof CodegenParser.PublicContext || next instanceof CodegenParser.PrivateContext
+                || next instanceof CodegenParser.ProtectedContext;
+        }
+        return false;
     }
 
     @Override

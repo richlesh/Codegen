@@ -586,8 +586,11 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         if (r.contains("[u8; %s]")) {
             Pattern p = Pattern.compile("(\\w+)\\]$");
             Matcher m = p.matcher(r);
-            if (m.find()) {
+            if (r.contains("= [0; ") && m.find()) {
                 r = String.format(r, m.group(1));
+            } else {
+                // Not initialized with new byte_buffer(n), e.g. returned from a function, so the size is unknown
+                r = r.replace("[u8; %s]", "Vec<u8>");
             }
         }
         return r;
@@ -938,7 +941,7 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 
     @Override
     public String visitProgram(CodegenParser.ProgramContext ctx) {
-//        requires.add("#![allow(unused_assignments)]");
+        requires.add("#![allow(unused_assignments)]");
 //        requires.add("#![allow(unused_variables)]");
 //        requires.add("#![allow(unused_mut)]");
         requires.add("#![allow(non_snake_case)]");
@@ -1072,12 +1075,12 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
 		    if (hasFunctionDefThrows && ctx.exceptionTypes != null) {
                 functionThrows = true;
 		        result.append("Result<");
-		    	result.append(returnType.getActualTypeName());
+		    	result.append(returnTypeName(returnType));
                 result.append(", utils::CustomError>");
 //                result.append(", Arc<dyn error::Error>>");
 //		        requires.add("use std::sync::Arc;");
 		    } else {
-		    	result.append(returnType.getActualTypeName());
+		    	result.append(returnTypeName(returnType));
 		    }
 	    } else if (hasFunctionDefThrows && ctx.exceptionTypes != null) {
             // A constructor that can throw returns the new object or the error
@@ -1348,6 +1351,11 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         }
     }
 
+    /** A returned byte_buffer has no known size, so it is returned as a Vec<u8>. */
+    private String returnTypeName(TypeData returnType) {
+        return returnType.getActualTypeName().replace("[u8; %s]", "Vec<u8>");
+    }
+
     @Override
     public String visitReturn(CodegenParser.ReturnContext ctx) {
         if (ctx.expr() == null) {
@@ -1362,8 +1370,13 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
         for (org.antlr.v4.runtime.ParserRuleContext p = ctx.getParent(); p != null; p = p.getParent()) {
             if (p instanceof CodegenParser.SharedFunctionDefContext) {
                 CodegenParser.ReturnTypeContext rt = ((CodegenParser.SharedFunctionDefContext) p).returnType();
-                if (rt.VOID() == null)
-                    result = coerceInteger(ctx.expr(), result, new TypeData(getAnyType(rt.anyType()), this), true);
+                if (rt.VOID() == null) {
+                    TypeData rtType = new TypeData(getAnyType(rt.anyType()), this);
+                    result = coerceInteger(ctx.expr(), result, rtType, true);
+                    // A byte_buffer variable (array or slice) is returned as an owned Vec<u8>
+                    if (rtType.getActualTypeName().contains("[u8; %s]") && ctx.expr() instanceof CodegenParser.VariableRValueContext)
+                        result = result + ".to_vec()";
+                }
                 break;
             }
         }
@@ -1383,6 +1396,109 @@ public class CodegenRustVisitor extends CodegenGenericLanguageVisitor
             else
                 return simpleStatement("return " + result);
         }
+    }
+
+    @Override
+    public String visitScalarDeclStat(CodegenParser.ScalarDeclStatContext ctx) {
+        return stripAssignedParens(super.visitScalarDeclStat(ctx));
+    }
+
+    @Override
+    public String visitAssignStat(CodegenParser.AssignStatContext ctx) {
+        return stripAssignedParens(super.visitAssignStat(ctx));
+    }
+
+    @Override
+    public String visitExpressionStat(CodegenParser.ExpressionStatContext ctx) {
+        String result = super.visitExpressionStat(ctx);
+        // close_reader/close_writer return a Result; as a plain statement it would be an unused Result
+        if (result.trim().matches("utils::close_(reader|writer)\\(.*\\);"))
+            result = result.replaceFirst("utils::close_", "let _ = utils::close_");
+        return result;
+    }
+
+    private static final Pattern ASSIGN_OP = Pattern.compile(" (=|\\+=|-=|\\*=|/=|%=|\\^=|&=|\\|=|<<=|>>=) ");
+
+    /**
+     * Removes parentheses around a whole assigned value, e.g. "let n:isize = (s.len() as isize);",
+     * which rustc reports as unused_parens. A parenthesized tuple such as "(1, 2)" is left alone.
+     */
+    static String stripAssignedParens(String stmts) {
+        String[] lines = stmts.split("\n", -1);
+        for (int k = 0; k < lines.length; k++) {
+            String line = lines[k];
+            if (!line.endsWith(";")) continue;
+            int eq = topLevelAssign(line);
+            if (eq < 0) continue;
+            Matcher m = ASSIGN_OP.matcher(line);
+            if (!m.find(eq) || m.start() != eq) continue;
+            String rhs = line.substring(m.end(), line.length() - 1);
+            if (rhs.length() > 2 && isWholeParenGroup(rhs)) {
+                String inner = rhs.substring(1, rhs.length() - 1);
+                if (!hasTopLevelComma(inner))
+                    lines[k] = line.substring(0, m.end()) + inner + ";";
+            }
+        }
+        return String.join("\n", lines);
+    }
+
+    /** Index of the first assignment operator outside brackets and string/char literals, or -1. */
+    private static int topLevelAssign(String s) {
+        int depth = 0;
+        char quote = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (quote != 0) {
+                if (c == '\\') i++;
+                else if (c == quote) quote = 0;
+                continue;
+            }
+            if (c == '"') quote = c;
+            else if (c == '(' || c == '[' || c == '{') depth++;
+            else if (c == ')' || c == ']' || c == '}') depth--;
+            else if (c == ' ' && depth == 0) {
+                Matcher m = ASSIGN_OP.matcher(s);
+                if (m.find(i) && m.start() == i) return i;
+            }
+        }
+        return -1;
+    }
+
+    /** True if s is "(...)" where the opening '(' is closed by the final ')'. */
+    private static boolean isWholeParenGroup(String s) {
+        if (!s.startsWith("(") || !s.endsWith(")")) return false;
+        int depth = 0;
+        char quote = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (quote != 0) {
+                if (c == '\\') i++;
+                else if (c == quote) quote = 0;
+                continue;
+            }
+            if (c == '"') quote = c;
+            else if (c == '(' || c == '[' || c == '{') depth++;
+            else if ((c == ')' || c == ']' || c == '}') && --depth == 0 && i < s.length() - 1) return false;
+        }
+        return depth == 0;
+    }
+
+    private static boolean hasTopLevelComma(String s) {
+        int depth = 0;
+        char quote = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (quote != 0) {
+                if (c == '\\') i++;
+                else if (c == quote) quote = 0;
+                continue;
+            }
+            if (c == '"') quote = c;
+            else if (c == '(' || c == '[' || c == '{') depth++;
+            else if (c == ')' || c == ']' || c == '}') depth--;
+            else if (c == ',' && depth == 0) return true;
+        }
+        return false;
     }
 
     @Override

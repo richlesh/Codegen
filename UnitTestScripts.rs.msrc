@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 #[macro_use]
 mod utils;
 
@@ -28,6 +29,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 #[macro_use]
 mod utils;
 use num_enum::IntoPrimitive;
@@ -104,6 +106,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 
 // This is a comment
 /******************************************************************************
@@ -118,6 +121,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 #[macro_use]
 mod utils;
 use num_enum::IntoPrimitive;
@@ -203,6 +207,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 
 fn main() {
 	println!("True Eval");
@@ -215,6 +220,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 
 fn main() {
 	println!("Hello");
@@ -223,6 +229,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 
 fn main() {
 	let v:Vec<isize> = vec![1, 2, 3, 4];
@@ -241,6 +248,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 #[macro_use]
 mod utils;
 
@@ -289,6 +297,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 
 fn func1(a:isize, b:bool) -> isize {
 	return if b { a } else { 0 };
@@ -311,6 +320,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 
 fn func1(f:f64) -> () {
 	if f < 64.0f64 {
@@ -341,6 +351,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 #[macro_use]
 extern crate lazy_static;
 #[macro_use]
@@ -403,6 +414,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 #[macro_use]
 extern crate lazy_static;
 #[macro_use]
@@ -476,6 +488,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 #[macro_use]
 mod utils;
 
@@ -503,6 +516,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 #[macro_use]
 mod utils;
 use std::sync::atomic::AtomicI16;
@@ -537,6 +551,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 
 fn func1(i:isize) -> () {
 	match i {
@@ -600,6 +615,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 #[macro_use]
 mod utils;
 
@@ -639,6 +655,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 #[macro_use]
 extern crate lazy_static;
 #[macro_use]
@@ -680,6 +697,7 @@ fn main() {
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
+#![allow(unused_assignments)]
 
 fn main() {
 	let mut i:isize = 10;
