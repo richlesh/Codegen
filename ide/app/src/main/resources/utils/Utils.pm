@@ -179,6 +179,28 @@ sub getbyte {
     }
 }
 
+# Reads up to count bytes from the binary FILEHANDLE into the byte buffer
+# (an array reference). Returns the number of bytes read.
+sub fread {
+    my ($buffer, $count, $fh) = @_;
+    my $data = "";
+    my $n = read($fh, $data, $count);
+    $n = 0 unless defined($n);
+    my @bytes = unpack("C*", $data);
+    for (my $i = 0; $i < $n; ++$i) {
+        $buffer->[$i] = $bytes[$i];
+    }
+    return $n;
+}
+
+# Writes the first count bytes of the byte buffer (an array reference) to the
+# binary FILEHANDLE. Returns the number of bytes written.
+sub fwrite {
+    my ($buffer, $count, $fh) = @_;
+    print {$fh} pack("C*", map { $_ // 0 } @{$buffer}[0 .. $count - 1]);
+    return $count;
+}
+
 # Arg is a FILEHANDLE
 sub getchar {
     my ($s) = @_;

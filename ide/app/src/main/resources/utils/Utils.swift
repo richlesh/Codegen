@@ -170,6 +170,10 @@ public class Utils : NSObject {
         return String(Character(UnicodeScalar(cp)!))
     }
 
+    public static func chrc(_ cp:Int) -> Character {
+        return Character(UnicodeScalar(cp)!)
+    }
+
     // Doesn't work for characters that are composed of two or more codepoints
     public static func ord(_ s:String) -> Int {
         return Int(s.unicodeScalars.first!.value)
@@ -194,6 +198,14 @@ public class Utils : NSObject {
         result = Int32(x0)
         return result
     }
+
+    // Accept a file handle however many optional layers the program declared
+    public static func fh(_ f:FileHandle) -> FileHandle { return f }
+    public static func fh(_ f:FileHandle?) -> FileHandle { return f! }
+    public static func fh(_ f:FileHandle??) -> FileHandle { return f!! }
+    public static func fh(_ f:StreamReader) -> StreamReader { return f }
+    public static func fh(_ f:StreamReader?) -> StreamReader { return f! }
+    public static func fh(_ f:StreamReader??) -> StreamReader { return f!! }
 
     public static func getbyte(_ fh:FileHandle) -> UInt8? {
         var result:UInt8? = nil
@@ -506,7 +518,7 @@ public class Utils : NSObject {
             result = result + format[lastPos..<sm.lowerBound]
             result = result + formatReplacement(String(format[sm]), groups[1],
                 groups[2], groups[3], groups[4], groups[5], groups[6], groups[7],
-                groups[8], groups[9], toString(args[pos]))
+                groups[8], groups[9], toString(args[pos]), args[pos] is String || args[pos] is Character)
             lastPos = sm.upperBound
         }
         result = result + format[lastPos..<format.endIndex]
@@ -515,7 +527,7 @@ public class Utils : NSObject {
     
     private static func formatReplacement(_ match:String, _ posArg:String, _ fill:String, 
         _ align:String, _ signArg:String, _ alt:String, _ zero:String, _ widthArg:String, 
-        _ precisionArg:String, _ typeArg:String, _ value:String) -> String {
+        _ precisionArg:String, _ typeArg:String, _ value:String, _ valueIsText:Bool = false) -> String {
         var result  = ""
 
         var precision: Int, width: Int
@@ -530,7 +542,7 @@ public class Utils : NSObject {
         switch Character(type.lowercased()) {
             case "b": result = toBase(Int64(value) ?? 0, base: 2)
             case "c": 
-                let num = Int(value) ?? -1
+                let num = valueIsText ? -1 : (Int(value) ?? -1)
                 if num >= 0 {
                     result = String(Character(UnicodeScalar(num)!))
                 } else {
@@ -684,6 +696,14 @@ extension String {
         }
     }
     
+    public func indexOf(_ search:Character) -> Int {
+        return indexOf(String(search))
+    }
+
+    public func lastIndexOf(_ search:Character) -> Int {
+        return lastIndexOf(String(search))
+    }
+
     public func lastIndexOf(_ search:String) -> Int {
         let indexArray = indices(of: search);
         if (indexArray.count == 0) {
@@ -872,5 +892,11 @@ extension StreamReader : Sequence {
         return AnyIterator {
             return self.getLine()
         }
+    }
+}
+
+extension NSRegularExpression {
+    public func splitRegex(_ s:String) -> [String] {
+        return s.splitRegex(self)
     }
 }

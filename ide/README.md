@@ -15,17 +15,17 @@ A lightweight desktop IDE for the [Codegen](https://glowingcat.com) programming 
 - Monospaced font selection and sizing
 
 ### Code Generation
-- Generate target language source from Codegen: C++, Java, JavaScript, Perl, Python, Swift
+- Generate target language source from Codegen: C++, Java, JavaScript, Perl, Python, Rust, Swift and CPUSim64 assembly (`.asm`)
 - Generate all languages at once
 - Automatic regeneration when running if source has changed
 
 ### Generated Code Preview
-- Side-by-side preview of the generated C++, Java, JavaScript, Perl, Python, Rust or Swift code with a language selector and line numbers
+- Side-by-side preview of the generated C++, Java, JavaScript, Perl, Python, Rust, Swift or CPUSim64 code with a language selector and line numbers
 - Preview uses the same syntax colors as the editor, including the numbers, strings, directives, comments and punctuation settings
 - Shows the generated file for the current source, `gen/<name>.<ext>` next to the `.src` file, after opening a file and after Save As
 
 ### Run & Test
-- Compile and run generated code directly from the IDE
+- Compile and run generated code directly from the IDE (CPUSim64 programs are assembled and run with the `assemble` and `run` scripts in the CPUSim64 bin folder set in Settings > Developer Tools)
 - Built-in terminal emulator with ANSI color support, scrollback, and text selection
 - Command-line arguments field for passing args to programs
 - Keyboard interrupt support (Ctrl+C)

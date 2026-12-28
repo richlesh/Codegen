@@ -33,6 +33,11 @@ public class AppSettings {
     public String pythonPath = "";
     public String rustPath = "";
     public String swiftPath = "";
+    /** Folder holding the CPUSim64 jar files (CPUSim64.jar and its dependencies). Empty means not set. */
+    public String cpusimLibPath = "";
+    /** Most recently used program argument lines, newest first, unique, at most MAX_ARGS_HISTORY. */
+    public static final int MAX_ARGS_HISTORY = 20;
+    public List<String> argsHistory = new ArrayList<>();
 
     public Color[] colors = {
             Color.BLACK,              // normal
@@ -46,6 +51,14 @@ public class AppSettings {
             new Color(128, 0, 255),   // type keyword
             new Color(0xA5, 0x2A, 0x2A)   // punctuation/operators (brown)
     };
+
+    /** Moves {@code args} to the front of the history, dropping duplicates and anything past the limit. */
+    public void addArgsHistory(String args) {
+        if (args == null || args.isBlank()) return;
+        argsHistory.remove(args);
+        argsHistory.add(0, args);
+        while (argsHistory.size() > MAX_ARGS_HISTORY) argsHistory.remove(argsHistory.size() - 1);
+    }
 
     public void save() {
         try {
@@ -69,6 +82,13 @@ public class AppSettings {
             if (!pythonPath.isEmpty()) sb.append("  \"pythonPath\": \"").append(escape(pythonPath)).append("\",\n");
             if (!rustPath.isEmpty()) sb.append("  \"rustPath\": \"").append(escape(rustPath)).append("\",\n");
             if (!swiftPath.isEmpty()) sb.append("  \"swiftPath\": \"").append(escape(swiftPath)).append("\",\n");
+            if (!cpusimLibPath.isEmpty()) sb.append("  \"cpusimLibPath\": \"").append(escape(cpusimLibPath)).append("\",\n");
+            sb.append("  \"argsHistory\": [");
+            for (int i = 0; i < argsHistory.size(); i++) {
+                if (i > 0) sb.append(", ");
+                sb.append("\"").append(escape(argsHistory.get(i))).append("\"");
+            }
+            sb.append("],\n");
             sb.append("  \"colors\": [");
             for (int i = 0; i < colors.length; i++) {
                 if (i > 0) sb.append(", ");
@@ -139,6 +159,11 @@ public class AppSettings {
             if (rust != null) s.rustPath = rust;
             String swift = extractString(json, "swiftPath");
             if (swift != null) s.swiftPath = swift;
+            String cpusimLib = extractString(json, "cpusimLibPath");
+            if (cpusimLib != null) s.cpusimLibPath = cpusimLib;
+
+            s.argsHistory = extractStringArray(json, "argsHistory");
+            while (s.argsHistory.size() > MAX_ARGS_HISTORY) s.argsHistory.remove(s.argsHistory.size() - 1);
 
             List<String> colorList = extractArray(json, "colors");
             if (colorList != null) {
@@ -163,6 +188,31 @@ public class AppSettings {
 
     private static String escape(String s) {
         return s.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
+    /** Reads a JSON array of strings, honoring backslash escapes. Returns an empty list if absent. */
+    private static List<String> extractStringArray(String json, String key) {
+        List<String> result = new ArrayList<>();
+        Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*\\[").matcher(json);
+        if (!m.find()) return result;
+        int i = m.end();
+        while (i < json.length()) {
+            char c = json.charAt(i);
+            if (c == ']') break;
+            if (c == '"') {
+                StringBuilder sb = new StringBuilder();
+                i++;
+                while (i < json.length() && json.charAt(i) != '"') {
+                    char d = json.charAt(i);
+                    if (d == '\\' && i + 1 < json.length()) d = json.charAt(++i);
+                    sb.append(d);
+                    i++;
+                }
+                if (!sb.isEmpty() && !result.contains(sb.toString())) result.add(sb.toString());
+            }
+            i++;
+        }
+        return result;
     }
 
     private static String extractString(String json, String key) {

@@ -238,8 +238,28 @@ public class SettingsDialog {
             devToolsPanel.add(browseBtn, dgbc);
         }
 
+        // CPUSim64 bin folder (directory, not an executable; no auto-detect)
+        dgbc.gridy = toolDefs.length; dgbc.gridwidth = 1;
+        dgbc.gridx = 0; dgbc.fill = GridBagConstraints.NONE; dgbc.weightx = 0;
+        devToolsPanel.add(new JLabel("CPUSim64 bin folder:"), dgbc);
+        JTextField cpusimLibField = new JTextField(settings.cpusimLibPath, 30);
+        dgbc.gridx = 1; dgbc.fill = GridBagConstraints.HORIZONTAL; dgbc.weightx = 1;
+        devToolsPanel.add(cpusimLibField, dgbc);
+        JButton cpusimBrowseBtn = new JButton("Browse...");
+        cpusimBrowseBtn.addActionListener(ev -> {
+            JFileChooser fc = new JFileChooser();
+            fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+            String currentVal = cpusimLibField.getText().trim();
+            if (!currentVal.isEmpty()) fc.setCurrentDirectory(new java.io.File(currentVal));
+            if (fc.showOpenDialog(dialog) == JFileChooser.APPROVE_OPTION) {
+                cpusimLibField.setText(fc.getSelectedFile().getAbsolutePath());
+            }
+        });
+        dgbc.gridx = 2; dgbc.fill = GridBagConstraints.NONE; dgbc.weightx = 0;
+        devToolsPanel.add(cpusimBrowseBtn, dgbc);
+
         // Note at bottom of developer tools
-        dgbc.gridx = 0; dgbc.gridy = toolDefs.length; dgbc.gridwidth = 3;
+        dgbc.gridx = 0; dgbc.gridy = toolDefs.length + 1; dgbc.gridwidth = 3;
         dgbc.fill = GridBagConstraints.NONE; dgbc.weightx = 0;
         dgbc.insets = new Insets(8, 5, 4, 5);
         JLabel noteLabel = new JLabel("Note: delete any path to auto-detect.");
@@ -273,6 +293,7 @@ public class SettingsDialog {
             settings.pythonPath = toolFields[4].getText().trim();
             settings.rustPath = toolFields[5].getText().trim();
             settings.swiftPath = toolFields[6].getText().trim();
+            settings.cpusimLibPath = cpusimLibField.getText().trim();
             settings.save();
 
             dialog.dispose();

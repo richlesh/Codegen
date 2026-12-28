@@ -18,7 +18,7 @@ import com.glowingcat.aichat.AIChatPreferencesDialog;
 
 public class CodegenApp {
     /**
-     * Finds a versioned jar (e.g. Codegen-1.2.1.jar) in the given directory.
+     * Finds a versioned jar (e.g. Codegen-1.3.0.jar) in the given directory.
      * Returns the highest version if several are present, or null if none exist.
      */
     static java.io.File findVersionedJar(java.io.File dir, String prefix) {
@@ -441,6 +441,10 @@ public class CodegenApp {
         genRust.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R,
             Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx() | InputEvent.ALT_DOWN_MASK));
         genRust.addActionListener(e -> generateLanguage("rs"));
+        JMenuItem genCpuSim = new JMenuItem("CPUSim64");
+        genCpuSim.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_U,
+            Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx() | InputEvent.ALT_DOWN_MASK));
+        genCpuSim.addActionListener(e -> generateLanguage("cpusim64"));
         generateMenu.add(genCpp);
         generateMenu.add(genJava);
         generateMenu.add(genJs);
@@ -448,6 +452,7 @@ public class CodegenApp {
         generateMenu.add(genPython);
         generateMenu.add(genRust);
         generateMenu.add(genSwift);
+        generateMenu.add(genCpuSim);
         generateMenu.addSeparator();
         JMenuItem genAll = new JMenuItem("Generate All");
         genAll.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A,
@@ -485,6 +490,10 @@ public class CodegenApp {
         runRust.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R,
             Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx() | InputEvent.SHIFT_DOWN_MASK));
         runRust.addActionListener(e -> runLanguage("rs"));
+        JMenuItem runCpuSim = new JMenuItem("CPUSim64");
+        runCpuSim.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_U,
+            Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx() | InputEvent.SHIFT_DOWN_MASK));
+        runCpuSim.addActionListener(e -> runLanguage("cpusim64"));
         runMenu.add(runCpp);
         runMenu.add(runJava);
         runMenu.add(runJs);
@@ -492,6 +501,7 @@ public class CodegenApp {
         runMenu.add(runPython);
         runMenu.add(runRust);
         runMenu.add(runSwift);
+        runMenu.add(runCpuSim);
         runMenu.addSeparator();
         stopItem = new JMenuItem("Stop");
         stopItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_PERIOD, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
@@ -679,6 +689,18 @@ public class CodegenApp {
         argsField = new JTextField(20);
         argsField.setMaximumSize(new Dimension(Integer.MAX_VALUE, argsField.getPreferredSize().height));
         consoleToolBar.add(argsField);
+        // BasicArrowButton hardcodes its preferred/min/max sizes (max is unbounded, so the
+        // toolbar stretches it) and ignores setXxxSize, so pin the size by overriding.
+        Dimension arrowSize = new Dimension(24, argsField.getPreferredSize().height);
+        javax.swing.plaf.basic.BasicArrowButton argsHistoryButton =
+            new javax.swing.plaf.basic.BasicArrowButton(SwingConstants.SOUTH) {
+                @Override public Dimension getPreferredSize() { return arrowSize; }
+                @Override public Dimension getMinimumSize() { return arrowSize; }
+                @Override public Dimension getMaximumSize() { return arrowSize; }
+            };
+        argsHistoryButton.setToolTipText("Recent command lines");
+        argsHistoryButton.addActionListener(e -> showArgsHistory(argsHistoryButton));
+        consoleToolBar.add(argsHistoryButton);
         Font toolbarFont = new Font(settings.fontName, Font.PLAIN, settings.fontSize);
         for (Component c : consoleToolBar.getComponents()) c.setFont(toolbarFont);
 
@@ -736,16 +758,29 @@ public class CodegenApp {
         return aiSplit;
     }
 
+    private boolean openDialogActive = false;
+    private long openDialogClosedAt = 0;
+
     private void openFile() {
-        if (!promptSaveIfNeeded()) return;
-        FileDialog fd = new FileDialog(frame, "Open Codegen Source", FileDialog.LOAD);
-        if (lastDirectory != null) fd.setDirectory(lastDirectory.getAbsolutePath());
-        else fd.setDirectory(System.getProperty("user.dir"));
-        fd.setFilenameFilter((dir, name) -> name.endsWith(".src"));
-        fd.setVisible(true);
-        if (fd.getFile() != null) {
-            lastDirectory = new File(fd.getDirectory());
-            loadFile(Path.of(fd.getDirectory(), fd.getFile()));
+        // On macOS the menu shortcut can deliver the Open action twice (native menu bar plus the
+        // Swing key binding). The extra event runs while the modal dialog is open or just after it
+        // closes, so ignore Open requests in either window.
+        if (openDialogActive || System.currentTimeMillis() - openDialogClosedAt < 500) return;
+        openDialogActive = true;
+        try {
+            if (!promptSaveIfNeeded()) return;
+            FileDialog fd = new FileDialog(frame, "Open Codegen Source", FileDialog.LOAD);
+            if (lastDirectory != null) fd.setDirectory(lastDirectory.getAbsolutePath());
+            else fd.setDirectory(System.getProperty("user.dir"));
+            fd.setFilenameFilter((dir, name) -> name.endsWith(".src"));
+            fd.setVisible(true);
+            if (fd.getFile() != null) {
+                lastDirectory = new File(fd.getDirectory());
+                loadFile(Path.of(fd.getDirectory(), fd.getFile()));
+            }
+        } finally {
+            openDialogActive = false;
+            openDialogClosedAt = System.currentTimeMillis();
         }
     }
 
@@ -839,12 +874,10 @@ public class CodegenApp {
             codeEditor.setCaretPosition(0);
             undoInProgress = false;
             currentFile = path;
-            frame.setTitle("CodegenIDE - " + path.getFileName());
             undoStack.clear();
             redoStack.clear();
             lastSavedText = codeEditor.getText();
-            modified = false;
-            saveItem.setEnabled(false);
+            setModified(false);
             updateUndoRedo();
             previewPanel.setSourceFile(currentFile);
         } catch (IOException e) {
@@ -859,8 +892,7 @@ public class CodegenApp {
         }
         try {
             Files.writeString(currentFile, codeEditor.getText());
-            modified = false;
-            saveItem.setEnabled(false);
+            setModified(false);
         } catch (IOException e) {
             appendConsole("Error saving file: " + e.getMessage() + "\n");
         }
@@ -881,7 +913,7 @@ public class CodegenApp {
                 currentFile = Path.of(currentFile.toString() + ".src");
             }
             saveFile();
-            frame.setTitle("CodegenIDE - " + currentFile.getFileName());
+            updateTitle();
             // The preview shows gen/<name>.<ext> next to the saved file
             previewPanel.setSourceFile(currentFile);
         }
@@ -957,7 +989,7 @@ public class CodegenApp {
         appendConsole("> Generating all languages from " + currentFile.getFileName() + "...\n");
 
         new Thread(() -> {
-            String[] langs = {"cpp", "java", "js", "pl", "py", "rs", "swift"};
+            String[] langs = {"cpp", "java", "js", "pl", "py", "rs", "swift", "cpusim64"};
             for (String lang : langs) {
                 String visitorClass = getVisitorClass(lang);
                 String srcPath = currentFile.toString();
@@ -1102,8 +1134,31 @@ public class CodegenApp {
         }).start();
     }
 
+    /** Shows the saved argument lines (newest first) in a popup under the button. */
+    private void showArgsHistory(Component invoker) {
+        JPopupMenu menu = new JPopupMenu();
+        if (settings.argsHistory.isEmpty()) {
+            JMenuItem none = new JMenuItem("(no history)");
+            none.setEnabled(false);
+            menu.add(none);
+        }
+        for (String args : settings.argsHistory) {
+            JMenuItem item = new JMenuItem(args);
+            item.addActionListener(e -> {
+                argsField.setText(args);
+                argsField.requestFocusInWindow();
+            });
+            menu.add(item);
+        }
+        menu.show(invoker, invoker.getWidth() - menu.getPreferredSize().width, invoker.getHeight());
+    }
+
     private void compileAndRun(String lang, String baseName, Path dir) throws Exception {
         String userArgs = argsField.getText().trim();
+        if (!userArgs.isEmpty()) {
+            settings.addArgsHistory(userArgs);
+            settings.save();
+        }
         java.util.List<String> argsList = userArgs.isEmpty() ?
             java.util.List.of() : java.util.List.of(userArgs.split("\\s+"));
 
@@ -1284,6 +1339,39 @@ public class CodegenApp {
                     runProcess(runCmd, rsProj);
                 }
             }
+            case "cpusim64" -> {
+                String binPath = settings.cpusimLibPath.trim();
+                java.io.File binDir = binPath.isEmpty() ? null : new java.io.File(binPath);
+                if (binDir == null || !binDir.isDirectory()) {
+                    SwingUtilities.invokeLater(() -> appendConsole(
+                        "> CPUSim64 bin folder is not set. Set it in Settings > Developer Tools.\n"));
+                    return;
+                }
+                // The bin folder holds assemble and run scripts (.sh, or .bat on Windows)
+                String scriptExt = IS_WINDOWS ? ".bat" : ".sh";
+                java.io.File assembleScript = new java.io.File(binDir, "assemble" + scriptExt);
+                java.io.File runScript = new java.io.File(binDir, "run" + scriptExt);
+                if (!assembleScript.isFile() || !runScript.isFile()) {
+                    SwingUtilities.invokeLater(() -> appendConsole("> No assemble" + scriptExt + " and run" + scriptExt
+                        + " in " + binDir + ". Check the CPUSim64 bin folder in Settings > Developer Tools.\n"));
+                    return;
+                }
+                java.util.List<String> assembleCmd = new java.util.ArrayList<>();
+                if (!IS_WINDOWS) assembleCmd.add("bash");
+                assembleCmd.add(assembleScript.getAbsolutePath());
+                assembleCmd.add(baseName);
+                SwingUtilities.invokeLater(() -> appendConsole("> Assembling CPUSim64...\n"));
+                runProcess(assembleCmd, dir);
+                if (Files.exists(dir.resolve("obj").resolve(baseName + ".o64"))) {
+                    SwingUtilities.invokeLater(() -> appendConsole("> Running...\n"));
+                    java.util.List<String> runCmd = new java.util.ArrayList<>();
+                    if (!IS_WINDOWS) runCmd.add("bash");
+                    runCmd.add(runScript.getAbsolutePath());
+                    runCmd.add(baseName);
+                    runCmd.addAll(argsList);
+                    runProcess(runCmd, dir);
+                }
+            }
         }
         SwingUtilities.invokeLater(() -> appendConsole("> Done.\n"));
     }
@@ -1362,6 +1450,7 @@ public class CodegenApp {
             case "py" -> "org.pureprogrammer.CodegenPythonVisitor";
             case "rs" -> "org.pureprogrammer.CodegenRustVisitor";
             case "swift" -> "org.pureprogrammer.CodegenSwiftVisitor";
+            case "cpusim64" -> "org.pureprogrammer.CodegenCPUSim64Visitor";
             default -> throw new IllegalArgumentException("Unknown language: " + lang);
         };
     }
@@ -1375,6 +1464,7 @@ public class CodegenApp {
             case "py" -> ".py";
             case "rs" -> ".rs";
             case "swift" -> ".swift";
+            case "cpusim64" -> ".asm";
             default -> "";
         };
     }
@@ -1405,11 +1495,25 @@ public class CodegenApp {
     // ===== EDITING UTILITIES =====
 
     private void markModified() {
-        if (!undoInProgress && !modified) {
-            modified = true;
-            saveItem.setEnabled(true);
-        }
+        if (!undoInProgress && !modified) setModified(true);
         updateUndoRedo();
+    }
+
+    private void setModified(boolean value) {
+        modified = value;
+        saveItem.setEnabled(value);
+        updateTitle();
+    }
+
+    /** Title is "CodegenIDE - <file>", with " - Modified" appended while there are unsaved changes. */
+    private void updateTitle() {
+        String title = "CodegenIDE";
+        if (currentFile != null) title += " - " + currentFile.getFileName();
+        else if (modified) title += " - Untitled";
+        if (modified) title += " - Modified";
+        frame.setTitle(title);
+        // macOS also shows the unsaved-changes dot in the window's close button
+        frame.getRootPane().putClientProperty("Window.documentModified", modified);
     }
 
     private void updateUndoRedo() {
@@ -1426,6 +1530,7 @@ public class CodegenApp {
         codeEditor.setText(lastSavedText);
         codeEditor.setCaretPosition(Math.min(caret, lastSavedText.length()));
         undoInProgress = false;
+        if (!modified) setModified(true);
         updateUndoRedo();
     }
 
@@ -1438,6 +1543,7 @@ public class CodegenApp {
         codeEditor.setText(lastSavedText);
         codeEditor.setCaretPosition(Math.min(caret, lastSavedText.length()));
         undoInProgress = false;
+        if (!modified) setModified(true);
         updateUndoRedo();
     }
 
@@ -1560,8 +1666,12 @@ public class CodegenApp {
 
     private boolean promptSaveIfNeeded() {
         if (!modified) return true;
+        // When quitting with several windows open, show which window is asking.
+        frame.setState(java.awt.Frame.NORMAL);
+        frame.toFront();
+        String name = currentFile != null ? currentFile.getFileName().toString() : "Untitled";
         int result = JOptionPane.showConfirmDialog(frame,
-            "Do you want to save changes?", "CodegenIDE",
+            "Do you want to save changes to " + name + "?", "CodegenIDE",
             JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
         if (result == JOptionPane.YES_OPTION) {
             saveFile();

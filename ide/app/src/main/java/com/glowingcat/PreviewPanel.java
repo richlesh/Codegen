@@ -14,8 +14,8 @@ import java.nio.file.*;
 public class PreviewPanel extends JPanel {
 
     private static final String SWIFT_SYNTAX = "text/swift";
-    private static final String[] LANGUAGES = {"C++", "Java", "Javascript", "Perl", "Python", "Rust", "Swift"};
-    private static final String[] EXTENSIONS = {".cpp", ".java", ".js", ".pl", ".py", ".rs", ".swift"};
+    private static final String[] LANGUAGES = {"C++", "Java", "Javascript", "Perl", "Python", "Rust", "Swift", "CPUSim64"};
+    private static final String[] EXTENSIONS = {".cpp", ".java", ".js", ".pl", ".py", ".rs", ".swift", ".asm"};
     private static final String[] SYNTAX_STYLES = {
         SyntaxConstants.SYNTAX_STYLE_CPLUSPLUS,
         SyntaxConstants.SYNTAX_STYLE_JAVA,
@@ -23,7 +23,8 @@ public class PreviewPanel extends JPanel {
         SyntaxConstants.SYNTAX_STYLE_PERL,
         SyntaxConstants.SYNTAX_STYLE_PYTHON,
         SyntaxConstants.SYNTAX_STYLE_RUST,
-        SWIFT_SYNTAX
+        SWIFT_SYNTAX,
+        SyntaxConstants.SYNTAX_STYLE_C
     };
 
     private final RSyntaxTextArea textArea;
