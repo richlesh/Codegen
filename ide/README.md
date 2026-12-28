@@ -118,7 +118,7 @@ JavaFX is bundled by default using the native classifier for the build machine. 
 Or directly:
 
 ```bash
-java -jar app/target/CodegenIDE-1.3.0.jar
+java -jar app/target/CodegenIDE-1.5.0.jar
 ```
 
 The `lib/` directory contains runtime dependencies (Codegen compiler, Utils, ANTLR) that must be on the classpath. The default classpath can be overridden with `-Dcodegen.classpath=...`.
