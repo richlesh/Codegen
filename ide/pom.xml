@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.glowingcat</groupId>
+    <artifactId>CodegenIDE-parent</artifactId>
+    <version>1.5.0</version>
+    <packaging>pom</packaging>
+
+    <name>CodegenIDE Parent</name>
+
+    <properties>
+        <app.version>1.5.0</app.version>
+        <copyright.years>2025–2026</copyright.years>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <commonmark.version>0.24.0</commonmark.version>
+        <javafx.version>21.0.13</javafx.version>
+        <!-- Default: JavaFX on the compile classpath and bundled in the shaded jar.
+             The 'release' profile overrides this to 'provided'. -->
+        <javafx.scope>compile</javafx.scope>
+    </properties>
+
+    <profiles>
+        <!-- OS-activated profiles that set the OpenJFX native classifier.
+             aichat/pom.xml references <classifier>${javafx.platform}</classifier>
+             on every JavaFX dependency, so this property MUST be defined or the
+             build fails with "Unresolved dependency ... :${javafx.platform}".
+             These activate automatically based on the build host; override with
+             -Djavafx.platform=<classifier> (e.g. for cross-platform packaging). -->
+        <profile>
+            <id>javafx-mac-aarch64</id>
+            <activation>
+                <os>
+                    <family>mac</family>
+                    <arch>aarch64</arch>
+                </os>
+            </activation>
+            <properties>
+                <javafx.platform>mac-aarch64</javafx.platform>
+            </properties>
+        </profile>
+        <profile>
+            <id>javafx-mac-x86_64</id>
+            <activation>
+                <os>
+                    <family>mac</family>
+                    <arch>x86_64</arch>
+                </os>
+            </activation>
+            <properties>
+                <javafx.platform>mac</javafx.platform>
+            </properties>
+        </profile>
+        <profile>
+            <id>javafx-win-aarch64</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                    <arch>aarch64</arch>
+                </os>
+            </activation>
+            <properties>
+                <!-- OpenJFX publishes no win-aarch64 jars; use win (compile-time only, see
+                     release profile / package.yml for Windows ARM64) -->
+                <javafx.platform>win</javafx.platform>
+            </properties>
+        </profile>
+        <profile>
+            <id>javafx-win-x86_64</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                    <arch>amd64</arch>
+                </os>
+            </activation>
+            <properties>
+                <javafx.platform>win</javafx.platform>
+            </properties>
+        </profile>
+        <profile>
+            <id>javafx-linux-aarch64</id>
+            <activation>
+                <os>
+                    <family>unix</family>
+                    <name>linux</name>
+                    <arch>aarch64</arch>
+                </os>
+            </activation>
+            <properties>
+                <javafx.platform>linux-aarch64</javafx.platform>
+            </properties>
+        </profile>
+        <profile>
+            <id>javafx-linux-x86_64</id>
+            <activation>
+                <os>
+                    <family>unix</family>
+                    <name>linux</name>
+                    <arch>amd64</arch>
+                </os>
+            </activation>
+            <properties>
+                <javafx.platform>linux</javafx.platform>
+            </properties>
+        </profile>
+        <!-- Use where no JavaFX build exists (Windows ARM64): mvn -P release.
+             JavaFX is 'provided' (not bundled) and the AI chat uses its Swing renderer. -->
+        <profile>
+            <id>release</id>
+            <properties>
+                <javafx.scope>provided</javafx.scope>
+            </properties>
+        </profile>
+    </profiles>
+
+    <modules>
+        <module>aichat</module>
+        <module>app</module>
+    </modules>
+</project>

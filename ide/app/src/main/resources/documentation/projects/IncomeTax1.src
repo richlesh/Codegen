@@ -1,0 +1,73 @@
+BeginComment:
+Federal Income Tax Calculator (Single Filers)
+
+Computes the US federal income tax for a single taxpayer from a taxable
+income given on the command line, using a progressive tax table.
+
+The tax rates increase in steps, called brackets: 10% up to $12,400, 12%
+up to $50,400, 22% up to $105,700, 24% up to $201,775, 32% up to $256,225,
+35% up to $640,600 and 37% above that. Only the part of the income that
+falls inside a bracket is taxed at that bracket's rate. Nested if/else
+statements add the tax for each bracket that the income fills completely
+and then the tax on the remaining partial bracket. Demonstrates command line
+arguments, nested if/else statements and formatted output.
+
+Usage: IncomeTax1 <income>
+  income - taxable income in dollars (a non-numeric value counts as 0)
+Output: One line giving the federal income tax in dollars with two
+  decimal places. If the argument count is not 1, a syntax message is
+  printed and the program exits with status 1.
+
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+
+BeginProgram: IncomeTax1
+
+BeginMain:
+	ScalarDecl: <double> income = 0.
+	ScalarDecl: <double> incomeTax = 0.
+	BeginIf: program_args_equal(1)
+		Assign: income = stod_w_default(program_arg(1), 0)
+	Else:
+		PrintLine: format("Syntax: {0:s} income", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+	BeginIf: income <= 12400.
+		Assign: incomeTax += income * 0.10
+	Else
+		Assign: incomeTax += 12400. * 0.10
+		BeginIf: income <= 50400.
+			Assign: incomeTax += (income - 12400.) * 0.12
+		Else
+			Assign: incomeTax += (50400. - 12400.) * 0.12
+			BeginIf: income <= 105700.
+				Assign: incomeTax += (income - 50400.) * 0.22
+			Else
+				Assign: incomeTax += (105700. - 50400.) * 0.22
+				BeginIf: income <= 201775.
+					Assign: incomeTax += (income - 105700.) * 0.24
+				Else
+					Assign: incomeTax += (201775. - 105700.) * 0.24
+					BeginIf: income <= 256225.
+						Assign: incomeTax += (income - 201775.) * 0.32
+					Else
+						Assign: incomeTax += (256225. - 201775.) * 0.32
+						BeginIf: income <= 640600.
+							Assign: incomeTax += (income - 256225.) * 0.35
+						Else
+							Assign: incomeTax += (640600. - 256225.) * 0.35
+							BeginIf: income > 640600.
+								Assign: incomeTax += (income - 640600.) * 0.37
+							EndIf
+						EndIf
+					EndIf
+				EndIf
+			EndIf
+		EndIf
+	EndIf
+
+	PrintLine: format("Federal Income Tax: ${0:.2f}", incomeTax)
+EndMain
+EndProgram
