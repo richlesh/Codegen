@@ -149,14 +149,16 @@ jobs:
         if: matrix.pkg_type == 'rpm'
         run: sudo apt-get update && sudo apt-get install -y rpm
 
+      # PowerShell, not bash: Git Bash on the current Windows runner image has no
+      # `unzip`, and Expand-Archive is on every Windows runner (x64 and ARM64).
       - name: Install WiX Toolset (Windows)
         if: runner.os == 'Windows'
-        shell: bash
+        shell: pwsh
         run: |
-          curl -L -o wix314-binaries.zip https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip
-          mkdir -p wix
-          unzip -q wix314-binaries.zip -d wix
-          echo "$PWD/wix" >> $GITHUB_PATH
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest -Uri https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip -OutFile wix314-binaries.zip
+          Expand-Archive -Path wix314-binaries.zip -DestinationPath wix
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $PWD 'wix')
 
       - name: Create file associations config
         shell: bash
