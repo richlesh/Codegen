@@ -120,10 +120,10 @@ ide/run.sh
 Or directly:
 
 ```bash
-java -Dcodegen.classpath="codegen/lib/*" -jar ide/target/CodegenIDE-1.5.0.jar
+java -Dcodegen.classpath="lib/*" -jar ide/target/CodegenIDE-1.5.0.jar
 ```
 
-The `codegen/lib/` directory contains runtime dependencies (Codegen compiler, Utils, ANTLR) that must be on the classpath. The IDE runs the Codegen generators from there; override the classpath with `-Dcodegen.classpath=...`.
+The `lib/` directory contains runtime dependencies (Codegen compiler, Utils, ANTLR) that must be on the classpath. The IDE runs the Codegen generators from there; override the classpath with `-Dcodegen.classpath=...`.
 
 ## License
 

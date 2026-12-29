@@ -2554,6 +2554,22 @@ close<ofilehandleBinary>(<ofilehandleBinary>) => void
 	default:
 	asm:		r1 = port; #call closeFile(r1)
 
+# cwd() Current working directory
+cwd() => <string>
+	cpp:		filesystem::current_path().string()
+	cppRequire:	#include <filesystem>
+	cppU:		Utils::UTF8_to_wstring(filesystem::current_path().string())
+	cppURequire:	#include "Utils.hpp"
+	java:		System.getProperty("user.dir")
+	js:			process.cwd()
+	pl:			getcwd()
+	plRequire:	use Cwd;
+	py:			os.getcwd()
+	pyRequire:	import os
+	rs:			std::env::current_dir().unwrap().to_string_lossy().to_string()
+	swift:		FileManager.default.currentDirectoryPath
+	asm:		r1 = "PWD"; int iENV
+
 #deepCopy(<string>) => <string>
 deepCopy<string>(<string>) => <string>
 	rs:			({1}).clone()

@@ -16,7 +16,7 @@ popd
 cp utils/$utils_jar ../java/examples
 cp utils/$utils_jar ../java/projects
 cp utils/$utils_jar test
-cp utils/$utils_jar lib
+cp utils/$utils_jar ../lib
 cp utils/$utils_jar src/test/Resources/UnitTestScripts
 
 echo "Javascript"

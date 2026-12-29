@@ -77,6 +77,9 @@ public class CodegenApp {
                 }
                 java.io.File libDir = new java.io.File(baseDir, "lib");
                 if (libDir.isDirectory()) return libDir.getAbsolutePath() + "/*";
+                // Source tree: lib/ is at the repository root, next to ide/ and codegen/
+                java.io.File rootLib = new java.io.File(baseDir.getParentFile(), "lib");
+                if (findVersionedJar(rootLib, "Codegen") != null) return rootLib.getAbsolutePath() + "/*";
                 // jpackage layout: all jars are siblings in the same directory (app/)
                 if (findVersionedJar(baseDir, "Codegen") != null) return baseDir.getAbsolutePath() + "/*";
             }
@@ -1487,6 +1490,9 @@ public class CodegenApp {
         if (cp.endsWith("/*")) cp = cp.substring(0, cp.length() - 2);
         java.io.File libDir = new java.io.File(cp);
         java.io.File utilsDir = new java.io.File(libDir.getParentFile(), "utils");
+        if (utilsDir.isDirectory()) return utilsDir.getAbsolutePath();
+        // Source tree: lib/ is at the repository root and utils/ is in codegen/
+        utilsDir = new java.io.File(libDir.getParentFile(), "codegen/utils");
         if (utilsDir.isDirectory()) return utilsDir.getAbsolutePath();
         // Fallback: check if source directory has the files
         return ".";

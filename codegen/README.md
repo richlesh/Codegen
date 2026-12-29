@@ -118,7 +118,7 @@ To build Codegen itself you need **Maven 3** as well.
 This repository holds three modules (see the [top-level README](../README.md)); everything
 below is run from this `codegen/` folder.
 
-The generator ships prebuilt in `lib/`. Put a program in `src/test/resources/`, then
+The generator ships prebuilt in `../lib/` (the repository's top-level `lib/`). Put a program in `src/test/resources/`, then
 generate and run it from the project root:
 
 ```bash
@@ -133,11 +133,11 @@ Command-line arguments for the program go after the language code:
 
 ## Running the generator
 
-Each target language has its own generator class. Run it with the jars in `lib/` on the
+Each target language has its own generator class. Run it with the jars in `../lib/` on the
 class path:
 
 ```bash
-java -cp "lib/*" org.pureprogrammer.CodegenCPPVisitor --source=HelloWorld.src --dest=HelloWorld.cpp
+java -cp "../lib/*" org.pureprogrammer.CodegenCPPVisitor --source=HelloWorld.src --dest=HelloWorld.cpp
 ```
 
 | Option | Meaning |
@@ -239,10 +239,6 @@ language: `<int>`, `[double]`, `{string|double}`, `«int|int|int»`. The
 ```
 Codegen/
 ├── pom.xml                      Maven build (version, dependencies, jar packaging)
-├── lib/                         Prebuilt generator and libraries
-│   ├── Codegen-<version>.jar
-│   ├── Utils-<version>.jar
-│   └── antlr-4.13.0-complete.jar
 ├── src/main/grammar/            ANTLR grammars
 │   ├── Codegen.g4               The Codegen language
 │   └── Macrodef.g4              The built-in function definition format
@@ -283,8 +279,8 @@ Codegen/
 mvn package          # or ./makeall.sh
 ```
 
-This compiles the generator, writes `lib/Codegen-<version>.jar` and rebuilds `Utils-<version>.jar`
-in `lib/` and `utils/`. If the build picks up stale files from earlier builds, use
+This compiles the generator, writes `../lib/Codegen-<version>.jar` and rebuilds `Utils-<version>.jar`
+in `../lib/` and `utils/`. If the build picks up stale files from earlier builds, use
 `mvn clean package`.
 
 After changing a grammar, regenerate the parser and lexer first:

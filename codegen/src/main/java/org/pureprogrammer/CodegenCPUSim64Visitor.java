@@ -968,12 +968,33 @@ public class CodegenCPUSim64Visitor extends CodegenBaseVisitor<String> {
         at(ctx);
         CodegenParser.ListDeclContext d = ctx.listDecl();
         Ty t = parseType(d.listType());
+        String table = d.exprList() == null ? null : byteTable(d.listType(), d.exprList());
         Sym s = declare(d.newID().getText(), t);
+        if (table != null) return ln("move r1, " + table) + rt("bytes2list") + storeVar(s);
         StringBuilder b = new StringBuilder(defaultValue(t)).append(storeVar(s));
         if (d.exprList() != null) {
             for (CodegenParser.ExprContext e : d.exprList().expr()) b.append(listAppend(s, gen(e, t.a), t.a));
         }
         return b.toString();
+    }
+    /**
+     * A [<byte>] list initialized only with literals in 0..255 is emitted as one .dcb table, which the start-up
+     * code copies into a new list, instead of one vectorAdd call per element. Returns the table label, or null.
+     */
+    String byteTable(CodegenParser.ListTypeContext lt, CodegenParser.ExprListContext l) {
+        if (!lt.anyType().getText().equals("<byte>") || lt.isOptional != null || l.expr().size() < 4) return null;
+        StringBuilder vals = new StringBuilder();
+        for (CodegenParser.ExprContext e : l.expr()) {
+            String t = e.getText();
+            if (!t.matches("0[xX][0-9a-fA-F]+|\\d+")) return null;
+            long v;
+            try { v = parseIntLiteral(t); } catch (RuntimeException x) { return null; }
+            if (v < 0 || v > 255) return null;
+            vals.append(vals.length() == 0 ? "" : ", ").append(v);
+        }
+        String label = newLabel("bytes");
+        globalDecls.append(label).append(": .dcb ").append(vals).append("\n");
+        return label;
     }
     /** Appends the value computed by valueCode to the list held in variable s. */
     String listAppend(Sym s, String valueCode, Ty elem) {
@@ -2570,7 +2591,8 @@ public class CodegenCPUSim64Visitor extends CodegenBaseVisitor<String> {
     }
     /**
      * The field of the format text, such as {1:>8.2f}, that format() can show for a value of type t, or null when the
-     * value has to be turned into a string first. format() has no fill characters, centering, # or other bases.
+     * value has to be turned into a string first. format() has no fill characters, # or other bases, and no zero
+     * fill with centering.
      */
     String formatSpec(Ty t, String spec, int index) {
         java.util.regex.Matcher m = FMT_SPEC.matcher(spec);
@@ -2578,20 +2600,21 @@ public class CodegenCPUSim64Visitor extends CodegenBaseVisitor<String> {
         String fill = m.group(1), align = m.group(2), sign = m.group(3), width = m.group(6) == null ? "" : m.group(6), prec = m.group(7);
         boolean alt = m.group(4) != null, zero = m.group(5) != null;
         char type = m.group(8) == null ? 0 : m.group(8).charAt(0);
-        if (fill != null || alt || "^".equals(align)) return null;
+        if (fill != null || alt) return null;
         String plus = "+".equals(sign) || " ".equals(sign) ? sign : "";
-        boolean left = "<".equals(align);
+        boolean left = "<".equals(align), center = "^".equals(align);
         String id = "{" + index;
         if (t.isStr() && (type == 0 || type == 's')) {
-            if (!plus.isEmpty() || zero || prec != null) return null;
-            if (width.isEmpty()) return id + "}";
-            return id + ":" + (">".equals(align) ? ">" : "<") + width + "}";             // strings are left aligned unless asked
+            if (!plus.isEmpty() || zero) return null;
+            String p = prec == null ? "" : "." + prec + "s";                               // the precision truncates
+            if (width.isEmpty()) return id + (p.isEmpty() ? "" : ":" + p) + "}";
+            return id + ":" + (center ? "^" : ">".equals(align) ? ">" : "<") + width + p + "}";  // strings are left aligned unless asked
         }
         boolean intLike = t.k == K.INT || t.k == K.ENUM;
         if ((intLike && (type == 0 || type == 'd')) || ((intLike || t.isD()) && type == 'f')) {
-            if (zero && (left || width.isEmpty())) return null;
+            if (zero && (left || center || width.isEmpty())) return null;
             if (type != 'f' && prec != null) return null;
-            String body = (left ? "<" : ">".equals(align) ? ">" : "") + plus + (zero ? "0" : "") + width;
+            String body = (left ? "<" : center ? "^" : ">".equals(align) ? ">" : "") + plus + (zero ? "0" : "") + width;
             return id + ":" + body + (type == 'f' ? "." + (prec == null ? "6" : prec) + "f" : "d") + "}";
         }
         return null;
@@ -2630,7 +2653,10 @@ public class CodegenCPUSim64Visitor extends CodegenBaseVisitor<String> {
         StringBuilder b = new StringBuilder(load);
         boolean numeric = t.isNum() && t.k != K.CHAR;
         switch (type) {
-            case 0: case 's': b.append(toStr(t)); break;
+            case 0: case 's':
+                b.append(toStr(t));
+                if (prec >= 0 && (type == 's' || t.isStr())) b.append(mac("SUBSTRING", "r0", "0", String.valueOf(prec)));
+                break;
             case 'd':
                 if (t.isD()) b.append(ln("move r0, f0"));
                 b.append(toStr(T_INT)); numeric = true;
@@ -2732,6 +2758,7 @@ public class CodegenCPUSim64Visitor extends CodegenBaseVisitor<String> {
             case "mask32": { String c = a.get(0).accept(this); return r(node, T_INT, c + ldi("r1", 0xffffffffL) + ln("and r0, r1")); }
             case "ref": case "as_ref": case "deref": case "clone": { String c = a.get(0).accept(this); return r(node, ty(a.get(0)), c); }
             case "chomp": return r(node, T_VOID, "");
+            case "cwd": return r(node, T_STRING, ln("move r1, " + strConst("PWD")) + ln("int iENV"));
             case "ltrim": return r(node, T_STRING, evalArgs(a, null, 4) + mac("REPLACE_FIRST", "r4", strConst("^\\s+"), strConst("")));
             case "rtrim": return r(node, T_STRING, evalArgs(a, null, 4) + mac("REPLACE_FIRST", "r4", strConst("\\s+$"), strConst("")));
             case "frombase": return r(node, T_INT, evalArgs(a, null, 1) + rt("frombase"));
@@ -3219,6 +3246,12 @@ public class CodegenCPUSim64Visitor extends CodegenBaseVisitor<String> {
                 return rtl("__rt_prompt") + i("#call puts(r1)") + i("move r1, 256") + i("int iALLOC") + i("move r11, r0")
                     + i("#call fgetline(STDIN, r11)") + i("test r0") + i("jump nz, __rt_prompt_r") + i("move r0, " + strConst(""))
                     + rtl("__rt_prompt_r") + i("return");
+            case "bytes2list":   // r1 = a .dcb table (byte count, then packed bytes); returns a new list of its bytes
+                return rtl("__rt_bytes2list") + i("move r10, r1") + i("load r12, r10[0]") + i("#call newVector(r12)") + i("move r11, r0")
+                    + i("move r13, r10") + i("add r13, 1") + i("mult r13, 8") + i("move r14, 0")
+                    + rtl("__rt_b2l_l") + i("cmp r14, r12") + i("jump ge, __rt_b2l_d")
+                    + i("ldb r2, r13[0]") + i("#call vectorAdd(r11, r2)")
+                    + i("add r13, 1") + i("add r14, 1") + i("jump __rt_b2l_l") + rtl("__rt_b2l_d") + i("move r0, r11") + i("return");
             case "arr2list":
                 return rtl("__rt_arr2list") + i("move r10, r1") + i("load r12, r10[0]") + i("#call newVector(r12)") + i("move r11, r0")
                     + i("move r13, 1") + rtl("__rt_a2l_l") + i("cmp r13, r12") + i("jump gt, __rt_a2l_d")

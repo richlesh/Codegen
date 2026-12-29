@@ -141,6 +141,20 @@ class CodegenCPUSim64VisitorTest {
 	}
 
 	@Test
+	void formatTruncatesStringsToThePrecision() throws Exception {
+		String asm = translate(program("    ScalarDecl: <string> s = \"abcdefgh\"\n    PrintLine: format(\"s: {0:.4s}|{0:8.4s}|{0:>8.4}|\", s)\n"));
+		assertTrue(asm.contains("#call format(\"s: {0:.4s}|{1:<8.4s}|{2:>8.4s}|\", v_s, v_s, v_s)"), asm);
+	}
+
+	@Test
+	void formatPassesCenteringToFormat() throws Exception {
+		String asm = translate(program("    ScalarDecl: <string> s = \"abc\"\n    ScalarDecl: <int> n = 42\n"
+			+ "    PrintLine: format(\"{0:^8.2} {1:^+7d} {2:^10.2f}\", s, n, 3.14159)\n"));
+		assertTrue(asm.contains("#call format(\"{0:^8.2s} {1:^+7d} {2:^10.2f}\", v_s, v_n, "), asm);
+		assertFalse(asm.contains("__rt_pad"));
+	}
+
+	@Test
 	void formatTakesIntegersAndDoublesAsTheyAre() throws Exception {
 		String asm = translate(program("    ScalarDecl: <int> n = 7\n    PrintLine: format(\"|{0:d}| = {1:d} it's\", n, (n < 0 ? -n : n))\n"));
 		assertTrue(asm.contains("#call format(\"|{0:d}| = {1:d} it's\", v_n, r0)"));
@@ -149,7 +163,7 @@ class CodegenCPUSim64VisitorTest {
 
 	@Test
 	void formatTurnsOtherFieldsIntoStrings() throws Exception {
-		String asm = translate(program("    ScalarDecl: <int> n = 255\n    PrintLine: format(\"{0:x} {0:^7}\", n)\n"));
+		String asm = translate(program("    ScalarDecl: <int> n = 255\n    PrintLine: format(\"{0:x} {0:*^7}\", n)\n"));
 		assertTrue(asm.contains("call __rt_itoa"));
 		assertTrue(asm.contains("call __rt_pad"));
 		assertTrue(asm.contains("#call format(\"{0} {1}\", "));

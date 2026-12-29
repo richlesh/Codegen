@@ -17,7 +17,7 @@ fi
 #debug="--debug"
 debug=""
 
-classpath=../lib/*
+classpath=../../lib/*
 
 pushd $dest_path > /dev/null
 
