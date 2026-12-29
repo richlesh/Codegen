@@ -240,7 +240,7 @@ language: `<int>`, `[double]`, `{string|double}`, `«int|int|int»`. The
 Codegen/
 ├── pom.xml                      Maven build (version, dependencies, jar packaging)
 ├── lib/                         Prebuilt generator and libraries
-│   ├── Codegen-1.2.0.jar
+│   ├── Codegen-<version>.jar
 │   ├── Utils-<version>.jar
 │   └── antlr-4.13.0-complete.jar
 ├── src/main/grammar/            ANTLR grammars

@@ -13,7 +13,7 @@
     <description>Aggregator for the Codegen language tools (codegen), the CodegenIDE desktop editor (ide) and the shared AI chat module (aichat). Also the parent of ide.</description>
 
     <properties>
-        <app.version>1.5.0</app.version>
+        <app.version>${project.version}</app.version>
         <copyright.years>2025–2026</copyright.years>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
