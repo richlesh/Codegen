@@ -353,11 +353,21 @@ jobs:
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
 
-      - name: Rename package with architecture
+      # Release files are named Codegen-<version>-<arch>.dmg/.msi (macOS, Windows)
+      # and codegen_*.deb / codegen-*.rpm (Linux). The installed application and
+      # the package inside keep the name CodegenIDE / codegenide (jpackage --name),
+      # so upgrades and the installer's detection are unaffected.
+      - name: Rename package files
         shell: bash
         run: |
-          for f in *.dmg; do [ -f "$f" ] && mv "$f" "${f%.dmg}-${{ matrix.arch }}.dmg" || true; done
-          for f in *.msi; do [ -f "$f" ] && mv "$f" "${f%.msi}-${{ matrix.arch }}.msi" || true; done
+          for f in *.dmg *.msi; do
+            [ -f "$f" ] || continue
+            ext="${f##*.}"; base="${f%.*}"
+            mv "$f" "${base/#CodegenIDE-/Codegen-}-${{ matrix.arch }}.${ext}"
+          done
+          for f in codegenide*.deb codegenide*.rpm; do
+            [ -f "$f" ] && mv "$f" "codegen${f#codegenide}" || true
+          done
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v7
@@ -428,7 +438,7 @@ jobs:
       - name: Create Java distribution zip
         shell: bash
         run: |
-          DIST_DIR="codegenide-${APP_VERSION}-java"
+          DIST_DIR="codegen-${APP_VERSION}-java"
           mkdir -p "$DIST_DIR/lib"
 
           # Copy application jar
@@ -458,7 +468,7 @@ jobs:
           SCRIPT
 
           # Create the zip
-          zip -r "codegenide-${APP_VERSION}-java.zip" "$DIST_DIR"
+          zip -r "codegen-${APP_VERSION}-java.zip" "$DIST_DIR"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
