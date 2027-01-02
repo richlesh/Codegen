@@ -1,24 +1,33 @@
 <html><head><meta charset="utf-8"><style>body { font-family: 'Calibri', sans-serif; font-size: 16pt; padding: 10px; line-height: 1.6; overflow-x: hidden; }h1, h2, h3 { color: #333; }code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: 'JetBrains Mono NL', monospace; font-size: 14pt; }pre { background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; font-family: 'JetBrains Mono NL', monospace; font-size: 14pt; line-height: 1.4; }pre code { background: none; padding: 0; border-radius: 0; }blockquote { border-left: 4px solid #ccc; margin-left: 0; padding-left: 16px; color: #666; }table { border-collapse: collapse; margin: 12px auto; }th, td { border: 1px solid #ddd; padding: 6px 12px; }td[align=left], th[align=left] { text-align: left; }td[align=center], th[align=center] { text-align: center; }td[align=right], th[align=right] { text-align: right; }th { background-color: #f0f0f0; font-weight: bold; }tr:nth-child(even) { background-color: #f9f9f9; }img { max-width: 75%; display: block; margin: 12px auto; }a { color: #0366d6; }li { margin: 0; padding: 0; }li p { margin: 0; display: inline; }ul, ol { padding-left: 24px; }input[type=checkbox] { margin-right: 6px; vertical-align: middle; }li:has(> input[type=checkbox]) { list-style-type: none; }mjx-container { overflow: visible !important; display: inline-block; vertical-align: middle; }mjx-container[display=true] { display: block; text-align: center; margin: 1em 0 !important; }mjx-container svg { overflow: visible; }</style><script>MathJax = {  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] },  svg: { fontCache: 'global' }};</script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script></head><body><link rel="stylesheet" href="styles.css">
 <h1 id="codegenide-user-guide">CodegenIDE User Guide</h1>
-<p>CodegenIDE is a lightweight desktop IDE for the Codegen programming language. This guide covers how to use the IDE's features effectively.</p>
+<p>CodegenIDE is a lightweight desktop IDE for the Codegen programming
+language. This guide covers how to use the IDE's features
+effectively.</p>
 <h2 id="getting-started">Getting Started</h2>
 <h3 id="launching-the-ide">Launching the IDE</h3>
 <p>Run CodegenIDE using the provided script:</p>
-<pre><code class="language-bash">./run.sh
-</code></pre>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./run.sh</span></span></code></pre></div>
 <p>Or directly:</p>
-<pre><code class="language-bash">java -jar target/CodegenIDE-1.0.0.jar
-</code></pre>
-<p>On Linux, macOS or Windows, you can also install the packaged application and launch using it.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">java</span> <span class="at">-jar</span> target/CodegenIDE-1.6.0.jar</span></code></pre></div>
+<p>On Linux, macOS or Windows, you can also install the packaged
+application and launch using it.</p>
 <h3 id="opening-files">Opening Files</h3>
-<p>There are several ways to open a Codegen source file (<code>.src</code>):</p>
+<p>There are several ways to open a Codegen source file
+(<code>.src</code>):</p>
 <ul>
-<li><strong>File → Open</strong> (Cmd+O / Ctrl+O) — opens a file dialog filtered to <code>.src</code> files</li>
-<li><strong>Double-click</strong> a <code>.src</code> file in your file manager — opens a new CodegenIDE window with the file loaded</li>
-<li><strong>Drag and drop</strong> a <code>.src</code> file onto the editor pane — opens the file in the current window</li>
-<li><strong>Command-line argument</strong> — pass a <code>.src</code> file path as the first argument when launching</li>
+<li><strong>File → Open</strong> (Cmd+O / Ctrl+O) — opens a file dialog
+filtered to <code>.src</code> files</li>
+<li><strong>Double-click</strong> a <code>.src</code> file in your file
+manager — opens a new CodegenIDE window with the file loaded</li>
+<li><strong>Drag and drop</strong> a <code>.src</code> file onto the
+editor pane — opens the file in the current window</li>
+<li><strong>Command-line argument</strong> — pass a <code>.src</code>
+file path as the first argument when launching</li>
 </ul>
-<p>When opening a file, any tab characters are automatically converted to spaces (4-space tab stops).</p>
+<p>When opening a file, any tab characters are automatically converted
+to spaces (4-space tab stops).</p>
 <hr />
 <h2 id="the-editor">The Editor</h2>
 <p>The main editor pane provides a full-featured code editor with:</p>
@@ -67,19 +76,27 @@
 </tr>
 </tbody>
 </table>
-<p>The editor maintains 200 levels of undo history. Each text change is recorded as a full snapshot, so undo/redo always restores the complete editor state.</p>
+<p>The editor maintains 200 levels of undo history. Each text change is
+recorded as a full snapshot, so undo/redo always restores the complete
+editor state.</p>
 <h3 id="block-indent-and-outdent">Block Indent and Outdent</h3>
-<p>Select one or more lines and press Cmd/Ctrl+] to indent them by 4 spaces, or Cmd/Ctrl+[ to remove up to 4 leading spaces. This works on the entire selection.</p>
+<p>Select one or more lines and press Cmd/Ctrl+] to indent them by 4
+spaces, or Cmd/Ctrl+[ to remove up to 4 leading spaces. This works on
+the entire selection.</p>
 <hr />
 <h2 id="find-and-replace">Find and Replace</h2>
 <p>Open with <strong>Edit → Find...</strong> (Cmd/Ctrl+F).</p>
 <h3 id="search-options">Search Options</h3>
 <ul>
 <li><strong>Case Sensitive</strong> — match exact case</li>
-<li><strong>Entire Word</strong> — only match whole words (adds word-boundary matching)</li>
-<li><strong>Grep</strong> — treat the search pattern as a regular expression; replacement supports backreferences</li>
-<li><strong>Selected Text Only</strong> — restrict search to the current selection</li>
-<li><strong>Wrap Around</strong> — when reaching the end of the document, continue from the beginning (enabled by default)</li>
+<li><strong>Entire Word</strong> — only match whole words (adds
+word-boundary matching)</li>
+<li><strong>Grep</strong> — treat the search pattern as a regular
+expression; replacement supports backreferences</li>
+<li><strong>Selected Text Only</strong> — restrict search to the current
+selection</li>
+<li><strong>Wrap Around</strong> — when reaching the end of the
+document, continue from the beginning (enabled by default)</li>
 </ul>
 <h3 id="actions">Actions</h3>
 <table>
@@ -116,12 +133,16 @@
 </tr>
 </tbody>
 </table>
-<p>Press Enter to trigger &quot;Next&quot; (the default action). The dialog is non-modal, so you can continue editing while it's open.</p>
+<p>Press Enter to trigger "Next" (the default action). The dialog is
+non-modal, so you can continue editing while it's open.</p>
 <hr />
 <h2 id="code-generation">Code Generation</h2>
-<p>CodegenIDE generates target language source code from your Codegen <code>.src</code> file. Generated files are placed in a <code>gen/</code> subdirectory next to your source file.</p>
+<p>CodegenIDE generates target language source code from your Codegen
+<code>.src</code> file. Generated files are placed in a
+<code>gen/</code> subdirectory next to your source file.</p>
 <h3 id="generating-code">Generating Code</h3>
-<p>Use the <strong>Generate</strong> menu to generate code for a specific language:</p>
+<p>Use the <strong>Generate</strong> menu to generate code for a
+specific language:</p>
 <ul>
 <li>C++ (<code>.cpp</code>)</li>
 <li>Java (<code>.java</code>)</li>
@@ -131,20 +152,28 @@
 <li>Rust (<code>.rs</code>)</li>
 <li>Swift (<code>.swift</code>)</li>
 </ul>
-<p>Select <strong>Generate All</strong> to generate all seven languages at once.</p>
-<p>The IDE automatically saves your file before generating. Any required utility library files (e.g., <code>Utils.hpp</code>, <code>Utils-&lt;version&gt;.jar</code>) are copied into the <code>gen/</code> directory automatically.</p>
+<p>Select <strong>Generate All</strong> to generate all seven languages
+at once.</p>
+<p>The IDE automatically saves your file before generating. Any required
+utility library files (e.g., <code>Utils.hpp</code>,
+<code>Utils-&lt;version&gt;.jar</code>) are copied into the
+<code>gen/</code> directory automatically.</p>
 <h3 id="preview-panel">Preview Panel</h3>
-<p>The right side of the editor shows a read-only preview of the generated code for a selected language. Use the language dropdown at the top of the preview panel to switch between languages.</p>
+<p>The right side of the editor shows a read-only preview of the
+generated code for a selected language. Use the language dropdown at the
+top of the preview panel to switch between languages.</p>
 <p>The preview panel features:</p>
 <ul>
 <li>Syntax highlighting appropriate for the selected language</li>
 <li>Line numbers</li>
-<li>Synchronized scrolling with the main editor (proportional vertical position)</li>
+<li>Synchronized scrolling with the main editor (proportional vertical
+position)</li>
 <li>Automatic refresh after code generation</li>
 </ul>
 <hr />
 <h2 id="running-programs">Running Programs</h2>
-<p>Use the <strong>Run</strong> menu to compile and execute your program in any supported language.</p>
+<p>Use the <strong>Run</strong> menu to compile and execute your program
+in any supported language.</p>
 <h3 id="supported-languages">Supported Languages</h3>
 <table>
 <thead>
@@ -163,7 +192,7 @@
 <tr>
 <td>Java</td>
 <td>javac + java</td>
-<td>Assertions enabled (-ea), Utils-&lt;version&gt;.jar on classpath</td>
+<td>Assertions enabled (-ea), Utils-<version>.jar on classpath</td>
 </tr>
 <tr>
 <td>JavaScript</td>
@@ -193,18 +222,25 @@
 </tbody>
 </table>
 <h3 id="auto-regeneration">Auto-Regeneration</h3>
-<p>When you run a program, the IDE checks if your source file is newer than the generated file. If so, it automatically regenerates the code before compiling and running.</p>
+<p>When you run a program, the IDE checks if your source file is newer
+than the generated file. If so, it automatically regenerates the code
+before compiling and running.</p>
 <h3 id="command-line-arguments">Command-Line Arguments</h3>
-<p>Enter arguments in the <strong>Args</strong> field in the console toolbar. Arguments are split on whitespace and passed to your program.</p>
+<p>Enter arguments in the <strong>Args</strong> field in the console
+toolbar. Arguments are split on whitespace and passed to your
+program.</p>
 <h3 id="stopping-a-program">Stopping a Program</h3>
-<p>Use <strong>Run → Stop</strong> (Cmd/Ctrl+.) to terminate a running process. You can also press Ctrl+C in the console to send a keyboard interrupt.</p>
+<p>Use <strong>Run → Stop</strong> (Cmd/Ctrl+.) to terminate a running
+process. You can also press Ctrl+C in the console to send a keyboard
+interrupt.</p>
 <hr />
 <h2 id="the-console">The Console</h2>
 <p>The built-in console displays program output and accepts input.</p>
 <h3 id="features">Features</h3>
 <ul>
 <li>Full ANSI color support (8 colors + bright variants)</li>
-<li>Text styling: bold, dim, italic, underline, strikethrough, reverse</li>
+<li>Text styling: bold, dim, italic, underline, strikethrough,
+reverse</li>
 <li>10,000-line scrollback buffer</li>
 <li>Mouse text selection (click and drag)</li>
 <li>Emoji and wide character rendering</li>
@@ -222,16 +258,20 @@
 <p>Select text with the mouse, then press Cmd/Ctrl+C.</p>
 <hr />
 <h2 id="ai-assistant">AI Assistant</h2>
-<p>The integrated AI assistant provides coding help with context awareness.</p>
+<p>The integrated AI assistant provides coding help with context
+awareness.</p>
 <h3 id="showinghiding-the-panel">Showing/Hiding the Panel</h3>
-<p>Toggle the AI panel via <strong>Help → AI Assistant</strong> (checkbox menu item). The panel appears on the right side of the window.</p>
+<p>Toggle the AI panel via <strong>Help → AI Assistant</strong>
+(checkbox menu item). The panel appears on the right side of the
+window.</p>
 <h3 id="using-the-chat">Using the Chat</h3>
-<ol>
+<ol type="1">
 <li>Type your question or request in the input area at the bottom</li>
 <li>Press Enter to send (Shift+Enter for a newline)</li>
 <li>The AI response appears in the chat area above</li>
 </ol>
-<p>Press the <strong>Clear</strong> button to reset the conversation history.</p>
+<p>Press the <strong>Clear</strong> button to reset the conversation
+history.</p>
 <h3 id="context-awareness">Context Awareness</h3>
 <p>The AI automatically receives:</p>
 <ul>
@@ -239,18 +279,24 @@
 <li>The generated code shown in the preview panel (if any)</li>
 <li>Recent console output</li>
 </ul>
-<p>This allows it to understand your program and provide relevant suggestions.</p>
+<p>This allows it to understand your program and provide relevant
+suggestions.</p>
 <h3 id="code-suggestions">Code Suggestions</h3>
-<p>When the AI suggests code changes, a collapsible code block appears with:</p>
+<p>When the AI suggests code changes, a collapsible code block appears
+with:</p>
 <ul>
-<li><strong>Show/Hide</strong> toggle to expand or collapse the code</li>
-<li><strong>Allow</strong> button — applies the suggested code to your editor</li>
+<li><strong>Show/Hide</strong> toggle to expand or collapse the
+code</li>
+<li><strong>Allow</strong> button — applies the suggested code to your
+editor</li>
 <li><strong>Reject</strong> button — discards the suggestion</li>
 </ul>
 <h3 id="canceling-a-request">Canceling a Request</h3>
-<p>While the AI is &quot;thinking&quot; (pulsing icon animation), click the <strong>✕</strong> button to cancel the request.</p>
+<p>While the AI is "thinking" (pulsing icon animation), click the
+<strong>✕</strong> button to cancel the request.</p>
 <h3 id="status-bar">Status Bar</h3>
-<p>The bottom of the AI panel shows character counts for the context being sent:</p>
+<p>The bottom of the AI panel shows character counts for the context
+being sent:</p>
 <ul>
 <li>LLM System Prompt size</li>
 <li>Current Program size</li>
@@ -263,43 +309,88 @@
 <thead>
 <tr>
 <th>Vendor</th>
-<th>Models</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>OpenAI</td>
-<td>GPT-4o, GPT-4, etc.</td>
 <td>Default vendor</td>
 </tr>
 <tr>
 <td>Anthropic</td>
-<td>Claude family</td>
-<td>Uses Anthropic Messages API</td>
+<td>Uses the Anthropic Messages API</td>
 </tr>
 <tr>
-<td>Google</td>
-<td>Gemini family</td>
-<td></td>
+<td>Google, DeepSeek, Alibaba, Amazon Bedrock, Cerebras, Groq, IBM
+watsonx, Meta, Mistral, Moonshot AI, Perplexity, xAI</td>
+<td>OpenAI-compatible APIs</td>
 </tr>
 <tr>
-<td>DeepSeek</td>
-<td>DeepSeek models</td>
-<td></td>
-</tr>
-<tr>
-<td>Alibaba</td>
-<td>Qwen models</td>
-<td></td>
+<td>Microsoft Azure</td>
+<td>Use <strong>Generic</strong> or <strong>Generic OpenAI API</strong>
+with your own resource address</td>
 </tr>
 <tr>
 <td>Ollama</td>
-<td>Local models</td>
-<td>Runs on localhost:11434, no API key needed</td>
+<td>Local models on localhost:11434, no API key needed</td>
+</tr>
+<tr>
+<td>Generic, Generic OpenAI API</td>
+<td>A custom or corporate endpoint</td>
+</tr>
+<tr>
+<td>Kiro CLI</td>
+<td>Runs the <code>kiro-cli</code> program installed on your
+computer</td>
 </tr>
 </tbody>
 </table>
+<h3 id="using-kiro-cli">Using Kiro CLI</h3>
+<p>The <strong>Kiro CLI</strong> vendor runs <a
+href="https://kiro.dev/docs/cli/">Kiro CLI</a> once for each message you
+send.</p>
+<ol type="1">
+<li>Install Kiro CLI and sign in once in a terminal with
+<code>kiro-cli login</code>.</li>
+<li>In <strong>Settings</strong>, choose <strong>Kiro CLI</strong> as
+the vendor. Leave <strong>API Key</strong> empty to use that login. The
+<strong>Model</strong> list comes from <code>kiro-cli</code>. Leave it
+empty to use Kiro's default.</li>
+</ol>
+<p>Instead of signing in, you can paste a Kiro API key. It is passed to
+<code>kiro-cli</code> in the <code>KIRO_API_KEY</code> environment
+variable. If <code>kiro-cli</code> is already signed in, it ignores the
+key; run <code>kiro-cli logout</code> to use the key.</p>
+<ul>
+<li><strong>Finding kiro-cli:</strong> the IDE looks in
+<code>~/.local/bin</code>, <code>/opt/homebrew/bin</code>,
+<code>/usr/local/bin</code>, your <code>PATH</code> and the
+<code>KIRO_CHAT_CLI_BIN</code> environment variable. Enter the full path
+in <strong>Kiro CLI path</strong> if it is somewhere else.</li>
+<li><strong>Tools:</strong> Kiro uses its own tools, in the chat's
+working folder. It can only use the tools listed in <strong>Tools Kiro
+may use without asking</strong>. The default,
+<code>read_file,grep_search</code>, lets it read and search files but
+not change them or run commands. Add <code>fs_write</code> to let it
+edit files, or enter <code>*</code> to allow every tool.</li>
+<li><strong>Conversation:</strong> later messages continue the same Kiro
+session. After <strong>Clear</strong>, a cancelled request or an error,
+the next message starts a new session with the conversation so far.</li>
+<li><strong>Limits:</strong> a request stops after 30 minutes, and Kiro
+CLI sends text only.</li>
+</ul>
+<h3 id="agent-tools">Agent Tools</h3>
+<p>With OpenAI-compatible vendors (including Ollama models that support
+tools) and Anthropic, the AI can search the web (Brave Search or Tavily,
+set up in <strong>Settings &gt; Web Search</strong>), fetch web pages,
+list, read and write files, and run shell commands. Writing a file or
+running a command asks first, with <strong>Allow</strong>,
+<strong>Always</strong> and <strong>Deny</strong> buttons. Each tool
+call appears in the chat as a card. The tools are limited to the working
+folder shown at the bottom of the chat, which starts as the open file's
+folder. <strong>Set Directory...</strong> chooses another. Kiro CLI uses
+its own tools instead.</p>
 <hr />
 <h2 id="settings">Settings</h2>
 <p>Open Settings via:</p>
@@ -317,7 +408,8 @@
 <tbody>
 <tr>
 <td>Code Font</td>
-<td>Monospaced font for the code editor, code preview and console (only monospaced fonts are listed)</td>
+<td>Monospaced font for the code editor, code preview and console (only
+monospaced fonts are listed)</td>
 </tr>
 <tr>
 <td>Code Size</td>
@@ -352,15 +444,26 @@
 </tr>
 <tr>
 <td>API Key</td>
-<td>Your API key (click &quot;Get API key...&quot; for the vendor's key page)</td>
+<td>Your API key (click "Get API key..." for the vendor's key page)</td>
 </tr>
 <tr>
 <td>Endpoint URL</td>
 <td>The required endpoint URL (Generic vendor only)</td>
 </tr>
+<tr>
+<td>Kiro CLI path</td>
+<td>Kiro CLI vendor only. Leave empty to find <code>kiro-cli</code>
+automatically</td>
+</tr>
+<tr>
+<td>Tools Kiro may use without asking</td>
+<td>Kiro CLI vendor only. A comma-separated list of tool names,
+<code>read_file,grep_search</code> by default</td>
+</tr>
 </tbody>
 </table>
-<p>The model list updates automatically when you change vendor or API key.</p>
+<p>The model list updates automatically when you change vendor or API
+key.</p>
 <h3 id="syntax-colors">Syntax Colors</h3>
 <p>Nine configurable color categories for syntax highlighting:</p>
 <table>
@@ -409,7 +512,8 @@
 </tr>
 </tbody>
 </table>
-<p>Click a color swatch to open a color picker, or type a hex color code directly.</p>
+<p>Click a color swatch to open a color picker, or type a hex color code
+directly.</p>
 <h3 id="console-colors">Console Colors</h3>
 <ul>
 <li><strong>Foreground</strong> — default text color in the console</li>
@@ -417,11 +521,15 @@
 </ul>
 <h3 id="chat-colors">Chat Colors</h3>
 <ul>
-<li><strong>User Prompt</strong> — background color for your chat bubbles</li>
-<li><strong>AI Response</strong> — background color for AI response bubbles</li>
+<li><strong>User Prompt</strong> — background color for your chat
+bubbles</li>
+<li><strong>AI Response</strong> — background color for AI response
+bubbles</li>
 </ul>
 <h3 id="developer-tools">Developer Tools</h3>
-<p>Configure paths to compilers and runtimes. Leave a field empty to use auto-detection. Use the <strong>Browse</strong> button to select a specific executable.</p>
+<p>Configure paths to compilers and runtimes. Leave a field empty to use
+auto-detection. Use the <strong>Browse</strong> button to select a
+specific executable.</p>
 <table>
 <thead>
 <tr>
@@ -464,8 +572,10 @@
 <h2 id="window-management">Window Management</h2>
 <h3 id="multiple-windows">Multiple Windows</h3>
 <ul>
-<li><strong>File → New</strong> (Cmd/Ctrl+N) — opens a new empty CodegenIDE window</li>
-<li>Each window is independent with its own editor, console, and preview</li>
+<li><strong>File → New</strong> (Cmd/Ctrl+N) — opens a new empty
+CodegenIDE window</li>
+<li>Each window is independent with its own editor, console, and
+preview</li>
 </ul>
 <h3 id="window-menu">Window Menu</h3>
 <table>
@@ -509,9 +619,13 @@
 </tr>
 </tbody>
 </table>
-<p>Below the separator, all open windows are listed. The current window is shown with a checkmark and bold text. Click any window name to bring it to the front.</p>
+<p>Below the separator, all open windows are listed. The current window
+is shown with a checkmark and bold text. Click any window name to bring
+it to the front.</p>
 <h3 id="layout-persistence">Layout Persistence</h3>
-<p>Window size and all divider positions (editor/console split, editor/preview split, AI panel width) are saved automatically when you close a window and restored on next launch.</p>
+<p>Window size and all divider positions (editor/console split,
+editor/preview split, AI panel width) are saved automatically when you
+close a window and restored on next launch.</p>
 <hr />
 <h2 id="file-management">File Management</h2>
 <h3 id="saving">Saving</h3>
@@ -537,9 +651,12 @@
 </tbody>
 </table>
 <h3 id="modified-file-indicator">Modified File Indicator</h3>
-<p>The Save menu item is only enabled when the file has unsaved changes. When you close a window or open a different file with unsaved changes, you'll be prompted to save.</p>
+<p>The Save menu item is only enabled when the file has unsaved changes.
+When you close a window or open a different file with unsaved changes,
+you'll be prompted to save.</p>
 <h3 id="generated-files">Generated Files</h3>
-<p>Generated source files are stored in a <code>gen/</code> subdirectory relative to your <code>.src</code> file:</p>
+<p>Generated source files are stored in a <code>gen/</code> subdirectory
+relative to your <code>.src</code> file:</p>
 <pre><code>myproject/
 ├── hello.src          ← Your Codegen source
 └── gen/
@@ -552,8 +669,7 @@
     ├── hello.swift
     ├── Utils.hpp      ← Utility libraries (copied automatically)
     ├── Utils-&lt;version&gt;.jar
-    └── ...
-</code></pre>
+    └── ...</code></pre>
 <hr />
 <h2 id="keyboard-shortcuts-reference">Keyboard Shortcuts Reference</h2>
 <table>
@@ -663,12 +779,14 @@
 <ul>
 <li>Uses the native system menu bar</li>
 <li>About, Settings, and Quit are in the application menu</li>
-<li>Double-clicking <code>.src</code> files in Finder opens them in a new CodegenIDE window</li>
+<li>Double-clicking <code>.src</code> files in Finder opens them in a
+new CodegenIDE window</li>
 <li>Input method auto-correction is disabled in the editor</li>
 </ul>
 <h3 id="windows">Windows</h3>
 <ul>
-<li>Application menu items (About, Settings, License Key, Quit) appear in a &quot;CodegenIDE&quot; menu</li>
+<li>Application menu items (About, Settings, License Key, Quit) appear
+in a "CodegenIDE" menu</li>
 <li>MSI installer registers <code>.src</code> file association</li>
 </ul>
 <h3 id="linux">Linux</h3>
@@ -677,6 +795,8 @@
 <li>WM_CLASS is set for proper taskbar integration</li>
 <li>DEB/RPM packages register <code>.src</code> file association</li>
 </ul>
-<p>©2026 Richard Lesh.  All rights reserved.</p>
-<p><a href="https://pureprogrammer.org/Codegen/docs/">Codgen Language</a> | <a href="https://pureprogrammer.org">Pure Programmer</a> | <a href="https://glowingcat.com">Glowing Cat Software</a></p>
+<p>©2026 Richard Lesh. All rights reserved.</p>
+<p><a href="https://pureprogrammer.org/Codegen/docs/">Codgen
+Language</a> | <a href="https://pureprogrammer.org">Pure Programmer</a>
+| <a href="https://glowingcat.com">Glowing Cat Software</a></p>
 </body></html>

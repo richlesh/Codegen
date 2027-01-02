@@ -32,7 +32,8 @@ A lightweight desktop IDE for the [Codegen](https://glowingcat.com) programming 
 
 ### AI Assistant
 - Integrated AI chat panel for coding assistance
-- Multi-vendor LLM support: OpenAI, Anthropic, Google, DeepSeek, Alibaba, Ollama
+- Multi-vendor LLM support: OpenAI, Anthropic, Google, DeepSeek, Alibaba, Amazon Bedrock, Groq, IBM watsonx, Mistral, xAI, Ollama and more, plus **Kiro CLI**
+- **Kiro CLI** vendor: runs the `kiro-cli` program installed on your computer (signed in with `kiro-cli login` or using a `KIRO_API_KEY`), resumes the same Kiro session for follow-up messages, and lets Kiro use only the tools listed in **AI Settings** (`read_file,grep_search` by default)
 - Context-aware: sends current source code and console output to the LLM
 - Codegen language reference, built-in function reference and grammar included in the system prompt
 - Retrieval-augmented answers (RAG): the Codegen Programmer Guide is split into sections at each `##` and `###` heading, and the most relevant sections are attached to each question (embeddings when the vendor supports them, keyword search otherwise)
@@ -44,6 +45,7 @@ A lightweight desktop IDE for the [Codegen](https://glowingcat.com) programming 
 - **Agent tools** — the AI can search the web (Brave Search or Tavily, set up in **AI Settings > Web Search** with an API key and a **Get API key...** link; providers are defined in `ai_vendors.yml`), fetch web pages, list, read and write files, and run shell commands
 - Writing a file or running a command asks first with green **Allow**, blue **Always** (that tool, for the rest of the session) and red **Deny** buttons; each tool call is shown in the chat as a card with its arguments and result
 - A status pane at the bottom of the AI chat shows the working folder the tools are limited to, starting with the open file's folder; **Set Directory...** chooses another for the session. Paths outside it (including through `..` or symbolic links) and `~/.config/glowingcat`, `~/.ssh`, `~/.aws`, `~/.gnupg` and keychains are refused
+- Kiro CLI uses its own tools (in the chat's working folder) instead of the agent tools above
 - Tools work with OpenAI-compatible vendors (including Ollama models that support tools) and Anthropic. For OpenAI, requests that may use tools go through the Responses API (`/v1/responses`), since OpenAI's reasoning models only accept tools there; another OpenAI-compatible vendor that rejects tools on Chat Completions the same way is switched to it automatically. The Generic (YAML) vendor and models without tool support answer without them. A prompt stops after 25 tool rounds
 - If the configured embedding model isn't on the server, RAG switches to the best embedding model the same server has (e.g. `nomic-embed-text` on Ollama) instead of falling back to keyword search
 - The chat updates messages in place, so the view doesn't flash or jump to the top while the agent works
@@ -120,7 +122,7 @@ ide/run.sh
 Or directly:
 
 ```bash
-java -Dcodegen.classpath="lib/*" -jar ide/target/CodegenIDE-1.5.0.jar
+java -Dcodegen.classpath="lib/*" -jar ide/target/CodegenIDE-1.6.0.jar
 ```
 
 The `lib/` directory contains runtime dependencies (Codegen compiler, Utils, ANTLR) that must be on the classpath. The IDE runs the Codegen generators from there; override the classpath with `-Dcodegen.classpath=...`.

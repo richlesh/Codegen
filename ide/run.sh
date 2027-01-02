@@ -8,4 +8,4 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # the lib directory are used as they are.
 (cd "$ROOT" && mvn -q package -DskipTests -pl ide -am 2>/dev/null)
 
-java -Dcodegen.classpath="$ROOT/lib/*" -jar "$ROOT/ide/target/CodegenIDE-1.5.0.jar" "$@"
+java -Dcodegen.classpath="$ROOT/lib/*" -jar "$ROOT/ide/target/CodegenIDE-1.6.0.jar" "$@"

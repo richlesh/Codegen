@@ -17,7 +17,7 @@ Run CodegenIDE using the provided script:
 Or directly:
 
 ```bash
-java -jar target/CodegenIDE-1.0.0.jar
+java -jar target/CodegenIDE-1.6.0.jar
 ```
 
 On Linux, macOS or Windows, you can also install the packaged application and launch using it.
@@ -228,14 +228,33 @@ The bottom of the AI panel shows character counts for the context being sent:
 
 Configure your preferred AI vendor and model in Settings:
 
-| Vendor | Models | Notes |
-|--------|--------|-------|
-| OpenAI | GPT-4o, GPT-4, etc. | Default vendor |
-| Anthropic | Claude family | Uses Anthropic Messages API |
-| Google | Gemini family | |
-| DeepSeek | DeepSeek models | |
-| Alibaba | Qwen models | |
-| Ollama | Local models | Runs on localhost:11434, no API key needed |
+| Vendor | Notes |
+|--------|-------|
+| OpenAI | Default vendor |
+| Anthropic | Uses the Anthropic Messages API |
+| Google, DeepSeek, Alibaba, Amazon Bedrock, Cerebras, Groq, IBM watsonx, Meta, Mistral, Moonshot AI, Perplexity, xAI | OpenAI-compatible APIs |
+| Microsoft Azure | Use **Generic** or **Generic OpenAI API** with your own resource address |
+| Ollama | Local models on localhost:11434, no API key needed |
+| Generic, Generic OpenAI API | A custom or corporate endpoint |
+| Kiro CLI | Runs the `kiro-cli` program installed on your computer |
+
+### Using Kiro CLI
+
+The **Kiro CLI** vendor runs [Kiro CLI](https://kiro.dev/docs/cli/) once for each message you send.
+
+1. Install Kiro CLI and sign in once in a terminal with `kiro-cli login`.
+2. In **Settings**, choose **Kiro CLI** as the vendor. Leave **API Key** empty to use that login. The **Model** list comes from `kiro-cli`. Leave it empty to use Kiro's default.
+
+Instead of signing in, you can paste a Kiro API key. It is passed to `kiro-cli` in the `KIRO_API_KEY` environment variable. If `kiro-cli` is already signed in, it ignores the key; run `kiro-cli logout` to use the key.
+
+- **Finding kiro-cli:** the IDE looks in `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, your `PATH` and the `KIRO_CHAT_CLI_BIN` environment variable. Enter the full path in **Kiro CLI path** if it is somewhere else.
+- **Tools:** Kiro uses its own tools, in the chat's working folder. It can only use the tools listed in **Tools Kiro may use without asking**. The default, `read_file,grep_search`, lets it read and search files but not change them or run commands. Add `fs_write` to let it edit files, or enter `*` to allow every tool.
+- **Conversation:** later messages continue the same Kiro session. After **Clear**, a cancelled request or an error, the next message starts a new session with the conversation so far.
+- **Limits:** a request stops after 30 minutes, and Kiro CLI sends text only.
+
+### Agent Tools
+
+With OpenAI-compatible vendors (including Ollama models that support tools) and Anthropic, the AI can search the web (Brave Search or Tavily, set up in **Settings > Web Search**), fetch web pages, list, read and write files, and run shell commands. Writing a file or running a command asks first, with **Allow**, **Always** and **Deny** buttons. Each tool call appears in the chat as a card. The tools are limited to the working folder shown at the bottom of the chat, which starts as the open file's folder. **Set Directory...** chooses another. Kiro CLI uses its own tools instead.
 
 ---
 
@@ -262,6 +281,8 @@ Open Settings via:
 | Model | Specific model (fetched live from vendor API) |
 | API Key | Your API key (click "Get API key..." for the vendor's key page) |
 | Endpoint URL | The required endpoint URL (Generic vendor only) |
+| Kiro CLI path | Kiro CLI vendor only. Leave empty to find `kiro-cli` automatically |
+| Tools Kiro may use without asking | Kiro CLI vendor only. A comma-separated list of tool names, `read_file,grep_search` by default |
 
 The model list updates automatically when you change vendor or API key.
 

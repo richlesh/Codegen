@@ -5,7 +5,7 @@ Tools for the Codegen programming language, in one Maven multi-module project.
 | Module | What it is |
 |--------|------------|
 | [`codegen/`](codegen/README.md) | The Codegen compiler: generates C++, Java, JavaScript, Perl, Python, Rust, Swift and CPUSim64 code from `.src` programs. Includes the test programs, the `Utils` libraries and the language documentation. |
-| [`ide/`](ide/README.md) | CodegenIDE, the desktop editor for Codegen (releases and installers are published from this repository). |
+| [`ide/`](ide/README.md) | CodegenIDE, the desktop editor for Codegen, with an AI assistant that works with many LLM vendors and with Kiro CLI (releases and installers are published from this repository). |
 | `lib/` | Prebuilt jars (Codegen, Utils, ANTLR) used by the IDE and the command-line scripts. |
 | `aichat/` | The reusable AI chat panel used by the IDE. A git submodule of [richlesh/AIChat](https://github.com/richlesh/AIChat), also used by other projects. |
 
